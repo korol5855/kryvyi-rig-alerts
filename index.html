@@ -30,7 +30,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 <div class="grid" id="groupGrid"></div>
 <div class="notice" id="scheduleStatus">Отримуємо графіки з відкритого API ДТЕК. Сторінка оновлюється автоматично кожні 5 хвилин.</div>
 </section>
-<div class="panel"><h2>Джерело даних</h2><p class="hint">Відкритий YASNO API · регіон 3 · оператор 301 — виключно ДТЕК Дніпровські електромережі. Дані за адресами не збираються і не обробляються.</p><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener" style="color:#7ccfec">Офіційна сторінка ДТЕК ↗</a></div>
+<div class="panel"><h2>Джерело даних</h2><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener" style="color:#7ccfec">Офіційна сторінка ДТЕК ↗</a><div class="status" style="font-size:11px;margin-top:8px">Дані за адресами не збираються і не обробляються.</div></div>
 <footer class="foot"><a href="https://t.me/krrig_alerts" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:12px;padding:9px 15px;border:1px solid #287da0;border-radius:10px;background:#102638;color:#7ccfec;text-decoration:none;font-weight:700">Telegram · Кривий Ріг Alerts ↗</a><br>Кривий Ріг Alerts · Неофіційний інформаційний ресурс. Не є сайтом або представництвом ДТЕК.<br>Графік може змінюватися через нові команди та аварійні відключення.</footer>
 </main>
 <script>
@@ -75,7 +75,7 @@ function renderGroups(){
  }
  const first=schedule[keys[0]]?.[dayKey]||{};
  $('scheduleDate').textContent=keys.length+' груп · '+(first.date?new Date(first.date).toLocaleDateString('uk-UA'):'дата уточнюється');
- $('scheduleStatus').textContent=(newest?'Час оновлення джерела: '+new Date(newest).toLocaleString('uk-UA')+'. ':'')+'Показано останній збережений графік. Перевірка оновлень кожні 5 хвилин через GitHub.';
+ $('scheduleStatus').textContent='Показано останній збережений графік. Оновлення кожні 5 хвилин.';
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderGroups()}));
 $('refresh').addEventListener('click',loadSchedule);

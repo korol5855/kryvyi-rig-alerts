@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "index.html"
+      - "schedule.json"
       - ".github/workflows/update-schedule.yml"
   schedule:
     - cron: "*/5 * * * *"
@@ -14,6 +15,7 @@ permissions:
 
 jobs:
   refresh:
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

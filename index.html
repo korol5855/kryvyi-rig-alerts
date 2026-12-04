@@ -69,7 +69,7 @@ function renderGroups(){
   }else{offLine='Графік ще не опублікований';onLine='Очікуємо дані';}
   if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">Попередній графік — очікує підтвердження</div>';
   const el=document.createElement('article');el.className='group';
-  el.innerHTML='<div class="ghead"><span class="gnum">'+safeText(key)+'</span><span class="tag">ГРУПА ДТЕК</span></div><div class="line off"><b>Без світла:</b> '+safeText(offLine)+'</div><div class="line on"><b>Зі світлом:</b> '+safeText(onLine)+'</div>'+extra+'<div class="status">'+safeText(entry.status||'Статус не вказаний')+'</div>';
+  el.innerHTML='<div class="ghead"><span class="gnum">'+safeText(key)+'</span><span class="tag">ГРУПА ДТЕК</span></div><div class="line off"><b>Без світла:</b> '+safeText(offLine)+'</div><div class="line on"><b>Зі світлом:</b> '+safeText(onLine)+'</div>'+extra;
   grid.appendChild(el);
   if(entry.updatedOn&&entry.updatedOn>newest)newest=entry.updatedOn;
  }

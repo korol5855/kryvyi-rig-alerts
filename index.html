@@ -22,7 +22,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="mark">⌁</div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
-<h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп · без пошуку адрес</p>
+<h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 <section class="panel">
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Зведений розклад груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p></div><button class="btn" id="refresh">Оновити ↻</button></div>
 <div class="daytabs"><button class="tab active" data-day="today">Сьогодні</button><button class="tab" data-day="tomorrow">Завтра</button></div>
@@ -34,14 +34,14 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 <footer class="foot">Кривий Ріг Alerts · Незалежний інформаційний інтерфейс. Не є сайтом ДТЕК.<br>Графік може змінюватися через нові команди та аварійні відключення.</footer>
 </main>
 <script>
-const API='https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/3/dsos/301/planned-outages';
+const API='./schedule.json';
 let schedule=null,dayKey='today';
 const $=id=>document.getElementById(id);
 const safeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=min=>String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
 async function loadSchedule(){
  $('refresh').disabled=true;$('scheduleStatus').textContent='Оновлюємо дані…';
- try{const r=await fetch(API,{headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);schedule=await r.json();renderGroups()}
+ try{const r=await fetch(API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const raw=await r.json();if(!raw||typeof raw!=='object'||!raw['1.1']||!raw['18.1'])throw new Error('Файл графіка ще не оновлений');schedule=raw;renderGroups()}
  catch(e){$('scheduleStatus').textContent='Не вдалося отримати графік ('+e.message+'). Спробуємо ще раз автоматично.';if(!schedule)$('groupGrid').innerHTML='<div class="notice error">Дані тимчасово недоступні. Натисни «Оновити» пізніше.</div>'}
  finally{$('refresh').disabled=false}
 }
@@ -56,7 +56,7 @@ function renderGroups(){
   const definite=slots.filter(x=>x.type==='Definite');
   const available=slots.filter(x=>x.type==='NotPlanned');
   let offLine,onLine,extra='';
-  if(entry.status==='ScheduleApplies'&&slots.length){
+  if((entry.status==='ScheduleApplies'||entry.status==='WaitingForSchedule')&&slots.length){
    offLine=definite.length?definite.map(x=>fmt(x.start)+'–'+fmt(x.end)).join(', '):'Немає запланованих відключень';
    onLine=available.length?available.map(x=>fmt(x.start)+'–'+fmt(x.end)).join(', '):'Час не визначений';
    const other=slots.filter(x=>!['Definite','NotPlanned'].includes(x.type));
@@ -66,6 +66,7 @@ function renderGroups(){
   }else if(entry.status==='EmergencyShutdowns'){
    offLine='Екстрені відключення';onLine='Графік не діє';
   }else{offLine='Графік ще не опублікований';onLine='Очікуємо дані';}
+  if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">Попередній графік — очікує підтвердження</div>';
   const el=document.createElement('article');el.className='group';
   el.innerHTML='<div class="ghead"><span class="gnum">'+safeText(key)+'</span><span class="tag">ГРУПА ДТЕК</span></div><div class="line off"><b>Без світла:</b> '+safeText(offLine)+'</div><div class="line on"><b>Зі світлом:</b> '+safeText(onLine)+'</div>'+extra+'<div class="status">'+safeText(entry.status||'Статус не вказаний')+'</div>';
   grid.appendChild(el);
@@ -73,7 +74,7 @@ function renderGroups(){
  }
  const first=schedule[keys[0]]?.[dayKey]||{};
  $('scheduleDate').textContent=keys.length+' груп · '+(first.date?new Date(first.date).toLocaleDateString('uk-UA'):'дата уточнюється');
- $('scheduleStatus').textContent=(newest?'Час оновлення джерела: '+new Date(newest).toLocaleString('uk-UA')+'. ':'')+'Автоматичне оновлення кожні 5 хвилин. Джерело: YASNO API / ДТЕК ДнЕМ.';
+ $('scheduleStatus').textContent=(newest?'Час оновлення джерела: '+new Date(newest).toLocaleString('uk-UA')+'. ':'')+'Автоматичне оновлення кожні 5 хвилин. Дані надходять із YASNO API для ДТЕК ДнЕМ через серверне оновлення GitHub.';
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderGroups()}));
 $('refresh').addEventListener('click',loadSchedule);

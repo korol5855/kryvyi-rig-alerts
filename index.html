@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--line:#26384d;--cyan:#36c9f2;--text:#edf5ff;--muted:#91a4ba;--green:#47d69a;--red:#ef8585;--gold:#d7a64a}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:1100px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;gap:13px;margin-bottom:22px}.mark{width:46px;height:46px;border:1px solid #287da0;border-radius:14px;display:grid;place-items:center;color:var(--cyan);background:#0d2233;font-size:22px}.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:.12em;font-size:10px}
+.wrap{max-width:1100px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;gap:13px;margin-bottom:22px}.tg-link{margin-left:auto;white-space:nowrap;display:inline-block;padding:9px 13px;border:1px solid #287da0;border-radius:10px;background:#102638;color:#7ccfec;text-decoration:none;font-size:13px;font-weight:700}.mark{width:46px;height:46px;border:1px solid #287da0;border-radius:14px;display:grid;place-items:center;color:var(--cyan);background:#0d2233;font-size:22px}.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:.12em;font-size:10px}
 h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{color:var(--muted)}.sub{margin:0 0 20px}
 .panel{background:linear-gradient(145deg,#111d2d,#0d1521);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 6px}.hint{font-size:13px;margin:0 0 14px}
 .daytabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#0e1724;color:var(--muted);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);border-color:#287da0;background:#102638}
@@ -21,7 +21,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 @media(max-width:600px){.wrap{padding:16px 12px 36px}.panel{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.group{padding:9px 8px}.ghead{margin-bottom:6px;gap:4px;align-items:flex-start}.gnum{font-size:18px}.tag{font-size:8px;padding:2px 5px}.line{font-size:11px;padding:5px 6px;overflow-wrap:anywhere}.line b{display:block;min-width:0;margin-bottom:2px}.status{font-size:10px}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="mark">⌁</div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
+<header class="top"><div class="mark">⌁</div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><a class="tg-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram ↗</a></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 <section class="panel">
 <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Зведений розклад груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p></div><button class="btn" id="refresh">Оновити ↻</button></div>
@@ -31,7 +31,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 <div class="notice" id="scheduleStatus">Отримуємо графіки з відкритого API ДТЕК. Сторінка оновлюється автоматично кожні 5 хвилин.</div>
 </section>
 <div class="panel"><h2>Джерело даних</h2><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener" style="color:#7ccfec">Офіційна сторінка ДТЕК ↗</a><div class="status" style="font-size:11px;margin-top:8px">Дані за адресами не збираються і не обробляються.</div></div>
-<footer class="foot"><a href="https://t.me/krrig_alerts" target="_blank" rel="noopener" style="display:inline-block;margin-bottom:12px;padding:9px 15px;border:1px solid #287da0;border-radius:10px;background:#102638;color:#7ccfec;text-decoration:none;font-weight:700">Telegram · Кривий Ріг Alerts ↗</a><br>Кривий Ріг Alerts · Неофіційний інформаційний ресурс. Не є сайтом або представництвом ДТЕК.<br>Графік може змінюватися через нові команди та аварійні відключення.</footer>
+<footer class="foot">Кривий Ріг Alerts · Неофіційний інформаційний ресурс. Не є сайтом або представництвом ДТЕК.<br>Графік може змінюватися через нові команди та аварійні відключення.</footer>
 </main>
 <script>
 const API='https://raw.githubusercontent.com/korol5855/kryvyi-rig-alerts/main/schedule.json';

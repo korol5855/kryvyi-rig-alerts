@@ -12,13 +12,13 @@
 h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{color:var(--muted)}.sub{margin:0 0 20px}
 .panel{background:linear-gradient(145deg,#111d2d,#0d1521);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 6px}.hint{font-size:13px;margin:0 0 14px}
 .daytabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#0e1724;color:var(--muted);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);border-color:#287da0;background:#102638}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}.group{background:#101c2b;border:1px solid #253a50;border-radius:12px;padding:14px}.ghead{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:9px}.gnum{font-size:21px;color:var(--cyan)}.tag{font-size:10px;color:var(--muted);border:1px solid #34485d;border-radius:20px;padding:2px 7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.group{background:#101c2b;border:1px solid #253a50;border-radius:12px;padding:14px;min-width:0}.ghead{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:9px}.gnum{font-size:21px;color:var(--cyan)}.tag{font-size:10px;color:var(--muted);border:1px solid #34485d;border-radius:20px;padding:2px 7px}
 .line{font-size:13px;padding:6px 8px;border-radius:7px;margin-top:5px}.line.off{background:#351e25;color:#ffc0c0}.line.on{background:#123126;color:#a8f0ce}.line.na{background:#202b38;color:#c1ccd8}.line b{display:inline-block;min-width:86px}
 .status{font-size:11px;color:var(--muted);margin-top:8px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--red)}.dot.on{background:var(--green)}
 .notice{border-left:3px solid var(--gold);background:#211d15;color:#d9c69e;padding:12px 14px;border-radius:8px;font-size:13px;margin-top:14px}.error{border-color:var(--red);background:#291719;color:#ffc3c3}
 .btn{border:1px solid var(--line);background:#0e1724;color:var(--cyan);border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.45;cursor:wait}
 .foot{color:#71869d;text-align:center;font-size:12px;margin-top:28px}.foot a{color:#7ccfec}
-@media(max-width:600px){.wrap{padding:16px 12px 36px}.panel{padding:14px}.grid{grid-template-columns:1fr}}
+@media(max-width:600px){.wrap{padding:16px 12px 36px}.panel{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.group{padding:9px 8px}.ghead{margin-bottom:6px;gap:4px;align-items:flex-start}.gnum{font-size:18px}.tag{font-size:8px;padding:2px 5px}.line{font-size:11px;padding:5px 6px;overflow-wrap:anywhere}.line b{display:block;min-width:0;margin-bottom:2px}.status{font-size:10px}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="mark">⌁</div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>

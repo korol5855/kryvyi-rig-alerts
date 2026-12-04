@@ -6,88 +6,76 @@
 <meta name="description" content="Кривий Ріг Alerts — графіки відключень ДТЕК Дніпровські електромережі">
 <title>Кривий Ріг Alerts — графіки світла</title>
 <style>
-:root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--line:#26384d;--cyan:#36c9f2;--text:#edf5ff;--muted:#91a4ba;--green:#47d69a;--red:#e47d7d;--gold:#d7a64a}
+:root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--line:#26384d;--cyan:#36c9f2;--text:#edf5ff;--muted:#91a4ba;--green:#47d69a;--red:#ef8585;--gold:#d7a64a}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 .wrap{max-width:1100px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;gap:13px;margin-bottom:22px}.mark{width:46px;height:46px;border:1px solid #287da0;border-radius:14px;display:grid;place-items:center;color:var(--cyan);background:#0d2233;font-size:22px}.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:.12em;font-size:10px}
 h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{color:var(--muted)}.sub{margin:0 0 20px}
-.tabs,.daytabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#0e1724;color:var(--muted);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);border-color:#287da0;background:#102638}
 .panel{background:linear-gradient(145deg,#111d2d,#0d1521);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 6px}.hint{font-size:13px;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px}.group{background:#101c2b;border:1px solid #253a50;border-radius:12px;padding:13px}.ghead{display:flex;justify-content:space-between;align-items:center;font-weight:800}.gnum{font-size:20px;color:var(--cyan)}.tag{font-size:10px;color:var(--muted);border:1px solid #34485d;border-radius:20px;padding:2px 7px}.intervals{font-size:13px;margin-top:9px;color:#e8f0f8}.intervals.off{color:#ffb0b0}.status{font-size:11px;color:var(--muted);margin-top:6px}
-label{display:block;color:#b7c8d9;font-size:13px;margin:12px 0 6px}input{width:100%;background:#09121e;border:1px solid #30445b;border-radius:10px;padding:13px;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--cyan)}.fields{display:grid;grid-template-columns:1.2fr 1.2fr .7fr;gap:10px}.btn{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;border:0;border-radius:10px;background:var(--cyan);color:#04111a;font-weight:800;padding:13px 17px;cursor:pointer;margin-top:16px}.btn:disabled{opacity:.45;cursor:wait}
-.notice{border-left:3px solid var(--gold);background:#211d15;color:#d9c69e;padding:12px 14px;border-radius:8px;font-size:13px;margin-top:14px}.ok{border-color:var(--green);background:#10231d;color:#b6e8d1}.error{border-color:var(--red);background:#291719;color:#ffc3c3}
-.hidden{display:none!important}.foot{color:#71869d;text-align:center;font-size:12px;margin-top:28px}.foot a{color:#7ccfec}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--red)}.dot.on{background:var(--green)}
-@media(max-width:600px){.wrap{padding:16px 12px 36px}.fields{grid-template-columns:1fr}.tabs{display:grid;grid-template-columns:1fr 1fr}.panel{padding:14px}.grid{grid-template-columns:1fr}}
+.daytabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#0e1724;color:var(--muted);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);border-color:#287da0;background:#102638}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}.group{background:#101c2b;border:1px solid #253a50;border-radius:12px;padding:14px}.ghead{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:9px}.gnum{font-size:21px;color:var(--cyan)}.tag{font-size:10px;color:var(--muted);border:1px solid #34485d;border-radius:20px;padding:2px 7px}
+.line{font-size:13px;padding:6px 8px;border-radius:7px;margin-top:5px}.line.off{background:#351e25;color:#ffc0c0}.line.on{background:#123126;color:#a8f0ce}.line.na{background:#202b38;color:#c1ccd8}.line b{display:inline-block;min-width:86px}
+.status{font-size:11px;color:var(--muted);margin-top:8px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--red)}.dot.on{background:var(--green)}
+.notice{border-left:3px solid var(--gold);background:#211d15;color:#d9c69e;padding:12px 14px;border-radius:8px;font-size:13px;margin-top:14px}.error{border-color:var(--red);background:#291719;color:#ffc3c3}
+.btn{border:1px solid var(--line);background:#0e1724;color:var(--cyan);border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.45;cursor:wait}
+.foot{color:#71869d;text-align:center;font-size:12px;margin-top:28px}.foot a{color:#7ccfec}
+@media(max-width:600px){.wrap{padding:16px 12px 36px}.panel{padding:14px}.grid{grid-template-columns:1fr}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="mark">⌁</div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
-<h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · дані YASNO для оператора ДТЕК</p>
-<nav class="tabs"><button class="tab active" data-tab="groups">18 груп</button><button class="tab" data-tab="address">Моя адреса</button></nav>
-<section id="groups" class="panel">
-<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Графіки всіх 18 груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p></div><button class="tab" id="refresh">Оновити ↻</button></div>
+<h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп · без пошуку адрес</p>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Зведений розклад груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p></div><button class="btn" id="refresh">Оновити ↻</button></div>
 <div class="daytabs"><button class="tab active" data-day="today">Сьогодні</button><button class="tab" data-day="tomorrow">Завтра</button></div>
-<div class="legend"><span><i class="dot"></i>Світла немає</span><span><i class="dot on"></i>Світло є</span></div>
+<div class="legend"><span><i class="dot on"></i>Світло є</span><span><i class="dot"></i>Світла немає</span></div>
 <div class="grid" id="groupGrid"></div>
-<div class="notice" id="scheduleStatus">Отримуємо графіки з відкритого API. Час останнього оновлення буде показаний після завантаження.</div>
+<div class="notice" id="scheduleStatus">Отримуємо графіки з відкритого API ДТЕК. Сторінка оновлюється автоматично кожні 5 хвилин.</div>
 </section>
-<section id="address" class="panel hidden">
-<h2>Пошук графіка за адресою</h2><p class="hint">Почни вводити назву — сайт запропонує населені пункти, вулиці та будинки з довідника YASNO/ДТЕК.</p>
-<div class="fields">
-<div><label for="city">Населений пункт</label><input id="city" list="cityList" placeholder="Введи мінімум 3 літери" autocomplete="off"><datalist id="cityList"></datalist></div>
-<div><label for="street">Вулиця</label><input id="street" list="streetList" placeholder="Спочатку обери населений пункт" autocomplete="off" disabled><datalist id="streetList"></datalist></div>
-<div><label for="house">Будинок</label><input id="house" list="houseList" placeholder="№ будинку" autocomplete="off" disabled><datalist id="houseList"></datalist></div>
-</div>
-<button class="btn" id="findAddress" disabled>Знайти мій графік</button>
-<div id="addressResult" class="notice">Після вибору будинку покажемо його групу та графік без переходу на сайт ДТЕК.</div>
-</section>
-<div class="panel"><h2>Джерело даних</h2><p class="hint">YASNO API · регіон 3 · оператор 301 (ДТЕК Дніпровські електромережі). ЦЕК не використовується.</p><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener" style="color:#7ccfec">Офіційна сторінка ДТЕК ↗</a></div>
-<footer class="foot">Кривий Ріг Alerts · Незалежний інформаційний інтерфейс. Не є сайтом ДТЕК.<br>Графік є прогнозом і може змінюватися через аварійні/екстрені відключення.</footer>
+<div class="panel"><h2>Джерело даних</h2><p class="hint">Відкритий YASNO API · регіон 3 · оператор 301 — виключно ДТЕК Дніпровські електромережі. Дані за адресами не збираються і не обробляються.</p><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener" style="color:#7ccfec">Офіційна сторінка ДТЕК ↗</a></div>
+<footer class="foot">Кривий Ріг Alerts · Незалежний інформаційний інтерфейс. Не є сайтом ДТЕК.<br>Графік може змінюватися через нові команди та аварійні відключення.</footer>
 </main>
 <script>
-const API='https://app.yasno.ua/api/blackout-service/public/shutdowns';
-const ADDRESS=API+'/addresses/v2';
-const REGION=3,DSO=301;
-let schedule=null,dayKey='today',cityChoice=null,streetChoice=null,houseChoice=null;
+const API='https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/3/dsos/301/planned-outages';
+let schedule=null,dayKey='today';
 const $=id=>document.getElementById(id);
 const safeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function getJson(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
-function params(extra={}){return new URLSearchParams({regionId:REGION,dsoId:DSO,...extra})}
-function fmt(min){return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}
+const fmt=min=>String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
+async function loadSchedule(){
+ $('refresh').disabled=true;$('scheduleStatus').textContent='Оновлюємо дані…';
+ try{const r=await fetch(API,{headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);schedule=await r.json();renderGroups()}
+ catch(e){$('scheduleStatus').textContent='Не вдалося отримати графік ('+e.message+'). Спробуємо ще раз автоматично.';if(!schedule)$('groupGrid').innerHTML='<div class="notice error">Дані тимчасово недоступні. Натисни «Оновити» пізніше.</div>'}
+ finally{$('refresh').disabled=false}
+}
 function renderGroups(){
  const grid=$('groupGrid');grid.innerHTML='';
- if(!schedule){grid.innerHTML='<div class="notice error">Не вдалося завантажити графік. Натисни «Оновити» трохи пізніше.</div>';return}
- const keys=Object.keys(schedule).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
+ if(!schedule||typeof schedule!=='object'){grid.innerHTML='<div class="notice error">Графік поки недоступний.</div>';return}
+ const keys=Object.keys(schedule).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
  if(!keys.length){grid.innerHTML='<div class="notice">ДТЕК ще не опублікував графік на цей період.</div>';return}
- for(const key of keys){const entry=schedule[key]?.[dayKey]||{};const status=entry.status;let html='';
-  if(status==='ScheduleApplies'&&Array.isArray(entry.slots)){
-   const off=entry.slots.filter(x=>x.type==='Definite').map(x=>fmt(x.start)+'–'+fmt(x.end));
-   const maybe=entry.slots.filter(x=>String(x.type).toLowerCase().includes('possib')).map(x=>fmt(x.start)+'–'+fmt(x.end));
-   html=off.length?'<div class="intervals off">Без світла: '+off.join(', ')+'</div>':'<div class="intervals">За графіком відключень немає</div>';
-   if(maybe.length)html+='<div class="status">Можливі: '+maybe.join(', ')+'</div>';
-  }else if(status==='NoOutages')html='<div class="intervals">Відключень не заплановано</div>';
-  else if(status==='EmergencyShutdowns')html='<div class="intervals off">Екстрені відключення · графік не діє</div>';
-  else html='<div class="intervals">Графік ще не опублікований</div>';
-  const el=document.createElement('article');el.className='group';el.innerHTML='<div class="ghead"><span class="gnum">'+safeText(key)+'</span><span class="tag">ДТЕК</span></div>'+html+'<div class="status">'+safeText(entry.date||'')+'</div>';grid.appendChild(el);
+ let newest='';
+ for(const key of keys){
+  const entry=schedule[key]?.[dayKey]||{},slots=Array.isArray(entry.slots)?entry.slots:[];
+  const definite=slots.filter(x=>x.type==='Definite');
+  const available=slots.filter(x=>x.type==='NotPlanned');
+  let offLine,onLine,extra='';
+  if(entry.status==='ScheduleApplies'&&slots.length){
+   offLine=definite.length?definite.map(x=>fmt(x.start)+'–'+fmt(x.end)).join(', '):'Немає запланованих відключень';
+   onLine=available.length?available.map(x=>fmt(x.start)+'–'+fmt(x.end)).join(', '):'Час не визначений';
+   const other=slots.filter(x=>!['Definite','NotPlanned'].includes(x.type));
+   if(other.length)extra='<div class="line na"><b>Інше:</b> '+other.map(x=>fmt(x.start)+'–'+fmt(x.end)+' ('+safeText(x.type)+')').join(', ')+'</div>';
+  }else if(entry.status==='NoOutages'){
+   offLine='Немає';onLine='Весь день за графіком';
+  }else if(entry.status==='EmergencyShutdowns'){
+   offLine='Екстрені відключення';onLine='Графік не діє';
+  }else{offLine='Графік ще не опублікований';onLine='Очікуємо дані';}
+  const el=document.createElement('article');el.className='group';
+  el.innerHTML='<div class="ghead"><span class="gnum">'+safeText(key)+'</span><span class="tag">ГРУПА ДТЕК</span></div><div class="line off"><b>Без світла:</b> '+safeText(offLine)+'</div><div class="line on"><b>Зі світлом:</b> '+safeText(onLine)+'</div>'+extra+'<div class="status">'+safeText(entry.status||'Статус не вказаний')+'</div>';
+  grid.appendChild(el);
+  if(entry.updatedOn&&entry.updatedOn>newest)newest=entry.updatedOn;
  }
- const updates=keys.map(k=>schedule[k]?.updatedOn).filter(Boolean).sort();$('scheduleStatus').textContent=updates.length?'Останнє оновлення джерела: '+new Date(updates[updates.length-1]).toLocaleString('uk-UA')+'. Автооновлення кожні 5 хвилин.':'Дані отримані, але час оновлення не вказаний.';
- $('scheduleDate').textContent=keys.length+' груп · '+(schedule[keys[0]]?.[dayKey]?.date?new Date(schedule[keys[0]][dayKey].date).toLocaleDateString('uk-UA'):'дата очікується');
+ const first=schedule[keys[0]]?.[dayKey]||{};
+ $('scheduleDate').textContent=keys.length+' груп · '+(first.date?new Date(first.date).toLocaleDateString('uk-UA'):'дата уточнюється');
+ $('scheduleStatus').textContent=(newest?'Час оновлення джерела: '+new Date(newest).toLocaleString('uk-UA')+'. ':'')+'Автоматичне оновлення кожні 5 хвилин. Джерело: YASNO API / ДТЕК ДнЕМ.';
 }
-async function loadSchedule(){ $('refresh').disabled=true;$('scheduleStatus').textContent='Оновлюємо графік…';try{schedule=await getJson(API+'/regions/'+REGION+'/dsos/'+DSO+'/planned-outages');renderGroups()}catch(e){$('scheduleStatus').textContent='Помилка завантаження: '+e.message+'. Перевіримо ще раз автоматично.';renderGroups()}finally{$('refresh').disabled=false}}
-function setOptions(listId,items){const dl=$(listId);dl.innerHTML='';for(const item of items){const o=document.createElement('option');o.value=item.value;dl.appendChild(o)}}
-function matchChoice(items,value){return items.find(x=>x.value===value)||null}
-let cities=[],streets=[],houses=[];
-async function suggest(kind,query,path=[]){
- const endpoint=kind==='city'?'cities':kind==='street'?'streets':'houses';
- const extra={query};if(path[0])extra.cityId=path[0];if(path[1])extra.streetId=path[1];
- return getJson(ADDRESS+'/'+endpoint+'?'+params(extra).toString());
-}
-$('city').addEventListener('input',async e=>{cityChoice=null;streetChoice=null;houseChoice=null;$('street').value='';$('house').value='';$('street').disabled=true;$('house').disabled=true;$('findAddress').disabled=true;if(e.target.value.trim().length<3)return;try{const d=await suggest('city',e.target.value.trim());cities=(d.cities||d||[]).map(x=>({id:x.id,value:x.value||x.name}));setOptions('cityList',cities)}catch(err){$('addressResult').className='notice error';$('addressResult').textContent='Не вдалося отримати список населених пунктів: '+err.message}});
-$('city').addEventListener('change',()=>{cityChoice=matchChoice(cities,$('city').value);streetChoice=null;houseChoice=null;$('street').disabled=!cityChoice;$('house').disabled=true;$('street').value='';$('house').value='';$('findAddress').disabled=true});
-$('street').addEventListener('input',async e=>{streetChoice=null;houseChoice=null;$('house').value='';$('house').disabled=true;$('findAddress').disabled=true;if(!cityChoice||e.target.value.trim().length<3)return;try{const d=await suggest('street',e.target.value.trim(),[cityChoice.id]);streets=(d.streets||d||[]).map(x=>({id:x.id,value:x.value||x.name}));setOptions('streetList',streets)}catch(err){$('addressResult').className='notice error';$('addressResult').textContent='Не вдалося отримати список вулиць: '+err.message}});
-$('street').addEventListener('change',()=>{streetChoice=matchChoice(streets,$('street').value);houseChoice=null;$('house').disabled=!streetChoice;$('house').value='';$('findAddress').disabled=true});
-$('house').addEventListener('input',async e=>{houseChoice=null;$('findAddress').disabled=true;if(!streetChoice||!e.target.value.trim())return;try{const d=await suggest('house',e.target.value.trim(),[cityChoice.id,streetChoice.id]);houses=(d.houses||d||[]).map(x=>({id:x.id,value:x.value||x.name}));setOptions('houseList',houses)}catch(err){$('addressResult').className='notice error';$('addressResult').textContent='Не вдалося отримати список будинків: '+err.message}});
-$('house').addEventListener('change',()=>{houseChoice=matchChoice(houses,$('house').value);$('findAddress').disabled=!houseChoice});
-$('findAddress').addEventListener('click',async()=>{if(!cityChoice||!streetChoice||!houseChoice)return;const out=$('addressResult');out.className='notice';out.textContent='Шукаємо графік для адреси…';try{const d=await getJson(ADDRESS+'/group?'+params({cityId:cityChoice.id,streetId:streetChoice.id,houseId:houseChoice.id}).toString());if(!d.group||!d.subgroup){out.className='notice error';out.textContent='Для цієї адреси групу не знайдено в довіднику ДТЕК.';return}const group=d.group+'.'+d.subgroup;const entry=schedule?.[group]?.[dayKey];out.className='notice ok';out.innerHTML='<strong>'+safeText(cityChoice.value+', '+streetChoice.value+', '+houseChoice.value)+'</strong><br>Ваша група: <strong>'+safeText(group)+'</strong><br>'+(entry?.status==='ScheduleApplies'?'Без світла: '+entry.slots.filter(x=>x.type==='Definite').map(x=>fmt(x.start)+'–'+fmt(x.end)).join(', '):entry?.status==='NoOutages'?'Відключень не заплановано':entry?.status==='EmergencyShutdowns'?'Екстрені відключення — графік не діє':'Графік на цей день ще не опублікований');}catch(e){out.className='notice error';out.textContent='Не вдалося знайти адресу: '+e.message}});
-document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('groups').classList.toggle('hidden',b.dataset.tab!=='groups');$('address').classList.toggle('hidden',b.dataset.tab!=='address')}));
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderGroups()}));
-$('refresh').addEventListener('click',loadSchedule);loadSchedule();setInterval(loadSchedule,300000);
+$('refresh').addEventListener('click',loadSchedule);
+loadSchedule();setInterval(loadSchedule,300000);
 </script></body></html>

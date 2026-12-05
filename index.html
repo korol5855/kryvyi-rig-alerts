@@ -133,9 +133,9 @@ function exportScheduleImage(){
   for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=commonCardHeight;rows.push(row)}
   let y=startY;
   rows.forEach(row=>{row.y=y;row.forEach((v,i)=>{v.x=pad+i*(cardW+gap);v.y=y});y+=row.height+gap});
-  const footerY=y+44,H=footerY+110;
+  const footerY=y+44,CONTENT_H=footerY+110,EXTRA_HEIGHT=600,H=CONTENT_H+EXTRA_HEIGHT;
   canvas.width=W*SCALE;canvas.height=H*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
-  c.fillStyle='#080d16';c.fillRect(0,0,W,H);
+  c.fillStyle='#080d16';c.fillRect(0,0,W,H);c.translate(0,EXTRA_HEIGHT/2);
   const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,650);
   watermark(0,0,W,650);
   setFont(72,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',pad,132);

@@ -45,12 +45,15 @@ jobs:
       - name: Detect schedule changes
         id: change
         run: |
-          if git diff --quiet -- schedule.json; then
+          set -euo pipefail
+          git show HEAD:schedule.json | jq -S 'with_entries(.value |= del(.updatedOn))' > old-schedule-normalized.json
+          jq -S 'with_entries(.value |= del(.updatedOn))' schedule.json > new-schedule-normalized.json
+          if cmp -s old-schedule-normalized.json new-schedule-normalized.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "Schedule has not changed."
+            echo "Outage times and statuses have not changed."
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "A new schedule was detected."
+            echo "A real schedule change was detected."
           fi
 
       - name: Set up Python

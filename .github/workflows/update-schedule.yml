@@ -13,6 +13,7 @@ on:
       - "index.html"
       - "schedule.json"
       - "scripts/schedule_to_png.py"
+      - "scripts/merge_probable_schedule.py"
       - ".github/workflows/update-schedule.yml"
   schedule:
     - cron: "*/5 * * * *"
@@ -41,6 +42,21 @@ jobs:
             "https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/3/dsos/301/planned-outages" \
             -o schedule.json
           jq -e 'type == "object" and has("1.1") and has("18.1")' schedule.json >/dev/null
+
+      - name: Fetch YASNO weekly probable schedule
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 --retry-delay 2 \
+            -H "Accept: application/json" \
+            -H "User-Agent: KryvyiRigAlerts-Schedule/1.0" \
+            "https://app.yasno.ua/api/blackout-service/public/shutdowns/probable-outages?regionId=3&dsoId=301" \
+            -o probable-outages.json
+          jq -e 'type == "object"' probable-outages.json >/dev/null
+
+      - name: Use weekly forecast when tomorrow is not published yet
+        run: |
+          set -euo pipefail
+          python scripts/merge_probable_schedule.py
 
       - name: Detect schedule changes
         id: change

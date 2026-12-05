@@ -24,7 +24,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 <header class="top"><div class="mark">⌁</div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 <section class="panel">
-<div class="tg-center"><a class="tg-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram · Кривий Ріг Alerts ↗</a></div><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Зведений розклад груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p></div><button class="btn" id="refresh">Оновити ↻</button></div>
+<div class="tg-center"><a class="tg-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram · Кривий Ріг Alerts ↗</a></div><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Зведений розклад груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="exportImage" type="button" title="Створити картинку графіка">📷 Картинка</button><button class="btn" id="refresh">Оновити ↻</button></div></div>
 <div class="daytabs"><button class="tab active" data-day="today">Сьогодні</button><button class="tab" data-day="tomorrow">Завтра</button></div>
 
  <div class="indicator-legend"><span><i class="green"></i>За графіком зараз має бути світло.</span><span><i class="red"></i>За графіком зараз відключення.</span><span><i class="yellow"></i>Аварійний або невизначений стан.</span><span><i class="gray"></i>Немає даних для поточного статусу.</span></div>
@@ -92,5 +92,57 @@ function renderGroups(){
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderGroups()}));
 $('refresh').addEventListener('click',loadSchedule);
+$('exportImage').addEventListener('click',exportScheduleImage);
+function exportScheduleImage(){
+ const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
+ if(!keys.length){$('scheduleStatus').textContent='Немає даних для створення картинки.';return}
+ const now=new Date(),dateLabel=now.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const W=1600,pad=76,gap=28,cols=2,cardW=(W-pad*2-gap)/2,cardH=164,startY=440,rows=Math.ceil(keys.length/cols),H=startY+rows*(cardH+gap)+190;
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ const c=canvas.getContext('2d');
+ const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
+ const text=(t,x,y,size,color,weight='400')=>{c.font=weight+' '+size+'px system-ui, sans-serif';c.fillStyle=color;c.fillText(t,x,y)};
+ const fitLines=(str,maxWidth,font)=>{c.font=font;const words=String(str).split(' '),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines};
+ const fmtImage=min=>String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
+ const statusFor=entry=>{if(entry.status==='EmergencyShutdowns')return {color:'#eab308',label:'Аварійний / невизначений стан'};if(entry.status==='NoOutages')return {color:'#47d69a',label:'За графіком має бути світло'};const m=now.getHours()*60+now.getMinutes(),slot=(entry.slots||[]).find(x=>Number(x.start)<=m&&m<Number(x.end));if(!slot)return {color:'#64748b',label:'Немає поточного статусу'};if(slot.type==='Definite')return {color:'#ef6262',label:'За графіком відключення'};if(slot.type==='NotPlanned')return {color:'#47d69a',label:'За графіком має бути світло'};return {color:'#eab308',label:'Невизначений стан'}};
+ c.fillStyle='#080d16';c.fillRect(0,0,W,H);
+ const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,360);
+ // Header stays left aligned; top-right space is deliberately reserved for the future original logo.
+ text('Графік відключень від @krrig_alerts',pad,100,38,'#7ccfec','700');
+ text('Усі групи на '+dateLabel,pad,170,43,'#edf5ff','800');
+ text('Дніпропетровська обл., Кривий Ріг',pad,235,30,'#b7c8d9','500');
+ text('™ Кривий Ріг АЛЕРТС',pad,292,25,'#91a4ba','700');
+ rr(pad,340,W-pad*2,2,1,'#26384d');
+ keys.forEach((key,i)=>{
+  const col=i%cols,row=Math.floor(i/cols),x=pad+col*(cardW+gap),y=startY+row*(cardH+gap),entry=schedule[key]?.today||{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
+  let off=out.length?out.map(v=>fmtImage(v.start)+'–'+fmtImage(v.end)).join(', '):(entry.status==='NoOutages'?'Немає':'Не опубліковано');
+  let power=on.length?on.map(v=>fmtImage(v.start)+'–'+fmtImage(v.end)).join(', '):(entry.status==='NoOutages'?'Весь день':'Очікуємо дані');
+  const st=statusFor(entry);
+  rr(x,y,cardW,cardH,18,'#101c2b','#2a4058');
+  c.beginPath();c.arc(x+cardW-34,y+34,10,0,Math.PI*2);c.fillStyle=st.color;c.fill();
+  c.beginPath();c.arc(x+cardW-34,y+34,17,0,Math.PI*2);c.strokeStyle=st.color+'44';c.lineWidth=5;c.stroke();
+  text(key,x+24,y+47,35,'#36c9f2','800');
+  c.font='700 18px system-ui,sans-serif';c.fillStyle='#ffc0c0';c.fillText('Без світла:',x+24,y+83);
+  c.font='400 18px system-ui,sans-serif';c.fillStyle='#f1c4c8';
+  let ol=fitLines(off,cardW-190,'400 18px system-ui,sans-serif');ol.slice(0,2).forEach((ln,j)=>c.fillText(ln,x+170,y+83+j*23));
+  c.font='700 18px system-ui,sans-serif';c.fillStyle='#a8f0ce';c.fillText('Зі світлом:',x+24,y+137);
+  c.font='400 18px system-ui,sans-serif';c.fillStyle='#b7ecd2';
+  let pl=fitLines(power,cardW-190,'400 18px system-ui,sans-serif');pl.slice(0,1).forEach(ln=>c.fillText(ln,x+170,y+137));
+ });
+ const footY=startY+rows*(cardH+gap)+28;
+ const legend=[['#47d69a','За графіком має бути світло'],['#ef6262','За графіком відключення'],['#eab308','Аварійний / невизначений стан'],['#64748b','Немає поточного статусу']];
+ legend.forEach((v,i)=>{const x=pad+(i%2)*720,y=footY+Math.floor(i/2)*42;c.beginPath();c.arc(x+9,y-7,8,0,Math.PI*2);c.fillStyle=v[0];c.fill();text(v[1],x+30,y,19,'#91a4ba')});
+ text('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-58,18,'#71869d');
+ text('Кривий Ріг Alerts',W-pad-220,H-58,18,'#7ccfec','700');
+ canvas.toBlob(async blob=>{
+  if(!blob){$('scheduleStatus').textContent='Не вдалося створити зображення. Спробуй ще раз.';return}
+  const file=new File([blob],'kryvyi-rig-alerts-grafik.png',{type:'image/png'});
+  try{
+   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Графік відключень — Кривий Ріг',text:'Графік відключень від @krrig_alerts'});return}
+  }catch(e){if(e.name==='AbortError')return}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kryvyi-rig-alerts-grafik.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  $('scheduleStatus').textContent='Картинку графіка створено. Можна зберегти або надіслати.';
+ },'image/png');
+}
 renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(renderGroups,30000);
 </script></body></html>

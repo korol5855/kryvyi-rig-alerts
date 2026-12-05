@@ -110,10 +110,9 @@ function exportScheduleImage(){
   const fmt=min=>String(Math.floor(Number(min)/60)).padStart(2,'0')+':'+String(Number(min)%60).padStart(2,'0');
   const prepared=keys.map(key=>{
    const entry=schedule[key]?.today||{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
-   const off=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)).join(', '):(entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано');
-   const power=on.length?on.map(v=>fmt(v.start)+'–'+fmt(v.end)).join(', '):(entry.status==='NoOutages'?'Увесь день':'Очікуємо дані');
-   const offLines=wrap(off,cardW-64,34,'700'),onLines=wrap(power,cardW-64,34,'700');
-   const h=210+offLines.length*50+onLines.length*50;
+   const offLines=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано'];
+   const onLines=on.length?on.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Увесь день':'Очікуємо дані'];
+   const h=166+Math.max(offLines.length,onLines.length)*48;
    return {key,offLines,onLines,h};
   });
   const commonCardHeight=Math.max(...prepared.map(v=>v.h));
@@ -133,12 +132,13 @@ function exportScheduleImage(){
   c.fillStyle='#26384d';c.fillRect(pad,315,W-pad*2,2);
   prepared.forEach(v=>{
    const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#142337','#46617e');
-   setFont(48,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+26,cy+50);
-   let ty=cy+104;
-   setFont(27,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+26,ty);ty+=44;
-   setFont(34,'700');c.fillStyle='#fff0f0';v.offLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=50});
-   ty+=10;setFont(24,'800');c.fillStyle='#42e6a0';c.fillText('ЗІ СВІТЛОМ',x+26,ty);ty+=38;
-   setFont(29,'700');c.fillStyle='#eafff4';v.onLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=42});
+   setFont(48,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+26,cy+54);
+   const innerX=x+24,colGap=18,colW=(cardW-48-colGap)/2,rightX=innerX+colW+colGap;
+   c.fillStyle='#344b63';c.fillRect(x+cardW/2-1,cy+76,2,v.h-96);
+   setFont(22,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',innerX,cy+94);
+   setFont(22,'800');c.fillStyle='#42e6a0';c.fillText('ЗІ СВІТЛОМ',rightX,cy+94);
+   setFont(29,'700');c.fillStyle='#fff0f0';v.offLines.forEach((line,i)=>{c.fillText(line,innerX,cy+137+i*48)});
+   c.fillStyle='#eafff4';v.onLines.forEach((line,i)=>{c.fillText(line,rightX,cy+137+i*48)});
   });
   setFont(19,'600');c.fillStyle='#a9bdd2';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-26);
   canvas.toBlob(blob=>{

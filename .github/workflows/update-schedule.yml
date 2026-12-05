@@ -77,11 +77,16 @@ jobs:
           test -n "$TELEGRAM_BOT_TOKEN"
           test -n "$TELEGRAM_CHAT_ID"
           caption="$(python - <<'PY'
+          import json
           from datetime import datetime
           from zoneinfo import ZoneInfo
-          now = datetime.now(ZoneInfo("Europe/Kyiv"))
+          with open("schedule.json", encoding="utf-8") as f:
+              data = json.load(f)
+          date_value = next((v.get("today", {}).get("date") for v in data.values() if isinstance(v, dict) and v.get("today", {}).get("date")), None)
+          dt = datetime.fromisoformat(date_value).astimezone(ZoneInfo("Europe/Kyiv")) if date_value else datetime.now(ZoneInfo("Europe/Kyiv"))
           weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
-          print(f"📅 На сьогодні: {now:%d.%m.%Y} ({weekdays[now.weekday()]})\n📊 Дніпропетровська обл., всі групи")
+          prefix = "🔄 Оновлення на сьогодні:" if __import__("os").path.exists(".telegram-has-published") else "📅 На сьогодні:"
+          print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\\n📊 Дніпропетровська обл., всі групи")
           PY
           )"
           response="$(curl --silent --show-error \\
@@ -91,18 +96,19 @@ jobs:
             -F "caption=${caption}")"
           if echo "$response" | jq -e '.ok == true' >/dev/null; then
             echo "Schedule image successfully sent to the test Telegram group."
+            if [[ "${{ steps.change.outputs.changed }}" == "true" ]]; then touch .telegram-has-published; fi
           else
             description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
             echo "::error::Telegram rejected the message: $description"
             exit 1
           fi
 
-      - name: Commit updated schedule
+      - name: Commit updated schedule and Telegram publication marker
         if: steps.change.outputs.changed == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add schedule.json
+          git add schedule.json .telegram-has-published
           git commit -m "chore: refresh DTEK outage schedule"
           git push

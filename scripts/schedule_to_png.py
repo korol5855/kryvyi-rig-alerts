@@ -88,8 +88,8 @@ for row in rows:
     for i, item in enumerate(row):
         item["x"], item["y"] = pad + i * (card_w + gap), y
     y += card_h + gap
-footer_y = y + 230
-H = footer_y + 300
+footer_y = y + 40
+H = footer_y + 220
 
 img = Image.new("RGBA", (W, H), (8, 13, 22, 255))
 # Dark navy radial-like glow at the top, approximated with a smooth vertical gradient.
@@ -145,15 +145,15 @@ for item in prepared:
 
 watermark(img, (0, footer_y, W, H - footer_y))
 d = ImageDraw.Draw(img)
-legend_y = footer_y + 92
+legend_y = footer_y + 60
 legend_items = [("#ffffff", "Білий — час без змін"), ("#d99a9a", "Червоний — старий час"), ("#55dcff", "Голубий — новий час")]
 for i, (color, label) in enumerate(legend_items):
     center_x = pad + i * (card_w + gap) + card_w / 2
-    label_font = font(62, True)
+    label_font = font(76, True)
     label_width = d.textlength(label, font=label_font)
-    start_x = center_x - (label_width + 66) / 2
-    d.ellipse((start_x, legend_y - 17, start_x + 34, legend_y + 17), fill=color)
-    d.text((start_x + 54, legend_y), label, font=label_font, fill="#e1edf8", anchor="lm")
+    start_x = center_x - (label_width + 78) / 2
+    d.ellipse((start_x, legend_y - 22, start_x + 44, legend_y + 22), fill=color)
+    d.text((start_x + 66, legend_y), label, font=label_font, fill="#e1edf8", anchor="lm")
 
 disclaimer = "Дані за графіком ДТЕК · Графік може змінюватися"
 disclaimer_font = font(56, True)

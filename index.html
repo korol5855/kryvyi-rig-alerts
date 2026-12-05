@@ -179,7 +179,7 @@ async function exportScheduleImage(){
    const onLines=[];
    const changeItems=outageChangeItems(key,dayKey,entry);
    const offDisplay=changeItems?changeItems.flatMap(item=>wrap(item.text,textColW,118,'800').map(text=>({...item,text}))):offLines.flatMap(line=>wrap(line,textColW,118,'800').map(text=>({text,color:'#fff0f0',strike:false})));
-   const h=300+offDisplay.length*160;
+   const h=330+offDisplay.length*160;
    return {key,offLines,changeItems,offDisplay,h};
   });
   const rows=[];
@@ -201,11 +201,12 @@ async function exportScheduleImage(){
    watermark(x,cy,cardW,v.h);
    const innerX=x+30,colW=cardW-60;
    c.textAlign='center';
-   setFont(104,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+cardW/2,cy+92);
-   setFont(82,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+cardW/2,cy+158);
+   setFont(104,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+cardW/2,cy+82);
+   c.fillStyle='#344b63';c.fillRect(x+30,cy+145,cardW-60,2);
+   setFont(82,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+cardW/2,cy+190);
    setFont(118,'800');
    v.offDisplay.forEach((item,i)=>{
-    const yy=cy+300+i*160;c.fillStyle=item.color;c.fillText(item.text,innerX+colW/2,yy);
+    const yy=cy+330+i*160;c.fillStyle=item.color;c.fillText(item.text,innerX+colW/2,yy);
     if(item.strike){const tw=c.measureText(item.text).width;c.strokeStyle=item.color;c.lineWidth=4;c.beginPath();c.moveTo(innerX+colW/2-tw/2,yy-8);c.lineTo(innerX+colW/2+tw/2,yy-8);c.stroke();}
    });
    

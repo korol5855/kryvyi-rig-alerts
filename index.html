@@ -94,7 +94,7 @@ document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click
 $('refresh').addEventListener('click',loadSchedule);
 $('exportImage').addEventListener('click',exportScheduleImage);
 function exportScheduleImage(){
- const keys=Object.keys(schedule||{}).filter(k=>/^\\d+\\.\\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
+ const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
  if(!keys.length){$('scheduleStatus').textContent='Немає даних для створення картинки.';return}
  const now=new Date(),dateLabel=now.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  // A single-column layout keeps every group and time range readable on a phone.
@@ -103,7 +103,7 @@ function exportScheduleImage(){
  const c=canvas.getContext('2d');
  const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
  const setFont=(size,weight='400')=>{c.font=weight+' '+size+'px system-ui, sans-serif'};
- const wrap=(value,maxWidth,size,weight='400')=>{setFont(size,weight);const words=String(value).split(/\\s+/),lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(c.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines.length?lines:['—']};
+ const wrap=(value,maxWidth,size,weight='400')=>{setFont(size,weight);const words=String(value).split(/\s+/),lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(c.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines.length?lines:['—']};
  const fmt=min=>String(Math.floor(Number(min)/60)).padStart(2,'0')+':'+String(Number(min)%60).padStart(2,'0');
  const prepared=keys.map(key=>{
   const entry=schedule[key]?.today||{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');

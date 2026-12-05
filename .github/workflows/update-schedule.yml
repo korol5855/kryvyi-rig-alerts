@@ -84,9 +84,16 @@ jobs:
               if [ "$day" = today ]; then today_changed=true; else tomorrow_changed=true; fi
             fi
           done
+          tomorrow_hash="$(jq -S -c 'with_entries(.value = (.value.tomorrow // {}))' schedule.json | sha256sum | cut -d' ' -f1)"
+          echo "tomorrow_hash=$tomorrow_hash" >> "$GITHUB_OUTPUT"
+          published_tomorrow_hash="$(cat .telegram-published-tomorrow.sha256 2>/dev/null || true)"
+          if [ "$tomorrow_hash" != "$published_tomorrow_hash" ]; then
+            tomorrow_changed=true
+            echo "Tomorrow schedule has not yet been published (or has changed)."
+          fi
           if [ "$today_changed" = true ] || [ "$tomorrow_changed" = true ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            if [ "$today_changed" = true ]; then target_day=today; else target_day=tomorrow; fi
+            if [ "$tomorrow_changed" = true ]; then target_day=tomorrow; else target_day=today; fi
             echo "target_day=$target_day" >> "$GITHUB_OUTPUT"
             echo "Schedule change detected for $target_day."
           else
@@ -138,7 +145,8 @@ jobs:
           dt = datetime.fromisoformat(date_value).astimezone(ZoneInfo("Europe/Kyiv")) if date_value else datetime.now(ZoneInfo("Europe/Kyiv"))
           weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
           day_label = "завтра" if day_key == "tomorrow" else "сьогодні"
-          prefix = f"🔄 Оновлення на {day_label}:" if os.path.exists(".telegram-has-published") else f"📅 На {day_label}:"
+          day_marker = ".telegram-has-published-tomorrow" if day_key == "tomorrow" else ".telegram-has-published"
+          prefix = f"🔄 Оновлення на {day_label}:" if os.path.exists(day_marker) else f"📅 На {day_label}:"
           print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\n📊 Дніпропетровська обл., всі групи")
           PY
           )"
@@ -149,7 +157,12 @@ jobs:
             -F "caption=${caption}")"
           if echo "$response" | jq -e '.ok == true' >/dev/null; then
             echo "Schedule image successfully sent to the test Telegram group."
-            if [[ "${{ steps.change.outputs.changed }}" == "true" ]]; then touch .telegram-has-published; fi
+            if [[ "${{ steps.change.outputs.target_day }}" == "tomorrow" ]]; then
+              touch .telegram-has-published-tomorrow
+              printf '%s\n' "${{ steps.change.outputs.tomorrow_hash }}" > .telegram-published-tomorrow.sha256
+            else
+              touch .telegram-has-published
+            fi
           else
             description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
             echo "::error::Telegram rejected the message: $description"
@@ -162,6 +175,6 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add schedule.json previous-schedule.json .telegram-has-published
+          git add schedule.json previous-schedule.json .telegram-has-published .telegram-has-published-tomorrow .telegram-published-tomorrow.sha256
           git commit -m "chore: refresh DTEK outage schedule"
           git push

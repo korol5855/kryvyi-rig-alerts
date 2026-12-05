@@ -13,7 +13,6 @@ on:
       - "index.html"
       - "schedule.json"
       - "scripts/schedule_to_png.py"
-      - "scripts/compare_schedule.py"
       - ".github/workflows/update-schedule.yml"
   schedule:
     - cron: "*/5 * * * *"
@@ -71,32 +70,6 @@ jobs:
           set -euo pipefail
           python scripts/schedule_to_png.py
           test -s schedule-update.png
-
-      - name: Build schedule change summary
-        if: steps.change.outputs.changed == 'true'
-        run: |
-          set -euo pipefail
-          python scripts/compare_schedule.py previous-schedule.json schedule.json > change-summary.html
-
-      - name: Send schedule change summary to Telegram
-        if: steps.change.outputs.changed == 'true'
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          set -euo pipefail
-          if [[ -s change-summary.html ]]; then
-            response="$(curl --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" -F "chat_id=${TELEGRAM_CHAT_ID}" -F "parse_mode=HTML" --data-urlencode "text@change-summary.html")"
-            if echo "$response" | jq -e '.ok == true' >/dev/null; then
-              echo "Schedule change summary successfully sent to Telegram."
-            else
-              description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
-              echo "::error::Telegram rejected the change summary: $description"
-              exit 1
-            fi
-          else
-            echo "No actual outage-time changes to summarize."
-          fi
 
       - name: Send updated schedule to Telegram
         if: steps.change.outputs.changed == 'true' || inputs.test_send == true

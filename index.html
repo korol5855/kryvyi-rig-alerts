@@ -136,7 +136,7 @@ function exportScheduleImage(){
   const footerY=y+144,H=footerY+110;
   canvas.width=W*SCALE;canvas.height=H*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
   c.fillStyle='#080d16';c.fillRect(0,0,W,H);
-  const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,650);
+  const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,H);
   watermark(0,0,W,650);
   setFont(72,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',pad,132);
   setFont(90,'800');c.fillStyle='#edf5ff';c.fillText('Усі групи на '+dateLabel,pad,258);

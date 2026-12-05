@@ -137,7 +137,7 @@ async function exportScheduleImage(){
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
   if(!keys.length)throw new Error('Немає даних для створення картинки.');
   const selectedEntry=schedule[keys[0]]?.[dayKey]||{},selectedDate=selectedEntry.date?new Date(selectedEntry.date):new Date(),dateLabel=selectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const W=4500,pad=90,gap=115,cols=3,cardW=(W-pad*2-gap*(cols-1))/cols,startY=880;
+  const W=4500,pad=90,gap=140,cols=2,cardW=(W-pad*2-gap*(cols-1))/cols,startY=880;
   const SCALE=1,canvas=document.createElement('canvas'),c=canvas.getContext('2d');
   if(!c)throw new Error('Браузер не підтримує створення картинки.');
   const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
@@ -158,18 +158,15 @@ async function exportScheduleImage(){
    const offLines=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано'];
    const onLines=[];
    const diff=changedOutages(key,dayKey,entry);
-   const offDisplay=diff?{old:diff.old==='Немає відключень'?[]:wrap(diff.old,textColW,58,'700'),now:wrap(diff.now,textColW,58,'700')}: {lines:offLines.flatMap(line=>wrap(line,textColW,58,'700'))};
-   const onDisplay=[];
+   const offDisplay=diff?{old:diff.old==='Немає відключень'?[]:diff.old.split(', ').flatMap(line=>wrap(line,textColW,88,'800')),now:diff.now==='Немає відключень'?['Немає відключень']:diff.now.split(', ').flatMap(line=>wrap(line,textColW,88,'800'))}: {lines:offLines.flatMap(line=>wrap(line,textColW,88,'800'))};
    const offCount=diff?offDisplay.old.length+offDisplay.now.length:offDisplay.lines.length;
-   const h=250+offCount*104;
+   const h=300+offCount*132;
    return {key,offLines,diff,offDisplay,h};
   });
-  const commonCardHeight=Math.max(...prepared.map(v=>v.h));
-  prepared.forEach(v=>v.h=commonCardHeight);
   const rows=[];
-  for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=commonCardHeight;rows.push(row)}
+  for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=Math.max(...row.map(v=>v.h));rows.push(row)}
   let y=startY;
-  rows.forEach(row=>{row.y=y;row.forEach((v,i)=>{v.x=pad+i*(cardW+gap);v.y=y});y+=row.height+gap});
+  rows.forEach(row=>{row.y=y;row.forEach((v,i)=>{v.h=row.height;v.x=pad+i*(cardW+gap);v.y=y});y+=row.height+gap});
   const footerY=y+144,H=footerY+110;
   canvas.width=W*SCALE;canvas.height=H*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
   c.fillStyle='#080d16';c.fillRect(0,0,W,H);
@@ -185,15 +182,15 @@ async function exportScheduleImage(){
    watermark(x,cy,cardW,v.h);
    const innerX=x+52,colW=cardW-104;
    c.textAlign='center';
-   setFont(80,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+cardW/2,cy+92);
-   setFont(72,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+cardW/2,cy+158);
-   setFont(72,'700');c.fillStyle='#fff0f0';
+   setFont(104,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+cardW/2,cy+92);
+   setFont(82,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+cardW/2,cy+158);
+   setFont(88,'800');c.fillStyle='#fff0f0';
    if(v.diff){
     c.fillStyle='#d99a9a';
-    v.offDisplay.old.forEach((line,i)=>{const yy=cy+260+i*104;c.fillText(line,innerX+colW/2,yy);const tw=c.measureText(line).width;c.strokeStyle='#d99a9a';c.lineWidth=3;c.beginPath();c.moveTo(innerX+colW/2-tw/2,yy-8);c.lineTo(innerX+colW/2+tw/2,yy-8);c.stroke()});
+    v.offDisplay.old.forEach((line,i)=>{const yy=cy+290+i*132;c.fillText(line,innerX+colW/2,yy);const tw=c.measureText(line).width;c.strokeStyle='#d99a9a';c.lineWidth=3;c.beginPath();c.moveTo(innerX+colW/2-tw/2,yy-8);c.lineTo(innerX+colW/2+tw/2,yy-8);c.stroke()});
     c.fillStyle='#ffffff';
-    v.offDisplay.now.forEach((line,i)=>c.fillText(line,innerX+colW/2,cy+260+(v.offDisplay.old.length+i)*104));
-   }else{v.offDisplay.lines.forEach((line,i)=>c.fillText(line,innerX+colW/2,cy+238+i*82));}
+    v.offDisplay.now.forEach((line,i)=>c.fillText(line,innerX+colW/2,cy+290+(v.offDisplay.old.length+i)*132));
+   }else{v.offDisplay.lines.forEach((line,i)=>c.fillText(line,innerX+colW/2,cy+290+i*132));}
    
    c.textAlign='start';
   });

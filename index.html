@@ -112,19 +112,15 @@ function exportScheduleImage(){
    const entry=schedule[key]?.today||{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
    const off=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)).join(', '):(entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано');
    const power=on.length?on.map(v=>fmt(v.start)+'–'+fmt(v.end)).join(', '):(entry.status==='NoOutages'?'Увесь день':'Очікуємо дані');
-   let color='#64748b';
-   if(entry.status==='EmergencyShutdowns')color='#eab308';
-   else if(entry.status==='NoOutages')color='#47d69a';
-   else{const minute=now.getHours()*60+now.getMinutes(),slot=slots.find(v=>Number(v.start)<=minute&&minute<Number(v.end));if(slot?.type==='Definite')color='#ef6262';else if(slot?.type==='NotPlanned')color='#47d69a';else if(slot)color='#eab308'}
    const offLines=wrap(off,cardW-56,27,'700'),onLines=wrap(power,cardW-56,27,'700');
    const h=190+offLines.length*40+onLines.length*40;
-   return {key,color,offLines,onLines,h};
+   return {key,offLines,onLines,h};
   });
   const rows=[];
   for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=Math.max(...row.map(v=>v.h));rows.push(row)}
   let y=startY;
   rows.forEach(row=>{row.y=y;row.forEach((v,i)=>{v.x=pad+i*(cardW+gap);v.y=y});y+=row.height+gap});
-  const footerY=y+10,H=footerY+155;
+  const footerY=y+35,H=footerY+80;
   canvas.width=W*SCALE;canvas.height=H*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
   c.fillStyle='#080d16';c.fillRect(0,0,W,H);
   const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,330);
@@ -136,15 +132,12 @@ function exportScheduleImage(){
   prepared.forEach(v=>{
    const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#142337','#46617e');
    setFont(40,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+26,cy+50);
-   c.beginPath();c.arc(x+cardW-34,cy+35,10,0,Math.PI*2);c.fillStyle=v.color;c.fill();
    let ty=cy+91;
    setFont(23,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+26,ty);ty+=36;
    setFont(27,'700');c.fillStyle='#fff0f0';v.offLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=40});
    ty+=10;setFont(23,'800');c.fillStyle='#42e6a0';c.fillText('ЗІ СВІТЛОМ',x+26,ty);ty+=36;
    setFont(27,'700');c.fillStyle='#eafff4';v.onLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=40});
   });
-  const legend=[['#47d69a','За графіком має бути світло'],['#ef6262','За графіком відключення'],['#eab308','Аварійний / невизначений стан'],['#64748b','Немає поточного статусу']];
-  legend.forEach((v,i)=>{const x=pad+(i%2)*740,ly=footerY+Math.floor(i/2)*39;c.beginPath();c.arc(x+9,ly-8,8,0,Math.PI*2);c.fillStyle=v[0];c.fill();setFont(20,'600');c.fillStyle='#d5e4f3';c.fillText(v[1],x+28,ly)});
   setFont(19,'600');c.fillStyle='#a9bdd2';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-26);
   canvas.toBlob(blob=>{
    try{

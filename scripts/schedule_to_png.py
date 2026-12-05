@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+import json
+import os
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from PIL import Image, ImageDraw, ImageFont
+
+TZ = ZoneInfo("Europe/Kyiv")
+now = datetime.now(TZ)
+W, pad, gap, cols, start_y = 4500, 90, 115, 3, 880
+card_w = (W - pad * 2 - gap * (cols - 1)) // cols
+
+def font(size, bold=False):
+    path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    return ImageFont.truetype(path, size)
+
+def fmt(minutes):
+    minutes = int(minutes)
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+def center_text(draw, xy, text, fnt, fill):
+    draw.text(xy, str(text), font=fnt, fill=fill, anchor="mm")
+
+def ukrainian_date(dt):
+    weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
+    months = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"]
+    return f"{weekdays[dt.weekday()]} {dt.day} {months[dt.month - 1]} {dt.year}"
+
+def watermark(img, box):
+    x, y, w, h = box
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    f = font(30, True)
+    # Similar subtle, diagonal repeating watermark used by the site's PNG export.
+    for yy in range(-h, h * 2, 150):
+        for xx in range(-h, w + h, 430):
+            d.text((xx, yy), "™ Кривий Ріг АЛЕРТС", font=f, fill=(183, 208, 229, 14))
+    layer = layer.rotate(15, resample=Image.Resampling.BICUBIC, expand=False)
+    img.alpha_composite(layer, (x, y))
+
+with open("schedule.json", "r", encoding="utf-8") as f:
+    schedule = json.load(f)
+
+keys = sorted((k for k in schedule if __import__("re").fullmatch(r"\d+\.\d+", k)), key=lambda k: int(k.split(".")[0]))
+if len(keys) != 18:
+    raise SystemExit(f"Expected 18 groups, found {len(keys)}")
+
+prepared = []
+for key in keys:
+    entry = schedule.get(key, {}).get("today", {})
+    slots = entry.get("slots") if isinstance(entry.get("slots"), list) else []
+    outages = [v for v in slots if v.get("type") == "Definite"]
+    powered = [v for v in slots if v.get("type") == "NotPlanned"]
+    off_lines = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in outages] or [
+        "Немає відключень" if entry.get("status") == "NoOutages" else
+        "Екстрені відключення" if entry.get("status") == "EmergencyShutdowns" else
+        "Графік не опубліковано"
+    ]
+    on_lines = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in powered] or [
+        "Увесь день" if entry.get("status") == "NoOutages" else "Очікуємо дані"
+    ]
+    prepared.append({"key": key, "off": off_lines, "on": on_lines})
+
+card_h = max(250 + max(len(v["off"]), len(v["on"])) * 92 for v in prepared)
+rows = [prepared[i:i+cols] for i in range(0, len(prepared), cols)]
+y = start_y
+for row in rows:
+    for i, item in enumerate(row):
+        item["x"], item["y"] = pad + i * (card_w + gap), y
+    y += card_h + gap
+footer_y = y + 144
+H = footer_y + 110
+
+img = Image.new("RGBA", (W, H), (8, 13, 22, 255))
+# Dark navy radial-like glow at the top, approximated with a smooth vertical gradient.
+pix = img.load()
+for yy in range(min(H, 1100)):
+    t = yy / 1100
+    glow = max(0.0, 1.0 - t)
+    r = int(8 + 13 * glow)
+    g = int(13 + 40 * glow)
+    b = int(22 + 59 * glow)
+    for xx in range(W):
+        # Slightly stronger glow near the horizontal center.
+        dx = abs(xx - W / 2) / (W / 2)
+        factor = glow * max(0.0, 1.0 - dx * 0.72)
+        pix[xx, yy] = (int(8 + 13 * factor), int(13 + 40 * factor), int(22 + 59 * factor), 255)
+
+watermark(img, (0, 0, W, 650))
+d = ImageDraw.Draw(img)
+d.text((pad, 132), "Графік відключень від @krrig_alerts", font=font(72, True), fill="#7ccfec")
+d.text((pad, 258), "Усі групи на " + ukrainian_date(now), font=font(90, True), fill="#edf5ff")
+d.text((pad, 378), "Дніпропетровська обл., Кривий Ріг", font=font(62), fill="#b7c8d9")
+d.text((pad, 490), "™ Кривий Ріг АЛЕРТС", font=font(57, True), fill="#91a4ba")
+d.line((pad, 700, W-pad, 700), fill="#26384d", width=2)
+
+for item in prepared:
+    x, cy = item["x"], item["y"]
+    d.rounded_rectangle((x, cy, x + card_w, cy + card_h), radius=18, fill="#142337", outline="#46617e", width=2)
+    watermark(img, (x, cy, card_w, card_h))
+    d = ImageDraw.Draw(img)
+    inner_x = x + 34
+    col_gap = 28
+    col_w = (card_w - 68 - col_gap) / 2
+    right_x = inner_x + col_w + col_gap
+    center_text(d, (x + card_w / 2, cy + 92), item["key"], font(80, True), "#55dcff")
+    d.line((x + card_w / 2, cy + 132, x + card_w / 2, cy + card_h - 22), fill="#344b63", width=2)
+    center_text(d, (inner_x + col_w / 2, cy + 158), "БЕЗ СВІТЛА", font(58, True), "#ff8585")
+    center_text(d, (right_x + col_w / 2, cy + 158), "ЗІ СВІТЛОМ", font(58, True), "#42e6a0")
+    for i, line in enumerate(item["off"]):
+        center_text(d, (inner_x + col_w / 2, cy + 248 + i * 92), line, font(72, True), "#fff0f0")
+    for i, line in enumerate(item["on"]):
+        center_text(d, (right_x + col_w / 2, cy + 248 + i * 92), line, font(72, True), "#eafff4")
+
+watermark(img, (0, footer_y, W, H - footer_y))
+d = ImageDraw.Draw(img)
+d.text((pad, H - 62), "Дані за графіком ДТЕК · Графік може змінюватися", font=font(56, True), fill="#c4d4e5")
+img.convert("RGB").save("schedule-update.png", "PNG", optimize=True)
+print(f"Created schedule-update.png ({W}x{H})")

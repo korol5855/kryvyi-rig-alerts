@@ -157,7 +157,7 @@ function exportScheduleImage(){
    c.textAlign='start';
   });
   watermark(0,footerY,W,H-footerY);
-  setFont(42,'600');c.fillStyle='#a9bdd2';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-52);
+  setFont(56,'700');c.fillStyle='#c4d4e5';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-62);
   canvas.toBlob(blob=>{
    try{
     if(!blob)throw new Error('Не вдалося сформувати PNG.');

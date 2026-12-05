@@ -7,6 +7,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 TZ = ZoneInfo("Europe/Kyiv")
 now = datetime.now(TZ)
+DAY_KEY = os.environ.get('SCHEDULE_DAY', 'today')
+if DAY_KEY not in ('today', 'tomorrow'):
+    raise SystemExit('SCHEDULE_DAY must be today or tomorrow')
 W, pad, gap, cols, start_y = 4500, 90, 115, 3, 880
 card_w = (W - pad * 2 - gap * (cols - 1)) // cols
 
@@ -52,7 +55,7 @@ if len(keys) != 18:
 
 prepared = []
 for key in keys:
-    entry = schedule.get(key, {}).get("today", {})
+    entry = schedule.get(key, {}).get(DAY_KEY, {})
     slots = entry.get("slots") if isinstance(entry.get("slots"), list) else []
     outages = [v for v in slots if v.get("type") == "Definite"]
     powered = [v for v in slots if v.get("type") == "NotPlanned"]
@@ -64,7 +67,7 @@ for key in keys:
     on_lines = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in powered] or [
         "Увесь день" if entry.get("status") == "NoOutages" else "Очікуємо дані"
     ]
-    old_entry = previous_schedule.get(key, {}).get("today", {})
+    old_entry = previous_schedule.get(key, {}).get(DAY_KEY, {})
     old_slots = old_entry.get("slots") if isinstance(old_entry.get("slots"), list) else []
     old_times = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in old_slots if v.get("type") == "Definite"]
     new_times = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in outages]
@@ -106,7 +109,9 @@ for yy in range(min(H, 1100)):
 watermark(img, (0, 0, W, 650))
 d = ImageDraw.Draw(img)
 d.text((pad, 132), "Графік відключень від @krrig_alerts", font=font(72, True), fill="#7ccfec", anchor="ls")
-d.text((pad, 258), "Усі групи на " + ukrainian_date(now), font=font(90, True), fill="#edf5ff", anchor="ls")
+date_text = next((schedule.get(k, {}).get(DAY_KEY, {}).get("date") for k in keys if schedule.get(k, {}).get(DAY_KEY, {}).get("date")), None)
+report_date = datetime.fromisoformat(date_text).astimezone(TZ) if date_text else now
+d.text((pad, 258), "Усі групи на " + ukrainian_date(report_date), font=font(90, True), fill="#edf5ff", anchor="ls")
 d.text((pad, 378), "Дніпропетровська обл., Кривий Ріг", font=font(62), fill="#b7c8d9", anchor="ls")
 d.text((pad, 490), "™ Кривий Ріг АЛЕРТС", font=font(57, True), fill="#91a4ba", anchor="ls")
 d.line((pad, 700, W-pad, 700), fill="#26384d", width=2)

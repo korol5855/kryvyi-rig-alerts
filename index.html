@@ -150,9 +150,9 @@ function exportScheduleImage(){
    c.textAlign='center';
    setFont(80,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+cardW/2,cy+92);
    c.fillStyle='#344b63';c.fillRect(x+cardW/2-1,cy+132,2,v.h-154);
-   setFont(46,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',innerX+colW/2,cy+158);
+   setFont(58,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',innerX+colW/2,cy+158);
    c.fillStyle='#42e6a0';c.fillText('ЗІ СВІТЛОМ',rightX+colW/2,cy+158);
-   setFont(66,'700');c.fillStyle='#fff0f0';v.offLines.forEach((line,i)=>{c.fillText(line,innerX+colW/2,cy+248+i*92)});
+   setFont(72,'700');c.fillStyle='#fff0f0';v.offLines.forEach((line,i)=>{c.fillText(line,innerX+colW/2,cy+248+i*92)});
    c.fillStyle='#eafff4';v.onLines.forEach((line,i)=>{c.fillText(line,rightX+colW/2,cy+248+i*92)});
    c.textAlign='start';
   });

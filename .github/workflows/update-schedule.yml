@@ -180,4 +180,5 @@ jobs:
             if [ -f "$marker" ]; then git add "$marker"; fi
           done
           git commit -m "chore: refresh DTEK outage schedule"
+          git pull --rebase origin main
           git push

@@ -186,7 +186,7 @@ async function exportScheduleImage(){
   for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=Math.max(...row.map(v=>v.h));rows.push(row)}
   let y=startY;
   rows.forEach(row=>{row.y=y;row.forEach((v,i)=>{v.h=row.height;v.x=pad+i*(cardW+gap);v.y=y});y+=row.height+gap});
-  const footerY=y+230,H=footerY+220;
+  const footerY=y+230,H=footerY+300;
   canvas.width=W*SCALE;canvas.height=H*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
   c.fillStyle='#080d16';c.fillRect(0,0,W,H);
   const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,H);
@@ -213,10 +213,16 @@ async function exportScheduleImage(){
    c.textAlign='start';
   });
   watermark(0,footerY,W,H-footerY);
-  const legendY=footerY+62;let legendX=pad;
-  const drawLegend=(color,label)=>{c.fillStyle=color;c.beginPath();c.arc(legendX+18,legendY-12,18,0,Math.PI*2);c.fill();setFont(68,'700');c.fillStyle='#e1edf8';c.fillText(label,legendX+54,legendY+7);legendX+=c.measureText(label).width+105;};
-  drawLegend('#ffffff','Білий — час без змін');drawLegend('#d99a9a','Червоний — старий час');drawLegend('#55dcff','Голубий — новий час');
-  setFont(62,'700');c.fillStyle='#c4d4e5';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-48);
+  const legendY=footerY+92;
+  const legendItems=[['#ffffff','Білий — час без змін'],['#d99a9a','Червоний — старий час'],['#55dcff','Голубий — новий час']];
+  legendItems.forEach((item,i)=>{
+   const centerX=pad+i*(cardW+gap)+cardW/2;
+   setFont(62,'700');const labelWidth=c.measureText(item[1]).width;
+   const startX=centerX-(labelWidth+66)/2;
+   c.fillStyle=item[0];c.beginPath();c.arc(startX+17,legendY-10,17,0,Math.PI*2);c.fill();
+   c.fillStyle='#e1edf8';c.textAlign='left';c.fillText(item[1],startX+54,legendY+10);
+  });
+  setFont(56,'700');c.fillStyle='#c4d4e5';c.textAlign='center';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',W/2,H-55);c.textAlign='start';
   canvas.toBlob(blob=>{
    try{
     if(!blob)throw new Error('Не вдалося сформувати PNG.');

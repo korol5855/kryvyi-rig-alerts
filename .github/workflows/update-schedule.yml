@@ -81,7 +81,7 @@ jobs:
           from zoneinfo import ZoneInfo
           now = datetime.now(ZoneInfo("Europe/Kyiv"))
           weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
-          print(f"📅 На сьогодні: {now:%d.%m.%Y} ({weekdays[now.weekday()]})\\n📊 Дніпропетровська обл., всі групи")
+          print(f"📅 На сьогодні: {now:%d.%m.%Y} ({weekdays[now.weekday()]})\n📊 Дніпропетровська обл., всі групи")
           PY
           )"
           response="$(curl --silent --show-error \\

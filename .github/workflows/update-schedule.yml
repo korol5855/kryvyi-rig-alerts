@@ -16,13 +16,6 @@ on:
           - tomorrow
           - today
         default: tomorrow
-  push:
-    paths:
-      - "index.html"
-      - "schedule.json"
-      - "scripts/schedule_to_png.py"
-      - "scripts/merge_probable_schedule.py"
-      - ".github/workflows/update-schedule.yml"
   schedule:
     - cron: "*/5 * * * *"
 
@@ -87,10 +80,15 @@ jobs:
           tomorrow_hash="$(jq -S -c 'with_entries(.value = (.value.tomorrow // {}))' schedule.json | sha256sum | cut -d' ' -f1)"
           echo "tomorrow_hash=$tomorrow_hash" >> "$GITHUB_OUTPUT"
           published_tomorrow_hash="$(cat .telegram-published-tomorrow.sha256 2>/dev/null || true)"
-          tomorrow_is_published="$(jq '[.[] | .tomorrow? // {} | select(.status == "ScheduleApplies" or .status == "NoOutages" or ((.slots // []) | length > 0))] | length' schedule.json)"
-          if [ "$tomorrow_is_published" -gt 0 ] && [ "$tomorrow_hash" != "$published_tomorrow_hash" ]; then
-            tomorrow_changed=true
-            echo "A published tomorrow schedule has not yet been sent (or has changed)."
+          tomorrow_is_published="$(jq '[.[] | .tomorrow? // {} | select(.status == "ScheduleApplies" or ((.slots // []) | length > 0))] | length' schedule.json)"
+          if [ "$tomorrow_is_published" -gt 0 ]; then
+            if [ "$tomorrow_hash" != "$published_tomorrow_hash" ]; then
+              tomorrow_changed=true
+              echo "A published tomorrow schedule has not yet been sent (or has changed)."
+            fi
+          else
+            tomorrow_changed=false
+            echo "Tomorrow has no published schedule; skipping Telegram publication."
           fi
           if [ "$today_changed" = true ] || [ "$tomorrow_changed" = true ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"

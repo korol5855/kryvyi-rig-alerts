@@ -106,6 +106,13 @@ function exportScheduleImage(){
   if(!c)throw new Error('Браузер не підтримує створення картинки.');
   const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
   const setFont=(size,weight='400')=>{c.font=weight+' '+size+'px system-ui, sans-serif'};
+  const watermark=(x,y,w,h)=>{
+   c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+   c.translate(x,y);c.rotate(-Math.PI/12);c.globalAlpha=.055;
+   setFont(24,'700');c.fillStyle='#b7d0e5';
+   for(let yy=-h;yy<h*2;yy+=150)for(let xx=-h;xx<w+h;xx+=430)c.fillText('™ Кривий Ріг АЛЕРТС',xx,yy);
+   c.restore();
+  };
   const wrap=(value,maxWidth,size,weight='400')=>{setFont(size,weight);const words=String(value).split(/\s+/),lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(c.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines.length?lines:['—']};
   const fmt=min=>String(Math.floor(Number(min)/60)).padStart(2,'0')+':'+String(Number(min)%60).padStart(2,'0');
   const prepared=keys.map(key=>{
@@ -124,14 +131,14 @@ function exportScheduleImage(){
   const footerY=y+44,H=footerY+110;
   canvas.width=W*SCALE;canvas.height=H*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
   c.fillStyle='#080d16';c.fillRect(0,0,W,H);
-  const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,650);
+  const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,650);\n  watermark(0,0,W,650);
   setFont(72,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',pad,132);
   setFont(90,'800');c.fillStyle='#edf5ff';c.fillText('Усі групи на '+dateLabel,pad,258);
   setFont(62,'500');c.fillStyle='#b7c8d9';c.fillText('Дніпропетровська обл., Кривий Ріг',pad,378);
   setFont(57,'700');c.fillStyle='#91a4ba';c.fillText('™ Кривий Ріг АЛЕРТС',pad,490);
   c.fillStyle='#26384d';c.fillRect(pad,700,W-pad*2,2);
   prepared.forEach(v=>{
-   const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#142337','#46617e');
+   const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#142337','#46617e');\n   watermark(x,cy,cardW,v.h);
    const innerX=x+34,colGap=28,colW=(cardW-68-colGap)/2,rightX=innerX+colW+colGap;
    c.textAlign='center';
    setFont(80,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+cardW/2,cy+92);
@@ -142,7 +149,7 @@ function exportScheduleImage(){
    c.fillStyle='#eafff4';v.onLines.forEach((line,i)=>{c.fillText(line,rightX+colW/2,cy+248+i*92)});
    c.textAlign='start';
   });
-  setFont(42,'600');c.fillStyle='#a9bdd2';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-52);
+  watermark(0,footerY,W,H-footerY);\n  setFont(42,'600');c.fillStyle='#a9bdd2';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-52);
   canvas.toBlob(blob=>{
    try{
     if(!blob)throw new Error('Не вдалося сформувати PNG.');

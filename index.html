@@ -114,7 +114,7 @@ function exportScheduleImage(){
   const watermark=(x,y,w,h)=>{
    c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
    c.translate(x,y);c.rotate(-Math.PI/12);c.globalAlpha=.055;
-   setFont(24,'700');c.fillStyle='#b7d0e5';
+   setFont(30,'700');c.fillStyle='#b7d0e5';
    for(let yy=-h;yy<h*2;yy+=150)for(let xx=-h;xx<w+h;xx+=430)c.fillText('™ Кривий Ріг АЛЕРТС',xx,yy);
    c.restore();
   };

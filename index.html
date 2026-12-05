@@ -67,6 +67,25 @@ function changedOutages(key,day,entry){
  if(!oldTimes||!newTimes||JSON.stringify(oldTimes)===JSON.stringify(newTimes))return null;
  return {old:oldTimes.length?oldTimes.join(', '):'Немає відключень',now:newTimes.length?newTimes.join(', '):'Немає відключень'};
 }
+function outageChangeItems(key,day,entry){
+ const oldEntry=previousSchedule?.[key]?.[day];
+ if(!oldEntry||!entry?.date||!oldEntry.date||String(entry.date).slice(0,10)!==String(oldEntry.date).slice(0,10))return null;
+ const read=data=>(Array.isArray(data?.[key]?.[day]?.slots)?data[key][day].slots:[]).filter(x=>x.type==='Definite').map(x=>({start:Number(x.start),end:Number(x.end),text:fmt(x.start)+'–'+fmt(x.end)}));
+ const oldItems=read(previousSchedule),newItems=read(schedule);
+ if(JSON.stringify(oldItems.map(x=>[x.start,x.end]))===JSON.stringify(newItems.map(x=>[x.start,x.end])))return null;
+ const used=new Set(),items=[];
+ oldItems.forEach(old=>{
+  const exact=newItems.findIndex((n,i)=>!used.has(i)&&n.start===old.start&&n.end===old.end);
+  if(exact>=0){used.add(exact);items.push({text:old.text,color:'#fff0f0',strike:false});return;}
+  let best=-1,bestOverlap=0;
+  newItems.forEach((n,i)=>{if(used.has(i))return;const overlap=Math.max(0,Math.min(old.end,n.end)-Math.max(old.start,n.start));if(overlap>bestOverlap){bestOverlap=overlap;best=i;}});
+  items.push({text:old.text,color:'#d99a9a',strike:true});
+  if(best>=0){used.add(best);items.push({text:newItems[best].text,color:'#55dcff',strike:false});}
+ });
+ newItems.forEach((n,i)=>{if(!used.has(i))items.push({text:n.text,color:'#55dcff',strike:false});});
+ if(!items.length)return [{text:'Немає відключень',color:'#fff0f0',strike:false}];
+ return items;
+}
 function currentIndicator(entry){
  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
  if(dayKey!=='today'||!entry.date||String(entry.date).slice(0,10)!==today)return {cls:'',label:'Немає статусу на поточний момент'};
@@ -157,11 +176,10 @@ async function exportScheduleImage(){
    const entry=schedule[key]?.[dayKey]||{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
    const offLines=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано'];
    const onLines=[];
-   const diff=changedOutages(key,dayKey,entry);
-   const offDisplay=diff?{old:diff.old==='Немає відключень'?[]:diff.old.split(', ').flatMap(line=>wrap(line,textColW,118,'800')),now:diff.now==='Немає відключень'?['Немає відключень']:diff.now.split(', ').flatMap(line=>wrap(line,textColW,78,'800'))}: {lines:offLines.flatMap(line=>wrap(line,textColW,78,'800'))};
-   const offCount=diff?offDisplay.old.length+offDisplay.now.length:offDisplay.lines.length;
-   const h=300+offCount*160;
-   return {key,offLines,diff,offDisplay,h};
+   const changeItems=outageChangeItems(key,dayKey,entry);
+   const offDisplay=changeItems?changeItems.flatMap(item=>wrap(item.text,textColW,118,'800').map(text=>({...item,text}))):offLines.flatMap(line=>wrap(line,textColW,118,'800').map(text=>({text,color:'#fff0f0',strike:false})));
+   const h=300+offDisplay.length*160;
+   return {key,offLines,changeItems,offDisplay,h};
   });
   const rows=[];
   for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=Math.max(...row.map(v=>v.h));rows.push(row)}
@@ -184,13 +202,11 @@ async function exportScheduleImage(){
    c.textAlign='center';
    setFont(104,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+cardW/2,cy+92);
    setFont(82,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+cardW/2,cy+158);
-   setFont(118,'800');c.fillStyle='#fff0f0';
-   if(v.diff){
-    c.fillStyle='#d99a9a';
-    v.offDisplay.old.forEach((line,i)=>{const yy=cy+300+i*160;c.fillText(line,innerX+colW/2,yy);const tw=c.measureText(line).width;c.strokeStyle='#d99a9a';c.lineWidth=3;c.beginPath();c.moveTo(innerX+colW/2-tw/2,yy-8);c.lineTo(innerX+colW/2+tw/2,yy-8);c.stroke()});
-    c.fillStyle='#ffffff';
-    v.offDisplay.now.forEach((line,i)=>c.fillText(line,innerX+colW/2,cy+300+(v.offDisplay.old.length+i)*160));
-   }else{v.offDisplay.lines.forEach((line,i)=>c.fillText(line,innerX+colW/2,cy+290+i*132));}
+   setFont(118,'800');
+   v.offDisplay.forEach((item,i)=>{
+    const yy=cy+300+i*160;c.fillStyle=item.color;c.fillText(item.text,innerX+colW/2,yy);
+    if(item.strike){const tw=c.measureText(item.text).width;c.strokeStyle=item.color;c.lineWidth=4;c.beginPath();c.moveTo(innerX+colW/2-tw/2,yy-8);c.lineTo(innerX+colW/2+tw/2,yy-8);c.stroke();}
+   });
    
    c.textAlign='start';
   });

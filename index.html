@@ -117,7 +117,7 @@ function exportScheduleImage(){
    else if(entry.status==='NoOutages')color='#47d69a';
    else{const minute=now.getHours()*60+now.getMinutes(),slot=slots.find(v=>Number(v.start)<=minute&&minute<Number(v.end));if(slot?.type==='Definite')color='#ef6262';else if(slot?.type==='NotPlanned')color='#47d69a';else if(slot)color='#eab308'}
    const offLines=wrap(off,cardW-56,25),onLines=wrap(power,cardW-56,25);
-   const h=112+offLines.length*36+onLines.length*36;
+   const h=190+offLines.length*36+onLines.length*36;
    return {key,color,offLines,onLines,h};
   });
   const rows=[];

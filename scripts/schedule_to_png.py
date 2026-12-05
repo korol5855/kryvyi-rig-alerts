@@ -40,6 +40,11 @@ def watermark(img, box):
 
 with open("schedule.json", "r", encoding="utf-8") as f:
     schedule = json.load(f)
+try:
+    with open("previous-schedule.json", "r", encoding="utf-8") as f:
+        previous_schedule = json.load(f)
+except (OSError, json.JSONDecodeError):
+    previous_schedule = {}
 
 keys = sorted((k for k in schedule if __import__("re").fullmatch(r"\d+\.\d+", k)), key=lambda k: int(k.split(".")[0]))
 if len(keys) != 18:
@@ -59,9 +64,21 @@ for key in keys:
     on_lines = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in powered] or [
         "Увесь день" if entry.get("status") == "NoOutages" else "Очікуємо дані"
     ]
-    prepared.append({"key": key, "off": off_lines, "on": on_lines})
+    old_entry = previous_schedule.get(key, {}).get("today", {})
+    old_slots = old_entry.get("slots") if isinstance(old_entry.get("slots"), list) else []
+    old_times = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in old_slots if v.get("type") == "Definite"]
+    new_times = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in outages]
+    valid_statuses = {"ScheduleApplies", "WaitingForSchedule", "NoOutages"}
+    diff = None
+    if (old_entry.get("date") and entry.get("date")
+        and str(old_entry.get("date"))[:10] == str(entry.get("date"))[:10]
+        and old_entry.get("status") in valid_statuses and entry.get("status") in valid_statuses
+        and old_times != new_times):
+        diff = {"old": ", ".join(old_times) if old_times else "Немає відключень",
+                "new": ", ".join(new_times) if new_times else "Немає відключень"}
+    prepared.append({"key": key, "off": off_lines, "on": on_lines, "diff": diff})
 
-card_h = max(250 + max(len(v["off"]), len(v["on"])) * 92 for v in prepared)
+card_h = max(250 + max(len(v["off"]) + (2 if v["diff"] else 0), len(v["on"])) * 92 for v in prepared)
 rows = [prepared[i:i+cols] for i in range(0, len(prepared), cols)]
 y = start_y
 for row in rows:
@@ -107,8 +124,17 @@ for item in prepared:
     d.line((x + card_w / 2, cy + 132, x + card_w / 2, cy + card_h - 22), fill="#344b63", width=2)
     center_text(d, (inner_x + col_w / 2, cy + 158), "БЕЗ СВІТЛА", font(58, True), "#ff8585")
     center_text(d, (right_x + col_w / 2, cy + 158), "ЗІ СВІТЛОМ", font(58, True), "#42e6a0")
-    for i, line in enumerate(item["off"]):
-        center_text(d, (inner_x + col_w / 2, cy + 248 + i * 92), line, font(72, True), "#fff0f0")
+    if item["diff"]:
+        old_y, new_y = cy + 218, cy + 302
+        center_text(d, (inner_x + col_w / 2, old_y), item["diff"]["old"], font(62, True), "#d99a9a")
+        old_box = d.textbbox((0, 0), item["diff"]["old"], font=font(62, True))
+        old_width = old_box[2] - old_box[0]
+        mid_x = inner_x + col_w / 2
+        d.line((mid_x - old_width / 2, old_y, mid_x + old_width / 2, old_y), fill="#d99a9a", width=3)
+        center_text(d, (mid_x, new_y), item["diff"]["new"], font(72, True), "#ffffff")
+    else:
+        for i, line in enumerate(item["off"]):
+            center_text(d, (inner_x + col_w / 2, cy + 248 + i * 92), line, font(72, True), "#fff0f0")
     for i, line in enumerate(item["on"]):
         center_text(d, (right_x + col_w / 2, cy + 248 + i * 92), line, font(72, True), "#eafff4")
 

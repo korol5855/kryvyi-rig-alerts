@@ -98,8 +98,8 @@ function exportScheduleImage(){
  if(!keys.length){$('scheduleStatus').textContent='Немає даних для створення картинки.';return}
  const now=new Date(),dateLabel=now.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const W=1600,pad=76,gap=28,cols=2,cardW=(W-pad*2-gap)/2,cardH=190,startY=440,rows=Math.ceil(keys.length/cols),H=startY+rows*(cardH+gap)+190;
- const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
- const c=canvas.getContext('2d');
+ const SCALE=2;const canvas=document.createElement('canvas');canvas.width=W*SCALE;canvas.height=H*SCALE;
+ const c=canvas.getContext('2d');c.setTransform(SCALE,0,0,SCALE,0,0);
  const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
  const text=(t,x,y,size,color,weight='400')=>{c.font=weight+' '+size+'px system-ui, sans-serif';c.fillStyle=color;c.fillText(t,x,y)};
  const fitLines=(str,maxWidth,font)=>{c.font=font;const words=String(str).split(' '),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines};

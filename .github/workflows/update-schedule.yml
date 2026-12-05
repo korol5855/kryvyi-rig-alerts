@@ -4,10 +4,18 @@ on:
   workflow_dispatch:
     inputs:
       test_send:
-        description: "Send the current schedule to the test Telegram group"
+        description: "Send the selected schedule to the test Telegram group"
         required: false
         type: boolean
         default: false
+      test_day:
+        description: "Which day to send during a manual test"
+        required: false
+        type: choice
+        options:
+          - tomorrow
+          - today
+        default: tomorrow
   push:
     paths:
       - "index.html"
@@ -84,6 +92,10 @@ jobs:
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Outage times and statuses have not changed."
+          fi
+          if [ "${{ inputs.test_send }}" = "true" ]; then
+            echo "target_day=${{ inputs.test_day }}" >> "$GITHUB_OUTPUT"
+            echo "Manual test requested for ${{ inputs.test_day }}."
           fi
 
       - name: Set up Python

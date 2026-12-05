@@ -94,52 +94,57 @@ document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click
 $('refresh').addEventListener('click',loadSchedule);
 $('exportImage').addEventListener('click',exportScheduleImage);
 function exportScheduleImage(){
- const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
+ const keys=Object.keys(schedule||{}).filter(k=>/^\\d+\\.\\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
  if(!keys.length){$('scheduleStatus').textContent='Немає даних для створення картинки.';return}
  const now=new Date(),dateLabel=now.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const W=1600,pad=76,gap=28,cols=2,cardW=(W-pad*2-gap)/2,cardH=190,startY=440,rows=Math.ceil(keys.length/cols),H=startY+rows*(cardH+gap)+190;
- const SCALE=2;const canvas=document.createElement('canvas');canvas.width=W*SCALE;canvas.height=H*SCALE;
- const c=canvas.getContext('2d');c.setTransform(SCALE,0,0,SCALE,0,0);
+ // A single-column layout keeps every group and time range readable on a phone.
+ const W=1080,pad=54,gap=16,cardW=W-pad*2,startY=360;
+ const SCALE=3,canvas=document.createElement('canvas');
+ const c=canvas.getContext('2d');
  const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
- const text=(t,x,y,size,color,weight='400')=>{c.font=weight+' '+size+'px system-ui, sans-serif';c.fillStyle=color;c.fillText(t,x,y)};
- const fitLines=(str,maxWidth,font)=>{c.font=font;const words=String(str).split(' '),lines=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);return lines};
- const fmtImage=min=>String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
- const statusFor=entry=>{if(entry.status==='EmergencyShutdowns')return {color:'#eab308',label:'Аварійний / невизначений стан'};if(entry.status==='NoOutages')return {color:'#47d69a',label:'За графіком має бути світло'};const m=now.getHours()*60+now.getMinutes(),slot=(entry.slots||[]).find(x=>Number(x.start)<=m&&m<Number(x.end));if(!slot)return {color:'#64748b',label:'Немає поточного статусу'};if(slot.type==='Definite')return {color:'#ef6262',label:'За графіком відключення'};if(slot.type==='NotPlanned')return {color:'#47d69a',label:'За графіком має бути світло'};return {color:'#eab308',label:'Невизначений стан'}};
- c.fillStyle='#080d16';c.fillRect(0,0,W,H);
- const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,360);
- // Header stays left aligned; top-right space is deliberately reserved for the future original logo.
- text('Графік відключень від @krrig_alerts',pad,100,38,'#7ccfec','700');
- text('Усі групи на '+dateLabel,pad,170,43,'#edf5ff','800');
- text('Дніпропетровська обл., Кривий Ріг',pad,235,30,'#b7c8d9','500');
- text('™ Кривий Ріг АЛЕРТС',pad,292,25,'#91a4ba','700');
- rr(pad,340,W-pad*2,2,1,'#26384d');
- keys.forEach((key,i)=>{
-  const col=i%cols,row=Math.floor(i/cols),x=pad+col*(cardW+gap),y=startY+row*(cardH+gap),entry=schedule[key]?.today||{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
-  let off=out.length?out.map(v=>fmtImage(v.start)+'–'+fmtImage(v.end)).join(', '):(entry.status==='NoOutages'?'Немає':'Не опубліковано');
-  let power=on.length?on.map(v=>fmtImage(v.start)+'–'+fmtImage(v.end)).join(', '):(entry.status==='NoOutages'?'Весь день':'Очікуємо дані');
-  const st=statusFor(entry);
-  rr(x,y,cardW,cardH,18,'#101c2b','#2a4058');
-  c.beginPath();c.arc(x+cardW-34,y+34,10,0,Math.PI*2);c.fillStyle=st.color;c.fill();
-  c.beginPath();c.arc(x+cardW-34,y+34,17,0,Math.PI*2);c.strokeStyle=st.color+'44';c.lineWidth=5;c.stroke();
-  text(key,x+24,y+47,35,'#36c9f2','800');
-  c.font='700 18px system-ui,sans-serif';c.fillStyle='#ffc0c0';c.fillText('Без світла:',x+24,y+82);
-  c.font='400 18px system-ui,sans-serif';c.fillStyle='#f1c4c8';
-  let ol=fitLines(off,cardW-190,'400 18px system-ui,sans-serif');ol.slice(0,3).forEach((ln,j)=>c.fillText(ln,x+170,y+82+j*22));
-  c.font='700 18px system-ui,sans-serif';c.fillStyle='#a8f0ce';c.fillText('Зі світлом:',x+24,y+145);
-  c.font='400 18px system-ui,sans-serif';c.fillStyle='#b7ecd2';
-  let pl=fitLines(power,cardW-190,'400 18px system-ui,sans-serif');pl.slice(0,2).forEach((ln,j)=>c.fillText(ln,x+170,y+145+j*22));
+ const setFont=(size,weight='400')=>{c.font=weight+' '+size+'px system-ui, sans-serif'};
+ const wrap=(value,maxWidth,size,weight='400')=>{setFont(size,weight);const words=String(value).split(/\\s+/),lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(c.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines.length?lines:['—']};
+ const fmt=min=>String(Math.floor(Number(min)/60)).padStart(2,'0')+':'+String(Number(min)%60).padStart(2,'0');
+ const prepared=keys.map(key=>{
+  const entry=schedule[key]?.today||{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
+  const off=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)).join(', '):(entry.status==='NoOutages'?'Немає відключень':'Графік не опубліковано');
+  const power=on.length?on.map(v=>fmt(v.start)+'–'+fmt(v.end)).join(', '):(entry.status==='NoOutages'?'Увесь день':'Очікуємо дані');
+  let color='#64748b';
+  if(entry.status==='EmergencyShutdowns')color='#eab308';
+  else if(entry.status==='NoOutages')color='#47d69a';
+  else {const minute=now.getHours()*60+now.getMinutes(),slot=slots.find(v=>Number(v.start)<=minute&&minute<Number(v.end));if(slot?.type==='Definite')color='#ef6262';else if(slot?.type==='NotPlanned')color='#47d69a';else if(slot)color='#eab308'}
+  const offLines=wrap(off,cardW-64,27),onLines=wrap(power,cardW-64,27);
+  const h=40+46+18+offLines.length*36+18+34+onLines.length*36+24;
+  return {key,color,offLines,onLines,h};
  });
- const footY=startY+rows*(cardH+gap)+28;
+ let y=startY;prepared.forEach(v=>{v.y=y;y+=v.h+gap});
+ const footY=y+14,H=footY+148;
+ canvas.width=W*SCALE;canvas.height=H*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
+ c.fillStyle='#080d16';c.fillRect(0,0,W,H);
+ const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,900);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,310);
+ setFont(29,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',pad,74);
+ setFont(37,'800');c.fillStyle='#edf5ff';c.fillText('Усі групи на '+dateLabel,pad,137);
+ setFont(25,'500');c.fillStyle='#b7c8d9';c.fillText('Дніпропетровська обл., Кривий Ріг',pad,190);
+ setFont(22,'700');c.fillStyle='#91a4ba';c.fillText('™ Кривий Ріг АЛЕРТС',pad,238);
+ c.fillStyle='#26384d';c.fillRect(pad,280,W-pad*2,2);
+ prepared.forEach(v=>{
+  const x=pad,cy=v.y;rr(x,cy,cardW,v.h,18,'#101c2b','#2a4058');
+  setFont(36,'800');c.fillStyle='#36c9f2';c.fillText(v.key,x+26,cy+49);
+  c.beginPath();c.arc(x+cardW-34,cy+35,10,0,Math.PI*2);c.fillStyle=v.color;c.fill();
+  c.beginPath();c.arc(x+cardW-34,cy+35,17,0,Math.PI*2);c.strokeStyle=v.color+'55';c.lineWidth=5;c.stroke();
+  let ty=cy+87;
+  setFont(22,'700');c.fillStyle='#ffc0c0';c.fillText('БЕЗ СВІТЛА',x+26,ty);ty+=37;
+  setFont(27,'500');c.fillStyle='#f1c4c8';v.offLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=36});
+  ty+=12;setFont(22,'700');c.fillStyle='#a8f0ce';c.fillText('ЗІ СВІТЛОМ',x+26,ty);ty+=37;
+  setFont(27,'500');c.fillStyle='#b7ecd2';v.onLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=36});
+ });
  const legend=[['#47d69a','За графіком має бути світло'],['#ef6262','За графіком відключення'],['#eab308','Аварійний / невизначений стан'],['#64748b','Немає поточного статусу']];
- legend.forEach((v,i)=>{const x=pad+(i%2)*720,y=footY+Math.floor(i/2)*42;c.beginPath();c.arc(x+9,y-7,8,0,Math.PI*2);c.fillStyle=v[0];c.fill();text(v[1],x+30,y,19,'#91a4ba')});
- text('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-58,18,'#71869d');
- text('Кривий Ріг Alerts',W-pad-220,H-58,18,'#7ccfec','700');
+ legend.forEach((v,i)=>{const x=pad+(i%2)*490,ly=footY+Math.floor(i/2)*38;c.beginPath();c.arc(x+8,ly-7,7,0,Math.PI*2);c.fillStyle=v[0];c.fill();setFont(17,'500');c.fillStyle='#91a4ba';c.fillText(v[1],x+24,ly)});
+ setFont(17,'500');c.fillStyle='#71869d';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-28);
  canvas.toBlob(async blob=>{
   if(!blob){$('scheduleStatus').textContent='Не вдалося створити зображення. Спробуй ще раз.';return}
   const file=new File([blob],'kryvyi-rig-alerts-grafik.png',{type:'image/png'});
-  try{
-   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Графік відключень — Кривий Ріг',text:'Графік відключень від @krrig_alerts'});return}
-  }catch(e){if(e.name==='AbortError')return}
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Графік відключень — Кривий Ріг',text:'Графік відключень від @krrig_alerts'});return}}catch(e){if(e.name==='AbortError')return}
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kryvyi-rig-alerts-grafik.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
   $('scheduleStatus').textContent='Картинку графіка створено. Можна зберегти або надіслати.';
  },'image/png');

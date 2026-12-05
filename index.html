@@ -158,7 +158,7 @@ async function exportScheduleImage(){
    const offLines=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано'];
    const onLines=on.length?on.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Увесь день':'Очікуємо дані'];
    const diff=changedOutages(key,dayKey,entry);
-   const offDisplay=diff?{old:wrap(diff.old,textColW,58,'700'),now:wrap(diff.now,textColW,58,'700')}: {lines:offLines.flatMap(line=>wrap(line,textColW,58,'700'))};
+   const offDisplay=diff?{old:diff.old==='Немає відключень'?[]:wrap(diff.old,textColW,58,'700'),now:wrap(diff.now,textColW,58,'700')}: {lines:offLines.flatMap(line=>wrap(line,textColW,58,'700'))};
    const onDisplay=onLines.flatMap(line=>wrap(line,textColW,58,'700'));
    const offCount=diff?offDisplay.old.length+offDisplay.now.length:offDisplay.lines.length;
    const h=250+Math.max(offCount,onDisplay.length)*82;

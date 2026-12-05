@@ -89,7 +89,7 @@ for row in rows:
         item["x"], item["y"] = pad + i * (card_w + gap), y
     y += card_h + gap
 footer_y = y + 230
-H = footer_y + 220
+H = footer_y + 300
 
 img = Image.new("RGBA", (W, H), (8, 13, 22, 255))
 # Dark navy radial-like glow at the top, approximated with a smooth vertical gradient.
@@ -145,14 +145,19 @@ for item in prepared:
 
 watermark(img, (0, footer_y, W, H - footer_y))
 d = ImageDraw.Draw(img)
-legend_y = footer_y + 62
-legend_x = pad
-for color, label in [("#ffffff", "Білий — час без змін"), ("#d99a9a", "Червоний — старий час"), ("#55dcff", "Голубий — новий час")]:
-    d.ellipse((legend_x, legend_y - 18, legend_x + 36, legend_y + 18), fill=color)
-    d.text((legend_x + 54, legend_y), label, font=font(68, True), fill="#e1edf8", anchor="lm")
-    legend_x += d.textlength(label, font=font(68, True)) + 105
+legend_y = footer_y + 92
+legend_items = [("#ffffff", "Білий — час без змін"), ("#d99a9a", "Червоний — старий час"), ("#55dcff", "Голубий — новий час")]
+for i, (color, label) in enumerate(legend_items):
+    center_x = pad + i * (card_w + gap) + card_w / 2
+    label_font = font(62, True)
+    label_width = d.textlength(label, font=label_font)
+    start_x = center_x - (label_width + 66) / 2
+    d.ellipse((start_x, legend_y - 17, start_x + 34, legend_y + 17), fill=color)
+    d.text((start_x + 54, legend_y), label, font=label_font, fill="#e1edf8", anchor="lm")
 
-d.text((pad, H - 48), "Дані за графіком ДТЕК · Графік може змінюватися", font=font(62, True), fill="#c4d4e5", anchor="ls")
+disclaimer = "Дані за графіком ДТЕК · Графік може змінюватися"
+disclaimer_font = font(56, True)
+d.text((W / 2, H - 55), disclaimer, font=disclaimer_font, fill="#c4d4e5", anchor="ms")
 # Telegram sendPhoto rejects photos when width + height exceeds 10,000.
 # Keep the approved 3:~3.69 proportions while leaving a safe margin.
 out = img.convert("RGB")

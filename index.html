@@ -112,7 +112,7 @@ function exportScheduleImage(){
    const entry=schedule[key]?.today||{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
    const offLines=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано'];
    const onLines=on.length?on.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Увесь день':'Очікуємо дані'];
-   const h=190+Math.max(offLines.length,onLines.length)*66;
+   const h=220+Math.max(offLines.length,onLines.length)*82;
    return {key,offLines,onLines,h};
   });
   const commonCardHeight=Math.max(...prepared.map(v=>v.h));
@@ -132,13 +132,13 @@ function exportScheduleImage(){
   c.fillStyle='#26384d';c.fillRect(pad,315,W-pad*2,2);
   prepared.forEach(v=>{
    const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#142337','#46617e');
-   setFont(60,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+34,cy+66);
+   setFont(72,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+34,cy+78);
    const innerX=x+34,colGap=28,colW=(cardW-68-colGap)/2,rightX=innerX+colW+colGap;
-   c.fillStyle='#344b63';c.fillRect(x+cardW/2-1,cy+92,2,v.h-112);
-   setFont(32,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',innerX,cy+112);
-   setFont(32,'800');c.fillStyle='#42e6a0';c.fillText('ЗІ СВІТЛОМ',rightX,cy+112);
-   setFont(44,'700');c.fillStyle='#fff0f0';v.offLines.forEach((line,i)=>{c.fillText(line,innerX,cy+174+i*66)});
-   c.fillStyle='#eafff4';v.onLines.forEach((line,i)=>{c.fillText(line,rightX,cy+174+i*66)});
+   c.fillStyle='#344b63';c.fillRect(x+cardW/2-1,cy+108,2,v.h-128);
+   setFont(40,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',innerX,cy+132);
+   setFont(40,'800');c.fillStyle='#42e6a0';c.fillText('ЗІ СВІТЛОМ',rightX,cy+132);
+   setFont(58,'700');c.fillStyle='#fff0f0';v.offLines.forEach((line,i)=>{c.fillText(line,innerX,cy+210+i*82)});
+   c.fillStyle='#eafff4';v.onLines.forEach((line,i)=>{c.fillText(line,rightX,cy+210+i*82)});
   });
   setFont(19,'600');c.fillStyle='#a9bdd2';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-26);
   canvas.toBlob(blob=>{

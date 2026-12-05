@@ -87,9 +87,10 @@ jobs:
           tomorrow_hash="$(jq -S -c 'with_entries(.value = (.value.tomorrow // {}))' schedule.json | sha256sum | cut -d' ' -f1)"
           echo "tomorrow_hash=$tomorrow_hash" >> "$GITHUB_OUTPUT"
           published_tomorrow_hash="$(cat .telegram-published-tomorrow.sha256 2>/dev/null || true)"
-          if [ "$tomorrow_hash" != "$published_tomorrow_hash" ]; then
+          tomorrow_is_published="$(jq '[.[] | .tomorrow? // {} | select(.status == "ScheduleApplies" or .status == "NoOutages" or ((.slots // []) | length > 0))] | length' schedule.json)"
+          if [ "$tomorrow_is_published" -gt 0 ] && [ "$tomorrow_hash" != "$published_tomorrow_hash" ]; then
             tomorrow_changed=true
-            echo "Tomorrow schedule has not yet been published (or has changed)."
+            echo "A published tomorrow schedule has not yet been sent (or has changed)."
           fi
           if [ "$today_changed" = true ] || [ "$tomorrow_changed" = true ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"

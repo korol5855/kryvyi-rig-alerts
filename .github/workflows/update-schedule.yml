@@ -89,10 +89,10 @@ jobs:
           print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\n📊 Дніпропетровська обл., всі групи")
           PY
           )"
-          response="$(curl --silent --show-error \\
-            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \\
-            -F "chat_id=${TELEGRAM_CHAT_ID}" \\
-            -F "photo=@schedule-update.png" \\
+          response="$(curl --silent --show-error \
+            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "photo=@schedule-update.png" \
             -F "caption=${caption}")"
           if echo "$response" | jq -e '.ok == true' >/dev/null; then
             echo "Schedule image successfully sent to the test Telegram group."

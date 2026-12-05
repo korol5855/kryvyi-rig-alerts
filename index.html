@@ -125,10 +125,10 @@ function exportScheduleImage(){
   canvas.width=W*SCALE;canvas.height=H*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
   c.fillStyle='#080d16';c.fillRect(0,0,W,H);
   const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,650);
-  setFont(58,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',pad,132);
-  setFont(72,'800');c.fillStyle='#edf5ff';c.fillText('Усі групи на '+dateLabel,pad,258);
-  setFont(50,'500');c.fillStyle='#b7c8d9';c.fillText('Дніпропетровська обл., Кривий Ріг',pad,378);
-  setFont(46,'700');c.fillStyle='#91a4ba';c.fillText('™ Кривий Ріг АЛЕРТС',pad,490);
+  setFont(66,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',pad,132);
+  setFont(82,'800');c.fillStyle='#edf5ff';c.fillText('Усі групи на '+dateLabel,pad,258);
+  setFont(57,'500');c.fillStyle='#b7c8d9';c.fillText('Дніпропетровська обл., Кривий Ріг',pad,378);
+  setFont(52,'700');c.fillStyle='#91a4ba';c.fillText('™ Кривий Ріг АЛЕРТС',pad,490);
   c.fillStyle='#26384d';c.fillRect(pad,700,W-pad*2,2);
   prepared.forEach(v=>{
    const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#142337','#46617e');

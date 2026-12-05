@@ -26,7 +26,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 <section class="panel">
 <div class="tg-center"><a class="tg-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram · Кривий Ріг Alerts ↗</a></div><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2>Зведений розклад груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p></div><button class="btn" id="refresh">Оновити ↻</button></div>
 <div class="daytabs"><button class="tab active" data-day="today">Сьогодні</button><button class="tab" data-day="tomorrow">Завтра</button></div>
-<div class="legend"><span><i class="dot on"></i>Світло є</span><span><i class="dot"></i>Світла немає</span></div>
+
  <div class="indicator-legend"><span><i class="green"></i>За графіком зараз має бути світло.</span><span><i class="red"></i>За графіком зараз відключення.</span><span><i class="yellow"></i>Аварійний або невизначений стан.</span><span><i class="gray"></i>Немає даних для поточного статусу.</span></div>
 <div class="grid" id="groupGrid"></div>
 <div class="notice" id="scheduleStatus">Отримуємо графіки з відкритого API ДТЕК. Сторінка оновлюється автоматично кожні 5 хвилин.</div>

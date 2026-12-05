@@ -115,5 +115,12 @@ for item in prepared:
 watermark(img, (0, footer_y, W, H - footer_y))
 d = ImageDraw.Draw(img)
 d.text((pad, H - 62), "Дані за графіком ДТЕК · Графік може змінюватися", font=font(56, True), fill="#c4d4e5", anchor="ls")
-img.convert("RGB").save("schedule-update.png", "PNG", optimize=True)
-print(f"Created schedule-update.png ({W}x{H})")
+# Telegram sendPhoto rejects photos when width + height exceeds 10,000.
+# Keep the approved 3:~3.69 proportions while leaving a safe margin.
+out = img.convert("RGB")
+max_sum = 9900
+scale = min(1.0, max_sum / (out.width + out.height))
+if scale < 1.0:
+    out = out.resize((round(out.width * scale), round(out.height * scale)), Image.Resampling.LANCZOS)
+out.save("schedule-update.png", "PNG", optimize=True)
+print(f"Created schedule-update.png ({out.width}x{out.height})")

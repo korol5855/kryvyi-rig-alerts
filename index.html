@@ -126,11 +126,13 @@ $('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;rend
 $('showAllGroups').addEventListener('click',()=>{selectedGroup='';$('groupSelect').value='';renderGroups()});
  $('viewToggle').addEventListener('click',()=>{const grid=$('groupGrid'),compact=grid.classList.toggle('compact'),button=$('viewToggle');button.setAttribute('aria-pressed',String(compact));button.title=compact?'Повернути групи у стовпчик':'Показати всі групи у трьох колонках';});
 $('exportImage').addEventListener('click',exportScheduleImage);
-function exportScheduleImage(){
+async function exportScheduleImage(){
  const button=$('exportImage');
  button.disabled=true;
  button.classList.add('camera-busy');
  button.textContent='Створюємо…';
+ // Дати браузеру намалювати плавне розширення до важкого рендерингу canvas.
+ await new Promise(resolve=>setTimeout(resolve,750));
  try{
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
   if(!keys.length)throw new Error('Немає даних для створення картинки.');

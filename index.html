@@ -81,7 +81,7 @@ function renderGroups(){
   if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">Попередній графік — очікує підтвердження</div>';
   const indicator=currentIndicator(entry);
   const el=document.createElement('article');el.className='group';
-  el.innerHTML='<div class="ghead"><span class="gidentity"><i class="led '+indicator.cls+'" role="img" aria-label="'+safeText(indicator.label)+'" title="'+safeText(indicator.label)+'"></i><span class="gnum">'+safeText(key)+'</span></span><span class="tag">ГРУПА ДТЕК</span></div><div class="line off"><b>Без світла:</b> '+safeText(offLine)+'</div><div class="line on"><b>Зі світлом:</b> '+safeText(onLine)+'</div>'+extra;
+  el.innerHTML='<div class="ghead"><span class="gidentity"><i class="led '+indicator.cls+'" role="img" aria-label="'+safeText(indicator.label)+'" title="'+safeText(indicator.label)+'"></i><span class="gnum">'+safeText(key)+'</span></span></div><div class="line off"><b>Без світла:</b> '+safeText(offLine)+'</div><div class="line on"><b>Зі світлом:</b> '+safeText(onLine)+'</div>'+extra;
   grid.appendChild(el);
   if(entry.updatedOn&&entry.updatedOn>newest)newest=entry.updatedOn;
  }

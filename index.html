@@ -144,9 +144,9 @@ async function exportScheduleImage(){
   const setFont=(size,weight='400')=>{c.font=weight+' '+size+'px system-ui, sans-serif'};
   const watermark=(x,y,w,h)=>{
    c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
-   c.translate(x,y);c.rotate(-Math.PI/12);c.globalAlpha=.055;
-   setFont(30,'700');c.fillStyle='#b7d0e5';
-   for(let yy=-h;yy<h*2;yy+=150)for(let xx=-h;xx<w+h;xx+=430)c.fillText('™ Кривий Ріг АЛЕРТС',xx,yy);
+   c.translate(x,y);c.rotate(-Math.PI/12);c.globalAlpha=.075;
+   setFont(46,'700');c.fillStyle='#b7d0e5';
+   for(let yy=-h;yy<h*2;yy+=210)for(let xx=-h;xx<w+h;xx+=560)c.fillText('™ Кривий Ріг АЛЕРТС',xx,yy);
    c.restore();
   };
   const wrap=(value,maxWidth,size,weight='400')=>{setFont(size,weight);const words=String(value).split(/\s+/),lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(c.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines.length?lines:['—']};

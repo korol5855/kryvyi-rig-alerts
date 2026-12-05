@@ -148,11 +148,11 @@ d = ImageDraw.Draw(img)
 legend_y = footer_y + 62
 legend_x = pad
 for color, label in [("#ffffff", "Білий — час без змін"), ("#d99a9a", "Червоний — старий час"), ("#55dcff", "Голубий — новий час")]:
-    d.ellipse((legend_x, legend_y - 13, legend_x + 26, legend_y + 13), fill=color)
-    d.text((legend_x + 42, legend_y), label, font=font(48, True), fill="#e1edf8", anchor="lm")
-    legend_x += d.textlength(label, font=font(48, True)) + 105
+    d.ellipse((legend_x, legend_y - 18, legend_x + 36, legend_y + 18), fill=color)
+    d.text((legend_x + 54, legend_y), label, font=font(68, True), fill="#e1edf8", anchor="lm")
+    legend_x += d.textlength(label, font=font(68, True)) + 105
 
-d.text((pad, H - 48), "Дані за графіком ДТЕК · Графік може змінюватися", font=font(48, True), fill="#c4d4e5", anchor="ls")
+d.text((pad, H - 48), "Дані за графіком ДТЕК · Графік може змінюватися", font=font(62, True), fill="#c4d4e5", anchor="ls")
 # Telegram sendPhoto rejects photos when width + height exceeds 10,000.
 # Keep the approved 3:~3.69 proportions while leaving a safe margin.
 out = img.convert("RGB")

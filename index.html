@@ -214,9 +214,9 @@ async function exportScheduleImage(){
   });
   watermark(0,footerY,W,H-footerY);
   const legendY=footerY+62;let legendX=pad;
-  const drawLegend=(color,label)=>{c.fillStyle=color;c.beginPath();c.arc(legendX+13,legendY-10,13,0,Math.PI*2);c.fill();setFont(48,'700');c.fillStyle='#e1edf8';c.fillText(label,legendX+42,legendY+7);legendX+=c.measureText(label).width+105;};
+  const drawLegend=(color,label)=>{c.fillStyle=color;c.beginPath();c.arc(legendX+18,legendY-12,18,0,Math.PI*2);c.fill();setFont(68,'700');c.fillStyle='#e1edf8';c.fillText(label,legendX+54,legendY+7);legendX+=c.measureText(label).width+105;};
   drawLegend('#ffffff','Білий — час без змін');drawLegend('#d99a9a','Червоний — старий час');drawLegend('#55dcff','Голубий — новий час');
-  setFont(48,'700');c.fillStyle='#c4d4e5';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-48);
+  setFont(62,'700');c.fillStyle='#c4d4e5';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-48);
   canvas.toBlob(blob=>{
    try{
     if(!blob)throw new Error('Не вдалося сформувати PNG.');

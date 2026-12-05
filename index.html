@@ -116,8 +116,8 @@ function exportScheduleImage(){
    if(entry.status==='EmergencyShutdowns')color='#eab308';
    else if(entry.status==='NoOutages')color='#47d69a';
    else{const minute=now.getHours()*60+now.getMinutes(),slot=slots.find(v=>Number(v.start)<=minute&&minute<Number(v.end));if(slot?.type==='Definite')color='#ef6262';else if(slot?.type==='NotPlanned')color='#47d69a';else if(slot)color='#eab308'}
-   const offLines=wrap(off,cardW-56,25),onLines=wrap(power,cardW-56,25);
-   const h=190+offLines.length*36+onLines.length*36;
+   const offLines=wrap(off,cardW-56,27,'700'),onLines=wrap(power,cardW-56,27,'700');
+   const h=190+offLines.length*40+onLines.length*40;
    return {key,color,offLines,onLines,h};
   });
   const rows=[];
@@ -134,18 +134,18 @@ function exportScheduleImage(){
   setFont(26,'700');c.fillStyle='#91a4ba';c.fillText('™ Кривий Ріг АЛЕРТС',pad,275);
   c.fillStyle='#26384d';c.fillRect(pad,315,W-pad*2,2);
   prepared.forEach(v=>{
-   const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#101c2b','#2a4058');
-   setFont(38,'800');c.fillStyle='#36c9f2';c.fillText(v.key,x+26,cy+50);
+   const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#142337','#46617e');
+   setFont(40,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+26,cy+50);
    c.beginPath();c.arc(x+cardW-34,cy+35,10,0,Math.PI*2);c.fillStyle=v.color;c.fill();
    let ty=cy+91;
-   setFont(21,'800');c.fillStyle='#ffc0c0';c.fillText('БЕЗ СВІТЛА',x+26,ty);ty+=34;
-   setFont(25,'600');c.fillStyle='#f1c4c8';v.offLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=36});
-   ty+=10;setFont(21,'800');c.fillStyle='#a8f0ce';c.fillText('ЗІ СВІТЛОМ',x+26,ty);ty+=34;
-   setFont(25,'600');c.fillStyle='#b7ecd2';v.onLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=36});
+   setFont(23,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+26,ty);ty+=36;
+   setFont(27,'700');c.fillStyle='#fff0f0';v.offLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=40});
+   ty+=10;setFont(23,'800');c.fillStyle='#42e6a0';c.fillText('ЗІ СВІТЛОМ',x+26,ty);ty+=36;
+   setFont(27,'700');c.fillStyle='#eafff4';v.onLines.forEach(line=>{c.fillText(line,x+26,ty);ty+=40});
   });
   const legend=[['#47d69a','За графіком має бути світло'],['#ef6262','За графіком відключення'],['#eab308','Аварійний / невизначений стан'],['#64748b','Немає поточного статусу']];
-  legend.forEach((v,i)=>{const x=pad+(i%2)*740,ly=footerY+Math.floor(i/2)*39;c.beginPath();c.arc(x+9,ly-8,8,0,Math.PI*2);c.fillStyle=v[0];c.fill();setFont(19,'500');c.fillStyle='#91a4ba';c.fillText(v[1],x+28,ly)});
-  setFont(18,'500');c.fillStyle='#71869d';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-26);
+  legend.forEach((v,i)=>{const x=pad+(i%2)*740,ly=footerY+Math.floor(i/2)*39;c.beginPath();c.arc(x+9,ly-8,8,0,Math.PI*2);c.fillStyle=v[0];c.fill();setFont(20,'600');c.fillStyle='#d5e4f3';c.fillText(v[1],x+28,ly)});
+  setFont(19,'600');c.fillStyle='#a9bdd2';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',pad,H-26);
   canvas.toBlob(blob=>{
    try{
     if(!blob)throw new Error('Не вдалося сформувати PNG.');

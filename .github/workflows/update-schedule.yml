@@ -76,13 +76,18 @@ jobs:
           set -euo pipefail
           test -n "$TELEGRAM_BOT_TOKEN"
           test -n "$TELEGRAM_CHAT_ID"
-          response="$(curl --fail --silent --show-error \
+          response="$(curl --silent --show-error \
             -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
             -F "chat_id=${TELEGRAM_CHAT_ID}" \
             -F "photo=@schedule-update.png" \
             -F "caption=Оновлений графік відключень · Кривий Ріг")"
-          echo "$response" | jq -e '.ok == true' >/dev/null
-          echo "Schedule image successfully sent to the test Telegram group."
+          if echo "$response" | jq -e '.ok == true' >/dev/null; then
+            echo "Schedule image successfully sent to the test Telegram group."
+          else
+            description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
+            echo "::error::Telegram rejected the message: $description"
+            exit 1
+          fi
 
       - name: Commit updated schedule
         if: steps.change.outputs.changed == 'true'

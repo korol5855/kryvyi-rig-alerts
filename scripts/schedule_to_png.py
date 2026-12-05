@@ -141,7 +141,7 @@ for item in prepared:
         for i, line in enumerate(item["off"]):
             center_text(d, (inner_x + col_w / 2, cy + 280 + i * 92), line, font(72, True), "#fff0f0")
     for i, line in enumerate(item["on"]):
-        center_text(d, (right_x + col_w / 2, cy + 248 + i * 92), line, font(72, True), "#eafff4")
+        center_text(d, (right_x + col_w / 2, cy + 315 + i * 92), line, font(72, True), "#eafff4")
 
 watermark(img, (0, footer_y, W, H - footer_y))
 d = ImageDraw.Draw(img)

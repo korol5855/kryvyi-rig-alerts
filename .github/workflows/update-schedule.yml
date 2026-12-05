@@ -21,6 +21,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: schedule-update-telegram
+  cancel-in-progress: false
+
 jobs:
   refresh:
     if: github.actor != 'github-actions[bot]'
@@ -62,14 +66,24 @@ jobs:
         id: change
         run: |
           set -euo pipefail
-          git show HEAD:schedule.json | jq -S 'with_entries(.value |= del(.updatedOn))' > old-schedule-normalized.json
-          jq -S 'with_entries(.value |= del(.updatedOn))' schedule.json > new-schedule-normalized.json
-          if cmp -s old-schedule-normalized.json new-schedule-normalized.json; then
+          git show HEAD:schedule.json > old-schedule.json
+          today_changed=false
+          tomorrow_changed=false
+          for day in today tomorrow; do
+            jq -S --arg day "$day" 'with_entries(.value = (.value[$day] // {}))' old-schedule.json > "old-$day.json"
+            jq -S --arg day "$day" 'with_entries(.value = (.value[$day] // {}))' schedule.json > "new-$day.json"
+            if ! cmp -s "old-$day.json" "new-$day.json"; then
+              if [ "$day" = today ]; then today_changed=true; else tomorrow_changed=true; fi
+            fi
+          done
+          if [ "$today_changed" = true ] || [ "$tomorrow_changed" = true ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            if [ "$today_changed" = true ]; then target_day=today; else target_day=tomorrow; fi
+            echo "target_day=$target_day" >> "$GITHUB_OUTPUT"
+            echo "Schedule change detected for $target_day."
+          else
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Outage times and statuses have not changed."
-          else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "A real schedule change was detected."
           fi
 
       - name: Set up Python
@@ -87,12 +101,13 @@ jobs:
         if: steps.change.outputs.changed == 'true' || inputs.test_send == true
         run: |
           set -euo pipefail
-          python scripts/schedule_to_png.py
+          SCHEDULE_DAY="${{ steps.change.outputs.target_day || 'today' }}" python scripts/schedule_to_png.py
           test -s schedule-update.png
 
       - name: Send updated schedule to Telegram
         if: steps.change.outputs.changed == 'true' || inputs.test_send == true
         env:
+          SCHEDULE_DAY: ${{ steps.change.outputs.target_day || 'today' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
@@ -105,10 +120,13 @@ jobs:
           from zoneinfo import ZoneInfo
           with open("schedule.json", encoding="utf-8") as f:
               data = json.load(f)
-          date_value = next((v.get("today", {}).get("date") for v in data.values() if isinstance(v, dict) and v.get("today", {}).get("date")), None)
+          import os
+          day_key = os.environ.get("SCHEDULE_DAY", "today")
+          date_value = next((v.get(day_key, {}).get("date") for v in data.values() if isinstance(v, dict) and v.get(day_key, {}).get("date")), None)
           dt = datetime.fromisoformat(date_value).astimezone(ZoneInfo("Europe/Kyiv")) if date_value else datetime.now(ZoneInfo("Europe/Kyiv"))
           weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
-          prefix = "🔄 Оновлення на сьогодні:" if __import__("os").path.exists(".telegram-has-published") else "📅 На сьогодні:"
+          day_label = "завтра" if day_key == "tomorrow" else "сьогодні"
+          prefix = f"🔄 Оновлення на {day_label}:" if os.path.exists(".telegram-has-published") else f"📅 На {day_label}:"
           print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\n📊 Дніпропетровська обл., всі групи")
           PY
           )"

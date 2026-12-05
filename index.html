@@ -12,7 +12,7 @@
 h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{color:var(--muted)}.sub{margin:0 0 20px}
 .panel{background:linear-gradient(145deg,#111d2d,#0d1521);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 6px}.hint{font-size:13px;margin:0 0 14px}
 .daytabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#0e1724;color:var(--muted);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);border-color:#287da0;background:#102638}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.group{background:#101c2b;border:1px solid #253a50;border-radius:12px;padding:14px;min-width:0}.ghead{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:9px}.gnum{font-size:21px;color:var(--cyan)}.tag{font-size:10px;color:var(--muted);border:1px solid #34485d;border-radius:20px;padding:2px 7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.group{background:#101c2b;border:1px solid #253a50;border-radius:12px;padding:14px;min-width:0}.ghead{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:9px}.gnum{font-size:21px;color:var(--cyan)}.led{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 10px;background:#64748b;box-shadow:0 0 0 3px #64748b22}.led.on{background:#47d69a;box-shadow:0 0 0 3px #47d69a22;animation:pulseGreen 1.8s ease-in-out infinite}.led.off{background:#ef6262;box-shadow:0 0 0 3px #ef626222;animation:pulseRed 1.8s ease-in-out infinite}.led.warn{background:#eab308;box-shadow:0 0 0 3px #eab30822;animation:pulseYellow 1.8s ease-in-out infinite}@keyframes pulseGreen{50%{box-shadow:0 0 0 6px #47d69a08}}@keyframes pulseRed{50%{box-shadow:0 0 0 6px #ef626208}}@keyframes pulseYellow{50%{box-shadow:0 0 0 6px #eab30808}}.gidentity{display:flex;align-items:center;gap:9px;min-width:0}.tag{font-size:10px;color:var(--muted);border:1px solid #34485d;border-radius:20px;padding:2px 7px}
 .line{font-size:13px;padding:6px 8px;border-radius:7px;margin-top:5px}.line.off{background:#351e25;color:#ffc0c0}.line.on{background:#123126;color:#a8f0ce}.line.na{background:#202b38;color:#c1ccd8}.line b{display:inline-block;min-width:86px}
 .status{font-size:11px;color:var(--muted);margin-top:8px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;background:var(--red)}.dot.on{background:var(--green)}
 .notice{border-left:3px solid var(--gold);background:#211d15;color:#d9c69e;padding:12px 14px;border-radius:8px;font-size:13px;margin-top:14px}.error{border-color:var(--red);background:#291719;color:#ffc3c3}
@@ -46,6 +46,17 @@ async function loadSchedule(){
  catch(e){$('scheduleStatus').textContent='Не вдалося отримати графік ('+e.message+'). Спробуємо ще раз автоматично.';if(!schedule)$('groupGrid').innerHTML='<div class="notice error">Дані тимчасово недоступні. Натисни «Оновити» пізніше.</div>';else $('scheduleStatus').textContent='Показано останній збережений графік. Не вдалося перевірити оновлення: '+e.message+'. Повторимо спробу автоматично.'}
  finally{$('refresh').disabled=false}
 }
+function currentIndicator(entry){
+ const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ if(dayKey!=='today'||!entry.date||String(entry.date).slice(0,10)!==today)return {cls:'',label:'Немає статусу на поточний момент'};
+ if(entry.status==='EmergencyShutdowns')return {cls:'warn',label:'Аварійні відключення — графік не діє'};
+ if(entry.status==='NoOutages')return {cls:'on',label:'За графіком світло має бути'};
+ const minute=now.getHours()*60+now.getMinutes(),slot=(entry.slots||[]).find(x=>Number(x.start)<=minute&&minute<Number(x.end));
+ if(!slot)return {cls:'',label:'Поточний статус невідомий'};
+ if(slot.type==='Definite')return {cls:'off',label:'За графіком зараз відключення'};
+ if(slot.type==='NotPlanned')return {cls:'on',label:'За графіком зараз має бути світло'};
+ return {cls:'warn',label:'Невизначений статус за графіком'};
+}
 function renderGroups(){
  const grid=$('groupGrid');grid.innerHTML='';
  if(!schedule||typeof schedule!=='object'){grid.innerHTML='<div class="notice error">Графік поки недоступний.</div>';return}
@@ -68,8 +79,9 @@ function renderGroups(){
    offLine='Екстрені відключення';onLine='Графік не діє';
   }else{offLine='Графік ще не опублікований';onLine='Очікуємо дані';}
   if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">Попередній графік — очікує підтвердження</div>';
+  const indicator=currentIndicator(entry);
   const el=document.createElement('article');el.className='group';
-  el.innerHTML='<div class="ghead"><span class="gnum">'+safeText(key)+'</span><span class="tag">ГРУПА ДТЕК</span></div><div class="line off"><b>Без світла:</b> '+safeText(offLine)+'</div><div class="line on"><b>Зі світлом:</b> '+safeText(onLine)+'</div>'+extra;
+  el.innerHTML='<div class="ghead"><span class="gidentity"><i class="led '+indicator.cls+'" role="img" aria-label="'+safeText(indicator.label)+'" title="'+safeText(indicator.label)+'"></i><span class="gnum">'+safeText(key)+'</span></span><span class="tag">ГРУПА ДТЕК</span></div><div class="line off"><b>Без світла:</b> '+safeText(offLine)+'</div><div class="line on"><b>Зі світлом:</b> '+safeText(onLine)+'</div>'+extra;
   grid.appendChild(el);
   if(entry.updatedOn&&entry.updatedOn>newest)newest=entry.updatedOn;
  }
@@ -79,5 +91,5 @@ function renderGroups(){
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderGroups()}));
 $('refresh').addEventListener('click',loadSchedule);
-renderGroups();loadSchedule();setInterval(loadSchedule,300000);
+renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(renderGroups,30000);
 </script></body></html>

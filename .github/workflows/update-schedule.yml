@@ -86,7 +86,7 @@ jobs:
           dt = datetime.fromisoformat(date_value).astimezone(ZoneInfo("Europe/Kyiv")) if date_value else datetime.now(ZoneInfo("Europe/Kyiv"))
           weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
           prefix = "🔄 Оновлення на сьогодні:" if __import__("os").path.exists(".telegram-has-published") else "📅 На сьогодні:"
-          print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\\n📊 Дніпропетровська обл., всі групи")
+          print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\n📊 Дніпропетровська обл., всі групи")
           PY
           )"
           response="$(curl --silent --show-error \\

@@ -107,7 +107,7 @@ function renderGroups(){
   }else{offLine='Графік ще не опублікований';onLine='Очікуємо дані';}
   const diff=dayKey==='today'?changedOutages(key,dayKey,entry):null;
   if(diff)offMarkup='<span class="old-time">'+safeText(diff.old)+'</span><br><span class="new-time">'+safeText(diff.now)+'</span>';
-  if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">Попередній графік — очікує підтвердження</div>';
+  if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">'+(entry.source==='probable'?'Прогнозний графік — може змінитися':'Попередній графік — очікує підтвердження')+'</div>';
   const indicator=currentIndicator(entry);
   const el=document.createElement('article');el.className='group';
   el.innerHTML='<div class="ghead"><span class="gidentity"><i class="led '+indicator.cls+'" role="img" aria-label="'+safeText(indicator.label)+'" title="'+safeText(indicator.label)+'"></i><span class="gnum">'+safeText(key)+'</span></span></div><div class="line off"><b>Без світла:</b> '+(offMarkup||safeText(offLine))+'</div><div class="line on"><b>Зі світлом:</b> '+safeText(onLine)+'</div>'+extra;

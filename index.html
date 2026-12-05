@@ -69,7 +69,7 @@ function changedOutages(key,day,entry){
 }
 function outageChangeItems(key,day,entry){
  const oldEntry=previousSchedule?.[key]?.[day];
- if(!oldEntry||!entry?.date||!oldEntry.date||String(entry.date).slice(0,10)!==String(oldEntry.date).slice(0,10))return null;
+ if(!oldEntry||!['ScheduleApplies','NoOutages'].includes(oldEntry.status)||!entry?.date||!oldEntry.date||String(entry.date).slice(0,10)!==String(oldEntry.date).slice(0,10))return null;
  const read=data=>(Array.isArray(data?.[key]?.[day]?.slots)?data[key][day].slots:[]).filter(x=>x.type==='Definite').map(x=>({start:Number(x.start),end:Number(x.end),text:fmt(x.start)+'–'+fmt(x.end)}));
  const oldItems=read(previousSchedule),newItems=read(schedule);
  if(JSON.stringify(oldItems.map(x=>[x.start,x.end]))===JSON.stringify(newItems.map(x=>[x.start,x.end])))return null;

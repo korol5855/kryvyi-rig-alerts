@@ -88,10 +88,10 @@ for yy in range(min(H, 1100)):
 
 watermark(img, (0, 0, W, 650))
 d = ImageDraw.Draw(img)
-d.text((pad, 132), "Графік відключень від @krrig_alerts", font=font(72, True), fill="#7ccfec")
-d.text((pad, 258), "Усі групи на " + ukrainian_date(now), font=font(90, True), fill="#edf5ff")
-d.text((pad, 378), "Дніпропетровська обл., Кривий Ріг", font=font(62), fill="#b7c8d9")
-d.text((pad, 490), "™ Кривий Ріг АЛЕРТС", font=font(57, True), fill="#91a4ba")
+d.text((pad, 132), "Графік відключень від @krrig_alerts", font=font(72, True), fill="#7ccfec", anchor="ls")
+d.text((pad, 258), "Усі групи на " + ukrainian_date(now), font=font(90, True), fill="#edf5ff", anchor="ls")
+d.text((pad, 378), "Дніпропетровська обл., Кривий Ріг", font=font(62), fill="#b7c8d9", anchor="ls")
+d.text((pad, 490), "™ Кривий Ріг АЛЕРТС", font=font(57, True), fill="#91a4ba", anchor="ls")
 d.line((pad, 700, W-pad, 700), fill="#26384d", width=2)
 
 for item in prepared:
@@ -114,6 +114,6 @@ for item in prepared:
 
 watermark(img, (0, footer_y, W, H - footer_y))
 d = ImageDraw.Draw(img)
-d.text((pad, H - 62), "Дані за графіком ДТЕК · Графік може змінюватися", font=font(56, True), fill="#c4d4e5")
+d.text((pad, H - 62), "Дані за графіком ДТЕК · Графік може змінюватися", font=font(56, True), fill="#c4d4e5", anchor="ls")
 img.convert("RGB").save("schedule-update.png", "PNG", optimize=True)
 print(f"Created schedule-update.png ({W}x{H})")

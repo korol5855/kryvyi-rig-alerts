@@ -97,7 +97,7 @@ function exportScheduleImage(){
  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
  if(!keys.length){$('scheduleStatus').textContent='Немає даних для створення картинки.';return}
  const now=new Date(),dateLabel=now.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const W=1600,pad=76,gap=28,cols=2,cardW=(W-pad*2-gap)/2,cardH=164,startY=440,rows=Math.ceil(keys.length/cols),H=startY+rows*(cardH+gap)+190;
+ const W=1600,pad=76,gap=28,cols=2,cardW=(W-pad*2-gap)/2,cardH=190,startY=440,rows=Math.ceil(keys.length/cols),H=startY+rows*(cardH+gap)+190;
  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
  const c=canvas.getContext('2d');
  const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
@@ -122,12 +122,12 @@ function exportScheduleImage(){
   c.beginPath();c.arc(x+cardW-34,y+34,10,0,Math.PI*2);c.fillStyle=st.color;c.fill();
   c.beginPath();c.arc(x+cardW-34,y+34,17,0,Math.PI*2);c.strokeStyle=st.color+'44';c.lineWidth=5;c.stroke();
   text(key,x+24,y+47,35,'#36c9f2','800');
-  c.font='700 18px system-ui,sans-serif';c.fillStyle='#ffc0c0';c.fillText('Без світла:',x+24,y+83);
+  c.font='700 18px system-ui,sans-serif';c.fillStyle='#ffc0c0';c.fillText('Без світла:',x+24,y+82);
   c.font='400 18px system-ui,sans-serif';c.fillStyle='#f1c4c8';
-  let ol=fitLines(off,cardW-190,'400 18px system-ui,sans-serif');ol.slice(0,2).forEach((ln,j)=>c.fillText(ln,x+170,y+83+j*23));
-  c.font='700 18px system-ui,sans-serif';c.fillStyle='#a8f0ce';c.fillText('Зі світлом:',x+24,y+137);
+  let ol=fitLines(off,cardW-190,'400 18px system-ui,sans-serif');ol.slice(0,3).forEach((ln,j)=>c.fillText(ln,x+170,y+82+j*22));
+  c.font='700 18px system-ui,sans-serif';c.fillStyle='#a8f0ce';c.fillText('Зі світлом:',x+24,y+145);
   c.font='400 18px system-ui,sans-serif';c.fillStyle='#b7ecd2';
-  let pl=fitLines(power,cardW-190,'400 18px system-ui,sans-serif');pl.slice(0,1).forEach(ln=>c.fillText(ln,x+170,y+137));
+  let pl=fitLines(power,cardW-190,'400 18px system-ui,sans-serif');pl.slice(0,2).forEach((ln,j)=>c.fillText(ln,x+170,y+145+j*22));
  });
  const footY=startY+rows*(cardH+gap)+28;
  const legend=[['#47d69a','За графіком має бути світло'],['#ef6262','За графіком відключення'],['#eab308','Аварійний / невизначений стан'],['#64748b','Немає поточного статусу']];

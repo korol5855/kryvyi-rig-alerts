@@ -161,7 +161,10 @@ async function exportScheduleImage(){
  try{
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
   if(!keys.length)throw new Error('Немає даних для створення картинки.');
-  const selectedEntry=schedule[keys[0]]?.[dayKey]||{},selectedDate=selectedEntry.date?new Date(selectedEntry.date):new Date(),dateLabel=selectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const expectedDate=new Date();if(dayKey==='tomorrow')expectedDate.setDate(expectedDate.getDate()+1);
+  const expectedKey=expectedDate.getFullYear()+'-'+String(expectedDate.getMonth()+1).padStart(2,'0')+'-'+String(expectedDate.getDate()).padStart(2,'0');
+  if(keys.some(k=>String(schedule[k]?.[dayKey]?.date||'').slice(0,10)!==expectedKey))throw new Error('Графік на цю дату ще не опубліковано. Застарілі дані не експортуємо.');
+  const selectedEntry=schedule[keys[0]]?.[dayKey]||{},selectedDate=new Date(selectedEntry.date),dateLabel=selectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const W=4500,pad=90,gap=115,cols=3,cardW=(W-pad*2-gap*(cols-1))/cols,startY=880;
   const logo=new Image();logo.src='assets/logo.png';await logo.decode();
   const SCALE=1,canvas=document.createElement('canvas'),c=canvas.getContext('2d');

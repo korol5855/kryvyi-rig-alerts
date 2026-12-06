@@ -163,8 +163,7 @@ async function exportScheduleImage(){
   if(!keys.length)throw new Error('Немає даних для створення картинки.');
   const expectedDate=new Date();if(dayKey==='tomorrow')expectedDate.setDate(expectedDate.getDate()+1);
   const expectedKey=expectedDate.getFullYear()+'-'+String(expectedDate.getMonth()+1).padStart(2,'0')+'-'+String(expectedDate.getDate()).padStart(2,'0');
-  if(keys.some(k=>String(schedule[k]?.[dayKey]?.date||'').slice(0,10)!==expectedKey))throw new Error('Графік на цю дату ще не опубліковано. Застарілі дані не експортуємо.');
-  const selectedEntry=schedule[keys[0]]?.[dayKey]||{},selectedDate=new Date(selectedEntry.date),dateLabel=selectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const dateLabel=expectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const W=4500,pad=90,gap=115,cols=3,cardW=(W-pad*2-gap*(cols-1))/cols,startY=880;
   const logo=new Image();logo.src='assets/logo.png';await logo.decode();
   const SCALE=1,canvas=document.createElement('canvas'),c=canvas.getContext('2d');
@@ -183,7 +182,7 @@ async function exportScheduleImage(){
   const colW=(W-pad*2-gap*(cols-1))/cols;
   const textColW=colW-60;
   const prepared=keys.map(key=>{
-   const entry=schedule[key]?.[dayKey]||{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
+   const storedEntry=schedule[key]?.[dayKey]||{},entry=String(storedEntry.date||'').slice(0,10)===expectedKey?storedEntry:{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
    const offLines=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано'];
    const onLines=[];
    const changeItems=outageChangeItems(key,dayKey,entry);

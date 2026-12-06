@@ -38,30 +38,50 @@ jobs:
         run: |
           if [ -f schedule.json ]; then cp schedule.json previous-schedule.json; else printf '{}' > previous-schedule.json; fi
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install schedule parsers and image renderer
+        run: |
+          python -m pip install --disable-pip-version-check "git+https://github.com/fastiuk/ukraine-energy-monitor.git@v0.7.2"
+
       - name: Fetch DTEK Dnipro schedule from YASNO
         run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 2 \
+          set -uo pipefail
+          if curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
             -H "Accept: application/json" \
             -H "User-Agent: KryvyiRigAlerts-Schedule/1.0" \
             "https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/3/dsos/301/planned-outages" \
-            -o schedule.json
-          jq -e 'type == "object" and has("1.1") and has("18.1")' schedule.json >/dev/null
+            -o schedule-primary.json && jq -e 'type == "object" and has("1.1") and has("18.1")' schedule-primary.json >/dev/null; then
+            cp schedule-primary.json schedule.json
+            echo "YASNO primary schedule received."
+          else
+            echo "::warning::YASNO primary schedule unavailable; retaining last data and trying DTEK fallback."
+          fi
 
       - name: Fetch YASNO weekly probable schedule
         run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --location --retry 3 --retry-delay 2 \
+          set -uo pipefail
+          if curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
             -H "Accept: application/json" \
             -H "User-Agent: KryvyiRigAlerts-Schedule/1.0" \
             "https://app.yasno.ua/api/blackout-service/public/shutdowns/probable-outages?regionId=3&dsoId=301" \
-            -o probable-outages.json
-          jq -e 'type == "object"' probable-outages.json >/dev/null
+            -o probable-outages.json && jq -e 'type == "object"' probable-outages.json >/dev/null; then
+            echo "YASNO weekly forecast received."
+          else
+            printf '{}' > probable-outages.json
+            echo "::warning::YASNO weekly forecast unavailable."
+          fi
 
       - name: Use weekly forecast when tomorrow is not published yet
         run: |
-          set -euo pipefail
           python scripts/merge_probable_schedule.py
+
+      - name: Try DTEK official page and independent mirror
+        run: |
+          python scripts/merge_dtek_fallback.py
 
       - name: Detect schedule changes
         id: change
@@ -103,17 +123,6 @@ jobs:
             echo "target_day=${{ inputs.test_day }}" >> "$GITHUB_OUTPUT"
             echo "Manual test requested for ${{ inputs.test_day }}."
           fi
-
-      - name: Set up Python
-        if: steps.change.outputs.changed == 'true' || inputs.test_send == true
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install image renderer
-        if: steps.change.outputs.changed == 'true' || inputs.test_send == true
-        run: |
-          python -m pip install --disable-pip-version-check Pillow
 
       - name: Create schedule PNG
         if: steps.change.outputs.changed == 'true' || inputs.test_send == true

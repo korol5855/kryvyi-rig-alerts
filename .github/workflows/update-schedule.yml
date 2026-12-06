@@ -1,6 +1,9 @@
 name: Update DTEK outage schedule
 
 on:
+  push:
+    paths:
+      - ".github/workflows/update-schedule.yml"
   workflow_dispatch:
     inputs:
       test_send:

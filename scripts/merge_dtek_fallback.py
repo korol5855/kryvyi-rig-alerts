@@ -53,7 +53,7 @@ async def fetch_fallback():
                     print(f"{source.name}: no current/tomorrow schedule published")
                     continue
                 for day, data in result.items():
-                    if len(set(data.mentioned_groups()) & set(GROUPS)) >= 18:
+                    if len(set(data.groups) & set(GROUPS)) >= 18:
                         print(f"Fallback source selected: {source.name}, {day}, 18 groups")
                         return {day.isoformat(): data}
                 print(f"{source.name}: incomplete group set; trying next source")
@@ -80,7 +80,7 @@ def main():
         if not key:
             continue
         for group in GROUPS:
-            if group not in day_schedule.mentioned_groups():
+            if group not in day_schedule.groups:
                 continue
             current = schedule.setdefault(group, {}).get(key, {})
             current_date = str(current.get("date", ""))[:10]

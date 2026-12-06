@@ -109,15 +109,15 @@ for yy in range(min(H, 1100)):
 watermark(img, (0, 0, W, 650))
 d = ImageDraw.Draw(img)
 logo = Image.open("assets/logo.png").convert("RGBA")
-logo.thumbnail((300, 300), Image.Resampling.LANCZOS)
-img.alpha_composite(logo, (pad, 48))
-header_x = pad + 350
-d.text((header_x, 132), "Графік відключень від @krrig_alerts", font=font(72, True), fill="#7ccfec", anchor="ls")
+logo.thumbnail((360, 360), Image.Resampling.LANCZOS)
+img.alpha_composite(logo, (pad, 28))
+header_x = pad + 410
+d.text((header_x, 132), "Графік відключень від @krrig_alerts", font=font(88, True), fill="#7ccfec", anchor="ls")
 date_text = next((schedule.get(k, {}).get(DAY_KEY, {}).get("date") for k in keys if schedule.get(k, {}).get(DAY_KEY, {}).get("date")), None)
 report_date = datetime.fromisoformat(date_text).astimezone(TZ) if date_text else now
-d.text((header_x, 258), "Усі групи на " + ukrainian_date(report_date), font=font(90, True), fill="#edf5ff", anchor="ls")
-d.text((header_x, 378), "Дніпропетровська обл., Кривий Ріг", font=font(62), fill="#b7c8d9", anchor="ls")
-d.text((header_x, 490), "™ Кривий Ріг АЛЕРТС", font=font(57, True), fill="#91a4ba", anchor="ls")
+d.text((header_x, 258), "Усі групи на " + ukrainian_date(report_date), font=font(108, True), fill="#edf5ff", anchor="ls")
+d.text((header_x, 378), "Дніпропетровська обл., Кривий Ріг", font=font(74), fill="#b7c8d9", anchor="ls")
+d.text((header_x, 490), "™ Кривий Ріг АЛЕРТС", font=font(68, True), fill="#91a4ba", anchor="ls")
 d.line((pad, 700, W-pad, 700), fill="#26384d", width=2)
 
 for item in prepared:

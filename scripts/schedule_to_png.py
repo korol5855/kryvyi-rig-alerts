@@ -81,7 +81,7 @@ for key in keys:
                 "new": ", ".join(new_times) if new_times else "Немає відключень"}
     prepared.append({"key": key, "off": off_lines, "on": on_lines, "diff": diff})
 
-card_h = max(280 + max(len(v["off"]) + (2 if v["diff"] else 0), len(v["on"])) * 92 for v in prepared)
+card_h = max(300 + (2 if v["diff"] else len(v["off"])) * 112 for v in prepared)
 rows = [prepared[i:i+cols] for i in range(0, len(prepared), cols)]
 y = start_y
 for row in rows:
@@ -109,9 +109,9 @@ for yy in range(min(H, 1100)):
 watermark(img, (0, 0, W, 650))
 d = ImageDraw.Draw(img)
 logo = Image.open("assets/logo.png").convert("RGBA")
-logo.thumbnail((360, 360), Image.Resampling.LANCZOS)
-img.alpha_composite(logo, (pad, 28))
-header_x = pad + 410
+logo.thumbnail((760, 760), Image.Resampling.LANCZOS)
+img.alpha_composite(logo, (W - pad - logo.width, 24))
+header_x = pad
 d.text((header_x, 132), "Графік відключень від @krrig_alerts", font=font(88, True), fill="#7ccfec", anchor="ls")
 date_text = next((schedule.get(k, {}).get(DAY_KEY, {}).get("date") for k in keys if schedule.get(k, {}).get(DAY_KEY, {}).get("date")), None)
 report_date = datetime.fromisoformat(date_text).astimezone(TZ) if date_text else now
@@ -126,26 +126,20 @@ for item in prepared:
     watermark(img, (x, cy, card_w, card_h))
     d = ImageDraw.Draw(img)
     inner_x = x + 34
-    col_gap = 28
-    col_w = (card_w - 68 - col_gap) / 2
-    right_x = inner_x + col_w + col_gap
+    col_w = card_w - 100
     center_text(d, (x + card_w / 2, cy + 82), item["key"], font(80, True), "#55dcff")
-    d.line((x + card_w / 2, cy + 150, x + card_w / 2, cy + card_h - 22), fill="#344b63", width=2)
-    center_text(d, (inner_x + col_w / 2, cy + 190), "БЕЗ СВІТЛА", font(58, True), "#ff8585")
-    center_text(d, (right_x + col_w / 2, cy + 190), "ЗІ СВІТЛОМ", font(58, True), "#42e6a0")
+    center_text(d, (x + card_w / 2, cy + 190), "БЕЗ СВІТЛА", font(58, True), "#ff8585")
     if item["diff"]:
         old_y, new_y = cy + 250, cy + 334
-        center_text(d, (inner_x + col_w / 2, old_y), item["diff"]["old"], font(62, True), "#d99a9a")
+        center_text(d, (x + card_w / 2, old_y), item["diff"]["old"], font(62, True), "#d99a9a")
         old_box = d.textbbox((0, 0), item["diff"]["old"], font=font(62, True))
         old_width = old_box[2] - old_box[0]
-        mid_x = inner_x + col_w / 2
+        mid_x = x + card_w / 2
         d.line((mid_x - old_width / 2, old_y, mid_x + old_width / 2, old_y), fill="#d99a9a", width=3)
         center_text(d, (mid_x, new_y), item["diff"]["new"], font(72, True), "#ffffff")
     else:
         for i, line in enumerate(item["off"]):
-            center_text(d, (inner_x + col_w / 2, cy + 280 + i * 92), line, font(72, True), "#fff0f0")
-    for i, line in enumerate(item["on"]):
-        center_text(d, (right_x + col_w / 2, cy + 315 + i * 92), line, font(72, True), "#eafff4")
+            center_text(d, (x + card_w / 2, cy + 300 + i * 112), line, font(82, True), "#fff0f0")
 
 watermark(img, (0, footer_y, W, H - footer_y))
 d = ImageDraw.Draw(img)

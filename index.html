@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--line:#26384d;--cyan:#36c9f2;--text:#edf5ff;--muted:#91a4ba;--green:#47d69a;--red:#ef8585;--gold:#d7a64a}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{position:relative;z-index:1;max-width:1100px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;gap:13px;margin-bottom:22px}.tg-link{white-space:nowrap;display:inline-block;padding:9px 18px;border:1px solid #287da0;border-radius:10px;background:#102638;color:#7ccfec;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 0 16px #12344a55}.tg-center{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 14px}.tg-center .tg-link{min-width:0;max-width:calc(100% - 110px);overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.camera-slot{width:100px;min-width:100px;flex:0 0 100px;display:flex;justify-content:flex-end;align-items:center}.tg-center #exportImage{width:44px;min-width:44px;height:40px;padding:10px 14px;white-space:nowrap;overflow:hidden;transition:width .7s cubic-bezier(.22,.8,.25,1),padding .7s cubic-bezier(.22,.8,.25,1)}.tg-center #exportImage.camera-busy{width:100px;padding:0 8px;overflow:hidden}.mark{width:46px;height:46px;border:1px solid #287da0;border-radius:14px;display:grid;place-items:center;color:var(--cyan);background:#0d2233;font-size:22px}.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:.12em;font-size:10px}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;gap:13px;margin-bottom:22px}.tg-link{white-space:nowrap;display:inline-block;padding:9px 18px;border:1px solid #287da0;border-radius:10px;background:#102638;color:#7ccfec;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 0 16px #12344a55}.tg-center{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 14px}.tg-center .tg-link{min-width:0;max-width:calc(100% - 110px);overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.camera-slot{width:100px;min-width:100px;flex:0 0 100px;display:flex;justify-content:flex-end;align-items:center}.tg-center #exportImage{width:44px;min-width:44px;height:40px;padding:10px 14px;white-space:nowrap;overflow:hidden;transition:width .7s cubic-bezier(.22,.8,.25,1),padding .7s cubic-bezier(.22,.8,.25,1)}.tg-center #exportImage.camera-busy{width:100px;padding:0 8px;overflow:hidden}.mark{width:58px;height:58px;flex:0 0 58px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;overflow:hidden}.mark img{display:block;width:100%;height:100%;object-fit:contain}.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:.12em;font-size:10px}
 h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{color:#b8c8d9}.sub{margin:0 0 20px}
 .panel{background:linear-gradient(145deg,#111d2d,#0d1521);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.panel h2{font-size:18px;margin:0 0 6px}.hint{font-size:13px;margin:0 0 14px}
 .daytabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#0e1724;color:var(--muted);border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.tab.active{color:var(--cyan);border-color:#287da0;background:#102638}
@@ -21,7 +21,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 @media(max-width:600px){.wrap{padding:16px 10px 36px}.panel{padding:12px}.grid{gap:7px}.grid.compact{grid-template-columns:repeat(3,minmax(0,1fr))}.group::after{top:100%;width:100%;height:7px;font-size:5px;line-height:7px;letter-spacing:.45px;opacity:.2}.group{padding:14px}.ghead{margin-bottom:9px;gap:3px;align-items:center}.gnum{font-size:21px}.tag{font-size:8px;padding:2px 5px}.line{font-size:14px;padding:7px 9px;overflow-wrap:anywhere;line-height:1.3}.line b{display:inline-block;min-width:86px;margin-bottom:0;font-size:14px}.grid.compact .group{padding:8px 6px}.grid.compact .ghead{margin-bottom:6px;align-items:flex-start}.grid.compact .gnum{font-size:16px}.grid.compact .line{font-size:12px;padding:6px 5px}.grid.compact .line b{display:block;min-width:0;margin-bottom:3px;font-size:10px}.status{font-size:9px}}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="mark">⌁</div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
+<header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 <section class="panel">
 <div class="tg-center"><a class="tg-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram · Кривий Ріг Alerts ↗</a><span class="camera-slot"><button class="btn" id="exportImage" type="button" title="Зберегти графік як PNG" aria-label="Зберегти графік як PNG">📷</button></span></div><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2 id="scheduleHeading">Зведений розклад груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p><p class="status" id="lastUpdated" style="font-size:11px;margin:3px 0 0">Останнє оновлення графіка: визначається…</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="refresh">Оновити ↻</button></div></div>
@@ -158,6 +158,7 @@ async function exportScheduleImage(){
   if(!keys.length)throw new Error('Немає даних для створення картинки.');
   const selectedEntry=schedule[keys[0]]?.[dayKey]||{},selectedDate=selectedEntry.date?new Date(selectedEntry.date):new Date(),dateLabel=selectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const W=4500,pad=90,gap=115,cols=3,cardW=(W-pad*2-gap*(cols-1))/cols,startY=880;
+  const logo=new Image();logo.src='assets/logo.png';await logo.decode();
   const SCALE=1,canvas=document.createElement('canvas'),c=canvas.getContext('2d');
   if(!c)throw new Error('Браузер не підтримує створення картинки.');
   const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
@@ -191,10 +192,12 @@ async function exportScheduleImage(){
   c.fillStyle='#080d16';c.fillRect(0,0,W,H);
   const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,H);
   watermark(0,0,W,650);
-  setFont(72,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',pad,132);
-  setFont(90,'800');c.fillStyle='#edf5ff';c.fillText('Усі групи на '+dateLabel,pad,258);
-  setFont(62,'500');c.fillStyle='#b7c8d9';c.fillText('Дніпропетровська обл., Кривий Ріг',pad,378);
-  setFont(57,'700');c.fillStyle='#91a4ba';c.fillText('™ Кривий Ріг АЛЕРТС',pad,490);
+  c.drawImage(logo,pad,48,300,300);
+  const headerX=pad+350;
+  setFont(72,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',headerX,132);
+  setFont(90,'800');c.fillStyle='#edf5ff';c.fillText('Усі групи на '+dateLabel,headerX,258);
+  setFont(62,'500');c.fillStyle='#b7c8d9';c.fillText('Дніпропетровська обл., Кривий Ріг',headerX,378);
+  setFont(57,'700');c.fillStyle='#91a4ba';c.fillText('™ Кривий Ріг АЛЕРТС',headerX,490);
   c.fillStyle='#26384d';c.fillRect(pad,700,W-pad*2,2);
   prepared.forEach(v=>{
    const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#142337','#46617e');

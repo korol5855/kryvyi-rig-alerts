@@ -109,9 +109,15 @@ function renderGroups(){
  if(groupSelect)groupSelect.value=selectedGroup;
  if(selectedGroup)keys.splice(0,keys.length,...allKeys.filter(k=>k===selectedGroup));
  if(!keys.length){grid.innerHTML='<div class="notice">ДТЕК ще не опублікував графік на цей період.</div>';return}
+ const expectedDate=new Date();if(dayKey==='tomorrow')expectedDate.setDate(expectedDate.getDate()+1);
+ const expectedKey=expectedDate.getFullYear()+'-'+String(expectedDate.getMonth()+1).padStart(2,'0')+'-'+String(expectedDate.getDate()).padStart(2,'0');
+ let validCount=0;
  let newest='';
  for(const key of keys){
-  const entry=schedule[key]?.[dayKey]||{},slots=Array.isArray(entry.slots)?entry.slots:[];
+  const storedEntry=schedule[key]?.[dayKey]||{};
+  const entry=String(storedEntry.date||'').slice(0,10)===expectedKey?storedEntry:{};
+  if(Object.keys(entry).length)validCount++;
+  const slots=Array.isArray(entry.slots)?entry.slots:[];
   const definite=slots.filter(x=>x.type==='Definite');
   const available=slots.filter(x=>x.type==='NotPlanned');
   let offLine,onLine,extra='',offMarkup='';
@@ -134,11 +140,10 @@ function renderGroups(){
   grid.appendChild(el);
   if(entry.updatedOn&&entry.updatedOn>newest)newest=entry.updatedOn;
  }
- const first=schedule[keys[0]]?.[dayKey]||{};
- $('scheduleDate').textContent=(selectedGroup?'Індивідуальний графік · група '+selectedGroup:keys.length+' груп')+' · '+(first.date?new Date(first.date).toLocaleDateString('uk-UA'):'дата уточнюється');
+ $('scheduleDate').textContent=(selectedGroup?'Індивідуальний графік · група '+selectedGroup:keys.length+' груп')+' · '+expectedDate.toLocaleDateString('uk-UA');
  const heading=$('scheduleHeading');if(heading)heading.textContent=selectedGroup?'Індивідуальний графік':'Зведений розклад груп';
  updateLastUpdated();
- $('scheduleStatus').textContent='Показано останній збережений графік. Оновлення кожні 5 хвилин.';
+ $('scheduleStatus').textContent=validCount===keys.length?'Графік актуальної дати. Автоматичне оновлення кожні 5 хвилин.':validCount===0?'Графік на цю дату ще не отримано. Старі дані не показуємо як актуальні. Автоматично перевіряємо джерела кожні 5 хвилин.':'Частина груп ще не має графіка на цю дату. Автоматично перевіряємо джерела кожні 5 хвилин.';
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderGroups()}));
 $('refresh').addEventListener('click',loadSchedule);

@@ -109,8 +109,11 @@ for yy in range(min(H, 1100)):
 watermark(img, (0, 0, W, 650))
 d = ImageDraw.Draw(img)
 logo = Image.open("assets/logo.png").convert("RGBA")
-logo.thumbnail((760, 760), Image.Resampling.LANCZOS)
-img.alpha_composite(logo, (W - pad - logo.width, 24))
+# The emblem occupies the full header height: top edge to the divider above the schedule cards.
+logo_h = 700
+logo_w = round(logo.width * logo_h / logo.height)
+logo = logo.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
+img.alpha_composite(logo, (W - pad - logo.width, 0))
 header_x = pad
 d.text((header_x, 132), "Графік відключень від @krrig_alerts", font=font(88, True), fill="#7ccfec", anchor="ls")
 date_text = next((schedule.get(k, {}).get(DAY_KEY, {}).get("date") for k in keys if schedule.get(k, {}).get(DAY_KEY, {}).get("date")), None)

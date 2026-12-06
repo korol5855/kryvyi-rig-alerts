@@ -199,8 +199,10 @@ async function exportScheduleImage(){
   c.fillStyle='#080d16';c.fillRect(0,0,W,H);
   const bg=c.createRadialGradient(W*.5,0,20,W*.5,0,1000);bg.addColorStop(0,'#153550');bg.addColorStop(1,'#080d16');c.fillStyle=bg;c.fillRect(0,0,W,H);
   watermark(0,0,W,650);
-  c.drawImage(logo,pad,28,360,360);
-  const headerX=pad+410;
+  // Match the website export header to the approved layout: text left, emblem full-height on the right.
+  const logoH=700,logoW=logo.width*(logoH/logo.height);
+  c.drawImage(logo,W-pad-logoW,0,logoW,logoH);
+  const headerX=pad;
   setFont(88,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',headerX,132);
   setFont(108,'800');c.fillStyle='#edf5ff';c.fillText('Усі групи на '+dateLabel,headerX,258);
   setFont(74,'500');c.fillStyle='#b7c8d9';c.fillText('Дніпропетровська обл., Кривий Ріг',headerX,378);

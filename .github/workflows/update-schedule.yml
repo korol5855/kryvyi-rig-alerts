@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/update-schedule.yml"
+      - "scripts/schedule_to_png.py"
   workflow_dispatch:
     inputs:
       test_send:
@@ -127,7 +128,7 @@ jobs:
           fi
 
       - name: Create schedule PNG
-        if: steps.change.outputs.changed == 'true' || inputs.test_send == true
+        if: steps.change.outputs.changed == 'true' || inputs.test_send == true || github.event_name == 'push'
         run: |
           set -euo pipefail
           SCHEDULE_DAY="${{ steps.change.outputs.target_day || 'today' }}" python scripts/schedule_to_png.py

@@ -26,7 +26,7 @@ class VisualScheduleDiffTests(unittest.TestCase):
 
     def test_unchanged_outage_segment_stays_white(self):
         items = build_diff_items(entry([(480, 600)]), entry([(480, 630)]))
-        self.assertEqual(items[0]["text"], "08:00–09:00")
+        self.assertEqual(items[0]["text"], "08:00–10:00")
         self.assertEqual(items[0]["color"], "#fff0f0")
         self.assertEqual(items[1]["text"], "10:00–10:30")
         self.assertEqual(items[1]["color"], "#55dcff")

@@ -82,10 +82,10 @@ def main():
         filled += 1
 
     if filled:
-        SCHEDULE_PATH.write_text(
-            json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n",
-            encoding="utf-8",
-        )
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
+            tmp.write(json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n")
+            temp_name = tmp.name
+        os.replace(temp_name, SCHEDULE_PATH)
         print(f"Added provisional forecast intervals for {filled} groups ({date_text}, weekday {weekday}).")
     else:
         print("No eligible forecast intervals found; existing schedule left unchanged.")

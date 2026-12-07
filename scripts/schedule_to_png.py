@@ -69,19 +69,42 @@ for key in keys:
     ]
     old_entry = previous_schedule.get(key, {}).get(DAY_KEY, {})
     old_slots = old_entry.get("slots") if isinstance(old_entry.get("slots"), list) else []
-    old_times = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in old_slots if v.get("type") == "Definite"]
-    new_times = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in outages]
+    old_items = [{"start": int(v["start"]), "end": int(v["end"]), "text": f"{fmt(v['start'])}–{fmt(v['end'])}"} for v in old_slots if v.get("type") == "Definite"]
+    new_items = [{"start": int(v["start"]), "end": int(v["end"]), "text": f"{fmt(v['start'])}–{fmt(v['end'])}"} for v in outages]
     valid_statuses = {"ScheduleApplies", "WaitingForSchedule", "NoOutages"}
     diff = None
     if (old_entry.get("date") and entry.get("date")
         and str(old_entry.get("date"))[:10] == str(entry.get("date"))[:10]
         and old_entry.get("status") in valid_statuses and entry.get("status") in valid_statuses
-        and old_times != new_times):
-        diff = {"old": ", ".join(old_times) if old_times else "Немає відключень",
-                "new": ", ".join(new_times) if new_times else "Немає відключень"}
+        and [(v["start"], v["end"]) for v in old_items] != [(v["start"], v["end"]) for v in new_items]):
+        used, diff = set(), []
+        for old in old_items:
+            exact = next((i for i, n in enumerate(new_items) if i not in used and n["start"] == old["start"] and n["end"] == old["end"]), None)
+            if exact is not None:
+                used.add(exact)
+                diff.append({"text": old["text"], "color": "#fff0f0", "strike": False, "sort_start": old["start"], "sort_order": 0})
+                continue
+            best, best_overlap = None, 0
+            for i, new in enumerate(new_items):
+                if i in used:
+                    continue
+                overlap = max(0, min(old["end"], new["end"]) - max(old["start"], new["start"]))
+                if overlap > best_overlap:
+                    best, best_overlap = i, overlap
+            diff.append({"text": old["text"], "color": "#d99a9a", "strike": True, "sort_start": old["start"], "sort_order": 0})
+            if best is not None:
+                used.add(best)
+                new = new_items[best]
+                diff.append({"text": new["text"], "color": "#55dcff", "strike": False, "sort_start": new["start"], "sort_order": 1})
+        for i, new in enumerate(new_items):
+            if i not in used:
+                diff.append({"text": new["text"], "color": "#55dcff", "strike": False, "sort_start": new["start"], "sort_order": 1})
+        if not new_items:
+            diff.append({"text": "Немає відключень", "color": "#fff0f0", "strike": False, "sort_start": 0, "sort_order": 0})
+        diff.sort(key=lambda v: (v["sort_start"], v["sort_order"]))
     prepared.append({"key": key, "off": off_lines, "on": on_lines, "diff": diff})
 
-card_h = max(300 + (2 if v["diff"] else len(v["off"])) * 112 for v in prepared)
+card_h = max(300 + (len(v["diff"]) if v["diff"] else len(v["off"])) * 112 for v in prepared)
 rows = [prepared[i:i+cols] for i in range(0, len(prepared), cols)]
 y = start_y
 for row in rows:
@@ -133,13 +156,15 @@ for item in prepared:
     center_text(d, (x + card_w / 2, cy + 82), item["key"], font(80, True), "#55dcff")
     center_text(d, (x + card_w / 2, cy + 190), "БЕЗ СВІТЛА", font(58, True), "#ff8585")
     if item["diff"]:
-        old_y, new_y = cy + 250, cy + 334
-        center_text(d, (x + card_w / 2, old_y), item["diff"]["old"], font(62, True), "#d99a9a")
-        old_box = d.textbbox((0, 0), item["diff"]["old"], font=font(62, True))
-        old_width = old_box[2] - old_box[0]
         mid_x = x + card_w / 2
-        d.line((mid_x - old_width / 2, old_y, mid_x + old_width / 2, old_y), fill="#d99a9a", width=3)
-        center_text(d, (mid_x, new_y), item["diff"]["new"], font(72, True), "#ffffff")
+        for i, change in enumerate(item["diff"]):
+            line_y = cy + 250 + i * 112
+            change_font = font(62, True)
+            center_text(d, (mid_x, line_y), change["text"], change_font, change["color"])
+            if change["strike"]:
+                text_box = d.textbbox((0, 0), change["text"], font=change_font)
+                text_width = text_box[2] - text_box[0]
+                d.line((mid_x - text_width / 2, line_y, mid_x + text_width / 2, line_y), fill=change["color"], width=1)
     else:
         for i, line in enumerate(item["off"]):
             center_text(d, (x + card_w / 2, cy + 300 + i * 112), line, font(82, True), "#fff0f0")

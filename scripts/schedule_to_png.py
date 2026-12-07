@@ -1,170 +1,327 @@
 #!/usr/bin/env python3
+"""Render the existing outage schedule as a winter glass Telegram infographic.
+
+This module is presentation-only: it reads the existing schedule JSON contract and
+never fetches, transforms, or writes schedule data.
+"""
+from __future__ import annotations
+
 import json
 import os
+import re
+import math
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
-from PIL import Image, ImageDraw, ImageFont
+
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
 from schedule_diff import build_diff_items
 
 TZ = ZoneInfo("Europe/Kyiv")
-now = datetime.now(TZ)
-DAY_KEY = os.environ.get('SCHEDULE_DAY', 'today')
-if DAY_KEY not in ('today', 'tomorrow'):
-    raise SystemExit('SCHEDULE_DAY must be today or tomorrow')
-W, pad, gap, cols, start_y = 4500, 90, 115, 3, 880
-card_w = (W - pad * 2 - gap * (cols - 1)) // cols
+W = 4500
+PAD = 105
+GAP = 72
+COLS = 3
+HEADER_H = 820
+FOOTER_H = 410
+BG_TOP = (7, 18, 37)
+BG_BOTTOM = (10, 31, 54)
+ICE = "#9cecff"
+CYAN = "#5ce4ff"
+WHITE = "#f1f8ff"
+MUTED = "#a9bdcf"
+OLD = "#aebdca"
+CORAL = "#ff7884"
+GREEN = "#72e6bd"
+FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-def font(size, bold=False):
-    path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-    return ImageFont.truetype(path, size)
 
-def fmt(minutes):
-    minutes = int(minutes)
-    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+def font(size: int, bold: bool = False):
+    path = FONT_BOLD if bold else FONT_REGULAR
+    return ImageFont.truetype(path, max(12, int(size)))
 
-def center_text(draw, xy, text, fnt, fill):
-    draw.text(xy, str(text), font=fnt, fill=fill, anchor="mm")
 
-def ukrainian_date(dt):
+def ukrainian_date(value: str | None) -> str:
     weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
-    months = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"]
-    return f"{weekdays[dt.weekday()]} {dt.day} {months[dt.month - 1]} {dt.year}"
-
-def watermark(img, box):
-    x, y, w, h = box
-    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    f = font(30, True)
-    # Similar subtle, diagonal repeating watermark used by the site's PNG export.
-    for yy in range(-h, h * 2, 150):
-        for xx in range(-h, w + h, 430):
-            d.text((xx, yy), "™ Кривий Ріг АЛЕРТС", font=f, fill=(183, 208, 229, 14))
-    layer = layer.rotate(15, resample=Image.Resampling.BICUBIC, expand=False)
-    img.alpha_composite(layer, (x, y))
-
-with open("schedule.json", "r", encoding="utf-8") as f:
-    schedule = json.load(f)
-try:
-    with open("previous-schedule.json", "r", encoding="utf-8") as f:
-        previous_schedule = json.load(f)
-except (OSError, json.JSONDecodeError):
-    previous_schedule = {}
-
-keys = sorted((k for k in schedule if __import__("re").fullmatch(r"\d+\.\d+", k)), key=lambda k: int(k.split(".")[0]))
-if len(keys) != 18:
-    raise SystemExit(f"Expected 18 groups, found {len(keys)}")
-
-prepared = []
-for key in keys:
-    entry = schedule.get(key, {}).get(DAY_KEY, {})
-    slots = entry.get("slots") if isinstance(entry.get("slots"), list) else []
-    outages = [v for v in slots if v.get("type") == "Definite"]
-    powered = [v for v in slots if v.get("type") == "NotPlanned"]
-    off_lines = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in outages] or [
-        "Немає відключень" if entry.get("status") == "NoOutages" else
-        "Екстрені відключення" if entry.get("status") == "EmergencyShutdowns" else
-        "Графік не опубліковано"
-    ]
-    on_lines = [f"{fmt(v['start'])}–{fmt(v['end'])}" for v in powered] or [
-        "Увесь день" if entry.get("status") == "NoOutages" else "Очікуємо дані"
-    ]
-    old_entry = previous_schedule.get(key, {}).get(DAY_KEY, {})
-    diff = build_diff_items(old_entry, entry)
-    prepared.append({"key": key, "off": off_lines, "on": on_lines, "diff": diff})
-
-card_h = max(300 + (len(v["diff"]) if v["diff"] else len(v["off"])) * 112 for v in prepared)
-rows = [prepared[i:i+cols] for i in range(0, len(prepared), cols)]
-y = start_y
-for row in rows:
-    for i, item in enumerate(row):
-        item["x"], item["y"] = pad + i * (card_w + gap), y
-    y += card_h + gap
-footer_y = y + 40
-H = footer_y + 390
-
-img = Image.new("RGBA", (W, H), (8, 13, 22, 255))
-# Dark navy radial-like glow at the top, approximated with a smooth vertical gradient.
-pix = img.load()
-for yy in range(min(H, 1100)):
-    t = yy / 1100
-    glow = max(0.0, 1.0 - t)
-    r = int(8 + 13 * glow)
-    g = int(13 + 40 * glow)
-    b = int(22 + 59 * glow)
-    for xx in range(W):
-        # Slightly stronger glow near the horizontal center.
-        dx = abs(xx - W / 2) / (W / 2)
-        factor = glow * max(0.0, 1.0 - dx * 0.72)
-        pix[xx, yy] = (int(8 + 13 * factor), int(13 + 40 * factor), int(22 + 59 * factor), 255)
-
-watermark(img, (0, 0, W, 650))
-d = ImageDraw.Draw(img)
-logo = Image.open("assets/logo.png").convert("RGBA")
-# The emblem occupies the full header height: top edge to the divider above the schedule cards.
-logo_h = 700
-logo_w = round(logo.width * logo_h / logo.height)
-logo = logo.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
-img.alpha_composite(logo, (W - pad - logo.width, 0))
-header_x = pad
-d.text((header_x, 132), "Графік відключень від @krrig_alerts", font=font(88, True), fill="#7ccfec", anchor="ls")
-date_text = next((schedule.get(k, {}).get(DAY_KEY, {}).get("date") for k in keys if schedule.get(k, {}).get(DAY_KEY, {}).get("date")), None)
-report_date = datetime.fromisoformat(date_text).astimezone(TZ) if date_text else now
-d.text((header_x, 258), "Усі групи на " + ukrainian_date(report_date), font=font(108, True), fill="#edf5ff", anchor="ls")
-d.text((header_x, 378), "Дніпропетровська обл., Кривий Ріг", font=font(74), fill="#b7c8d9", anchor="ls")
-d.text((header_x, 490), "™ Кривий Ріг АЛЕРТС", font=font(68, True), fill="#91a4ba", anchor="ls")
-d.line((pad, 700, W-pad, 700), fill="#26384d", width=2)
-
-for item in prepared:
-    x, cy = item["x"], item["y"]
-    d.rounded_rectangle((x, cy, x + card_w, cy + card_h), radius=18, fill="#142337", outline="#46617e", width=2)
-    watermark(img, (x, cy, card_w, card_h))
-    d = ImageDraw.Draw(img)
-    inner_x = x + 34
-    col_w = card_w - 100
-    center_text(d, (x + card_w / 2, cy + 82), item["key"], font(80, True), "#55dcff")
-    center_text(d, (x + card_w / 2, cy + 190), "БЕЗ СВІТЛА", font(58, True), "#ff8585")
-    if item["diff"]:
-        mid_x = x + card_w / 2
-        for i, change in enumerate(item["diff"]):
-            line_y = cy + 250 + i * 112
-            change_font = font(62, True)
-            center_text(d, (mid_x, line_y), change["text"], change_font, change["color"])
-            if change["strike"]:
-                text_box = d.textbbox((0, 0), change["text"], font=change_font)
-                text_width = text_box[2] - text_box[0]
-                d.line((mid_x - text_width / 2 - 5, line_y, mid_x + text_width / 2 + 5, line_y), fill="#ff6b6b", width=5)
+    months = ["січня", "лютого", "березня", "квітня", "травня", "червня",
+              "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"]
+    if value:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=TZ)
+        dt = parsed.astimezone(TZ)
     else:
-        for i, line in enumerate(item["off"]):
-            center_text(d, (x + card_w / 2, cy + 300 + i * 112), line, font(82, True), "#fff0f0")
+        dt = datetime.now(TZ)
+    return f"{weekdays[dt.weekday()].capitalize()}, {dt.day} {months[dt.month - 1]} {dt.year}"
 
-watermark(img, (0, footer_y, W, H - footer_y))
-d = ImageDraw.Draw(img)
-legend_title_y = footer_y + 48
-center_text(d, (W / 2, legend_title_y), "ЯК ЧИТАТИ ЗМІНИ", font(58, True), "#91a4ba")
-legend_y = footer_y + 175
-legend_items = [
-    ("#ffffff", "БЕЗ ЗМІН", False),
-    ("#ff6b6b", "СТАРИЙ ЧАС", True),
-    ("#55dcff", "НОВИЙ ЧАС", False),
-]
-for i, (color, label, strike) in enumerate(legend_items):
-    center_x = pad + i * (card_w + gap) + card_w / 2
-    label_font = font(88, True)
-    label_width = d.textlength(label, font=label_font)
-    start_x = center_x - label_width / 2
-    d.text((center_x, legend_y), label, font=label_font, fill=color, anchor="mm")
-    if strike:
-        d.line((start_x - 8, legend_y, start_x + label_width + 8, legend_y), fill="#ff6b6b", width=6)
 
-disclaimer = "Дані за графіком ДТЕК · Графік може змінюватися"
-disclaimer_font = font(56, True)
-d.text((W / 2, H - 55), disclaimer, font=disclaimer_font, fill="#c4d4e5", anchor="ms")
-# Telegram sendPhoto rejects photos when width + height exceeds 10,000.
-# Keep the approved 3:~3.69 proportions while leaving a safe margin.
-out = img.convert("RGB")
-max_sum = 9900
-scale = min(1.0, max_sum / (out.width + out.height))
-if scale < 1.0:
-    out = out.resize((round(out.width * scale), round(out.height * scale)), Image.Resampling.LANCZOS)
-out.save("schedule-update.png", "PNG", optimize=True)
-print(f"Created schedule-update.png ({out.width}x{out.height})")
+def group_sort_key(value: str):
+    match = re.fullmatch(r"(\d+)\.(\d+)", value)
+    return (int(match.group(1)), int(match.group(2))) if match else (10**9, 10**9)
+
+
+def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> list[dict]:
+    """Prepare display-only rows without changing the source schedule."""
+    keys = sorted((k for k in schedule if re.fullmatch(r"\d+\.\d+", k)), key=group_sort_key)
+    prepared = []
+    for key in keys:
+        entry = schedule.get(key, {}).get(day_key, {})
+        slots = entry.get("slots") if isinstance(entry.get("slots"), list) else []
+        outages = [v for v in slots if isinstance(v, dict) and v.get("type") == "Definite"]
+        off_lines = [f"{int(v['start']) // 60:02d}:{int(v['start']) % 60:02d}–{int(v['end']) // 60:02d}:{int(v['end']) % 60:02d}" for v in outages]
+        if not off_lines:
+            status = entry.get("status")
+            if status == "NoOutages":
+                off_lines = ["Немає відключень"]
+            elif status == "EmergencyShutdowns":
+                off_lines = ["Екстрені відключення"]
+            elif status == "WaitingForSchedule":
+                off_lines = ["Графік ще не опубліковано"]
+            else:
+                off_lines = ["Дані тимчасово недоступні"]
+        old_entry = previous_schedule.get(key, {}).get(day_key, {})
+        diff = build_diff_items(old_entry, entry)
+        prepared.append({
+            "key": key,
+            "off": off_lines,
+            "diff": diff or [],
+            "status": entry.get("status"),
+            "source": entry.get("source"),
+        })
+    return prepared
+
+
+def calculate_layout(prepared: list[dict]) -> dict:
+    """Uniform cards sized for the busiest group; no interval is clipped."""
+    max_lines = max((len(item["diff"]) if item["diff"] else len(item["off"]) for item in prepared), default=1)
+    max_lines = max(1, max_lines)
+    card_h = max(390, 300 + max_lines * 104)
+    rows = math.ceil(len(prepared) / COLS) if prepared else 0
+    grid_bottom = HEADER_H + rows * card_h + max(0, rows - 1) * GAP
+    return {
+        "card_w": (W - PAD * 2 - GAP * (COLS - 1)) // COLS,
+        "card_h": card_h,
+        "rows": rows,
+        "height": grid_bottom + FOOTER_H,
+        "max_lines": max_lines,
+    }
+
+
+def _fit_font(draw, text: str, max_width: int, start_size: int, min_size: int = 38, bold: bool = True):
+    size = start_size
+    while size > min_size and draw.textbbox((0, 0), text, font=font(size, bold))[2] > max_width:
+        size -= 2
+    return font(size, bold)
+
+
+def _rounded_gradient(size, top, bottom, radius, outline=None):
+    w, h = size
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    pixels = layer.load()
+    for y in range(h):
+        t = y / max(1, h - 1)
+        # Slightly eased gradient keeps the glass panel from looking flat.
+        t = t * t * (3 - 2 * t)
+        color = tuple(round(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
+        for x in range(w):
+            pixels[x, y] = (*color, 238)
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=255)
+    layer.putalpha(ImageChops.multiply(layer.getchannel("A"), mask)) if False else layer.putalpha(mask.point(lambda a: int(a * 0.93)))
+    if outline:
+        ImageDraw.Draw(layer).rounded_rectangle((1, 1, w - 2, h - 2), radius=radius, outline=outline, width=3)
+    return layer
+
+
+def draw_snowflake(draw, x: int, y: int, radius: int, fill):
+    for angle in (0, 60, 120):
+        rad = math.radians(angle)
+        dx, dy = math.cos(rad) * radius, math.sin(rad) * radius
+        draw.line((x - dx, y - dy, x + dx, y + dy), fill=fill, width=max(2, radius // 12))
+    draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill=fill)
+
+
+def make_background(height: int) -> Image.Image:
+    img = Image.new("RGB", (W, height))
+    px = img.load()
+    for y in range(height):
+        t = y / max(1, height - 1)
+        t = t * t * (3 - 2 * t)
+        base = tuple(round(BG_TOP[i] * (1 - t) + BG_BOTTOM[i] * t) for i in range(3))
+        for x in range(W):
+            # A restrained icy glow behind the header and the center of the grid.
+            dx = abs(x - W * 0.52) / (W * 0.52)
+            glow = max(0.0, 1.0 - dx) * (0.10 if y < HEADER_H else 0.035)
+            px[x, y] = tuple(min(255, round(c + add * glow)) for c, add in zip(base, (35, 78, 100)))
+    return img.convert("RGBA")
+
+
+def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h: int, max_lines: int):
+    # Soft shadow, then a translucent navy/ice glass panel.
+    shadow = Image.new("RGBA", (card_w + 42, card_h + 42), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle((18, 18, card_w + 18, card_h + 18), radius=42, fill=(0, 0, 0, 110))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(18))
+    img.alpha_composite(shadow, (x - 18, y - 12))
+
+    panel = _rounded_gradient((card_w, card_h), (26, 55, 79), (13, 31, 53), 38, (115, 204, 232, 150))
+    img.alpha_composite(panel, (x, y))
+    d = ImageDraw.Draw(img, "RGBA")
+    # Inner frost highlight and subtle frozen edge specks.
+    d.line((x + 34, y + 4, x + card_w - 34, y + 4), fill=(185, 239, 255, 95), width=3)
+    for n in range(18):
+        sx = x + 24 + ((n * 173 + 47) % (card_w - 48))
+        sy = y + 14 + ((n * 97 + 19) % 32)
+        d.ellipse((sx, sy, sx + 4, sy + 4), fill=(202, 243, 255, 90))
+
+    # Group number in a compact icy capsule.
+    badge_w, badge_h = 220, 100
+    bx, by = x + 34, y + 30
+    d.rounded_rectangle((bx, by, bx + badge_w, by + badge_h), radius=28, fill=(74, 183, 220, 45), outline=(113, 224, 255, 125), width=2)
+    d.text((bx + badge_w / 2, by + badge_h / 2), item["key"], font=font(76, True), fill=ICE, anchor="mm")
+
+    title = "БЕЗ СВІТЛА"
+    title_font = _fit_font(d, title, card_w - badge_w - 110, 54, 38)
+    d.text((x + card_w - 42, by + badge_h / 2), title, font=title_font, fill=(255, 143, 153, 255), anchor="rm")
+
+    lines = item["diff"] if item["diff"] else item["off"]
+    count = max(1, len(lines))
+    content_top = y + 170
+    content_bottom = y + card_h - 35
+    available_h = max(90, content_bottom - content_top)
+    line_step = min(108, available_h / count)
+    text_size = max(38, min(72, int(line_step * 0.66)))
+    fnt = font(text_size, True)
+    center_x = x + card_w // 2
+
+    for index, line in enumerate(lines):
+        cy = int(content_top + line_step * (index + 0.5))
+        if item["diff"]:
+            text = line["text"]
+            color = OLD if line["strike"] else (WHITE if line["color"] == "#fff0f0" else CYAN)
+            line_font = _fit_font(d, text, card_w - 100, text_size, 34)
+            d.text((center_x, cy), text, font=line_font, fill=color, anchor="mm")
+            if line["strike"]:
+                width = d.textlength(text, font=line_font)
+                d.line((center_x - width / 2 - 7, cy, center_x + width / 2 + 7, cy), fill=CORAL, width=max(4, text_size // 13))
+        else:
+            text = line
+            if item["status"] == "NoOutages":
+                color = GREEN
+            elif item["status"] == "EmergencyShutdowns":
+                color = "#ffbd79"
+            elif item["status"] == "WaitingForSchedule":
+                color = ICE
+            else:
+                color = "#ff9da5"
+            line_font = _fit_font(d, text, card_w - 90, min(68, text_size + 8), 32)
+            d.text((center_x, cy), text, font=line_font, fill=color, anchor="mm")
+
+
+def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "today",
+                    logo_path: str | Path = "assets/logo.png",
+                    output_path: str | Path = "schedule-update.png") -> tuple[int, int]:
+    if day_key not in ("today", "tomorrow"):
+        raise ValueError("SCHEDULE_DAY must be today or tomorrow")
+
+    # Fail loudly if the original logo is missing, unreadable, or empty.
+    logo_file = Path(logo_path)
+    if not logo_file.is_file():
+        raise FileNotFoundError(f"Required original logo is missing: {logo_file}")
+    with Image.open(logo_file) as opened:
+        opened.load()
+        logo = opened.convert("RGBA")
+    if logo.width < 2 or logo.height < 2:
+        raise ValueError(f"Required original logo is invalid: {logo_file}")
+
+    prepared = prepare_groups(schedule, previous_schedule, day_key)
+    if not prepared:
+        raise ValueError("No schedule groups were found; refusing to publish an empty infographic")
+    layout = calculate_layout(prepared)
+    card_w, card_h, height = layout["card_w"], layout["card_h"], layout["height"]
+    img = make_background(height)
+    d = ImageDraw.Draw(img, "RGBA")
+
+    # Sparse snow, kept away from the information area as much as possible.
+    for i in range(68):
+        sx = (i * 641 + 113) % W
+        sy = (i * 197 + 41) % min(height, 1500)
+        radius = 5 + (i % 4) * 2
+        draw_snowflake(d, sx, sy, radius, (177, 230, 250, 42 + (i % 3) * 10))
+
+    date_value = next((schedule.get(k, {}).get(day_key, {}).get("date")
+                       for k in sorted(schedule, key=group_sort_key)
+                       if isinstance(schedule.get(k), dict) and schedule.get(k, {}).get(day_key, {}).get("date")), None)
+    date_text = "Графік на " + ukrainian_date(date_value)
+    header_max_w = W - PAD * 2 - 690
+    title = "ГРАФІК ВІДКЛЮЧЕНЬ"
+    title_font = _fit_font(d, title, header_max_w, 92, 64)
+    d.text((PAD, 120), title, font=title_font, fill=ICE, anchor="ls")
+    date_font = _fit_font(d, date_text, header_max_w, 100, 54)
+    d.text((PAD, 275), date_text, font=date_font, fill=WHITE, anchor="ls")
+    subtitle = "Дніпропетровська область  ·  Кривий Ріг"
+    subtitle_font = _fit_font(d, subtitle, header_max_w, 58, 42, False)
+    d.text((PAD, 410), subtitle, font=subtitle_font, fill=MUTED, anchor="ls")
+    channel_font = font(48, True)
+    d.text((PAD, 535), "КРИВИЙ РІГ ALERTS", font=channel_font, fill=(119, 190, 220, 255), anchor="ls")
+
+    # Original logo, aspect ratio and artwork preserved.
+    logo.thumbnail((570, 570), Image.Resampling.LANCZOS)
+    logo_x = W - PAD - logo.width
+    logo_y = 55 + (570 - logo.height) // 2
+    img.alpha_composite(logo, (logo_x, logo_y))
+    d = ImageDraw.Draw(img, "RGBA")
+    d.line((PAD, HEADER_H - 24, W - PAD, HEADER_H - 24), fill=(120, 197, 224, 105), width=3)
+    draw_snowflake(d, W - PAD - 660, HEADER_H - 100, 25, (170, 228, 248, 90))
+
+    for index, item in enumerate(prepared):
+        row, col = divmod(index, COLS)
+        x = PAD + col * (card_w + GAP)
+        y = HEADER_H + row * (card_h + GAP)
+        draw_card(img, item, x, y, card_w, card_h, layout["max_lines"])
+
+    footer_y = HEADER_H + layout["rows"] * card_h + max(0, layout["rows"] - 1) * GAP + 36
+    d = ImageDraw.Draw(img, "RGBA")
+    d.text((W // 2, footer_y + 32), "ЯК ЧИТАТИ ЗМІНИ", font=font(58, True), fill=MUTED, anchor="mm")
+    legend = [
+        (WHITE, "БЕЗ ЗМІН", False),
+        (OLD, "СТАРИЙ ЧАС", True),
+        (CYAN, "НОВИЙ ЧАС", False),
+    ]
+    legend_y = footer_y + 145
+    for col, (color, label, strike) in enumerate(legend):
+        cx = PAD + col * (card_w + GAP) + card_w // 2
+        fnt = font(68, True)
+        d.text((cx, legend_y), label, font=fnt, fill=color, anchor="mm")
+        if strike:
+            tw = d.textlength(label, font=fnt)
+            d.line((cx - tw / 2 - 9, legend_y, cx + tw / 2 + 9, legend_y), fill=CORAL, width=6)
+
+    d.text((W // 2, footer_y + 245), "Дані за графіком ДТЕК / YASNO", font=font(42, True), fill=(181, 208, 226, 255), anchor="mm")
+    d.text((W // 2, footer_y + 310), "Графік може змінюватися протягом дня", font=font(38), fill=(151, 180, 203, 255), anchor="mm")
+
+    # Telegram sendPhoto limit: width + height must remain below 10,000.
+    out = img.convert("RGB")
+    scale = min(1.0, 9900 / (out.width + out.height))
+    if scale < 1.0:
+        out = out.resize((round(out.width * scale), round(out.height * scale)), Image.Resampling.LANCZOS)
+    out.save(output_path, "PNG", optimize=True)
+    return out.size
+
+
+def main():
+    day_key = os.environ.get("SCHEDULE_DAY", "today")
+    with open("schedule.json", "r", encoding="utf-8") as f:
+        schedule = json.load(f)
+    try:
+        with open("previous-schedule.json", "r", encoding="utf-8") as f:
+            previous_schedule = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        previous_schedule = {}
+    width, height = render_schedule(schedule, previous_schedule, day_key)
+    print(f"Created schedule-update.png ({width}x{height})")
+
+
+if __name__ == "__main__":
+    main()

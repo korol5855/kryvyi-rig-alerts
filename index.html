@@ -45,7 +45,21 @@ let schedule=(()=>{try{const saved=localStorage.getItem(CACHE_KEY);if(saved){con
 let previousSchedule=(()=>{try{return JSON.parse(localStorage.getItem('krr_alerts_previous_schedule_v1')||'{}')}catch(e){return {}}})();
 let dayKey='today';
 let selectedGroup='';
+const localDateKey=(date=new Date())=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+let lastRenderedDate=localDateKey();
 const $=id=>document.getElementById(id);
+function entryForExpectedDate(key,requestedDay,expectedKey){
+ const group=schedule?.[key]||{};
+ const primary=group[requestedDay];
+ if(primary&&String(primary.date||'').slice(0,10)===expectedKey)return primary;
+ // At midnight, the previous day's "tomorrow" becomes today's schedule
+ // until the source publishes its refreshed "today" field.
+ if(requestedDay==='today'){
+  const rollover=group.tomorrow;
+  if(rollover&&String(rollover.date||'').slice(0,10)===expectedKey)return rollover;
+ }
+ return {};
+}
 function updateLastUpdated(){const stamps=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).map(k=>schedule[k]?.updatedOn).filter(Boolean).sort();const stamp=stamps.length?stamps[stamps.length-1]:schedule?.updatedOn;$('lastUpdated').textContent='Останнє оновлення графіка: '+(stamp&&!Number.isNaN(Date.parse(stamp))?new Date(stamp).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'час не вказаний');}
 const safeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=min=>String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
@@ -113,6 +127,12 @@ function currentIndicator(entry){
  return {cls:'',label:'Немає достовірного статусу за графіком'};
 }
 function renderGroups(){
+ const nowDate=localDateKey();
+ if(nowDate!==lastRenderedDate){
+  lastRenderedDate=nowDate;
+  dayKey='today';
+  document.querySelectorAll('.tab[data-day]').forEach(tab=>tab.classList.toggle('active',tab.dataset.day==='today'));
+ }
  const grid=$('groupGrid');grid.innerHTML='';
  grid.classList.toggle('single',Boolean(selectedGroup));
  if(!schedule||typeof schedule!=='object'){grid.innerHTML='<div class="notice error">Графік поки недоступний.</div>';return}
@@ -128,8 +148,7 @@ function renderGroups(){
  let validCount=0;
  let newest='';
  for(const key of keys){
-  const storedEntry=schedule[key]?.[dayKey]||{};
-  const entry=String(storedEntry.date||'').slice(0,10)===expectedKey?storedEntry:{};
+  const entry=entryForExpectedDate(key,dayKey,expectedKey);
   if(Object.keys(entry).length)validCount++;
   const slots=Array.isArray(entry.slots)?entry.slots:[];
   const definite=slots.filter(x=>x.type==='Definite');
@@ -196,7 +215,7 @@ async function exportScheduleImage(){
   const colW=(W-pad*2-gap*(cols-1))/cols;
   const textColW=colW-60;
   const prepared=keys.map(key=>{
-   const storedEntry=schedule[key]?.[dayKey]||{},entry=String(storedEntry.date||'').slice(0,10)===expectedKey?storedEntry:{},slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
+   const entry=entryForExpectedDate(key,dayKey,expectedKey),slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
    const offLines=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано'];
    const onLines=[];
    const changeItems=outageChangeItems(key,dayKey,entry);

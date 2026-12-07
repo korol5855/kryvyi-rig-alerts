@@ -3,12 +3,22 @@
     "today": {
       "slots": [
         {
-          "start": 540,
-          "end": 660,
+          "start": 570,
+          "end": 690,
           "type": "Definite"
         },
         {
-          "start": 660,
+          "start": 690,
+          "end": 900,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 900,
+          "end": 1020,
+          "type": "Definite"
+        },
+        {
+          "start": 1020,
           "end": 1440,
           "type": "NotPlanned"
         }
@@ -16,6 +26,6 @@
       "date": "2026-12-07T00:00:00+02:00",
       "status": "ScheduleApplies"
     },
-    "updatedOn": "2026-12-07T08:31:04.256Z"
+    "updatedOn": "2026-12-07T08:32:02.334Z"
   }
 }

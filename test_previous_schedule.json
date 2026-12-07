@@ -9,6 +9,16 @@
         },
         {
           "start": 600,
+          "end": 900,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 900,
+          "end": 1020,
+          "type": "Definite"
+        },
+        {
+          "start": 1020,
           "end": 1440,
           "type": "NotPlanned"
         }

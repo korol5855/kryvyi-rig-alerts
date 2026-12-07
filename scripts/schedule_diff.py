@@ -62,8 +62,11 @@ def build_diff_items(old_entry, new_entry):
             "sort_order": order,
         }
 
-    return (
+    items = (
         [item(v, "#fff0f0", False, 0) for v in unchanged]
         + [item(v, "#ff6b6b", True, 1) for v in removed]
         + [item(v, "#55dcff", False, 2) for v in added]
     )
+    # Chronological order; for the same start time, show the old interval
+    # immediately before its replacement.
+    return sorted(items, key=lambda v: (v["sort_start"], v["sort_order"], v["text"]))

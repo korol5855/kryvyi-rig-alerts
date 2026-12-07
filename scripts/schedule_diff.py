@@ -9,7 +9,7 @@ def _states(entry):
         return states
     if entry.get("status") == "NoOutages":
         return ["on"] * 48
-    if entry.get("status") != "ScheduleApplies":
+    if entry.get("status") not in {"ScheduleApplies", "WaitingForSchedule"}:
         return states
     slots = entry.get("slots")
     if not isinstance(slots, list):
@@ -38,7 +38,7 @@ def build_diff_items(old_entry, new_entry):
     Unknown half-hours are deliberately ignored; they are never treated as power
     being on or off. A diff is returned only when at least one known state changed.
     """
-    valid = {"ScheduleApplies", "NoOutages"}
+    valid = {"ScheduleApplies", "WaitingForSchedule", "NoOutages"}
     if not isinstance(old_entry, dict) or not isinstance(new_entry, dict):
         return None
     if old_entry.get("status") not in valid or new_entry.get("status") not in valid:

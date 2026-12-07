@@ -11,7 +11,7 @@ now = datetime.now(TZ)
 DAY_KEY = os.environ.get('SCHEDULE_DAY', 'today')
 if DAY_KEY not in ('today', 'tomorrow'):
     raise SystemExit('SCHEDULE_DAY must be today or tomorrow')
-W, pad, gap, cols, start_y = 4500, 90, 115, (1 if TEST_MODE else 3), 880
+W, pad, gap, cols, start_y = 4500, 90, 115, 3, 880
 card_w = (W - pad * 2 - gap * (cols - 1)) // cols
 
 def font(size, bold=False):
@@ -59,9 +59,9 @@ else:
     except (OSError, json.JSONDecodeError):
         previous_schedule = {}
 
-keys = ["ТЕСТ"] if TEST_MODE else sorted((k for k in schedule if __import__("re").fullmatch(r"\d+\.\d+", k)), key=lambda k: int(k.split(".")[0]))
-if (TEST_MODE and "ТЕСТ" not in schedule) or (not TEST_MODE and len(keys) != 18):
-    raise SystemExit("Test schedule is missing" if TEST_MODE else f"Expected 18 groups, found {len(keys)}")
+keys = sorted((k for k in schedule if __import__("re").fullmatch(r"ТЕСТ [1-6]", k)), key=lambda k: int(k.split()[-1])) if TEST_MODE else sorted((k for k in schedule if __import__("re").fullmatch(r"\d+\.\d+", k)), key=lambda k: int(k.split(".")[0]))
+if (TEST_MODE and len(keys) != 6) or (not TEST_MODE and len(keys) != 18):
+    raise SystemExit("Expected 6 test groups" if TEST_MODE else f"Expected 18 groups, found {len(keys)}")
 
 prepared = []
 for key in keys:

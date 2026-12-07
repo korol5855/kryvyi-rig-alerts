@@ -44,6 +44,25 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Restore isolated runtime state
+        uses: actions/checkout@v4
+        with:
+          ref: schedule-state
+          path: .runtime-state
+          token: ${{ github.token }}
+          persist-credentials: true
+
+      - name: Load Telegram publication markers
+        run: |
+          set -euo pipefail
+          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-tomorrow.sha256; do
+            if [ -f ".runtime-state/$marker" ]; then
+              cp ".runtime-state/$marker" "$marker"
+            else
+              rm -f "$marker"
+            fi
+          done
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -57,7 +76,6 @@ jobs:
             python scripts/validate_schedule.py --file schedule-backup.json --mode structural
             cp schedule-backup.json schedule.json
           fi
-          cp schedule.json previous-schedule.json
 
       - name: Run schedule validator regression tests
         run: |
@@ -246,14 +264,11 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add schedule.json previous-schedule.json schedule-backup.json
+          git add schedule.json schedule-backup.json
           if [ -f .publish-winter-redesign ]; then
             rm .publish-winter-redesign
             git add -u .publish-winter-redesign
           fi
-          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-tomorrow.sha256; do
-            if [ -f "$marker" ]; then git add "$marker"; fi
-          done
           if git diff --cached --quiet; then
             echo "No repository changes to commit."
             exit 0
@@ -261,3 +276,25 @@ jobs:
           git commit -m "chore: refresh validated outage schedule"
           git pull --rebase origin main
           git push
+
+      - name: Persist Telegram publication state
+        if: steps.change.outputs.changed == 'true'
+        working-directory: .runtime-state
+        run: |
+          set -euo pipefail
+          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-tomorrow.sha256; do
+            if [ -f "$GITHUB_WORKSPACE/$marker" ]; then
+              cp "$GITHUB_WORKSPACE/$marker" "$marker"
+            else
+              rm -f "$marker"
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .telegram-has-published .telegram-has-published-tomorrow .telegram-published-tomorrow.sha256
+          if git diff --cached --quiet; then
+            echo "No Telegram state changes to persist."
+            exit 0
+          fi
+          git commit -m "chore(state): persist Telegram publication markers"
+          git push origin HEAD:schedule-state

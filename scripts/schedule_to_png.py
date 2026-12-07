@@ -144,6 +144,23 @@ def draw_snowflake(draw, x: int, y: int, radius: int, fill):
     draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill=fill)
 
 
+def draw_clock(draw, cx: int, cy: int, radius: int, color):
+    """Small clock mark, drawn with vector strokes to avoid emoji-font differences."""
+    width = max(3, radius // 7)
+    draw.ellipse((cx-radius, cy-radius, cx+radius, cy+radius), outline=color, width=width)
+    draw.line((cx, cy, cx, cy-radius*0.52), fill=color, width=width)
+    draw.line((cx, cy, cx+radius*0.43, cy+radius*0.22), fill=color, width=width)
+
+
+def draw_plug(draw, cx: int, cy: int, size: int, color):
+    """Small plug mark for each group badge."""
+    width = max(4, size // 8)
+    draw.line((cx-size*0.22, cy-size*0.34, cx-size*0.22, cy-size*0.02), fill=color, width=width)
+    draw.line((cx+size*0.22, cy-size*0.34, cx+size*0.22, cy-size*0.02), fill=color, width=width)
+    draw.arc((cx-size*0.34, cy-size*0.22, cx+size*0.34, cy+size*0.42), 0, 180, fill=color, width=width)
+    draw.line((cx, cy+size*0.35, cx, cy+size*0.65), fill=color, width=width)
+
+
 def make_background(height: int) -> Image.Image:
     img = Image.new("RGB", (W, height))
     draw = ImageDraw.Draw(img)
@@ -169,25 +186,37 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
     shadow = shadow.filter(ImageFilter.GaussianBlur(18))
     img.alpha_composite(shadow, (x - 18, y - 12))
 
-    panel = _rounded_gradient((card_w, card_h), (26, 55, 79), (13, 31, 53), 38, (115, 204, 232, 150))
+    # Translucent ice glass: deeper blue gradient, double rim and soft upper sheen.
+    panel = _rounded_gradient((card_w, card_h), (32, 70, 99), (10, 25, 45), 42, (151, 224, 246, 190))
     img.alpha_composite(panel, (x, y))
+    sheen = Image.new("RGBA", (card_w, card_h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sheen)
+    sd.rounded_rectangle((8, 8, card_w-9, int(card_h*0.28)), radius=36, fill=(170, 230, 250, 18))
+    img.alpha_composite(sheen.filter(ImageFilter.GaussianBlur(20)), (x, y))
     d = ImageDraw.Draw(img, "RGBA")
-    # Inner frost highlight and subtle frozen edge specks.
-    d.line((x + 34, y + 4, x + card_w - 34, y + 4), fill=(185, 239, 255, 95), width=3)
-    for n in range(18):
+    d.rounded_rectangle((x+3, y+3, x+card_w-4, y+card_h-4), radius=40,
+                        outline=(210, 244, 255, 105), width=3)
+    d.line((x + 42, y + 7, x + card_w - 42, y + 7), fill=(218, 247, 255, 125), width=4)
+    for n in range(20):
         sx = x + 24 + ((n * 173 + 47) % (card_w - 48))
-        sy = y + 14 + ((n * 97 + 19) % 32)
-        d.ellipse((sx, sy, sx + 4, sy + 4), fill=(202, 243, 255, 90))
+        sy = y + 14 + ((n * 97 + 19) % 38)
+        d.ellipse((sx, sy, sx + 4, sy + 4), fill=(224, 247, 255, 78))
 
-    # Group number in a compact icy capsule.
-    badge_w, badge_h = 220, 100
+    badge_w, badge_h = 245, 100
     bx, by = x + 34, y + 30
-    d.rounded_rectangle((bx, by, bx + badge_w, by + badge_h), radius=28, fill=(74, 183, 220, 45), outline=(113, 224, 255, 125), width=2)
-    d.text((bx + badge_w / 2, by + badge_h / 2), item["key"], font=font(76, True), fill=ICE, anchor="mm")
+    d.rounded_rectangle((bx, by, bx + badge_w, by + badge_h), radius=30,
+                        fill=(63, 174, 216, 58), outline=(137, 232, 255, 175), width=3)
+    draw_plug(d, bx + 34, by + badge_h//2, 28, (190, 245, 255, 255))
+    d.text((bx + 151, by + badge_h / 2), item["key"], font=font(70, True), fill=ICE, anchor="mm")
 
     title = "БЕЗ СВІТЛА"
     title_font = _fit_font(d, title, card_w - badge_w - 110, 54, 38)
-    d.text((x + card_w - 42, by + badge_h / 2), title, font=title_font, fill=(255, 143, 153, 255), anchor="rm")
+    title_w = min(card_w - badge_w - 76, int(d.textlength(title, font=title_font) + 54))
+    title_x = x + card_w - 42 - title_w
+    d.rounded_rectangle((title_x, by+7, title_x+title_w, by+badge_h-7), radius=27,
+                        fill=(174, 39, 57, 92), outline=(255, 137, 147, 185), width=3)
+    d.text((title_x + title_w/2, by + badge_h / 2), title, font=title_font,
+           fill=(255, 190, 197, 255), anchor="mm")
 
     lines = item["diff"] if item["diff"] else item["off"]
     count = max(1, len(lines))
@@ -205,6 +234,8 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
             text = line["text"]
             color = OLD if line["strike"] else (WHITE if line["color"] == "#fff0f0" else CYAN)
             line_font = _fit_font(d, text, card_w - 100, text_size, 34)
+            text_width = d.textlength(text, font=line_font)
+            draw_clock(d, int(center_x - text_width/2 - 38), cy, max(13, text_size // 5), color)
             d.text((center_x, cy), text, font=line_font, fill=color, anchor="mm")
             if line["strike"]:
                 width = d.textlength(text, font=line_font)
@@ -220,61 +251,46 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
             else:
                 color = "#ff9da5"
             line_font = _fit_font(d, text, card_w - 90, min(68, text_size + 8), 32)
+            text_width = d.textlength(text, font=line_font)
+            draw_clock(d, int(center_x - text_width/2 - 38), cy, max(13, line_font.size // 5), color)
             d.text((center_x, cy), text, font=line_font, fill=color, anchor="mm")
 
 
 
 def draw_winter_atmosphere(img: Image.Image, footer_y: int):
-    """Subtle winter accents only; keep the original schedule layout untouched."""
-    d = ImageDraw.Draw(img, "RGBA")
+    """Add restrained winter atmosphere without obscuring schedule content."""
     w, h = img.size
-    for i in range(180):
+
+    # Cold ambient glow, blurred to avoid flat decorative shapes.
+    glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse((-w*0.12, h-540, w*0.50, h+230), fill=(172, 220, 246, 28))
+    gd.ellipse((w*0.62, h-500, w*1.10, h+180), fill=(112, 190, 229, 24))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(150)))
+
+    # Fine layered snowfall; low opacity keeps text and logo clear.
+    snow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(snow)
+    for i in range(280):
         x = (i * 197 + 71) % w
         y = (i * 131 + 29) % h
-        r = 2 + (i % 3)
-        d.ellipse((x, y, x + r, y + r), fill=(225, 244, 255, 38 + (i % 4) * 13))
+        r = 1 + (i % 3)
+        sd.ellipse((x-r, y-r, x+r, y+r), fill=(229, 245, 255, 32 + (i % 4) * 12))
+    for i in range(14):
+        x = (i * 421 + 83) % w
+        y = (i * 283 + 97) % h
+        r = 6 + i % 4
+        sd.ellipse((x-r, y-r, x+r, y+r), fill=(238, 248, 255, 34))
+    img.alpha_composite(snow.filter(ImageFilter.GaussianBlur(1.1)))
 
-    base = footer_y + 405
-    d.ellipse((-260, base - 18, 1650, h + 170), fill=(187, 218, 234, 95))
-    d.ellipse((900, base + 8, 3050, h + 190), fill=(220, 237, 246, 115))
-    d.ellipse((2600, base - 22, w + 350, h + 180), fill=(180, 214, 232, 100))
-    d.arc((-200, base - 30, 1650, h + 140), 190, 330, fill=(245, 251, 255, 180), width=9)
-    d.arc((2300, base - 28, w + 300, h + 150), 195, 335, fill=(245, 251, 255, 165), width=8)
-
-    # Small natural spruce tip at lower-left; no lights or ornaments.
-    bx, by = -45, h - 42
-    d.line((bx, by, 570, h - 155), fill=(75, 86, 72, 255), width=19)
-    rng = __import__("random").Random(12)
-    for i in range(27):
-        t = i / 26
-        x = int(bx + (570 - bx) * t)
-        y = int(by + (h - 155 - by) * t)
-        for side in (-1, 1):
-            ex = x + int(rng.uniform(25, 75))
-            ey = y + side * int(rng.uniform(18, 66))
-            d.line((x, y, ex, ey), fill=(18, 78 + rng.randrange(25), 61, 255), width=6)
-            for n in range(5):
-                px = int(x + (ex - x) * n / 5)
-                py = int(y + (ey - y) * n / 5)
-                d.line((px, py, px + rng.randint(-15, 12), py + side * rng.randint(8, 22)),
-                       fill=(25, 101, 78, 245), width=3)
-        if i % 4 == 0:
-            d.line((x - 4, y - 7, x + 35, y - 16), fill=(235, 246, 251, 210), width=7)
-
-    # Small lantern low on the right with a warm, subtle glow.
-    lx, ly = w - 175, h - 85
-    light = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(light).ellipse((lx - 190, ly - 155, lx + 120, ly + 80),
-                                  fill=(255, 184, 111, 48))
-    img.alpha_composite(light.filter(ImageFilter.GaussianBlur(55)))
-    d = ImageDraw.Draw(img, "RGBA")
-    d.rounded_rectangle((lx - 31, ly - 103, lx + 31, ly - 25), radius=9,
-                        fill=(24, 42, 54, 255), outline=(160, 192, 205, 255), width=5)
-    d.polygon([(lx - 40, ly - 103), (lx, ly - 128), (lx + 40, ly - 103)],
-              fill=(34, 52, 64, 255), outline=(183, 211, 222, 255))
-    d.rounded_rectangle((lx - 18, ly - 91, lx + 18, ly - 37), radius=5,
-                        fill=(255, 203, 137, 240))
-    d.line((lx, ly - 25, lx, ly + 22), fill=(30, 47, 58, 255), width=10)
+    # Soft snow shelf at the very bottom edge, beneath the legend copy.
+    base = min(h-12, footer_y + 535)
+    bank = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(bank)
+    bd.ellipse((-w*0.18, base-18, w*0.44, h+240), fill=(190, 220, 239, 35))
+    bd.ellipse((w*0.27, base+12, w*0.82, h+250), fill=(222, 239, 248, 30))
+    bd.ellipse((w*0.65, base-16, w*1.18, h+220), fill=(178, 213, 235, 32))
+    img.alpha_composite(bank.filter(ImageFilter.GaussianBlur(40)))
 
 
 def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "today",

@@ -73,46 +73,33 @@ function outageChangeItems(key,day,entry){
  const oldEntry=previousSchedule?.[key]?.[day];
  const valid=['ScheduleApplies','WaitingForSchedule','NoOutages'];
  if(!oldEntry||!valid.includes(oldEntry.status)||!entry||!valid.includes(entry.status)||!entry.date||!oldEntry.date||String(entry.date).slice(0,10)!==String(oldEntry.date).slice(0,10))return null;
- const readStates=e=>{
-  if(e.status==='NoOutages')return Array(48).fill('on');
-  const states=Array(48).fill(null);
-  if(!['ScheduleApplies','WaitingForSchedule'].includes(e.status))return states;
+ const readOutages=e=>{
+  if(e.status==='NoOutages')return [];
+  if(!['ScheduleApplies','WaitingForSchedule'].includes(e.status))return [];
+  const intervals=[];
   for(const slot of Array.isArray(e.slots)?e.slots:[]){
+   if(slot.type!=='Definite')continue;
    const start=Number(slot.start),end=Number(slot.end);
    if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end>1440||start>=end||start%30||end%30)continue;
-   const state=slot.type==='Definite'?'off':slot.type==='NotPlanned'?'on':null;
-   if(!state)continue;
-   for(let i=start/30;i<end/30;i++)if(i>=0&&i<48)states[i]=state;
+   const last=intervals[intervals.length-1];
+   if(last&&last[1]===start)last[1]=end;
+   else intervals.push([start,end]);
   }
-  return states;
+  return intervals;
  };
- const before=readStates(oldEntry),after=readStates(entry),kinds=[];
- let changed=false;
- for(let i=0;i<48;i++){
-  const old=before[i],now=after[i];
-  if(old===null||now===null){kinds.push(null);continue}
-  if(old===now){kinds.push(now==='off'?'unchanged':null);continue}
-  if(old==='off'&&now==='on'){kinds.push('removed');changed=true;continue}
-  if(old==='on'&&now==='off'){kinds.push('added');changed=true;continue}
-  kinds.push(null);
- }
- if(!changed)return null;
- const palette={
-  unchanged:{color:'#fff0f0',strike:false,sortOrder:0},
-  removed:{color:'#d99a9a',strike:true,sortOrder:0},
-  added:{color:'#55dcff',strike:false,sortOrder:1}
- };
- const items=[];
- for(let i=0;i<48;){
-  const kind=kinds[i];
-  if(!kind){i++;continue}
-  let j=i+1;
-  while(j<48&&kinds[j]===kind)j++;
-  const start=i*30,end=j*30,style=palette[kind];
-  items.push({text:fmt(start)+'–'+fmt(end),color:style.color,strike:style.strike,sortStart:start,sortOrder:style.sortOrder});
-  i=j;
- }
- return items;
+ const before=readOutages(oldEntry),after=readOutages(entry);
+ const keyOf=v=>v[0]+'-'+v[1];
+ const beforeSet=new Set(before.map(keyOf)),afterSet=new Set(after.map(keyOf));
+ const removed=before.filter(v=>!afterSet.has(keyOf(v)));
+ const added=after.filter(v=>!beforeSet.has(keyOf(v)));
+ const unchanged=before.filter(v=>afterSet.has(keyOf(v)));
+ if(!removed.length&&!added.length)return null;
+ const make=(v,color,strike,sortOrder)=>({text:fmt(v[0])+'–'+fmt(v[1]),color,strike,sortStart:v[0],sortOrder});
+ return [
+  ...unchanged.map(v=>make(v,'#fff0f0',false,0)),
+  ...removed.map(v=>make(v,'#ff6b6b',true,1)),
+  ...added.map(v=>make(v,'#55dcff',false,2))
+ ];
 }
 function currentIndicator(entry){
  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');

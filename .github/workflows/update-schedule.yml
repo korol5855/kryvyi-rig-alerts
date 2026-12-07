@@ -61,6 +61,7 @@ jobs:
       - name: Run schedule validator regression tests
         run: |
           set -euo pipefail
+          python -m pip install --disable-pip-version-check Pillow
           cd scripts
           python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py
       - name: Check Python and website JavaScript syntax

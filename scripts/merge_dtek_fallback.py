@@ -68,6 +68,13 @@ async def fetch_fallback():
                     if not set(GROUPS).issubset(available_groups):
                         print(f"{source.name}: {day} has incomplete groups; trying next source")
                         continue
+                    possible_groups = [
+                        group for group in GROUPS
+                        if any(getattr(outage, "possible", False) for outage in day_schedule.outages(group))
+                    ]
+                    if possible_groups:
+                        print(f"{source.name}: {day} contains uncertain outages for {possible_groups}; refusing to mark them as confirmed power or outage")
+                        continue
                     selected[day] = day_schedule
                     print(f"Fallback source accepted: {source.name}, {day}, all 18 groups")
 

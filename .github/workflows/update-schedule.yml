@@ -78,6 +78,7 @@ jobs:
             cp schedule-backup.json schedule.json
           fi
 
+      # Verify the standard dark Telegram PNG renderer as part of every update.
       - name: Run schedule validator regression tests
         run: |
           set -euo pipefail

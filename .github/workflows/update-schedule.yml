@@ -148,16 +148,6 @@ jobs:
               print("Today is not confirmed for all groups; keeping previous trusted backup.")
           PY
 
-      - name: Download winter photo accents (Unsplash License)
-        run: |
-          set -euo pipefail
-          mkdir -p assets
-          curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 60 \
-            "https://images.unsplash.com/photo-1770128076103-07d08096fdfa?auto=format&fit=crop&fm=jpg&q=85&w=2400" \
-            -o assets/winter-fir.jpg
-          curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 60 \
-            "https://images.unsplash.com/photo-1672878204241-9bd9211b21bf?auto=format&fit=crop&fm=jpg&q=85&w=2400" \
-            -o assets/winter-lantern.jpg
       - name: Smoke-test schedule PNG renderer
         if: github.event_name == 'push'
         run: |

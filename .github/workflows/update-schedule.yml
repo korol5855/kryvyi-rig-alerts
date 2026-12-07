@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/update-schedule.yml"
+      - "index.html"
       - "scripts/schedule_to_png.py"
       - "scripts/merge_probable_schedule.py"
       - "scripts/merge_dtek_fallback.py"
@@ -60,6 +61,18 @@ jobs:
           set -euo pipefail
           cd scripts
           python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py
+      - name: Check Python and website JavaScript syntax
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/*.py
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", html, flags=re.I | re.S)
+          Path("/tmp/krr-inline.js").write_text("\\n;\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/krr-inline.js
 
       - name: Install schedule parsers and image renderer
         run: |

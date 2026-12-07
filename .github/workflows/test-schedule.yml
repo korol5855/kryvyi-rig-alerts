@@ -21,17 +21,19 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Compare with previous published test schedule
+      - name: Save previous test schedule for comparison
         id: compare
         run: |
           set -euo pipefail
-          if [ ! -f test_previous_schedule.json ]; then
-            cp test_schedule.json test_previous_schedule.json
-          fi
-          if cmp -s test_schedule.json test_previous_schedule.json; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
+          if git show HEAD^:test_schedule.json > test_previous_schedule.json 2>/dev/null; then
+            if git diff --quiet HEAD^ HEAD -- test_schedule.json; then
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            fi
           else
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+            cp test_schedule.json test_previous_schedule.json
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Create test PNG
@@ -66,7 +68,6 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp test_schedule.json test_previous_schedule.json
           git add test_previous_schedule.json
           git commit -m "chore: save previous test schedule snapshot"
           git push

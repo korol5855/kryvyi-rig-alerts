@@ -221,7 +221,7 @@ async function exportScheduleImage(){
    setFont(118,'800');
    v.offDisplay.forEach((item,i)=>{
     const yy=cy+365+i*160;c.fillStyle=item.color;c.fillText(item.text,innerX+colW/2,yy);
-    if(item.strike){const tw=c.measureText(item.text).width;c.strokeStyle=item.color;c.lineWidth=0.6;c.beginPath();c.moveTo(innerX+colW/2-tw/2,yy-8);c.lineTo(innerX+colW/2+tw/2,yy-8);c.stroke();}
+    if(item.strike){const tw=c.measureText(item.text).width;c.strokeStyle=item.color;c.lineWidth=4;c.beginPath();c.moveTo(innerX+colW/2-tw/2,yy-42);c.lineTo(innerX+colW/2+tw/2,yy-42);c.stroke();}
    });
    
    c.textAlign='start';

@@ -172,7 +172,12 @@ jobs:
           groups = [f"{n}.1" for n in range(1, 19)]
           trusted = all(isinstance(data.get(g), dict) and isinstance(data[g].get("today"), dict) and str(data[g]["today"].get("date", ""))[:10] == today for g in groups)
           if trusted:
-              Path("schedule-backup.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+              import os, tempfile
+              target = Path("schedule-backup.json")
+              with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
+                  tmp.write(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
+                  temp_name = tmp.name
+              os.replace(temp_name, target)
               print("Trusted backup refreshed from complete schedule for today.")
           else:
               print("Today is not confirmed for all groups; keeping previous trusted backup.")

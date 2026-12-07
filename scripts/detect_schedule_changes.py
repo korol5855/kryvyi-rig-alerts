@@ -73,7 +73,12 @@ def semantic_hash(schedule, day_key):
 
 
 def main():
-    old = json.loads(Path("old-schedule.json").read_text(encoding="utf-8"))
+    try:
+        old = json.loads(Path("old-schedule.json").read_text(encoding="utf-8"))
+        if not isinstance(old, dict):
+            old = {}
+    except (OSError, json.JSONDecodeError):
+        old = {}
     current = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
     changed = {}
     for day_key in ("today", "tomorrow"):

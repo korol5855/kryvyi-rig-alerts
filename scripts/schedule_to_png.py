@@ -146,19 +146,20 @@ def draw_snowflake(draw, x: int, y: int, radius: int, fill):
 
 def draw_clock(draw, cx: int, cy: int, radius: int, color):
     """Small clock mark, drawn with vector strokes to avoid emoji-font differences."""
-    width = max(3, radius // 7)
+    width = max(4, radius // 6)
     draw.ellipse((cx-radius, cy-radius, cx+radius, cy+radius), outline=color, width=width)
-    draw.line((cx, cy, cx, cy-radius*0.52), fill=color, width=width)
-    draw.line((cx, cy, cx+radius*0.43, cy+radius*0.22), fill=color, width=width)
+    draw.ellipse((cx-3, cy-3, cx+3, cy+3), fill=color)
+    draw.line((cx, cy, cx, cy-radius*0.58), fill=color, width=width)
+    draw.line((cx, cy, cx+radius*0.48, cy+radius*0.25), fill=color, width=width)
 
 
 def draw_plug(draw, cx: int, cy: int, size: int, color):
     """Small plug mark for each group badge."""
-    width = max(4, size // 8)
-    draw.line((cx-size*0.22, cy-size*0.34, cx-size*0.22, cy-size*0.02), fill=color, width=width)
-    draw.line((cx+size*0.22, cy-size*0.34, cx+size*0.22, cy-size*0.02), fill=color, width=width)
-    draw.arc((cx-size*0.34, cy-size*0.22, cx+size*0.34, cy+size*0.42), 0, 180, fill=color, width=width)
-    draw.line((cx, cy+size*0.35, cx, cy+size*0.65), fill=color, width=width)
+    width = max(5, size // 7)
+    draw.line((cx-size*0.27, cy-size*0.40, cx-size*0.27, cy-size*0.02), fill=color, width=width)
+    draw.line((cx+size*0.27, cy-size*0.40, cx+size*0.27, cy-size*0.02), fill=color, width=width)
+    draw.arc((cx-size*0.40, cy-size*0.23, cx+size*0.40, cy+size*0.50), 0, 180, fill=color, width=width)
+    draw.line((cx, cy+size*0.42, cx, cy+size*0.78), fill=color, width=width)
 
 
 def make_background(height: int) -> Image.Image:
@@ -195,7 +196,16 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
     img.alpha_composite(sheen.filter(ImageFilter.GaussianBlur(20)), (x, y))
     d = ImageDraw.Draw(img, "RGBA")
     d.rounded_rectangle((x+3, y+3, x+card_w-4, y+card_h-4), radius=40,
-                        outline=(210, 244, 255, 105), width=3)
+                        outline=(210, 244, 255, 155), width=4)
+    d.rounded_rectangle((x+13, y+13, x+card_w-14, y+card_h-14), radius=32,
+                        outline=(91, 166, 201, 55), width=3)
+    d.line((x+62,y+11,x+card_w-82,y+11),fill=(239,251,255,155),width=5)
+    d.line((x+11,y+68,x+11,y+card_h-92),fill=(204,239,252,105),width=4)
+    d.line((x+card_w-12,y+100,x+card_w-12,y+card_h-72),fill=(15,36,58,170),width=5)
+    d.line((x+90,y+card_h-12,x+card_w-80,y+card_h-12),fill=(9,26,45,165),width=5)
+    for ox, oy, r in ((28,28,13),(card_w-30,28,11),(30,card_h-30,9),(card_w-31,card_h-31,12)):
+        d.line((x+ox-r,y+oy,x+ox+r,y+oy),fill=(226,248,255,90),width=3)
+        d.line((x+ox,y+oy-r,x+ox,y+oy+r),fill=(226,248,255,90),width=3)
     d.line((x + 42, y + 7, x + card_w - 42, y + 7), fill=(218, 247, 255, 125), width=4)
     for n in range(20):
         sx = x + 24 + ((n * 173 + 47) % (card_w - 48))
@@ -206,8 +216,8 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
     bx, by = x + 34, y + 30
     d.rounded_rectangle((bx, by, bx + badge_w, by + badge_h), radius=30,
                         fill=(63, 174, 216, 58), outline=(137, 232, 255, 175), width=3)
-    draw_plug(d, bx + 34, by + badge_h//2, 28, (190, 245, 255, 255))
-    d.text((bx + 151, by + badge_h / 2), item["key"], font=font(70, True), fill=ICE, anchor="mm")
+    draw_plug(d, bx + 42, by + badge_h//2, 42, (210, 248, 255, 255))
+    d.text((bx + 166, by + badge_h / 2), item["key"], font=font(70, True), fill=ICE, anchor="mm")
 
     title = "БЕЗ СВІТЛА"
     title_font = _fit_font(d, title, card_w - badge_w - 110, 54, 38)
@@ -235,7 +245,7 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
             color = OLD if line["strike"] else (WHITE if line["color"] == "#fff0f0" else CYAN)
             line_font = _fit_font(d, text, card_w - 100, text_size, 34)
             text_width = d.textlength(text, font=line_font)
-            draw_clock(d, int(center_x - text_width/2 - 38), cy, max(13, text_size // 5), color)
+            draw_clock(d, int(center_x - text_width/2 - 54), cy, max(18, text_size // 4), color)
             d.text((center_x, cy), text, font=line_font, fill=color, anchor="mm")
             if line["strike"]:
                 width = d.textlength(text, font=line_font)
@@ -252,7 +262,7 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
                 color = "#ff9da5"
             line_font = _fit_font(d, text, card_w - 90, min(68, text_size + 8), 32)
             text_width = d.textlength(text, font=line_font)
-            draw_clock(d, int(center_x - text_width/2 - 38), cy, max(13, line_font.size // 5), color)
+            draw_clock(d, int(center_x - text_width/2 - 38), cy, max(18, line_font.size // 4), color)
             d.text((center_x, cy), text, font=line_font, fill=color, anchor="mm")
 
 

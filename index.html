@@ -30,7 +30,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
  <div class="indicator-legend"><span><i class="green"></i>Зелений — за графіком світло має бути.</span><span><i class="red"></i>Червоний — за графіком відключення.</span></div>
 <div class="view-toggle-wrap"><div class="group-view-controls"><select class="btn group-select" id="groupSelect" aria-label="Обрати індивідуальний графік"><option value="">Моя група ▾</option></select><button class="btn show-all-btn" id="showAllGroups" type="button">Усі групи</button></div><button class="view-toggle" id="viewToggle" type="button" title="Повернути групи у стовпчик" aria-label="Перемкнути вигляд груп" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6.5L20 12"/><path d="M18.4 15A7 7 0 0 1 6 17.5L4 12"/></svg></button></div><section class="panel test-panel">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
- <div><h2 style="color:#55dcff;margin:0">ТЕСТОВИЙ ГРАФІК</h2><p class="hint" style="margin:3px 0 0">Окрема тестова колонка. Не впливає на реальні групи та їхні сповіщення.</p></div>
+ <div><h2 style="color:#55dcff;margin:0">ТЕСТОВИЙ ГРАФІК</h2><p class="hint" style="margin:3px 0 0">Шість окремих тестових груп для перевірки масового оновлення. Не впливають на реальні групи та їхні сповіщення.</p></div>
  <a class="btn" href="https://github.com/korol5855/kryvyi-rig-alerts/edit/main/test_schedule.json" target="_blank" rel="noopener">Змінити тестовий час ↗</a>
 </div>
 <div id="testScheduleCard" style="margin-top:12px"><div class="notice">Завантажуємо тестовий графік…</div></div>
@@ -64,32 +64,35 @@ let testSchedule={},testPreviousSchedule={};
 function testTime(n){return fmt(n)}
 function renderTestSchedule(){
  const host=$('testScheduleCard');if(!host)return;
- const entry=testSchedule?.['ТЕСТ']?.today||{};
- const oldEntry=testPreviousSchedule?.['ТЕСТ']?.today||{};
+ const keys=Object.keys(testSchedule||{}).filter(k=>/^ТЕСТ [1-6]$/.test(k)).sort((a,b)=>Number(a.split(' ')[1])-Number(b.split(' ')[1]));
+ if(keys.length!==6){host.innerHTML='<div class="notice error">Очікуємо шість тестових груп.</div>';return;}
  const valid=['ScheduleApplies','WaitingForSchedule','NoOutages'];
  const getTimes=e=>valid.includes(e.status)&&Array.isArray(e.slots)?e.slots.filter(x=>x.type==='Definite').map(x=>({start:Number(x.start),end:Number(x.end),text:testTime(x.start)+'–'+testTime(x.end)})):[];
- const current=getTimes(entry),old=getTimes(oldEntry);
- let lines=[];
- const sameDate=entry.date&&oldEntry.date&&String(entry.date).slice(0,10)===String(oldEntry.date).slice(0,10);
- if(sameDate&&valid.includes(entry.status)&&valid.includes(oldEntry.status)&&JSON.stringify(old.map(x=>[x.start,x.end]))!==JSON.stringify(current.map(x=>[x.start,x.end]))){
-  const used=new Set();
-  for(const o of old){
-   const exact=current.findIndex((n,i)=>!used.has(i)&&n.start===o.start&&n.end===o.end);
-   if(exact>=0){used.add(exact);lines.push('<span class="unchanged-time">'+safeText(o.text)+'</span>');continue;}
-   lines.push('<span class="old-time">'+safeText(o.text)+'</span>');
-   let best=-1,overlap=0;
-   current.forEach((n,i)=>{if(used.has(i))return;const v=Math.max(0,Math.min(o.end,n.end)-Math.max(o.start,n.start));if(v>overlap){overlap=v;best=i;}});
-   if(best>=0){used.add(best);lines.push('<span class="new-time">'+safeText(current[best].text)+'</span>');}
-  }
-  current.forEach((n,i)=>{if(!used.has(i))lines.push('<span class="new-time">'+safeText(n.text)+'</span>');});
- }else if(current.length){lines=current.map(x=>'<span class="unchanged-time">'+safeText(x.text)+'</span>');}
- let body;
- if(entry.status==='NoOutages')body='<div class="line on"><b>БЕЗ ВІДКЛЮЧЕНЬ</b> · весь день</div>';
- else if(!valid.includes(entry.status))body='<div class="line na">Тестовий графік не налаштований</div>';
- else body='<div class="line off"><b>БЕЗ СВІТЛА</b><div class="change-time">'+(lines.length?lines.join(' <span style="color:#91a4ba">·</span> '):'Немає відключень')+'</div></div>';
- host.innerHTML='<div class="group" style="max-width:520px;border-color:#287da0"><div class="ghead"><span class="gnum">ТЕСТ</span><span class="tag">НЕ РЕАЛЬНИЙ ГРАФІК</span></div>'+body+'</div>';
- const stamp=testSchedule?.['ТЕСТ']?.updatedOn;
- $('testScheduleUpdated').textContent='Тестові дані: '+(stamp&&!Number.isNaN(Date.parse(stamp))?new Date(stamp).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'час не вказаний')+' · автоматичне оновлення кожні 5 хвилин';
+ const cards=keys.map(key=>{
+  const entry=testSchedule[key]?.today||{},oldEntry=testPreviousSchedule?.[key]?.today||{};
+  const current=getTimes(entry),old=getTimes(oldEntry);let lines=[];
+  const sameDate=entry.date&&oldEntry.date&&String(entry.date).slice(0,10)===String(oldEntry.date).slice(0,10);
+  if(sameDate&&valid.includes(entry.status)&&valid.includes(oldEntry.status)&&JSON.stringify(old.map(x=>[x.start,x.end]))!==JSON.stringify(current.map(x=>[x.start,x.end]))){
+   const used=new Set();
+   for(const o of old){
+    const exact=current.findIndex((n,i)=>!used.has(i)&&n.start===o.start&&n.end===o.end);
+    if(exact>=0){used.add(exact);lines.push('<span class="unchanged-time">'+safeText(o.text)+'</span>');continue;}
+    lines.push('<span class="old-time">'+safeText(o.text)+'</span>');
+    let best=-1,overlap=0;
+    current.forEach((n,i)=>{if(used.has(i))return;const v=Math.max(0,Math.min(o.end,n.end)-Math.max(o.start,n.start));if(v>overlap){overlap=v;best=i;}});
+    if(best>=0){used.add(best);lines.push('<span class="new-time">'+safeText(current[best].text)+'</span>');}
+   }
+   current.forEach((n,i)=>{if(!used.has(i))lines.push('<span class="new-time">'+safeText(n.text)+'</span>');});
+  }else if(current.length){lines=current.map(x=>'<span class="unchanged-time">'+safeText(x.text)+'</span>');}
+  let body;
+  if(entry.status==='NoOutages')body='<div class="line on"><b>БЕЗ ВІДКЛЮЧЕНЬ</b> · весь день</div>';
+  else if(!valid.includes(entry.status))body='<div class="line na">Тестовий графік не налаштований</div>';
+  else body='<div class="line off"><b>БЕЗ СВІТЛА</b><div class="change-time">'+(lines.length?lines.join(' <span style="color:#91a4ba">·</span> '):'Немає відключень')+'</div></div>';
+  return '<div class="group"><div class="ghead"><span class="gnum">'+safeText(key)+'</span><span class="tag">ТЕСТ</span></div>'+body+'</div>';
+ });
+ host.innerHTML='<div class="grid compact">'+cards.join('')+'</div>';
+ const stamp=testSchedule?.[keys[0]]?.updatedOn;
+ $('testScheduleUpdated').textContent='6 тестових груп · '+(stamp&&!Number.isNaN(Date.parse(stamp))?new Date(stamp).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'час не вказаний')+' · автоматичне оновлення кожні 5 хвилин';
 }
 async function loadTestSchedule(){
  try{

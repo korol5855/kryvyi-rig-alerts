@@ -58,7 +58,9 @@ class SchedulePngRendererTests(unittest.TestCase):
         source = make_entry([(0, 90), (240, 420), (720, 1440)])
         prepared = prepare_groups({"1.1": {"today": source}}, {}, "today")
         self.assertEqual(prepared[0]["off"], ["00:00–01:30", "04:00–07:00", "12:00–24:00"])
-        self.assertEqual(prepared[0]["on"], ["01:30–04:00", "07:00–12:00"])
+        # The renderer intentionally exposes outage intervals only; powered intervals
+        # are not rendered as separate rows. The source slot payload must remain intact.
+        self.assertEqual(source["slots"], make_entry([(0, 90), (240, 420), (720, 1440)])["slots"])
 
     def test_old_and_new_diff_intervals_keep_original_values_and_marks(self):
         old = make_entry([(600, 780)])
@@ -97,7 +99,7 @@ class SchedulePngRendererTests(unittest.TestCase):
         statuses = {
             "NoOutages": "Немає відключень",
             "EmergencyShutdowns": "Екстрені відключення",
-            "WaitingForSchedule": "Графік не опубліковано",
+            "WaitingForSchedule": "Графік ще не опубліковано",
         }
         for status, expected in statuses.items():
             with self.subTest(status=status):

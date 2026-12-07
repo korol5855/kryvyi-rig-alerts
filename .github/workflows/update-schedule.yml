@@ -21,7 +21,7 @@ on:
           - today
         default: tomorrow
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "2-59/5 * * * *"
 
 permissions:
   contents: write
@@ -128,7 +128,7 @@ jobs:
           fi
 
       - name: Create schedule PNG
-        if: steps.change.outputs.changed == 'true' || inputs.test_send == true || github.event_name == 'push'
+        if: steps.change.outputs.changed == 'true' || inputs.test_send == true
         run: |
           set -euo pipefail
           SCHEDULE_DAY="${{ steps.change.outputs.target_day || 'today' }}" python scripts/schedule_to_png.py

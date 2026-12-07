@@ -1,0 +1,21 @@
+{
+  "ТЕСТ": {
+    "today": {
+      "slots": [
+        {
+          "start": 480,
+          "end": 600,
+          "type": "Definite"
+        },
+        {
+          "start": 600,
+          "end": 1440,
+          "type": "NotPlanned"
+        }
+      ],
+      "date": "2026-12-07T00:00:00+02:00",
+      "status": "ScheduleApplies"
+    },
+    "updatedOn": "2026-12-07T10:00:00+02:00"
+  }
+}

@@ -17,19 +17,26 @@ def entry(outages):
 
 
 class VisualScheduleDiffTests(unittest.TestCase):
-    def test_shifted_outage_marks_old_red_and_new_cyan(self):
-        items = build_diff_items(entry([(480, 540)]), entry([(540, 600)]))
+    def test_shifted_outage_shows_full_old_and_full_new_intervals(self):
+        items = build_diff_items(entry([(600, 780)]), entry([(540, 1020)]))
         self.assertEqual(
-            [(item["text"], item["strike"]) for item in items if item["strike"] or item["color"] == "#55dcff"],
-            [("08:00–09:00", True), ("09:00–10:00", False)],
+            [(item["text"], item["strike"], item["color"]) for item in items],
+            [("10:00–13:00", True, "#ff6b6b"), ("09:00–17:00", False, "#55dcff")],
         )
 
-    def test_unchanged_outage_segment_stays_white(self):
-        items = build_diff_items(entry([(480, 600)]), entry([(480, 630)]))
-        self.assertEqual(items[0]["text"], "08:00–10:00")
-        self.assertEqual(items[0]["color"], "#fff0f0")
-        self.assertEqual(items[1]["text"], "10:00–10:30")
-        self.assertEqual(items[1]["color"], "#55dcff")
+    def test_extended_outage_shows_full_old_and_new_intervals(self):
+        items = build_diff_items(entry([(1140, 1350)]), entry([(1140, 1440)]))
+        self.assertEqual(
+            [(item["text"], item["strike"], item["color"]) for item in items],
+            [("19:00–22:30", True, "#ff6b6b"), ("19:00–24:00", False, "#55dcff")],
+        )
+
+    def test_unchanged_outage_stays_white_alongside_changed_intervals(self):
+        items = build_diff_items(entry([(480, 600), (900, 1020)]), entry([(480, 600), (900, 1080)]))
+        self.assertEqual(
+            [(item["text"], item["color"], item["strike"]) for item in items],
+            [("08:00–10:00", "#fff0f0", False), ("15:00–17:00", "#ff6b6b", True), ("15:00–18:00", "#55dcff", False)],
+        )
 
     def test_removed_outage_is_struck_through(self):
         items = build_diff_items(entry([(480, 540)]), entry([]))
@@ -49,15 +56,13 @@ class VisualScheduleDiffTests(unittest.TestCase):
         new = entry([(480, 540)])
         self.assertIsNone(build_diff_items(old, new))
 
-    def test_partial_forecast_compares_only_known_half_hours(self):
+    def test_partial_forecast_compares_known_outage_intervals(self):
         old = entry([(480, 540)])
         new = entry([(540, 600)])
         old["status"] = "WaitingForSchedule"
         new["status"] = "WaitingForSchedule"
         items = build_diff_items(old, new)
-        self.assertEqual([(item["text"], item["strike"]) for item in items], [
-            ("08:00–09:00", True), ("09:00–10:00", False)
-        ])
+        self.assertEqual([(item["text"], item["strike"]) for item in items], [("08:00–09:00", True), ("09:00–10:00", False)])
 
     def test_same_schedule_has_no_diff(self):
         self.assertIsNone(build_diff_items(entry([(480, 540)]), entry([(480, 540)])))

@@ -21,7 +21,7 @@ class VisualScheduleDiffTests(unittest.TestCase):
         items = build_diff_items(entry([(600, 780)]), entry([(540, 1020)]))
         self.assertEqual(
             [(item["text"], item["strike"], item["color"]) for item in items],
-            [("10:00–13:00", True, "#ff6b6b"), ("09:00–17:00", False, "#55dcff")],
+            [("09:00–17:00", False, "#55dcff"), ("10:00–13:00", True, "#ff6b6b")],
         )
 
     def test_extended_outage_shows_full_old_and_new_intervals(self):
@@ -52,7 +52,7 @@ class VisualScheduleDiffTests(unittest.TestCase):
         self.assertTrue(items[0]["strike"])
 
     def test_unknown_status_does_not_create_false_changes(self):
-        old = {"date": "2026-12-08", "status": "WaitingForSchedule", "slots": []}
+        old = {"date": "2026-12-08", "status": "UnknownStatus", "slots": []}
         new = entry([(480, 540)])
         self.assertIsNone(build_diff_items(old, new))
 

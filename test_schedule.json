@@ -1,74 +1,39 @@
 {
-  "ТЕСТ": {
+  "ТЕСТ 1": {
     "today": {
       "slots": [
         {
+          "start": 0,
+          "end": 60,
+          "type": "NotPlanned"
+        },
+        {
           "start": 60,
-          "end": 120,
+          "end": 180,
           "type": "Definite"
         },
         {
-          "start": 120,
-          "end": 270,
-          "type": "NotPlanned"
-        },
-        {
-          "start": 270,
-          "end": 330,
-          "type": "NotPlanned"
-        },
-        {
-          "start": 330,
+          "start": 180,
           "end": 390,
-          "type": "Definite"
+          "type": "NotPlanned"
         },
         {
           "start": 390,
-          "end": 480,
-          "type": "NotPlanned"
-        },
-        {
-          "start": 480,
-          "end": 540,
+          "end": 510,
           "type": "Definite"
         },
         {
-          "start": 540,
-          "end": 750,
+          "start": 510,
+          "end": 720,
           "type": "NotPlanned"
         },
         {
-          "start": 750,
-          "end": 810,
-          "type": "NotPlanned"
-        },
-        {
-          "start": 810,
-          "end": 870,
+          "start": 720,
+          "end": 840,
           "type": "Definite"
         },
         {
-          "start": 870,
-          "end": 1020,
-          "type": "NotPlanned"
-        },
-        {
-          "start": 1020,
-          "end": 1080,
-          "type": "Definite"
-        },
-        {
-          "start": 1080,
-          "end": 1290,
-          "type": "NotPlanned"
-        },
-        {
-          "start": 1290,
-          "end": 1350,
-          "type": "Definite"
-        },
-        {
-          "start": 1350,
+          "start": 840,
           "end": 1440,
           "type": "NotPlanned"
         }
@@ -76,6 +41,186 @@
       "date": "2026-12-07T00:00:00+02:00",
       "status": "ScheduleApplies"
     },
-    "updatedOn": "2026-12-07T12:05:00.000Z"
+    "updatedOn": "2026-12-07T12:20:00.000Z"
+  },
+  "ТЕСТ 2": {
+    "today": {
+      "slots": [
+        {
+          "start": 0,
+          "end": 120,
+          "type": "Definite"
+        },
+        {
+          "start": 120,
+          "end": 600,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 600,
+          "end": 720,
+          "type": "Definite"
+        },
+        {
+          "start": 720,
+          "end": 1440,
+          "type": "NotPlanned"
+        }
+      ],
+      "date": "2026-12-07T00:00:00+02:00",
+      "status": "ScheduleApplies"
+    },
+    "updatedOn": "2026-12-07T12:20:00.000Z"
+  },
+  "ТЕСТ 3": {
+    "today": {
+      "slots": [
+        {
+          "start": 0,
+          "end": 150,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 150,
+          "end": 270,
+          "type": "Definite"
+        },
+        {
+          "start": 270,
+          "end": 540,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 540,
+          "end": 660,
+          "type": "Definite"
+        },
+        {
+          "start": 660,
+          "end": 930,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 930,
+          "end": 1050,
+          "type": "Definite"
+        },
+        {
+          "start": 1050,
+          "end": 1440,
+          "type": "NotPlanned"
+        }
+      ],
+      "date": "2026-12-07T00:00:00+02:00",
+      "status": "ScheduleApplies"
+    },
+    "updatedOn": "2026-12-07T12:20:00.000Z"
+  },
+  "ТЕСТ 4": {
+    "today": {
+      "slots": [
+        {
+          "start": 0,
+          "end": 300,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 300,
+          "end": 420,
+          "type": "Definite"
+        },
+        {
+          "start": 420,
+          "end": 780,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 780,
+          "end": 900,
+          "type": "Definite"
+        },
+        {
+          "start": 900,
+          "end": 1440,
+          "type": "NotPlanned"
+        }
+      ],
+      "date": "2026-12-07T00:00:00+02:00",
+      "status": "ScheduleApplies"
+    },
+    "updatedOn": "2026-12-07T12:20:00.000Z"
+  },
+  "ТЕСТ 5": {
+    "today": {
+      "slots": [
+        {
+          "start": 0,
+          "end": 90,
+          "type": "Definite"
+        },
+        {
+          "start": 90,
+          "end": 510,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 510,
+          "end": 630,
+          "type": "Definite"
+        },
+        {
+          "start": 630,
+          "end": 1080,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 1080,
+          "end": 1200,
+          "type": "Definite"
+        },
+        {
+          "start": 1200,
+          "end": 1440,
+          "type": "NotPlanned"
+        }
+      ],
+      "date": "2026-12-07T00:00:00+02:00",
+      "status": "ScheduleApplies"
+    },
+    "updatedOn": "2026-12-07T12:20:00.000Z"
+  },
+  "ТЕСТ 6": {
+    "today": {
+      "slots": [
+        {
+          "start": 0,
+          "end": 240,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 240,
+          "end": 360,
+          "type": "Definite"
+        },
+        {
+          "start": 360,
+          "end": 690,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 690,
+          "end": 810,
+          "type": "Definite"
+        },
+        {
+          "start": 810,
+          "end": 1440,
+          "type": "NotPlanned"
+        }
+      ],
+      "date": "2026-12-07T00:00:00+02:00",
+      "status": "ScheduleApplies"
+    },
+    "updatedOn": "2026-12-07T12:20:00.000Z"
   }
 }

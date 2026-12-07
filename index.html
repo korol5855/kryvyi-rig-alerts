@@ -168,7 +168,7 @@ async function exportScheduleImage(){
   const dateLabel=expectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const W=4500,pad=90,gap=115,cols=3,cardW=(W-pad*2-gap*(cols-1))/cols,startY=880;
   const logo=new Image();logo.src='assets/logo.png';await logo.decode();
-  const SCALE=1,canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+  const SCALE=0.5,canvas=document.createElement('canvas'),c=canvas.getContext('2d');
   if(!c)throw new Error('Браузер не підтримує створення картинки.');
   const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
   const setFont=(size,weight='400')=>{c.font=weight+' '+size+'px system-ui, sans-serif'};

@@ -11,6 +11,8 @@ on:
       - "scripts/test_schedule_validation.py"
       - "scripts/detect_schedule_changes.py"
       - "scripts/test_schedule_diff.py"
+      - "scripts/schedule_diff.py"
+      - "scripts/test_schedule_diff_render.py"
   schedule:
     - cron: "2-59/5 * * * *"
   workflow_dispatch:
@@ -57,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           cd scripts
-          python -m unittest -v test_schedule_validation.py test_schedule_diff.py
+          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py
 
       - name: Install schedule parsers and image renderer
         run: |

@@ -154,7 +154,14 @@ jobs:
           set -euo pipefail
           SCHEDULE_DAY=today python scripts/schedule_to_png.py
           test -s schedule-update.png
-          rm schedule-update.png
+      - name: Upload real-schedule PNG preview
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: winter-schedule-preview
+          path: schedule-update.png
+          if-no-files-found: error
+          retention-days: 2
       - name: Detect schedule changes
         id: change
         run: |

@@ -14,16 +14,16 @@
         },
         {
           "start": 180,
-          "end": 360,
+          "end": 390,
           "type": "NotPlanned"
         },
         {
-          "start": 360,
-          "end": 480,
+          "start": 390,
+          "end": 510,
           "type": "Definite"
         },
         {
-          "start": 480,
+          "start": 510,
           "end": 720,
           "type": "NotPlanned"
         },
@@ -77,16 +77,16 @@
       "slots": [
         {
           "start": 0,
-          "end": 180,
+          "end": 150,
           "type": "NotPlanned"
         },
         {
-          "start": 180,
-          "end": 300,
+          "start": 150,
+          "end": 270,
           "type": "Definite"
         },
         {
-          "start": 300,
+          "start": 270,
           "end": 540,
           "type": "NotPlanned"
         },
@@ -97,16 +97,16 @@
         },
         {
           "start": 660,
-          "end": 900,
+          "end": 930,
           "type": "NotPlanned"
         },
         {
-          "start": 900,
-          "end": 1020,
+          "start": 930,
+          "end": 1050,
           "type": "Definite"
         },
         {
-          "start": 1020,
+          "start": 1050,
           "end": 1440,
           "type": "NotPlanned"
         }
@@ -160,16 +160,16 @@
         },
         {
           "start": 90,
-          "end": 480,
+          "end": 510,
           "type": "NotPlanned"
         },
         {
-          "start": 480,
-          "end": 600,
+          "start": 510,
+          "end": 630,
           "type": "Definite"
         },
         {
-          "start": 600,
+          "start": 630,
           "end": 1080,
           "type": "NotPlanned"
         },
@@ -204,16 +204,16 @@
         },
         {
           "start": 360,
-          "end": 660,
+          "end": 690,
           "type": "NotPlanned"
         },
         {
-          "start": 660,
-          "end": 780,
+          "start": 690,
+          "end": 810,
           "type": "Definite"
         },
         {
-          "start": 780,
+          "start": 810,
           "end": 1440,
           "type": "NotPlanned"
         }

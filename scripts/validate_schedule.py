@@ -43,6 +43,8 @@ def validate_slots(slots, label, status):
             fail(f"{label}: slot #{index + 1} has invalid end")
         if not 0 <= start < end <= 1440:
             fail(f"{label}: slot #{index + 1} is outside 00:00–24:00")
+        if start % 30 or end % 30:
+            fail(f"{label}: slot #{index + 1} is not aligned to a half-hour boundary")
         if kind not in ALLOWED_SLOT_TYPES:
             fail(f"{label}: slot #{index + 1} has unknown type {kind!r}")
         intervals.append((start, end))

@@ -17,6 +17,7 @@ on:
       - "scripts/test_schedule_diff.py"
       - "scripts/schedule_diff.py"
       - "scripts/test_schedule_diff_render.py"
+  # Poll frequently so newly published schedules are picked up promptly.
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:

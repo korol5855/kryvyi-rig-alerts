@@ -5,21 +5,6 @@ on:
     paths:
       - ".github/workflows/update-schedule.yml"
       - "scripts/schedule_to_png.py"
-  workflow_dispatch:
-    inputs:
-      test_send:
-        description: "Send the selected schedule to the test Telegram group"
-        required: false
-        type: boolean
-        default: false
-      test_day:
-        description: "Which day to send during a manual test"
-        required: false
-        type: choice
-        options:
-          - tomorrow
-          - today
-        default: tomorrow
   schedule:
     - cron: "2-59/5 * * * *"
 
@@ -122,20 +107,16 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Outage times and statuses have not changed."
           fi
-          if [ "${{ inputs.test_send }}" = "true" ]; then
-            echo "target_day=${{ inputs.test_day }}" >> "$GITHUB_OUTPUT"
-            echo "Manual test requested for ${{ inputs.test_day }}."
-          fi
 
       - name: Create schedule PNG
-        if: steps.change.outputs.changed == 'true' || inputs.test_send == true
+        if: steps.change.outputs.changed == 'true'
         run: |
           set -euo pipefail
           SCHEDULE_DAY="${{ steps.change.outputs.target_day || 'today' }}" python scripts/schedule_to_png.py
           test -s schedule-update.png
 
       - name: Send updated schedule to Telegram
-        if: steps.change.outputs.changed == 'true' || inputs.test_send == true
+        if: steps.change.outputs.changed == 'true'
         env:
           SCHEDULE_DAY: ${{ steps.change.outputs.target_day || 'today' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

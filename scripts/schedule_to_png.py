@@ -112,7 +112,7 @@ for row in rows:
         item["x"], item["y"] = pad + i * (card_w + gap), y
     y += card_h + gap
 footer_y = y + 40
-H = footer_y + 220
+H = footer_y + 390
 
 img = Image.new("RGBA", (W, H), (8, 13, 22, 255))
 # Dark navy radial-like glow at the top, approximated with a smooth vertical gradient.
@@ -164,22 +164,29 @@ for item in prepared:
             if change["strike"]:
                 text_box = d.textbbox((0, 0), change["text"], font=change_font)
                 text_width = text_box[2] - text_box[0]
-                d.line((mid_x - text_width / 2, line_y, mid_x + text_width / 2, line_y), fill=change["color"], width=1)
+                d.line((mid_x - text_width / 2 - 5, line_y, mid_x + text_width / 2 + 5, line_y), fill="#ff6b6b", width=5)
     else:
         for i, line in enumerate(item["off"]):
             center_text(d, (x + card_w / 2, cy + 300 + i * 112), line, font(82, True), "#fff0f0")
 
 watermark(img, (0, footer_y, W, H - footer_y))
 d = ImageDraw.Draw(img)
-legend_y = footer_y + 60
-legend_items = [("#ffffff", "Білий — час без змін"), ("#d99a9a", "Червоний — старий час"), ("#55dcff", "Голубий — новий час")]
-for i, (color, label) in enumerate(legend_items):
+legend_title_y = footer_y + 48
+center_text(d, (W / 2, legend_title_y), "ЯК ЧИТАТИ ЗМІНИ", font(58, True), "#91a4ba")
+legend_y = footer_y + 175
+legend_items = [
+    ("#ffffff", "БЕЗ ЗМІН", False),
+    ("#ff6b6b", "СТАРИЙ ЧАС", True),
+    ("#55dcff", "НОВИЙ ЧАС", False),
+]
+for i, (color, label, strike) in enumerate(legend_items):
     center_x = pad + i * (card_w + gap) + card_w / 2
-    label_font = font(76, True)
+    label_font = font(88, True)
     label_width = d.textlength(label, font=label_font)
-    start_x = center_x - (label_width + 78) / 2
-    d.ellipse((start_x, legend_y - 22, start_x + 44, legend_y + 22), fill=color)
-    d.text((start_x + 66, legend_y), label, font=label_font, fill="#e1edf8", anchor="lm")
+    start_x = center_x - label_width / 2
+    d.text((center_x, legend_y), label, font=label_font, fill=color, anchor="mm")
+    if strike:
+        d.line((start_x - 8, legend_y, start_x + label_width + 8, legend_y), fill="#ff6b6b", width=6)
 
 disclaimer = "Дані за графіком ДТЕК · Графік може змінюватися"
 disclaimer_font = font(56, True)

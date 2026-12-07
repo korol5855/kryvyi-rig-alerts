@@ -129,7 +129,7 @@ def _rounded_gradient(size, top, bottom, radius, outline=None):
             pixels[x, y] = (*color, 238)
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=255)
-    layer.putalpha(ImageChops.multiply(layer.getchannel("A"), mask)) if False else layer.putalpha(mask.point(lambda a: int(a * 0.93)))
+    layer.putalpha(mask.point(lambda a: int(a * 0.93)))
     if outline:
         ImageDraw.Draw(layer).rounded_rectangle((1, 1, w - 2, h - 2), radius=radius, outline=outline, width=3)
     return layer

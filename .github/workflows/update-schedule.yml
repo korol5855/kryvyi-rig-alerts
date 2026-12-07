@@ -6,6 +6,7 @@ on:
       - ".github/workflows/update-schedule.yml"
       - "index.html"
       - "scripts/schedule_to_png.py"
+      - "scripts/test_schedule_png_renderer.py"
       - "scripts/merge_probable_schedule.py"
       - "scripts/merge_dtek_fallback.py"
       - "scripts/test_schedule_source_selection.py"
@@ -61,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           cd scripts
-          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py
+          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py
       - name: Check Python and website JavaScript syntax
         run: |
           set -euo pipefail

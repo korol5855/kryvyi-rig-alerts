@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Use DTEK's own schedule page, then its maintained mirror, if YASNO is stale."""
+"""Use complete DTEK-maintained fallback sources when YASNO lacks valid data."""
 import asyncio
 import json
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timedelta, date
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -11,7 +11,8 @@ from ua_outages.http import new_session
 
 TZ = ZoneInfo("Europe/Kyiv")
 PATH = Path("schedule.json")
-GROUPS = [f"{n}.1" for n in range(1, 19)]
+GROUPS = [f"{number}.1" for number in range(1, 19)]
+VALID_PRIMARY_STATUSES = {"ScheduleApplies", "NoOutages", "EmergencyShutdowns"}
 
 
 def day_entry(day_schedule, group):
@@ -23,12 +24,14 @@ def day_entry(day_schedule, group):
         end = start + timedelta(minutes=30)
         is_off = any(o.start < end and o.end > start and not o.possible for o in outages)
         cells.append("Definite" if is_off else "NotPlanned")
+
     slots = []
     start = 0
-    for i in range(1, 49):
-        if i == 48 or cells[i] != cells[start]:
-            slots.append({"start": start * 30, "end": i * 30, "type": cells[start]})
-            start = i
+    for index in range(1, 49):
+        if index == 48 or cells[index] != cells[start]:
+            slots.append({"start": start * 30, "end": index * 30, "type": cells[start]})
+            start = index
+
     return {
         "slots": slots,
         "date": datetime.combine(day, time.min, TZ).isoformat(),
@@ -40,66 +43,92 @@ def day_entry(day_schedule, group):
 async def fetch_fallback():
     op = operator("dtek-dnem")
     if not op or len(op.sources) < 2:
+        print("No independent DTEK fallback sources are configured.")
         return {}
+
+    now = now_kyiv()
+    today = now.date()
+    wanted = {today, today + timedelta(days=1)}
+    selected = {}
+
     async with new_session() as session:
         for source in op.sources[1:]:
             try:
                 http = Fetcher(session, source.hosts, timeout=25)
-                result = await source.fetch(http, now_kyiv())
-                today = now_kyiv().date()
-                wanted = {today, today + timedelta(days=1)}
-                result = {d: value for d, value in result.items() if d in wanted}
-                if not result:
-                    print(f"{source.name}: no current/tomorrow schedule published")
+                result = await source.fetch(http, now)
+                if not isinstance(result, dict):
+                    print(f"{source.name}: unexpected response type")
                     continue
-                for day, data in result.items():
-                    if len(set(data.groups) & set(GROUPS)) >= 18:
-                        print(f"Fallback source selected: {source.name}, {day}, 18 groups")
-                        return {day.isoformat(): data}
-                print(f"{source.name}: incomplete group set; trying next source")
+
+                for day in sorted(result):
+                    if day not in wanted or day in selected:
+                        continue
+                    day_schedule = result[day]
+                    available_groups = set(getattr(day_schedule, "groups", []))
+                    if not set(GROUPS).issubset(available_groups):
+                        print(f"{source.name}: {day} has incomplete groups; trying next source")
+                        continue
+                    selected[day] = day_schedule
+                    print(f"Fallback source accepted: {source.name}, {day}, all 18 groups")
+
+                if len(selected) == len(wanted):
+                    break
             except Exception as exc:
                 print(f"{source.name}: {type(exc).__name__}: {exc}")
-    return {}
+
+    return {day.isoformat(): value for day, value in selected.items()}
 
 
 def main():
     schedule = json.loads(PATH.read_text(encoding="utf-8"))
     fallback = asyncio.run(fetch_fallback())
     if not fallback:
-        print("No valid fallback schedule; keeping primary data unchanged.")
+        print("No complete fallback schedule; keeping trusted data unchanged.")
         return
 
     today = now_kyiv().date()
     wanted = {today: "today", today + timedelta(days=1): "tomorrow"}
     changed = 0
     stamp = now_kyiv().isoformat()
+
     for date_text, day_schedule in fallback.items():
-        from datetime import date
         day = date.fromisoformat(date_text)
-        key = wanted.get(day)
-        if not key:
+        day_key = wanted.get(day)
+        if not day_key:
             continue
+
         for group in GROUPS:
-            if group not in day_schedule.groups:
-                continue
-            current = schedule.setdefault(group, {}).get(key, {})
+            current = schedule.setdefault(group, {}).get(day_key, {})
             current_date = str(current.get("date", ""))[:10]
+            status = current.get("status")
             current_slots = current.get("slots") or []
-            current_valid = current_date == date_text and current.get("status") in ("ScheduleApplies", "NoOutages") and bool(current_slots)
-            # YASNO remains primary whenever it has a complete schedule for the right date.
+
+            # A correctly dated published schedule (including an explicit no-outage
+            # or emergency status) is authoritative and must never be overwritten.
+            current_valid = (
+                current_date == date_text
+                and status in VALID_PRIMARY_STATUSES
+                and (status in {"NoOutages", "EmergencyShutdowns"} or bool(current_slots))
+            )
             if current_valid:
                 continue
+
             entry = day_entry(day_schedule, group)
-            entry["sourceUpdatedOn"] = day_schedule.updated_at.isoformat() if day_schedule.updated_at else None
-            schedule[group][key] = entry
+            entry["sourceUpdatedOn"] = (
+                day_schedule.updated_at.isoformat() if day_schedule.updated_at else None
+            )
+            schedule[group][day_key] = entry
             schedule[group]["updatedOn"] = stamp
             changed += 1
 
     if changed:
-        PATH.write_text(json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-        print(f"Applied DTEK fallback to {changed} group/day entries.")
+        PATH.write_text(
+            json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
+        print(f"Applied complete DTEK fallback data to {changed} group/day entries.")
     else:
-        print("Primary YASNO schedule already has valid dates; fallback not needed.")
+        print("YASNO already has valid published data; DTEK fallback was not applied.")
 
 
 if __name__ == "__main__":

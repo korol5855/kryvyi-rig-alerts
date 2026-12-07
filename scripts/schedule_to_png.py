@@ -233,7 +233,6 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     d.line((PAD, 700, W - PAD, 700), fill=(38, 56, 77, 255), width=3)
 
     for index, item in enumerate(prepared):
-    for index, item in enumerate(prepared):
         row, col = divmod(index, COLS)
         x = PAD + col * (card_w + GAP)
         y = HEADER_H + row * (card_h + GAP)

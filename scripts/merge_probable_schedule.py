@@ -1,46 +1,19 @@
 #!/usr/bin/env python3
-"""Fill an unpublished tomorrow schedule from YASNO's weekly probable template."""
+"""Fill only unpublished tomorrow groups from YASNO's weekly probable template."""
 import json
 from datetime import datetime
 from pathlib import Path
 
-schedule_path = Path("schedule.json")
-probable_path = Path("probable-outages.json")
+SCHEDULE_PATH = Path("schedule.json")
+PROBABLE_PATH = Path("probable-outages.json")
+GROUPS = [f"{number}.1" for number in range(1, 19)]
 
-schedule = json.loads(schedule_path.read_text(encoding="utf-8"))
-probable = json.loads(probable_path.read_text(encoding="utf-8"))
 
-tomorrow_entry = next(
-    (item.get("tomorrow") for item in schedule.values()
-     if isinstance(item, dict) and item.get("tomorrow", {}).get("date")),
-    None,
-)
-if not tomorrow_entry:
-    raise SystemExit("Cannot determine tomorrow date in planned schedule")
-
-if tomorrow_entry.get("slots"):
-    print("YASNO planned-outages already contains tomorrow slots; keeping them.")
-    raise SystemExit(0)
-
-date_value = datetime.fromisoformat(tomorrow_entry["date"])
-weekday = str(date_value.weekday())  # YASNO: Monday=0 ... Sunday=6
-
-try:
-    groups = probable["3"]["dsos"]["301"]["groups"]
-except (KeyError, TypeError):
-    print("Probable-outages response has an unexpected structure; leaving tomorrow unchanged.")
-    raise SystemExit(0)
-
-filled = 0
-for group, entry in schedule.items():
-    if not isinstance(entry, dict) or "tomorrow" not in entry:
-        continue
-    day_slots = groups.get(group, {}).get(weekday, [])
-    if not isinstance(day_slots, list) or not day_slots:
-        continue
-    # Keep only valid time intervals and known outage slot types.
-    slots = []
-    for slot in day_slots:
+def valid_slots(raw):
+    if not isinstance(raw, list):
+        return []
+    result = []
+    for slot in raw:
         if not isinstance(slot, dict):
             continue
         try:
@@ -49,18 +22,65 @@ for group, entry in schedule.items():
             continue
         kind = slot.get("type")
         if 0 <= start < end <= 1440 and kind in ("Definite", "NotPlanned"):
-            slots.append({"start": start, "end": end, "type": kind})
-    if slots:
-        entry["tomorrow"]["slots"] = slots
-        entry["tomorrow"]["status"] = "WaitingForSchedule"
-        entry["tomorrow"]["source"] = "probable"
+            result.append({"start": start, "end": end, "type": kind})
+    result.sort(key=lambda item: (item["start"], item["end"]))
+    # Reject overlapping intervals instead of publishing an ambiguous forecast.
+    if any(left["end"] > right["start"] for left, right in zip(result, result[1:])):
+        return []
+    return result
+
+
+def main():
+    schedule = json.loads(SCHEDULE_PATH.read_text(encoding="utf-8"))
+    probable = json.loads(PROBABLE_PATH.read_text(encoding="utf-8"))
+
+    tomorrow_dates = {
+        str(schedule.get(group, {}).get("tomorrow", {}).get("date", ""))[:10]
+        for group in GROUPS
+    }
+    if len(tomorrow_dates) != 1 or not next(iter(tomorrow_dates)):
+        print("Tomorrow dates are missing or inconsistent; forecast not applied.")
+        return
+    date_text = next(iter(tomorrow_dates))
+    weekday = str(datetime.fromisoformat(date_text).weekday())
+
+    try:
+        groups = probable["3"]["dsos"]["301"]["groups"]
+    except (KeyError, TypeError):
+        print("YASNO probable response has an unexpected structure; leaving schedule unchanged.")
+        return
+
+    if not isinstance(groups, dict) or not all(group in groups for group in GROUPS):
+        print("YASNO probable response does not contain all 18 groups; leaving schedule unchanged.")
+        return
+    if not all(isinstance(groups[group], dict) and isinstance(groups[group].get(weekday), list) for group in GROUPS):
+        print("YASNO probable response is incomplete for the target weekday; leaving schedule unchanged.")
+        return
+
+    filled = 0
+    for group in GROUPS:
+        entry = schedule[group]["tomorrow"]
+        if entry.get("status") in ("ScheduleApplies", "NoOutages", "EmergencyShutdowns"):
+            continue
+        if entry.get("slots"):
+            continue
+        slots = valid_slots(groups[group][weekday])
+        if not slots:
+            continue
+        entry["slots"] = slots
+        entry["status"] = "WaitingForSchedule"
+        entry["source"] = "probable"
         filled += 1
 
-if filled:
-    schedule_path.write_text(
-        json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Added provisional weekly forecast slots for tomorrow to {filled} groups (weekday {weekday}).")
-else:
-    print(f"No probable slots found for weekday {weekday}; tomorrow remains unpublished.")
+    if filled:
+        SCHEDULE_PATH.write_text(
+            json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
+        print(f"Added provisional forecast intervals for {filled} groups ({date_text}, weekday {weekday}).")
+    else:
+        print("No eligible forecast intervals found; existing schedule left unchanged.")
+
+
+if __name__ == "__main__":
+    main()

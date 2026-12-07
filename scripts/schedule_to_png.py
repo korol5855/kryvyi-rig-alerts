@@ -5,12 +5,13 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from PIL import Image, ImageDraw, ImageFont
 
+TEST_MODE = os.environ.get("TEST_MODE", "false").lower() == "true"
 TZ = ZoneInfo("Europe/Kyiv")
 now = datetime.now(TZ)
 DAY_KEY = os.environ.get('SCHEDULE_DAY', 'today')
 if DAY_KEY not in ('today', 'tomorrow'):
     raise SystemExit('SCHEDULE_DAY must be today or tomorrow')
-W, pad, gap, cols, start_y = 4500, 90, 115, 3, 880
+W, pad, gap, cols, start_y = 4500, 90, 115, (1 if TEST_MODE else 3), 880
 card_w = (W - pad * 2 - gap * (cols - 1)) // cols
 
 def font(size, bold=False):
@@ -41,17 +42,26 @@ def watermark(img, box):
     layer = layer.rotate(15, resample=Image.Resampling.BICUBIC, expand=False)
     img.alpha_composite(layer, (x, y))
 
-with open("schedule.json", "r", encoding="utf-8") as f:
-    schedule = json.load(f)
-try:
-    with open("previous-schedule.json", "r", encoding="utf-8") as f:
-        previous_schedule = json.load(f)
+if TEST_MODE:
+    with open("test_schedule.json", "r", encoding="utf-8") as f:
+        schedule = json.load(f)
+    try:
+        with open("test_previous_schedule.json", "r", encoding="utf-8") as f:
+            previous_schedule = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        previous_schedule = {}
+else:
+    with open("schedule.json", "r", encoding="utf-8") as f:
+        schedule = json.load(f)
+    try:
+        with open("previous-schedule.json", "r", encoding="utf-8") as f:
+            previous_schedule = json.load(f)
 except (OSError, json.JSONDecodeError):
     previous_schedule = {}
 
-keys = sorted((k for k in schedule if __import__("re").fullmatch(r"\d+\.\d+", k)), key=lambda k: int(k.split(".")[0]))
-if len(keys) != 18:
-    raise SystemExit(f"Expected 18 groups, found {len(keys)}")
+keys = ["ТЕСТ"] if TEST_MODE else sorted((k for k in schedule if __import__("re").fullmatch(r"\d+\.\d+", k)), key=lambda k: int(k.split(".")[0]))
+if (TEST_MODE and "ТЕСТ" not in schedule) or (not TEST_MODE and len(keys) != 18):
+    raise SystemExit("Test schedule is missing" if TEST_MODE else f"Expected 18 groups, found {len(keys)}")
 
 prepared = []
 for key in keys:
@@ -138,11 +148,11 @@ logo_w = round(logo.width * logo_h / logo.height)
 logo = logo.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
 img.alpha_composite(logo, (W - pad - logo.width, 0))
 header_x = pad
-d.text((header_x, 132), "Графік відключень від @krrig_alerts", font=font(88, True), fill="#7ccfec", anchor="ls")
+d.text((header_x, 132), ("ТЕСТОВИЙ ГРАФІК · НЕ ДЛЯ ПУБЛІКАЦІЇ" if TEST_MODE else "Графік відключень від @krrig_alerts"), font=font(88, True), fill="#7ccfec", anchor="ls")
 date_text = next((schedule.get(k, {}).get(DAY_KEY, {}).get("date") for k in keys if schedule.get(k, {}).get(DAY_KEY, {}).get("date")), None)
 report_date = datetime.fromisoformat(date_text).astimezone(TZ) if date_text else now
-d.text((header_x, 258), "Усі групи на " + ukrainian_date(report_date), font=font(108, True), fill="#edf5ff", anchor="ls")
-d.text((header_x, 378), "Дніпропетровська обл., Кривий Ріг", font=font(74), fill="#b7c8d9", anchor="ls")
+d.text((header_x, 258), ("Тестовий час · " if TEST_MODE else "Усі групи на ") + ukrainian_date(report_date), font=font(108, True), fill="#edf5ff", anchor="ls")
+d.text((header_x, 378), ("Тестування автоматичного оновлення та Telegram" if TEST_MODE else "Дніпропетровська обл., Кривий Ріг"), font=font(74), fill="#b7c8d9", anchor="ls")
 d.text((header_x, 490), "™ Кривий Ріг АЛЕРТС", font=font(68, True), fill="#91a4ba", anchor="ls")
 d.line((pad, 700, W-pad, 700), fill="#26384d", width=2)
 
@@ -188,7 +198,7 @@ for i, (color, label, strike) in enumerate(legend_items):
     if strike:
         d.line((start_x - 8, legend_y, start_x + label_width + 8, legend_y), fill="#ff6b6b", width=6)
 
-disclaimer = "Дані за графіком ДТЕК · Графік може змінюватися"
+disclaimer = ("ТЕСТ · НЕ Є РЕАЛЬНИМ ГРАФІКОМ" if TEST_MODE else "Дані за графіком ДТЕК · Графік може змінюватися")
 disclaimer_font = font(56, True)
 d.text((W / 2, H - 55), disclaimer, font=disclaimer_font, fill="#c4d4e5", anchor="ms")
 # Telegram sendPhoto rejects photos when width + height exceeds 10,000.

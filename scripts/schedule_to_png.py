@@ -4,6 +4,7 @@ import os
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from PIL import Image, ImageDraw, ImageFont
+from schedule_diff import build_diff_items
 
 TZ = ZoneInfo("Europe/Kyiv")
 now = datetime.now(TZ)
@@ -68,40 +69,7 @@ for key in keys:
         "Увесь день" if entry.get("status") == "NoOutages" else "Очікуємо дані"
     ]
     old_entry = previous_schedule.get(key, {}).get(DAY_KEY, {})
-    old_slots = old_entry.get("slots") if isinstance(old_entry.get("slots"), list) else []
-    old_items = [{"start": int(v["start"]), "end": int(v["end"]), "text": f"{fmt(v['start'])}–{fmt(v['end'])}"} for v in old_slots if v.get("type") == "Definite"]
-    new_items = [{"start": int(v["start"]), "end": int(v["end"]), "text": f"{fmt(v['start'])}–{fmt(v['end'])}"} for v in outages]
-    valid_statuses = {"ScheduleApplies", "WaitingForSchedule", "NoOutages"}
-    diff = None
-    if (old_entry.get("date") and entry.get("date")
-        and str(old_entry.get("date"))[:10] == str(entry.get("date"))[:10]
-        and old_entry.get("status") in valid_statuses and entry.get("status") in valid_statuses
-        and [(v["start"], v["end"]) for v in old_items] != [(v["start"], v["end"]) for v in new_items]):
-        used, diff = set(), []
-        for old in old_items:
-            exact = next((i for i, n in enumerate(new_items) if i not in used and n["start"] == old["start"] and n["end"] == old["end"]), None)
-            if exact is not None:
-                used.add(exact)
-                diff.append({"text": old["text"], "color": "#fff0f0", "strike": False, "sort_start": old["start"], "sort_order": 0})
-                continue
-            best, best_overlap = None, 0
-            for i, new in enumerate(new_items):
-                if i in used:
-                    continue
-                overlap = max(0, min(old["end"], new["end"]) - max(old["start"], new["start"]))
-                if overlap > best_overlap:
-                    best, best_overlap = i, overlap
-            diff.append({"text": old["text"], "color": "#d99a9a", "strike": True, "sort_start": old["start"], "sort_order": 0})
-            if best is not None:
-                used.add(best)
-                new = new_items[best]
-                diff.append({"text": new["text"], "color": "#55dcff", "strike": False, "sort_start": new["start"], "sort_order": 1})
-        for i, new in enumerate(new_items):
-            if i not in used:
-                diff.append({"text": new["text"], "color": "#55dcff", "strike": False, "sort_start": new["start"], "sort_order": 1})
-        if not new_items:
-            diff.append({"text": "Немає відключень", "color": "#fff0f0", "strike": False, "sort_start": 0, "sort_order": 0})
-        diff.sort(key=lambda v: (v["sort_start"], v["sort_order"]))
+    diff = build_diff_items(old_entry, entry)
     prepared.append({"key": key, "off": off_lines, "on": on_lines, "diff": diff})
 
 card_h = max(300 + (len(v["diff"]) if v["diff"] else len(v["off"])) * 112 for v in prepared)

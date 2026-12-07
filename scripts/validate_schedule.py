@@ -48,8 +48,8 @@ def validate_slots(slots, label, status):
         intervals.append((start, end))
     if intervals != sorted(intervals):
         fail(f"{label}: slots are not chronological")
-    if intervals[0][0] != 0 or intervals[-1][1] != 1440:
-        fail(f"{label}: slots do not cover the full day")
+    if status == "ScheduleApplies" and (intervals[0][0] != 0 or intervals[-1][1] != 1440):
+        fail(f"{label}: published schedule does not cover the full day")
     for previous, current in zip(intervals, intervals[1:]):
         if previous[1] != current[0]:
             fail(f"{label}: gap or overlap between {previous[1]} and {current[0]}")

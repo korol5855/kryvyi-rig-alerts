@@ -3,6 +3,8 @@
 import json
 from datetime import datetime
 from pathlib import Path
+import os
+import tempfile
 
 SCHEDULE_PATH = Path("schedule.json")
 PROBABLE_PATH = Path("probable-outages.json")
@@ -31,8 +33,15 @@ def valid_slots(raw):
 
 
 def main():
-    schedule = json.loads(SCHEDULE_PATH.read_text(encoding="utf-8"))
-    probable = json.loads(PROBABLE_PATH.read_text(encoding="utf-8"))
+    try:
+        schedule = json.loads(SCHEDULE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Cannot load current trusted schedule; refusing forecast merge: {type(exc).__name__}: {exc}")
+    try:
+        probable = json.loads(PROBABLE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"YASNO probable response is invalid JSON ({type(exc).__name__}: {exc}); schedule unchanged.")
+        return
 
     tomorrow_dates = {
         str(schedule.get(group, {}).get("tomorrow", {}).get("date", ""))[:10]

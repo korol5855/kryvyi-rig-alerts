@@ -134,6 +134,11 @@ jobs:
             echo "target_day=${{ inputs.send_day }}" >> "$GITHUB_OUTPUT"
             echo "Manual Telegram publication requested for ${{ inputs.send_day }}."
           fi
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "target_day=${{ inputs.send_day }}" >> "$GITHUB_OUTPUT"
+            echo "Manual Telegram publication requested for ${{ inputs.send_day }}."
+          fi
       - name: Create schedule PNG
         if: steps.change.outputs.changed == 'true'
         run: |

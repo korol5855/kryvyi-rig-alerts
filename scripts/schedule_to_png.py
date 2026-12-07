@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the existing outage schedule as a winter glass Telegram infographic.
+"""Render the existing outage schedule in the standard dark Telegram infographic style.
 
 This module is presentation-only: it reads the existing schedule JSON contract and
 never fetches, transforms, or writes schedule data.

@@ -23,7 +23,7 @@ PAD = 105
 GAP = 72
 COLS = 3
 HEADER_H = 820
-FOOTER_H = 760
+FOOTER_H = 1120
 BG_TOP = (5, 15, 32)
 BG_BOTTOM = (8, 29, 52)
 ICE = "#a9edff"
@@ -276,49 +276,112 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
 
 
 def draw_winter_footer(img: Image.Image, footer_y: int, width: int):
-    """Decorative snowy dam, reflected lights and a small fir branch at the foot."""
+    """Cinematic winter footer with layered snow, dam, cropped spruce and lantern."""
+    h = img.height
+    glow = Image.new("RGBA", (width, h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse((width * .10, footer_y + 430, width * .74, footer_y + 1120), fill=(30, 118, 163, 48))
+    gd.ellipse((width * .70, footer_y + 520, width * 1.04, footer_y + 1050), fill=(242, 164, 83, 24))
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(145)))
     d = ImageDraw.Draw(img, "RGBA")
-    base = footer_y + 505
 
-    # Distant snow-covered ridge.
-    d.polygon([(0, base + 70), (0, base + 8), (320, base - 26), (620, base + 20),
-               (940, base - 8), (1280, base + 34), (1650, base - 12),
-               (2050, base + 24), (2480, base - 18), (2860, base + 28),
-               (3300, base - 10), (3700, base + 26), (4100, base - 22),
-               (4500, base + 20), (4500, base + 150)], fill=(191, 224, 239, 28))
+    horizon = footer_y + 650
+    d.polygon([(0,horizon+35),(0,horizon-32),(450,horizon-64),(900,horizon-25),
+               (1380,horizon-52),(1900,horizon-16),(2450,horizon-55),(3000,horizon-20),
+               (3600,horizon-58),(width,horizon-12),(width,horizon+95)], fill=(12,35,55,230))
+    dam_top = horizon - 10
+    d.polygon([(1120,dam_top+16),(width,dam_top+16),(width,dam_top+170),(1120,dam_top+116)],
+              fill=(22,47,66,245), outline=(107,170,197,150))
+    d.line((1128,dam_top+11,width-20,dam_top+11), fill=(218,241,249,225), width=17)
+    d.line((1140,dam_top+29,width-18,dam_top+29), fill=(105,179,205,125), width=5)
+    for i in range(8):
+        xx=1330+i*405
+        d.polygon([(xx,dam_top+34),(xx+88,dam_top+34),(xx+130,dam_top+142),(xx+20,dam_top+135)],
+                  fill=(11,31,48,175))
 
-    # Dam wall with a cold luminous crest.
-    d.polygon([(1250, base + 28), (4250, base + 28), (4500, base + 105),
-               (4500, base + 185), (1250, base + 118)], fill=(17, 43, 64, 230),
-              outline=(116, 195, 221, 130))
-    d.line((1280, base + 25, 4240, base + 25), fill=(177, 237, 255, 210), width=8)
-    for i in range(9):
-        lx = 1450 + i * 330
-        d.ellipse((lx - 12, base + 4, lx + 12, base + 28), fill=(189, 239, 255, 235))
-        d.ellipse((lx - 55, base - 38, lx + 55, base + 72), fill=(79, 180, 224, 34))
-    # Icy water and long reflected light streaks.
-    d.polygon([(1250, base + 125), (4500, base + 190), (4500, base + 255),
-               (1250, base + 190)], fill=(24, 93, 128, 75))
+    # Restrained warm garland along the dam railing; the spruce itself stays natural.
+    pts=[]
     for i in range(13):
-        x = 1450 + i * 235
-        y = base + 145 + (i % 3) * 19
-        d.line((x, y, x + 90 + (i % 4) * 25, y + 4), fill=(113, 210, 242, 65), width=5)
+        xx=1450+i*205
+        yy=dam_top+58+int(17*math.sin(i*.72))
+        pts.append((xx,yy))
+    d.line(pts, fill=(111,164,179,180), width=5)
+    for i,(xx,yy) in enumerate(pts):
+        col=[(255,205,132,255),(184,231,255,255),(255,232,183,255)][i%3]
+        d.ellipse((xx-13,yy-13,xx+13,yy+13), fill=col)
+        d.ellipse((xx-28,yy-28,xx+28,yy+28), fill=(*col[:3],38))
 
-    # A snow-covered fir tree entering from the lower-left edge.
-    tx, ty = 300, base + 155
-    d.rectangle((tx - 18, ty - 5, tx + 18, ty + 190), fill=(66, 78, 75, 230))
-    for level in range(5):
-        top = ty - 245 + level * 78
-        half = 150 - level * 18
-        d.polygon([(tx, top), (tx - half, top + 130), (tx + half, top + 130)],
-                  fill=(13, 67 + level * 5, 68, 245))
-        d.line((tx, top + 4, tx - half + 12, top + 130), fill=(211, 239, 246, 210), width=12)
-        d.line((tx, top + 4, tx + half - 12, top + 130), fill=(211, 239, 246, 185), width=12)
-        d.polygon([(tx - half - 8, top + 126), (tx, top + 146), (tx + half + 8, top + 126)],
-                  fill=(229, 244, 250, 225))
-    # Snow drifts soften the bottom edge.
-    d.ellipse((-260, base + 170, 1700, base + 390), fill=(206, 231, 242, 48))
-    d.ellipse((2750, base + 185, 4900, base + 390), fill=(201, 229, 241, 42))
+    water_top=dam_top+145
+    d.polygon([(980,water_top),(width,water_top+55),(width,h),(820,h)], fill=(8,40,63,205))
+    for i in range(30):
+        xx=1220+i*108
+        yy=water_top+54+(i%5)*25
+        d.line((xx,yy,xx+38+(i%6)*24,yy+3), fill=(105,205,236,35+(i%4)*10), width=4+(i%3))
+
+    # Deep, overlapping snowbanks with soft highlights and blue shaded undersides.
+    snow=Image.new("RGBA",(width,h),(0,0,0,0))
+    sd=ImageDraw.Draw(snow)
+    sd.ellipse((-520,footer_y+650,2180,h+360), fill=(177,211,229,238))
+    sd.ellipse((900,footer_y+720,3300,h+320), fill=(222,238,246,245))
+    sd.ellipse((2440,footer_y+650,width+560,h+380), fill=(170,207,227,240))
+    sd.ellipse((-320,footer_y+760,1700,h+460), fill=(240,248,251,248))
+    sd.ellipse((2100,footer_y+770,width+400,h+450), fill=(231,243,249,248))
+    img.alpha_composite(snow.filter(ImageFilter.GaussianBlur(20)))
+    d=ImageDraw.Draw(img,"RGBA")
+    d.arc((-320,footer_y+735,1800,h+320),190,330,fill=(255,255,255,220),width=13)
+    d.arc((1850,footer_y+760,width+450,h+340),195,335,fill=(255,255,255,210),width=12)
+    for i in range(170):
+        xx=(i*137+53)%width
+        yy=footer_y+790+((i*71)%max(1,h-footer_y-790))
+        r=2+(i%4)
+        d.ellipse((xx,yy,xx+r,yy+r),fill=(255,255,255,80+(i%4)*25))
+
+    # Small cropped spruce bough: real branch silhouette, individual needles and snow.
+    branch_a=(-80,h-115); branch_b=(690,h-285)
+    d.line((branch_a,branch_b),fill=(66,74,67,255),width=34)
+    d.line((branch_a,branch_b),fill=(116,132,111,255),width=12)
+    rng=__import__("random").Random(27)
+    for i in range(34):
+        t=i/33
+        bx=int(branch_a[0]+(branch_b[0]-branch_a[0])*t)
+        by=int(branch_a[1]+(branch_b[1]-branch_a[1])*t)
+        spread=int(105+95*math.sin(t*math.pi))
+        for side in (-1,1):
+            ex=bx+int(rng.uniform(28,90))
+            ey=by+side*int(rng.uniform(20,spread))
+            d.line((bx,by,ex,ey),fill=(10,55+rng.randrange(30),48,245),width=8)
+            for n in range(11):
+                px=int(bx+(ex-bx)*n/11); py=int(by+(ey-by)*n/11)
+                for sign in (-1,1):
+                    nx=px+int(rng.uniform(-22,22))
+                    ny=py+sign*int(rng.uniform(10,34))
+                    d.line((px,py,nx,ny),fill=(20,91+rng.randrange(35),75,245),width=4)
+            if i%3==0:
+                d.line((bx-8,by-10,ex+5,ey-10),fill=(225,241,247,220),width=10)
+    for i in range(15):
+        xx=int(-30+i*49); yy=int(h-170-i*5+16*math.sin(i))
+        d.ellipse((xx-24,yy-13,xx+40,yy+12),fill=(239,248,252,225))
+
+    # Low lantern at the bottom-right, warm light spilling over the snow.
+    lx,ly=width-300,h-155
+    lamp_glow=Image.new("RGBA",(width,h),(0,0,0,0))
+    ImageDraw.Draw(lamp_glow).ellipse((lx-260,ly-420,lx+280,ly+150),fill=(255,180,94,80))
+    img.alpha_composite(lamp_glow.filter(ImageFilter.GaussianBlur(95)))
+    d=ImageDraw.Draw(img,"RGBA")
+    d.line((lx,ly-285,lx,ly+80),fill=(27,43,54,255),width=25)
+    d.line((lx-42,ly-278,lx+42,ly-278),fill=(36,53,64,255),width=18)
+    d.rounded_rectangle((lx-56,ly-390,lx+56,ly-270),radius=18,fill=(22,39,52,255),outline=(159,190,203,255),width=9)
+    d.polygon([(lx-72,ly-390),(lx,ly-438),(lx+72,ly-390)],fill=(35,52,64,255),outline=(173,205,216,255))
+    d.rounded_rectangle((lx-34,ly-370,lx+34,ly-292),radius=8,fill=(255,201,126,245),outline=(255,230,188,255),width=5)
+    d.ellipse((lx-170,ly-65,lx+180,ly+55),fill=(255,190,117,34))
+    d.line((lx-210,ly+30,lx+120,ly+5),fill=(255,214,161,85),width=8)
+
+    # Snowfall remains subtle and is concentrated in the scenic lower region.
+    for i in range(260):
+        xx=(i*197+79)%width; yy=(i*113+21)%h
+        if yy>=footer_y+500:
+            r=2+(i%5)
+            d.ellipse((xx,yy,xx+r,yy+r),fill=(233,247,255,95+(i%4)*28))
 
 
 def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "today",
@@ -361,12 +424,13 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     subtitle = "Дніпропетровська область  ·  Кривий Ріг"
     channel = "КРИВИЙ РІГ ALERTS"
 
-    logo_box_w, logo_box_h = 650, 650
-    logo.thumbnail((logo_box_w, logo_box_h), Image.Resampling.LANCZOS)
+    logo_h = 700
+    logo_w = round(logo.width * logo_h / logo.height)
+    logo = logo.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
     logo_x = W - PAD - logo.width
-    logo_y = 36 + (logo_box_h - logo.height) // 2
+    logo_y = 0
 
-    header_text_w = W - PAD * 2 - logo_box_w - 95
+    header_text_w = W - PAD * 2 - logo.width - 95
     title_font = _fit_font(d, title, header_text_w, 96, 64)
     date_font = _fit_font(d, date_text, header_text_w, 100, 52)
     subtitle_font = _fit_font(d, subtitle, header_text_w, 58, 40, False)

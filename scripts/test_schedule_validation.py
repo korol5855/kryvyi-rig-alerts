@@ -66,9 +66,29 @@ class ScheduleValidationTests(unittest.TestCase):
 
     def test_structural_mode_allows_previous_date(self):
         data = sample_schedule()
-        data["1.1"]["today"]["date"] = "2026-12-01"
+        for group in GROUPS:
+            data[group]["today"]["date"] = "2026-12-01"
         groups, _ = self.validate_data(data, mode="structural")
         self.assertEqual(groups, 18)
+
+    def test_rejects_mixed_group_dates(self):
+        data = sample_schedule()
+        data["1.1"]["today"]["date"] = "2026-12-01"
+        with self.assertRaises(ValidationError):
+            self.validate_data(data, mode="structural")
+
+    def test_rejects_non_half_hour_boundaries(self):
+        data = sample_schedule()
+        data["4.1"]["today"]["slots"][0]["end"] = 715
+        data["4.1"]["today"]["slots"][1]["start"] = 715
+        with self.assertRaises(ValidationError):
+            self.validate_data(data)
+
+    def test_rejects_outage_slots_with_no_outages_status(self):
+        data = sample_schedule()
+        data["5.1"]["today"]["status"] = "NoOutages"
+        with self.assertRaises(ValidationError):
+            self.validate_data(data)
 
 if __name__ == "__main__":
     unittest.main()

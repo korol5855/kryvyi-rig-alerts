@@ -99,7 +99,7 @@ function outageChangeItems(key,day,entry){
   ...unchanged.map(v=>make(v,'#fff0f0',false,0)),
   ...removed.map(v=>make(v,'#ff6b6b',true,1)),
   ...added.map(v=>make(v,'#55dcff',false,2))
- ];
+ ].sort((a,b)=>a.sortStart-b.sortStart||a.sortOrder-b.sortOrder||a.text.localeCompare(b.text,'uk'));
 }
 function currentIndicator(entry){
  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');

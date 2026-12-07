@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 from schedule_diff import build_diff_items
 
@@ -294,38 +294,55 @@ def draw_lantern(img, cx, base_y):
 
 
 def draw_winter_footer(img, footer_y):
-    """Low-profile winter landscape: distant dam, snowdrifts, fir fragment and lantern."""
+    """Photo-based winter edge accents; the information area stays clear."""
     w, h = img.size
-    horizon = footer_y + 540
+    horizon = footer_y + 545
+
+    # A distant, low-contrast reservoir / dam silhouette behind the snow.
     back = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(back, "RGBA")
-    d.polygon([(0,horizon+35),(w*.14,horizon-35),(w*.28,horizon-10),
-               (w*.43,horizon-58),(w*.58,horizon-18),(w*.77,horizon-48),
-               (w,horizon+22),(w,h),(0,h)], fill=(16,39,58,125))
-    d.line((w*.09,horizon-17,w*.92,horizon-17), fill=(143,201,222,90), width=7)
-    for i in range(20):
-        x=int(w*.12+i*w*.039); yy=horizon+38+(i%4)*17
-        d.line((x,yy,x+80+(i%3)*35,yy+3),fill=(131,198,223,42),width=4)
+    d.polygon([(0,horizon+25),(w*.13,horizon-24),(w*.29,horizon-8),
+               (w*.43,horizon-48),(w*.59,horizon-13),(w*.78,horizon-38),
+               (w,horizon+18),(w,h),(0,h)], fill=(14,35,54,105))
+    d.line((w*.08,horizon-13,w*.92,horizon-13), fill=(145,201,222,65), width=6)
+    for i in range(18):
+        x=int(w*.13+i*w*.043); yy=horizon+34+(i%4)*15
+        d.line((x,yy,x+75+(i%3)*28,yy+2),fill=(137,198,220,35),width=4)
     img.alpha_composite(back.filter(ImageFilter.GaussianBlur(8)))
 
-    snow = Image.new("RGBA",(w,h),(0,0,0,0)); sd=ImageDraw.Draw(snow,"RGBA")
-    ridge=footer_y+705
-    sd.ellipse((-w*.16,ridge-55,w*.48,h+280),fill=(190,221,240,112))
-    sd.ellipse((w*.20,ridge-12,w*.83,h+260),fill=(225,240,249,120))
-    sd.ellipse((w*.64,ridge-72,w*1.17,h+250),fill=(181,215,236,108))
-    sd.arc((-w*.10,ridge-105,w*.48,h+180),195,345,fill=(246,251,255,170),width=10)
-    sd.arc((w*.55,ridge-120,w*1.12,h+180),195,345,fill=(241,249,255,150),width=9)
+    # Soft snow banks provide a continuous base for the two photographic accents.
+    snow = Image.new("RGBA",(w,h),(0,0,0,0))
+    sd = ImageDraw.Draw(snow,"RGBA")
+    ridge=footer_y+700
+    sd.ellipse((-w*.16,ridge-50,w*.48,h+260),fill=(190,221,240,115))
+    sd.ellipse((w*.20,ridge-8,w*.84,h+250),fill=(225,240,249,125))
+    sd.ellipse((w*.64,ridge-68,w*1.17,h+245),fill=(181,215,236,110))
+    sd.arc((-w*.10,ridge-100,w*.48,h+180),195,345,fill=(246,251,255,170),width=9)
+    sd.arc((w*.55,ridge-115,w*1.12,h+180),195,345,fill=(241,249,255,150),width=8)
     img.alpha_composite(snow.filter(ImageFilter.GaussianBlur(22)))
 
-    branch=Image.new("RGBA",(w,h),(0,0,0,0)); bd=ImageDraw.Draw(branch,"RGBA")
-    draw_fir_sprig(bd,-80,h-25,1050)
-    bd.line((0,h-128,170,h-188,365,h-222,570,h-267),fill=(228,243,250,190),width=18)
-    for lx,ly in [(120,h-150),(310,h-210),(510,h-250),(700,h-295)]:
-        bd.line((lx-22,ly-28,lx,ly),fill=(115,133,124,220),width=4)
-        bd.ellipse((lx-11,ly-11,lx+11,ly+11),fill=(255,222,163,250))
-        bd.ellipse((lx-21,ly-21,lx+21,ly+21),outline=(255,225,177,65),width=5)
-    img.alpha_composite(branch.filter(ImageFilter.GaussianBlur(.4)))
-    draw_lantern(img,w-240,h-8)
+    def composite_faded_photo(path, box, centering=(0.5,0.5)):
+        photo_path = Path(path)
+        if not photo_path.is_file():
+            return False
+        with Image.open(photo_path) as opened:
+            opened.load()
+            photo = ImageOps.fit(opened.convert("RGB"), (box[2],box[3]),
+                                 method=Image.Resampling.LANCZOS, centering=centering).convert("RGBA")
+        # Fade the upper edge into the dark graphic rather than showing a hard rectangle.
+        mask = Image.new("L", photo.size, 255)
+        md = ImageDraw.Draw(mask)
+        fade = 105
+        for yy in range(fade):
+            alpha = int(255 * (yy / max(1, fade-1)) ** 1.7)
+            md.line((0,yy,photo.width,yy), fill=alpha)
+        photo.putalpha(mask)
+        img.alpha_composite(photo, (box[0],box[1]))
+        return True
+
+    # Unsplash-license photos are downloaded by the workflow before rendering.
+    composite_faded_photo("assets/winter-fir.jpg", (0,h-470,1450,470), (0.48,0.60))
+    composite_faded_photo("assets/winter-lantern.jpg", (w-1420,h-475,1420,475), (0.52,0.68))
 
 
 def draw_winter_atmosphere(img: Image.Image, footer_y: int):

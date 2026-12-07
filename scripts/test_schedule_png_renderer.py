@@ -53,6 +53,67 @@ class SchedulePngRendererTests(unittest.TestCase):
         self.assertEqual(ukrainian_date("2026-12-07T00:00:00+02:00"), "Понеділок, 7 грудня 2026")
         self.assertEqual(ukrainian_date("2027-01-01T00:00:00+02:00"), "П’ятниця, 1 січня 2027")
 
+
+    def test_parser_interval_values_are_preserved_without_recalculation(self):
+        source = make_entry([(0, 90), (240, 420), (720, 1440)])
+        prepared = prepare_groups({"1.1": {"today": source}}, {}, "today")
+        self.assertEqual(prepared[0]["off"], ["00:00–01:30", "04:00–07:00", "12:00–24:00"])
+        self.assertEqual(prepared[0]["on"], ["01:30–04:00", "07:00–12:00"])
+
+    def test_old_and_new_diff_intervals_keep_original_values_and_marks(self):
+        old = make_entry([(600, 780)])
+        new = make_entry([(540, 1020)])
+        prepared = prepare_groups(
+            {"1.1": {"today": new}},
+            {"1.1": {"today": old}},
+            "today",
+        )
+        self.assertEqual(
+            [(v["text"], v["color"], v["strike"]) for v in prepared[0]["diff"]],
+            [
+                ("09:00–17:00", "#55dcff", False),
+                ("10:00–13:00", "#ff6b6b", True),
+            ],
+        )
+
+    def test_unchanged_intervals_remain_white_with_changed_intervals(self):
+        old = make_entry([(480, 600), (900, 1020)])
+        new = make_entry([(480, 600), (900, 1080)])
+        prepared = prepare_groups(
+            {"1.1": {"today": new}},
+            {"1.1": {"today": old}},
+            "today",
+        )
+        self.assertEqual(
+            [(v["text"], v["color"], v["strike"]) for v in prepared[0]["diff"]],
+            [
+                ("08:00–10:00", "#fff0f0", False),
+                ("15:00–17:00", "#ff6b6b", True),
+                ("15:00–18:00", "#55dcff", False),
+            ],
+        )
+
+    def test_status_fallbacks_are_not_reclassified(self):
+        statuses = {
+            "NoOutages": "Немає відключень",
+            "EmergencyShutdowns": "Екстрені відключення",
+            "WaitingForSchedule": "Графік не опубліковано",
+        }
+        for status, expected in statuses.items():
+            with self.subTest(status=status):
+                schedule = {"1.1": {"today": {
+                    "date": "2026-12-07T00:00:00+02:00",
+                    "status": status,
+                    "slots": [],
+                }}}
+                prepared = prepare_groups(schedule, {}, "today")
+                self.assertEqual(prepared[0]["off"], [expected])
+
+    def test_end_of_day_interval_is_kept(self):
+        source = make_entry([(1410, 1440)])
+        prepared = prepare_groups({"1.1": {"today": source}}, {}, "today")
+        self.assertEqual(prepared[0]["off"], ["23:30–24:00"])
+
     def test_missing_logo_fails_instead_of_silent_publish(self):
         with self.assertRaises(FileNotFoundError):
             render_schedule({"1.1": {"today": make_entry([(60, 120)])}}, {}, "today",

@@ -135,7 +135,7 @@ jobs:
           test -s schedule-update.png
 
       - name: Send updated schedule to Telegram
-        if: steps.change.outputs.changed == 'true' || inputs.test_send == true || github.event_name == 'push'
+        if: steps.change.outputs.changed == 'true' || inputs.test_send == true
         env:
           SCHEDULE_DAY: ${{ steps.change.outputs.target_day || 'today' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

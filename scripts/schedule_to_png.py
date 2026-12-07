@@ -118,15 +118,13 @@ def _fit_font(draw, text: str, max_width: int, start_size: int, min_size: int = 
 
 def _rounded_gradient(size, top, bottom, radius, outline=None):
     w, h = size
-    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    pixels = layer.load()
-    for y in range(h):
-        t = y / max(1, h - 1)
-        # Slightly eased gradient keeps the glass panel from looking flat.
-        t = t * t * (3 - 2 * t)
-        color = tuple(round(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
-        for x in range(w):
-            pixels[x, y] = (*color, 238)
+    strip = Image.new("RGBA", (1, h))
+    strip.putdata([
+        (*tuple(round(top[i] * (1 - (y / max(1, h - 1)) ** 2 * (3 - 2 * (y / max(1, h - 1)))) +
+                    bottom[i] * ((y / max(1, h - 1)) ** 2 * (3 - 2 * (y / max(1, h - 1))))) for i in range(3)), 238)
+        for y in range(h)
+    ])
+    layer = strip.resize((w, h), Image.Resampling.BILINEAR)
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=255)
     layer.putalpha(mask.point(lambda a: int(a * 0.93)))
@@ -145,17 +143,20 @@ def draw_snowflake(draw, x: int, y: int, radius: int, fill):
 
 def make_background(height: int) -> Image.Image:
     img = Image.new("RGB", (W, height))
-    px = img.load()
+    draw = ImageDraw.Draw(img)
     for y in range(height):
         t = y / max(1, height - 1)
         t = t * t * (3 - 2 * t)
-        base = tuple(round(BG_TOP[i] * (1 - t) + BG_BOTTOM[i] * t) for i in range(3))
-        for x in range(W):
-            # A restrained icy glow behind the header and the center of the grid.
-            dx = abs(x - W * 0.52) / (W * 0.52)
-            glow = max(0.0, 1.0 - dx) * (0.10 if y < HEADER_H else 0.035)
-            px[x, y] = tuple(min(255, round(c + add * glow)) for c, add in zip(base, (35, 78, 100)))
-    return img.convert("RGBA")
+        color = tuple(round(BG_TOP[i] * (1 - t) + BG_BOTTOM[i] * t) for i in range(3))
+        draw.line((0, y, W, y), fill=color)
+    # A blurred, translucent cyan glow gives depth without a costly per-pixel loop.
+    glow = Image.new("RGBA", (W, height), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse((W * 0.18, -420, W * 0.88, 1250), fill=(34, 115, 151, 36))
+    gd.ellipse((W * 0.34, HEADER_H + 400, W * 0.72, HEADER_H + 2600), fill=(17, 86, 124, 18))
+    glow = glow.filter(ImageFilter.GaussianBlur(180))
+    img = Image.alpha_composite(img.convert("RGBA"), glow)
+    return img
 
 
 def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h: int, max_lines: int):

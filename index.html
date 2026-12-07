@@ -71,12 +71,12 @@ function changedOutages(key,day,entry){
 }
 function outageChangeItems(key,day,entry){
  const oldEntry=previousSchedule?.[key]?.[day];
- const valid=['ScheduleApplies','NoOutages'];
+ const valid=['ScheduleApplies','WaitingForSchedule','NoOutages'];
  if(!oldEntry||!valid.includes(oldEntry.status)||!entry||!valid.includes(entry.status)||!entry.date||!oldEntry.date||String(entry.date).slice(0,10)!==String(oldEntry.date).slice(0,10))return null;
  const readStates=e=>{
   if(e.status==='NoOutages')return Array(48).fill('on');
   const states=Array(48).fill(null);
-  if(e.status!=='ScheduleApplies')return states;
+  if(!['ScheduleApplies','WaitingForSchedule'].includes(e.status))return states;
   for(const slot of Array.isArray(e.slots)?e.slots:[]){
    const start=Number(slot.start),end=Number(slot.end);
    if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end>1440||start>=end||start%30||end%30)continue;

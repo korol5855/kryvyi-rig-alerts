@@ -66,7 +66,7 @@ jobs:
       - name: Fetch DTEK Dnipro schedule from YASNO
         run: |
           set -uo pipefail
-          if curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
+          if curl --fail --silent --show-error --location --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 60 \
             -H "Accept: application/json" \
             -H "User-Agent: KryvyiRigAlerts-Schedule/1.0" \
             "https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/3/dsos/301/planned-outages" \
@@ -80,7 +80,7 @@ jobs:
       - name: Fetch YASNO weekly probable schedule
         run: |
           set -uo pipefail
-          if curl --fail --silent --show-error --location --retry 2 --retry-delay 2 \
+          if curl --fail --silent --show-error --location --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 60 \
             -H "Accept: application/json" \
             -H "User-Agent: KryvyiRigAlerts-Schedule/1.0" \
             "https://app.yasno.ua/api/blackout-service/public/shutdowns/probable-outages?regionId=3&dsoId=301" \

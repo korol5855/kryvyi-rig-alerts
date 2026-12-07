@@ -3,22 +3,62 @@
     "today": {
       "slots": [
         {
-          "start": 570,
-          "end": 690,
+          "start": 60,
+          "end": 120,
           "type": "Definite"
         },
         {
-          "start": 690,
-          "end": 900,
+          "start": 120,
+          "end": 270,
           "type": "NotPlanned"
         },
         {
-          "start": 900,
-          "end": 1020,
+          "start": 270,
+          "end": 330,
           "type": "Definite"
         },
         {
+          "start": 330,
+          "end": 480,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 480,
+          "end": 540,
+          "type": "Definite"
+        },
+        {
+          "start": 540,
+          "end": 750,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 750,
+          "end": 810,
+          "type": "Definite"
+        },
+        {
+          "start": 810,
+          "end": 1020,
+          "type": "NotPlanned"
+        },
+        {
           "start": 1020,
+          "end": 1080,
+          "type": "Definite"
+        },
+        {
+          "start": 1080,
+          "end": 1260,
+          "type": "NotPlanned"
+        },
+        {
+          "start": 1260,
+          "end": 1320,
+          "type": "Definite"
+        },
+        {
+          "start": 1320,
           "end": 1440,
           "type": "NotPlanned"
         }
@@ -26,6 +66,6 @@
       "date": "2026-12-07T00:00:00+02:00",
       "status": "ScheduleApplies"
     },
-    "updatedOn": "2026-12-07T08:32:02.334Z"
+    "updatedOn": "2026-12-07T12:00:00.000Z"
   }
 }

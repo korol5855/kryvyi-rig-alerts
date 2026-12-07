@@ -1,4 +1,5 @@
 name: Update DTEK outage schedule
+# One-time winter redesign preview is queued via .publish-winter-redesign.
 
 on:
   push:

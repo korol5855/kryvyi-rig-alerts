@@ -50,12 +50,10 @@ class VisualScheduleDiffTests(unittest.TestCase):
         self.assertIsNone(build_diff_items(old, new))
 
     def test_partial_forecast_compares_only_known_half_hours(self):
-        old = {"date": "2026-12-08", "status": "WaitingForSchedule", "slots": [
-            {"start": 480, "end": 540, "type": "Definite"}
-        ]}
-        new = {"date": "2026-12-08", "status": "WaitingForSchedule", "slots": [
-            {"start": 540, "end": 600, "type": "Definite"}
-        ]}
+        old = entry([(480, 540)])
+        new = entry([(540, 600)])
+        old["status"] = "WaitingForSchedule"
+        new["status"] = "WaitingForSchedule"
         items = build_diff_items(old, new)
         self.assertEqual([(item["text"], item["strike"]) for item in items], [
             ("08:00–09:00", True), ("09:00–10:00", False)

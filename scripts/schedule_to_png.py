@@ -70,7 +70,9 @@ def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> lis
         entry = schedule.get(key, {}).get(day_key, {})
         slots = entry.get("slots") if isinstance(entry.get("slots"), list) else []
         outages = [v for v in slots if isinstance(v, dict) and v.get("type") == "Definite"]
+        powered = [v for v in slots if isinstance(v, dict) and v.get("type") != "Definite"]
         off_lines = [f"{int(v['start']) // 60:02d}:{int(v['start']) % 60:02d}–{int(v['end']) // 60:02d}:{int(v['end']) % 60:02d}" for v in outages]
+        on_lines = [f"{int(v['start']) // 60:02d}:{int(v['start']) % 60:02d}–{int(v['end']) // 60:02d}:{int(v['end']) % 60:02d}" for v in powered]
         if not off_lines:
             status = entry.get("status")
             if status == "NoOutages":
@@ -78,7 +80,7 @@ def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> lis
             elif status == "EmergencyShutdowns":
                 off_lines = ["Екстрені відключення"]
             elif status == "WaitingForSchedule":
-                off_lines = ["Графік ще не опубліковано"]
+                off_lines = ["Графік не опубліковано"]
             else:
                 off_lines = ["Дані тимчасово недоступні"]
         old_entry = previous_schedule.get(key, {}).get(day_key, {})
@@ -86,6 +88,7 @@ def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> lis
         prepared.append({
             "key": key,
             "off": off_lines,
+            "on": on_lines,
             "diff": diff or [],
             "status": entry.get("status"),
             "source": entry.get("source"),

@@ -8,6 +8,7 @@ on:
       - "scripts/schedule_to_png.py"
       - "scripts/merge_probable_schedule.py"
       - "scripts/merge_dtek_fallback.py"
+      - "scripts/test_schedule_source_selection.py"
       - "scripts/validate_schedule.py"
       - "scripts/test_schedule_validation.py"
       - "scripts/detect_schedule_changes.py"
@@ -77,6 +78,12 @@ jobs:
       - name: Install schedule parsers and image renderer
         run: |
           python -m pip install --disable-pip-version-check "git+https://github.com/fastiuk/ukraine-energy-monitor.git@v0.7.2"
+
+      - name: Test multi-source schedule selection
+        run: |
+          set -euo pipefail
+          cd scripts
+          python -m unittest -v test_schedule_source_selection.py
 
       - name: Fetch DTEK Dnipro schedule from YASNO
         run: |

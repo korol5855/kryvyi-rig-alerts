@@ -138,6 +138,13 @@ jobs:
               print("Today is not confirmed for all groups; keeping previous trusted backup.")
           PY
 
+      - name: Smoke-test schedule PNG renderer
+        if: github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          SCHEDULE_DAY=today python scripts/schedule_to_png.py
+          test -s schedule-update.png
+          rm schedule-update.png
       - name: Detect schedule changes
         id: change
         run: |

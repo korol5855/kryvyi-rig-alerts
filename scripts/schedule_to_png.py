@@ -342,17 +342,21 @@ def draw_winter_footer(img, footer_y):
         # Fade the upper edge into the dark graphic rather than showing a hard rectangle.
         mask = Image.new("L", photo.size, 255)
         md = ImageDraw.Draw(mask)
-        fade = 105
-        for yy in range(fade):
-            alpha = int(255 * (yy / max(1, fade-1)) ** 1.7)
+        top_fade, side_fade = 125, 190
+        for yy in range(top_fade):
+            alpha = int(255 * (yy / max(1, top_fade-1)) ** 1.8)
             md.line((0,yy,photo.width,yy), fill=alpha)
+        for xx in range(side_fade):
+            alpha = int(255 * (xx / max(1, side_fade-1)) ** 1.45)
+            md.line((xx,0,xx,photo.height), fill=alpha)
+            md.line((photo.width-1-xx,0,photo.width-1-xx,photo.height), fill=alpha)
         photo.putalpha(mask)
         img.alpha_composite(photo, (box[0],box[1]))
         return True
 
     # Unsplash-license photos are downloaded by the workflow before rendering.
-    composite_faded_photo("assets/winter-fir.jpg", (0,h-470,1450,470), (0.48,0.60))
-    composite_faded_photo("assets/winter-lantern.jpg", (w-1420,h-475,1420,475), (0.52,0.68))
+    composite_faded_photo("assets/winter-fir.jpg", (-80,h-410,1260,410), (0.34,0.72))
+    composite_faded_photo("assets/winter-lantern.jpg", (w-1240,h-420,1240,420), (0.52,0.70))
 
 
 def draw_winter_atmosphere(img: Image.Image, footer_y: int):

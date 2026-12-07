@@ -5,6 +5,10 @@ on:
     paths:
       - ".github/workflows/update-schedule.yml"
       - "scripts/schedule_to_png.py"
+      - "scripts/merge_probable_schedule.py"
+      - "scripts/merge_dtek_fallback.py"
+      - "scripts/validate_schedule.py"
+      - "scripts/test_schedule_validation.py"
   schedule:
     - cron: "2-59/5 * * * *"
   workflow_dispatch:
@@ -32,14 +36,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Save previous schedule for comparison
-        run: |
-          if [ -f schedule.json ]; then cp schedule.json previous-schedule.json; else printf '{}' > previous-schedule.json; fi
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+
+      - name: Verify and restore trusted schedule backup
+        run: |
+          set -euo pipefail
+          if ! python scripts/validate_schedule.py --file schedule.json --mode structural; then
+            echo "::warning::Current schedule is invalid; restoring last known-good backup."
+            python scripts/validate_schedule.py --file schedule-backup.json --mode structural
+            cp schedule-backup.json schedule.json
+          fi
+          cp schedule.json previous-schedule.json
+
+      - name: Run schedule validator regression tests
+        run: |
+          set -euo pipefail
+          cd scripts
+          python -m unittest -v test_schedule_validation.py
 
       - name: Install schedule parsers and image renderer
         run: |
@@ -52,7 +68,7 @@ jobs:
             -H "Accept: application/json" \
             -H "User-Agent: KryvyiRigAlerts-Schedule/1.0" \
             "https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/3/dsos/301/planned-outages" \
-            -o schedule-primary.json && jq -e 'type == "object" and has("1.1") and has("18.1")' schedule-primary.json >/dev/null; then
+            -o schedule-primary.json && python scripts/validate_schedule.py --file schedule-primary.json --mode incoming; then
             cp schedule-primary.json schedule.json
             echo "YASNO primary schedule received."
           else
@@ -80,6 +96,30 @@ jobs:
       - name: Try DTEK official page and independent mirror
         run: |
           python scripts/merge_dtek_fallback.py
+
+      - name: Validate final schedule and refresh trusted backup
+        run: |
+          set -euo pipefail
+          if ! python scripts/validate_schedule.py --file schedule.json --mode structural; then
+            echo "::error::All sources failed validation; restoring the last known-good schedule."
+            cp schedule-backup.json schedule.json
+            python scripts/validate_schedule.py --file schedule.json --mode structural
+          fi
+          python - <<'PY'
+          import json
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          data = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
+          today = datetime.now(ZoneInfo("Europe/Kyiv")).date().isoformat()
+          groups = [f"{n}.1" for n in range(1, 19)]
+          trusted = all(isinstance(data.get(g), dict) and isinstance(data[g].get("today"), dict) and str(data[g]["today"].get("date", ""))[:10] == today for g in groups)
+          if trusted:
+              Path("schedule-backup.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+              print("Trusted backup refreshed from complete schedule for today.")
+          else:
+              print("Today is not confirmed for all groups; keeping previous trusted backup.")
+          PY
 
       - name: Detect schedule changes
         id: change
@@ -182,7 +222,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add schedule.json previous-schedule.json
+          git add schedule.json previous-schedule.json schedule-backup.json
           for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-tomorrow.sha256; do
             if [ -f "$marker" ]; then git add "$marker"; fi
           done

@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 
-PUBLISHED = {"ScheduleApplies", "NoOutages", "EmergencyShutdowns"}
+PUBLISHED = {"ScheduleApplies", "NoOutages"}
 
 
 def day_states(entry):

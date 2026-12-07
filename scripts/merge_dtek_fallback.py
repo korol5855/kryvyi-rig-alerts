@@ -201,10 +201,10 @@ def main():
             changed += 1
 
     if changed:
-        PATH.write_text(
-            json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n",
-            encoding="utf-8",
-        )
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
+            tmp.write(json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n")
+            temp_name = tmp.name
+        os.replace(temp_name, PATH)
         print(f"Applied the newest complete DTEK snapshot to {changed} group/day entries.")
     else:
         print("No DTEK candidate was newer than the current published schedule.")

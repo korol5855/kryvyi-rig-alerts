@@ -15,10 +15,15 @@
         {
           "start": 270,
           "end": 330,
-          "type": "Definite"
+          "type": "NotPlanned"
         },
         {
           "start": 330,
+          "end": 390,
+          "type": "Definite"
+        },
+        {
+          "start": 390,
           "end": 480,
           "type": "NotPlanned"
         },
@@ -35,10 +40,15 @@
         {
           "start": 750,
           "end": 810,
-          "type": "Definite"
+          "type": "NotPlanned"
         },
         {
           "start": 810,
+          "end": 870,
+          "type": "Definite"
+        },
+        {
+          "start": 870,
           "end": 1020,
           "type": "NotPlanned"
         },
@@ -49,16 +59,16 @@
         },
         {
           "start": 1080,
-          "end": 1260,
+          "end": 1290,
           "type": "NotPlanned"
         },
         {
-          "start": 1260,
-          "end": 1320,
+          "start": 1290,
+          "end": 1350,
           "type": "Definite"
         },
         {
-          "start": 1320,
+          "start": 1350,
           "end": 1440,
           "type": "NotPlanned"
         }
@@ -66,6 +76,6 @@
       "date": "2026-12-07T00:00:00+02:00",
       "status": "ScheduleApplies"
     },
-    "updatedOn": "2026-12-07T12:00:00.000Z"
+    "updatedOn": "2026-12-07T12:05:00.000Z"
   }
 }

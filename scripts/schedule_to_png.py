@@ -142,7 +142,7 @@ d.text((header_x, 132), "Графік відключень від @krrig_alerts"
 date_text = next((schedule.get(k, {}).get(DAY_KEY, {}).get("date") for k in keys if schedule.get(k, {}).get(DAY_KEY, {}).get("date")), None)
 report_date = datetime.fromisoformat(date_text).astimezone(TZ) if date_text else now
 d.text((header_x, 258), "Усі групи на " + ukrainian_date(report_date), font=font(108, True), fill="#edf5ff", anchor="ls")
-d.text((header_x, 378), "Дніпропетровська обл., Кривий Ріг"), font=font(74), fill="#b7c8d9", anchor="ls")
+d.text((header_x, 378), "Дніпропетровська обл., Кривий Ріг", font=font(74), fill="#b7c8d9", anchor="ls")
 d.text((header_x, 490), "™ Кривий Ріг АЛЕРТС", font=font(68, True), fill="#91a4ba", anchor="ls")
 d.line((pad, 700, W-pad, 700), fill="#26384d", width=2)
 

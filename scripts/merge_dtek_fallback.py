@@ -4,6 +4,8 @@ import asyncio
 import json
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
+import os
+import tempfile
 from zoneinfo import ZoneInfo
 
 from ua_outages import Fetcher, now_kyiv, operator
@@ -174,7 +176,10 @@ async def fetch_fallback():
 
 
 def main():
-    schedule = json.loads(PATH.read_text(encoding="utf-8"))
+    try:
+        schedule = json.loads(PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Cannot load current trusted schedule; refusing DTEK merge: {type(exc).__name__}: {exc}")
     fallback = asyncio.run(fetch_fallback())
     if not fallback:
         print("No complete, timestamped DTEK schedule; keeping trusted data unchanged.")

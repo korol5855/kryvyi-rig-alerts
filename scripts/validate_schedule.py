@@ -72,6 +72,7 @@ def validate(path, mode):
     today = datetime.now(TZ).date()
     expected = {"today": today, "tomorrow": today + timedelta(days=1)}
     slot_count, published_today = 0, 0
+    dates_by_day = {day_key: set() for day_key in DAYS}
     for group in sorted(GROUPS, key=lambda x: int(x.split(".")[0])):
         group_data = data.get(group)
         if not isinstance(group_data, dict):
@@ -82,14 +83,20 @@ def validate(path, mode):
             if not isinstance(entry, dict):
                 fail(f"{label}: missing day entry")
             actual_date = parse_date(entry.get("date"), label)
+            dates_by_day[day_key].add(actual_date)
             if mode == "incoming" and actual_date != expected[day_key]:
                 fail(f"{label}: expected {expected[day_key]}, got {actual_date}")
             status = entry.get("status")
             if not isinstance(status, str) or not status.strip():
                 fail(f"{label}: missing status")
             slot_count += validate_slots(entry.get("slots"), label, status)
+            if status == "NoOutages" and any(slot.get("type") == "Definite" for slot in entry["slots"]):
+                fail(f"{label}: NoOutages status conflicts with outage intervals")
             if day_key == "today" and (status != "WaitingForSchedule" or bool(entry["slots"])):
                 published_today += 1
+    for day_key, dates in dates_by_day.items():
+        if len(dates) != 1:
+            fail(f"{day_key}: group dates are inconsistent: {sorted(map(str, dates))}")
     if mode == "incoming" and published_today == 0:
         fail("incoming payload contains no published data for today")
     return len(actual), slot_count

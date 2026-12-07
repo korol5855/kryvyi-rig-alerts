@@ -56,8 +56,8 @@ else:
     try:
         with open("previous-schedule.json", "r", encoding="utf-8") as f:
             previous_schedule = json.load(f)
-except (OSError, json.JSONDecodeError):
-    previous_schedule = {}
+    except (OSError, json.JSONDecodeError):
+        previous_schedule = {}
 
 keys = ["ТЕСТ"] if TEST_MODE else sorted((k for k in schedule if __import__("re").fullmatch(r"\d+\.\d+", k)), key=lambda k: int(k.split(".")[0]))
 if (TEST_MODE and "ТЕСТ" not in schedule) or (not TEST_MODE and len(keys) != 18):

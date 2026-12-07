@@ -24,7 +24,7 @@ PAD = 105
 GAP = 72
 COLS = 3
 HEADER_H = 820
-FOOTER_H = 650
+FOOTER_H = 900
 BG_TOP = (7, 18, 37)
 BG_BOTTOM = (10, 31, 54)
 ICE = "#9cecff"
@@ -257,6 +257,77 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
 
 
 
+
+def draw_fir_sprig(draw, x0, y0, length):
+    """A small, detailed snow-dusted fir branch cropped into the footer."""
+    x1, y1 = x0 + length, y0 - int(length * 0.38)
+    draw.line((x0, y0, x1, y1), fill=(91, 111, 101, 255), width=15)
+    for i in range(48):
+        t = i / 47
+        bx, by = x0 + (x1-x0)*t, y0 + (y1-y0)*t
+        spread = (0.22 + 0.78 * math.sin(math.pi*t)) * 105
+        for side in (-1, 1):
+            ex, ey = bx + side*spread*.78, by - spread*(.72 if side < 0 else .38)
+            draw.line((bx, by, ex, ey), fill=(18+i%10, 62+i%18, 58+i%14, 255), width=8)
+            draw.line((bx+(ex-bx)*.45, by+(ey-by)*.45,
+                       bx+(ex-bx)*.45+side*24, by+(ey-by)*.45-22),
+                      fill=(53, 111, 96, 255), width=4)
+
+
+def draw_lantern(img, cx, base_y):
+    """Small metal lantern with warm glass, placed at the bottom-right edge."""
+    layer = Image.new("RGBA", (260, 370), (0, 0, 0, 0))
+    glow = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse((42, 85, 220, 340), fill=(255, 176, 91, 78))
+    layer.alpha_composite(glow.filter(ImageFilter.GaussianBlur(38)))
+    d = ImageDraw.Draw(layer, "RGBA")
+    metal, edge = (28, 43, 55, 255), (157, 188, 202, 255)
+    d.arc((88, 10, 172, 104), 180, 360, fill=edge, width=9)
+    d.line((130, 56, 130, 92), fill=edge, width=8)
+    d.polygon([(76, 94), (184, 94), (205, 130), (55, 130)], fill=(42, 61, 72, 255), outline=edge)
+    d.rounded_rectangle((66, 124, 194, 294), radius=18, fill=metal, outline=edge, width=7)
+    d.polygon([(85, 145), (175, 145), (164, 275), (96, 275)], fill=(255, 183, 101, 100))
+    d.ellipse((100, 166, 160, 254), fill=(255, 202, 129, 100))
+    d.line((130, 154, 130, 278), fill=(255, 230, 182, 190), width=7)
+    d.rounded_rectangle((54, 285, 206, 320), radius=10, fill=metal, outline=edge, width=6)
+    img.alpha_composite(layer, (cx-130, base_y-350))
+
+
+def draw_winter_footer(img, footer_y):
+    """Low-profile winter landscape: distant dam, snowdrifts, fir fragment and lantern."""
+    w, h = img.size
+    horizon = footer_y + 540
+    back = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(back, "RGBA")
+    d.polygon([(0,horizon+35),(w*.14,horizon-35),(w*.28,horizon-10),
+               (w*.43,horizon-58),(w*.58,horizon-18),(w*.77,horizon-48),
+               (w,horizon+22),(w,h),(0,h)], fill=(16,39,58,125))
+    d.line((w*.09,horizon-17,w*.92,horizon-17), fill=(143,201,222,90), width=7)
+    for i in range(20):
+        x=int(w*.12+i*w*.039); yy=horizon+38+(i%4)*17
+        d.line((x,yy,x+80+(i%3)*35,yy+3),fill=(131,198,223,42),width=4)
+    img.alpha_composite(back.filter(ImageFilter.GaussianBlur(8)))
+
+    snow = Image.new("RGBA",(w,h),(0,0,0,0)); sd=ImageDraw.Draw(snow,"RGBA")
+    ridge=footer_y+705
+    sd.ellipse((-w*.16,ridge-55,w*.48,h+280),fill=(190,221,240,112))
+    sd.ellipse((w*.20,ridge-12,w*.83,h+260),fill=(225,240,249,120))
+    sd.ellipse((w*.64,ridge-72,w*1.17,h+250),fill=(181,215,236,108))
+    sd.arc((-w*.10,ridge-105,w*.48,h+180),195,345,fill=(246,251,255,170),width=10)
+    sd.arc((w*.55,ridge-120,w*1.12,h+180),195,345,fill=(241,249,255,150),width=9)
+    img.alpha_composite(snow.filter(ImageFilter.GaussianBlur(22)))
+
+    branch=Image.new("RGBA",(w,h),(0,0,0,0)); bd=ImageDraw.Draw(branch,"RGBA")
+    draw_fir_sprig(bd,-80,h-25,1050)
+    bd.line((0,h-128,170,h-188,365,h-222,570,h-267),fill=(228,243,250,190),width=18)
+    for lx,ly in [(120,h-150),(310,h-210),(510,h-250),(700,h-295)]:
+        bd.line((lx-22,ly-28,lx,ly),fill=(115,133,124,220),width=4)
+        bd.ellipse((lx-11,ly-11,lx+11,ly+11),fill=(255,222,163,250))
+        bd.ellipse((lx-21,ly-21,lx+21,ly+21),outline=(255,225,177,65),width=5)
+    img.alpha_composite(branch.filter(ImageFilter.GaussianBlur(.4)))
+    draw_lantern(img,w-240,h-8)
+
+
 def draw_winter_atmosphere(img: Image.Image, footer_y: int):
     """Add restrained winter atmosphere without obscuring schedule content."""
     w, h = img.size
@@ -366,16 +437,22 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     legend_y = footer_y + 145
     for col, (color, label, strike) in enumerate(legend):
         cx = PAD + col * (card_w + GAP) + card_w // 2
-        fnt = font(68, True)
+        fnt = font(62, True)
+        tw = d.textlength(label, font=fnt)
+        pill_w, pill_h = int(tw + 110), 112
+        px, py = int(cx-pill_w/2), int(legend_y-pill_h/2)
+        d.rounded_rectangle((px,py,px+pill_w,py+pill_h),radius=36,
+                            fill=(36,75,100,112),outline=(165,222,244,145),width=4)
+        d.line((px+34,py+5,px+pill_w-34,py+5),fill=(230,248,255,125),width=4)
         d.text((cx, legend_y), label, font=fnt, fill=color, anchor="mm")
         if strike:
-            tw = d.textlength(label, font=fnt)
-            d.line((cx - tw / 2 - 9, legend_y, cx + tw / 2 + 9, legend_y), fill=CORAL, width=6)
+            d.line((cx-tw/2-9,legend_y,cx+tw/2+9,legend_y),fill=CORAL,width=7)
 
     d.text((W // 2, footer_y + 245), "Дані за графіком ДТЕК / YASNO", font=font(42, True), fill=(181, 208, 226, 255), anchor="mm")
     d.text((W // 2, footer_y + 310), "Графік може змінюватися протягом дня", font=font(38), fill=(151, 180, 203, 255), anchor="mm")
 
     draw_winter_atmosphere(img, footer_y)
+    draw_winter_footer(img, footer_y)
 
     # Telegram sendPhoto limit: width + height must remain below 10,000.
     out = img.convert("RGB")

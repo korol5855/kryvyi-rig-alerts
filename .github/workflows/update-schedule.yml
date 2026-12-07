@@ -193,7 +193,7 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
-          name: winter-schedule-preview
+          name: schedule-renderer-smoke-test
           path: schedule-update.png
           if-no-files-found: error
           retention-days: 2
@@ -224,7 +224,7 @@ jobs:
         if: steps.change.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: winter-schedule-preview
+          name: schedule-update-preview
           path: schedule-update.png
           if-no-files-found: error
           retention-days: 2

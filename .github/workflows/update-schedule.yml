@@ -113,12 +113,22 @@ jobs:
             -H "Accept: application/json" \
             -H "User-Agent: KryvyiRigAlerts-Schedule/1.0" \
             "https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/3/dsos/301/planned-outages" \
-            -o schedule-primary.json && python scripts/validate_schedule.py --file schedule-primary.json --mode incoming; then
-            cp schedule-primary.json schedule.json
-            echo "YASNO primary schedule received."
+            -o schedule-primary.json.tmp; then
+            if [ ! -s schedule-primary.json.tmp ]; then
+              echo "::warning::YASNO returned an empty response."
+            elif python scripts/validate_schedule.py --file schedule-primary.json.tmp --mode incoming; then
+              mv schedule-primary.json.tmp schedule-primary.json
+              cp schedule-primary.json schedule.json.tmp
+              mv schedule.json.tmp schedule.json
+              echo "YASNO primary schedule received and validated."
+            else
+              echo "::warning::YASNO response failed schema validation; retaining last trusted schedule."
+            fi
           else
-            echo "::warning::YASNO primary schedule unavailable; retaining last data and trying DTEK fallback."
+            status=$?
+            echo "::warning::YASNO request failed (curl exit $status); retaining last trusted data and trying DTEK fallback."
           fi
+          rm -f schedule-primary.json.tmp
 
       - name: Fetch YASNO weekly probable schedule
         run: |
@@ -146,8 +156,10 @@ jobs:
         run: |
           set -euo pipefail
           if ! python scripts/validate_schedule.py --file schedule.json --mode structural; then
-            echo "::error::All sources failed validation; restoring the last known-good schedule."
-            cp schedule-backup.json schedule.json
+            echo "::error::Final schedule failed validation; restoring last known-good backup."
+            python scripts/validate_schedule.py --file schedule-backup.json --mode structural
+            cp schedule-backup.json schedule.json.tmp
+            mv schedule.json.tmp schedule.json
             python scripts/validate_schedule.py --file schedule.json --mode structural
           fi
           python - <<'PY'

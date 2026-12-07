@@ -148,7 +148,7 @@ function renderGroups(){
  $('scheduleStatus').textContent=validCount===keys.length?'Графік актуальної дати. Автоматичне оновлення кожні 5 хвилин.':validCount===0?'Графік на цю дату ще не отримано. Старі дані не показуємо як актуальні. Автоматично перевіряємо джерела кожні 5 хвилин.':'Частина груп ще не має графіка на цю дату. Автоматично перевіряємо джерела кожні 5 хвилин.';
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderGroups()}));
-$('refresh').addEventListener('click',loadSchedule);
+$('refresh').addEventListener('click',()=>{window.location.reload()});
 $('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;renderGroups()});
 $('showAllGroups').addEventListener('click',()=>{selectedGroup='';$('groupSelect').value='';renderGroups()});
  $('viewToggle').addEventListener('click',()=>{const grid=$('groupGrid'),compact=grid.classList.toggle('compact'),button=$('viewToggle');button.setAttribute('aria-pressed',String(compact));button.title=compact?'Повернути групи у стовпчик':'Показати всі групи у трьох колонках';});

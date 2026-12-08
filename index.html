@@ -231,11 +231,11 @@ async function exportScheduleImage(){
    const stackHeight=Math.min((count-1)*preferredStep,cellH*(zoneBottom-zoneTop));
    const lineStep=count>1?stackHeight/(count-1):0;
    const firstY=y+cellH*zoneTop+(cellH*(zoneBottom-zoneTop)-stackHeight)/2;
-   const fontRatio=count>=5?.072:(count===4?.085:.10);
-   const fontSize=Math.max(18,Math.min(32,Math.round(cellH*fontRatio)));
+   const nominalStep=count>1?lineStep:cellH*.10;
+   const fontSize=Math.max(14,Math.min(32,Math.round(nominalStep*.78)));
    c.textAlign='center';c.textBaseline='middle';
    lines.forEach((item,lineIndex)=>{
-    const size=fitFont(item.text,maxWidth,fontSize,16),cy=firstY+lineIndex*lineStep;
+    const size=fitFont(item.text,maxWidth,fontSize,14),cy=firstY+lineIndex*lineStep;
     c.fillStyle=item.color||'#ffffff';c.lineWidth=1;c.strokeStyle='rgba(0,10,24,.82)';
     c.strokeText(item.text,centerX,cy);c.fillText(item.text,centerX,cy);
     if(item.strike){const tw=c.measureText(item.text).width;c.beginPath();c.moveTo(centerX-tw/2-3,cy+2);c.lineTo(centerX+tw/2+3,cy+2);c.strokeStyle='#ff6b6b';c.lineWidth=4;c.stroke()}

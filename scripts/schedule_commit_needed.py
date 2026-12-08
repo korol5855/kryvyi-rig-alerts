@@ -9,7 +9,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 from pathlib import Path
 
 GROUPS = tuple(f"{n}.1" for n in range(1, 19))

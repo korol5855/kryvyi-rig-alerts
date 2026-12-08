@@ -24,7 +24,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 <section class="panel">
-<div class="tg-center"><a class="tg-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram · Кривий Ріг Alerts ↗</a><span class="camera-slot"><button class="btn" id="exportImage" type="button" title="Зберегти графік як PNG" aria-label="Зберегти графік як PNG">📷</button></span></div><div class="schedule-head"><div class="schedule-main"><h2 id="scheduleHeading">Зведений розклад груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p><p class="status" id="lastUpdated" style="font-size:11px;margin:3px 0 0">Останнє оновлення графіка: визначається…</p></div><div class="schedule-actions"><button class="btn" id="refresh">Оновити ↻</button></div></div>
+<div class="tg-center"><a class="tg-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram · Кривий Ріг Alerts ↗</a><span class="camera-slot"><button class="btn" id="exportImage" type="button" title="Зберегти графік як PNG" aria-label="Зберегти графік як PNG">📷</button></span></div><div class="schedule-head"><div class="schedule-main"><h2 id="scheduleHeading">Зведений розклад груп</h2><p class="hint" id="scheduleDate">Завантаження актуальних даних…</p><p class="status" id="lastUpdated" style="font-size:11px;margin:3px 0 0">Оновлено джерелом: визначається…</p></div><div class="schedule-actions"><button class="btn" id="refresh">Оновити ↻</button></div></div>
 <div class="daytabs"><button class="tab active" data-day="today">Сьогодні</button><button class="tab" data-day="tomorrow">Завтра</button></div>
 <div class="time-change-legend"><span><i class="unchanged"></i>Без змін</span><span><i class="old"></i>Старий час</span><span><i class="new"></i>Новий час</span></div>
  <div class="indicator-legend"><span><i class="green"></i>Світло є</span><span><i class="red"></i>Світла немає</span></div>
@@ -42,7 +42,7 @@ let dataStale=false;
 let schedule=(()=>{try{const saved=localStorage.getItem(CACHE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object'&&parsed['1.1']&&parsed['18.1'])return stripWeeklyForecast(parsed)}}catch(e){}return null})();
 let previousSchedule=(()=>{try{return stripWeeklyForecast(JSON.parse(localStorage.getItem('krr_alerts_previous_schedule_v1')||'{}'))}catch(e){return {}}})();
 let dayKey='today';
-let selectedGroup='';
+let selectedGroup=(()=>{try{const saved=localStorage.getItem('krr_alerts_selected_group_v1')||'';return /^(?:[1-9]|1[0-8])\\.1$/.test(saved)?saved:''}catch(e){return ''}})();
 const localDateKey=(date=new Date())=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
 let lastRenderedDate=localDateKey();
 const $=id=>document.getElementById(id);
@@ -80,16 +80,13 @@ function stripWeeklyForecast(data){
 
 async function loadSchedule(){
  $('refresh').disabled=true;$('scheduleStatus').textContent='Оновлюємо дані…';
- try{const r=await fetch(API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const raw=await r.json();if(!raw||typeof raw!=='object'||!raw['1.1']||!raw['18.1'])throw new Error('Файл графіка ще не оновлений');schedule=stripWeeklyForecast(raw);dataStale=false;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}try{const pr=await fetch(PREVIOUS_API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(pr.ok){const prev=stripWeeklyForecast(await pr.json());if(prev&&prev['1.1']&&prev['18.1']){previousSchedule=prev;localStorage.setItem('krr_alerts_previous_schedule_v1',JSON.stringify(prev))}}}catch(e){}renderGroups()}
+ try{const r=await fetch(API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const raw=await r.json();if(!raw||typeof raw!=='object'||!raw['1.1']||!raw['18.1'])throw new Error('Файл графіка ще не оновлений');schedule=stripWeeklyForecast(raw);dataStale=false;try{localStorage.setItem(CACHE_KEY,JSON.stringify(schedule))}catch(e){}try{const pr=await fetch(PREVIOUS_API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(pr.ok){const prev=stripWeeklyForecast(await pr.json());if(prev&&prev['1.1']&&prev['18.1']){previousSchedule=prev;localStorage.setItem('krr_alerts_previous_schedule_v1',JSON.stringify(prev))}}}catch(e){}renderGroups()}
  catch(e){dataStale=true;if(!schedule)$('groupGrid').innerHTML='<div class="notice error">Дані тимчасово недоступні. Натисни «Оновити» пізніше.</div>';else renderGroups()}
  finally{$('refresh').disabled=false}
 }
 function outageChangeItems(key,day,entry){
  const oldEntry=previousSchedule?.[key]?.[day];
- // A fresh weekly forecast is the initial schedule for tomorrow, not a diff.
- // Keep its times white until a subsequent source update changes them.
- if(entry?.forecast===true)return null;
- // First publication replaces an empty waiting entry; it is a white baseline.
+  // First publication replaces an empty waiting entry; it is a white baseline.
  if(oldEntry?.status==='WaitingForSchedule'&&entry?.status==='ScheduleApplies')return null;
  const valid=['ScheduleApplies','WaitingForSchedule','NoOutages'];
  if(!oldEntry||!valid.includes(oldEntry.status)||!entry||!valid.includes(entry.status)||!entry.date||!oldEntry.date||String(entry.date).slice(0,10)!==String(oldEntry.date).slice(0,10))return null;
@@ -146,6 +143,7 @@ function renderGroups(){
  const allKeys=keys.slice();
  const groupSelect=$('groupSelect');
  if(groupSelect&&groupSelect.options.length!==allKeys.length+1){groupSelect.innerHTML='<option value="">Моя група ▾</option>'+allKeys.map(k=>'<option value="'+safeText(k)+'">Група '+safeText(k)+'</option>').join('');}
+ if(selectedGroup&&!allKeys.includes(selectedGroup)){selectedGroup='';try{localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}}
  if(groupSelect)groupSelect.value=selectedGroup;
  if(selectedGroup)keys.splice(0,keys.length,...allKeys.filter(k=>k===selectedGroup));
  if(!keys.length){grid.innerHTML='<div class="notice">ДТЕК ще не опублікував графік на цей період.</div>';return}
@@ -186,8 +184,8 @@ function renderGroups(){
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x===b));renderGroups()}));
 $('refresh').addEventListener('click',()=>{window.location.reload()});
-$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;renderGroups()});
-$('showAllGroups').addEventListener('click',()=>{selectedGroup='';$('groupSelect').value='';renderGroups()});
+$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}renderGroups()});
+$('showAllGroups').addEventListener('click',()=>{selectedGroup='';try{localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}$('groupSelect').value='';renderGroups()});
  $('viewToggle').addEventListener('click',()=>{const grid=$('groupGrid'),compact=grid.classList.toggle('compact'),button=$('viewToggle');button.setAttribute('aria-pressed',String(compact));button.title=compact?'Повернути групи у стовпчик':'Показати всі групи у трьох колонках';});
 $('exportImage').addEventListener('click',exportScheduleImage);
 async function exportScheduleImage(){

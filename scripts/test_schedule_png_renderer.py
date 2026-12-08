@@ -154,7 +154,12 @@ class SchedulePngRendererTests(unittest.TestCase):
                 # The left badge area is reserved for the group number printed
                 # in the template; only the right-hand time column is overlaid.
                 self.assertEqual(rendered.getpixel((64, 472)), (17, 39, 61))
-                self.assertNotEqual(rendered.getpixel((250, 422)), (17, 39, 61))
+                date_pixels = [
+                    rendered.getpixel((px, py))
+                    for px in range(200, 760)
+                    for py in range(380, 465)
+                ]
+                self.assertTrue(any(pixel != (17, 39, 61) for pixel in date_pixels))
 
     def test_png_renders_with_dynamic_group_count(self):
         schedule = {

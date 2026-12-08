@@ -257,7 +257,8 @@ const prepared=keys.map((key,groupIndex)=>{
    setFont(118,'800');
    const specialShift=[4,7,8,10,14,17].includes(v.groupIndex)?cardW*.045:cardW*.025;
    const timeCenterX=innerX+colW/2+specialShift;
-   const lineStep=100;
+   const compactGroups=[4,7,8,10,14,17].includes(v.groupIndex);
+   const lineStep=compactGroups?78:100;
    const firstTimeY=cy+345-(v.offDisplay.length-1)*lineStep/2;
    v.offDisplay.forEach((item,i)=>{
     const yy=firstTimeY+i*lineStep;c.fillStyle=item.color;c.fillText(item.text,timeCenterX,yy);

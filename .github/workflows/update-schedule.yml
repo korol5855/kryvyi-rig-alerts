@@ -204,6 +204,7 @@ jobs:
         run: |
           set -euo pipefail
           git show HEAD:schedule.json > old-schedule.json
+          cp old-schedule.json previous-schedule.json
           python scripts/detect_schedule_changes.py
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"

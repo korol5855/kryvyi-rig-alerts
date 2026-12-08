@@ -36,6 +36,11 @@ def build_diff_items(old_entry, new_entry):
     valid = {"ScheduleApplies", "WaitingForSchedule", "NoOutages"}
     if not isinstance(old_entry, dict) or not isinstance(new_entry, dict):
         return None
+    # A newly generated weekly forecast is a baseline, not a schedule change.
+    # Render its outage times in the normal white color until a later update
+    # actually changes those intervals.
+    if new_entry.get("forecast") is True:
+        return None
     if old_entry.get("status") not in valid or new_entry.get("status") not in valid:
         return None
     old_date = str(old_entry.get("date", ""))[:10]

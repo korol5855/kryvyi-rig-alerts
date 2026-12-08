@@ -341,13 +341,20 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # Group numbers below refer to the visual order of the 18 cells (left-to-right,
         # top-to-bottom), not to the DTEK subgroup suffix.
         group_number = index + 1
-        # Apply the same rightward and upward adjustment to all 18 groups.
-        right_shift = int(cell_w * 0.060)
+        # Keep every time block on the same horizontal axis, directly under
+        # the red "БЕЗ СВІТЛА" label. The three vertical tiers follow the
+        # user's visual group numbering (left-to-right, top-to-bottom).
+        right_shift = int(cell_w * 0.090)
         text_center_x = x + cell_w // 2 + right_shift
         max_text_width = int(cell_w * 0.82)
-        # All groups use identical text sizing and line spacing.
         line_step = max(22, int(cell_h * 0.14))
-        block_center_y = y + int(cell_h * 0.52)
+        if group_number in {5, 8, 9, 11}:
+            vertical_center = 0.49
+        elif group_number in {15, 18}:
+            vertical_center = 0.47
+        else:
+            vertical_center = 0.48
+        block_center_y = y + int(cell_h * vertical_center)
         first_center_y = block_center_y - (len(lines) - 1) * line_step / 2
         font_size = max(21, min(38, int(line_step * 0.78)))
 

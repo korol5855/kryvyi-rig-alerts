@@ -53,8 +53,8 @@ class SchedulePngRendererTests(unittest.TestCase):
         self.assertEqual(layout["card_h"], 185 + 7 * 64)
 
     def test_ukrainian_date_uses_supplied_date(self):
-        self.assertEqual(ukrainian_date("2026-12-07T00:00:00+02:00"), "Понеділок, 7 грудня 2026")
-        self.assertEqual(ukrainian_date("2027-01-01T00:00:00+02:00"), "П’ятниця, 1 січня 2027")
+        self.assertEqual(ukrainian_date("2026-12-07T00:00:00+02:00"), "Понеділок · 7 грудня 2026")
+        self.assertEqual(ukrainian_date("2027-01-01T00:00:00+02:00"), "П’ятниця · 1 січня 2027")
 
 
     def test_parser_interval_values_are_preserved_without_recalculation(self):
@@ -138,6 +138,23 @@ class SchedulePngRendererTests(unittest.TestCase):
             with Image.open(output_path) as rendered:
                 self.assertEqual(rendered.getpixel((10, 10)), (17, 39, 61))
                 self.assertEqual(rendered.getpixel((2390, 10)), (17, 39, 61))
+
+    def test_template_group_label_area_is_not_overdrawn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            template_path = Path(tmp) / "template.png"
+            output_path = Path(tmp) / "schedule.png"
+            original = Image.new("RGBA", (1512, 2688), (17, 39, 61, 255))
+            original.save(template_path)
+            with patch.object(schedule_to_png, "TEMPLATE_PATH", template_path):
+                render_schedule(
+                    {"1.1": {"today": make_entry([(60, 120)])}}, {}, "today",
+                    output_path=output_path,
+                )
+            with Image.open(output_path) as rendered:
+                # The left badge area is reserved for the group number printed
+                # in the template; only the right-hand time column is overlaid.
+                self.assertEqual(rendered.getpixel((64, 472)), (17, 39, 61))
+                self.assertNotEqual(rendered.getpixel((260, 282)), (17, 39, 61))
 
     def test_png_renders_with_dynamic_group_count(self):
         schedule = {

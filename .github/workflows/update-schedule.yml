@@ -20,6 +20,7 @@ on:
       - "scripts/test_persist_schedule_diff.py"
       - "scripts/remove_weekly_forecast.py"
       - "scripts/test_schedule_publication.py"
+      - "scripts/write_publication_marker.py"
   # Stagger polling away from the top of the hour to reduce GitHub Actions queue delays.
   schedule:
     - cron: "2-59/5 * * * *"
@@ -252,15 +253,7 @@ jobs:
           if echo "$response" | jq -e '.ok == true' >/dev/null; then
             echo "Today's schedule image successfully sent to Telegram."
             python scripts/telegram_caption.py today --date > .telegram-has-published
-            python - <<'PY'
-            import json
-            from pathlib import Path
-            from scripts.detect_schedule_changes import semantic_hash
-            schedule = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
-            Path(".telegram-published-today.sha256").write_text(
-                semantic_hash(schedule, "today") + "\n", encoding="utf-8"
-            )
-            PY
+            python scripts/write_publication_marker.py today
           else
             description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
             echo "::error::Telegram rejected today's schedule: $description"
@@ -296,16 +289,7 @@ jobs:
           if echo "$response" | jq -e '.ok == true' >/dev/null; then
             echo "Tomorrow's schedule image successfully sent to Telegram."
             python scripts/telegram_caption.py tomorrow --date > .telegram-has-published-tomorrow
-            python - <<'PY'
-            import json
-            import hashlib
-            from pathlib import Path
-            from scripts.detect_schedule_changes import semantic_hash
-            schedule = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
-            Path(".telegram-published-tomorrow.sha256").write_text(
-                semantic_hash(schedule, "tomorrow") + "\n", encoding="utf-8"
-            )
-            PY
+            python scripts/write_publication_marker.py tomorrow
           else
             description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
             echo "::error::Telegram rejected tomorrow's schedule: $description"

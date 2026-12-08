@@ -359,15 +359,18 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         vertical_offset = 0.010 if group_number in {5, 8, 9, 11} else (
             -0.010 if group_number in {15, 18} else 0.0
         )
-        zone_top = 0.535 + vertical_offset
-        zone_bottom = 0.895 + vertical_offset
+        # Keep the complete stack in the upper-middle of the cell, well clear
+        # of the lower border. Two rows get generous spacing and a larger font;
+        # dense groups compress into the same bounded vertical zone.
+        zone_top = 0.390 + vertical_offset
+        zone_bottom = 0.720 + vertical_offset
         count = max(1, len(lines))
-        preferred_step = cell_h * 0.12
+        preferred_step = cell_h * 0.16
         stack_height = min((count - 1) * preferred_step, cell_h * (zone_bottom - zone_top))
         line_step = stack_height / (count - 1) if count > 1 else 0
         first_center_y = y + cell_h * zone_top + (cell_h * (zone_bottom - zone_top) - stack_height) / 2
-        nominal_step = line_step if count > 1 else cell_h * 0.10
-        font_size = max(14, min(32, int(nominal_step * 0.78)))
+        nominal_step = line_step if count > 1 else cell_h * 0.12
+        font_size = max(16, min(40, int(nominal_step * 0.95)))
 
         for line_index, line in enumerate(lines):
             if item["diff"]:

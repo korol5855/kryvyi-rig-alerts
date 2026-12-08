@@ -55,7 +55,7 @@ def ukrainian_date(value: str | None) -> str:
         dt = parsed.astimezone(TZ)
     else:
         dt = datetime.now(TZ)
-    return f"{weekdays[dt.weekday()].capitalize()}, {dt.day} {months[dt.month - 1]} {dt.year}"
+    return f"{weekdays[dt.weekday()].capitalize()} · {dt.day} {months[dt.month - 1]} {dt.year}"
 
 
 def group_sort_key(value: str):
@@ -274,56 +274,73 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
 def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "today",
                     logo_path: str | Path = "assets/logo.png",
                     output_path: str | Path = "schedule-update.png") -> tuple[int, int]:
-    """Overlay schedule text onto the approved image; never redraw the artwork."""
-    global W
+    """Overlay only dates and outage times on the fixed winter template.
+
+    The artwork already contains group labels, badges, cards, icons and decoration.
+    This renderer must not redraw any of those elements.
+    """
     if day_key not in ("today", "tomorrow"):
         raise ValueError("SCHEDULE_DAY must be today or tomorrow")
 
     prepared = prepare_groups(schedule, previous_schedule, day_key)
     if not prepared:
         raise ValueError("No schedule groups were found; refusing to publish an empty infographic")
+    if len(prepared) > 18:
+        raise ValueError(f"Winter template has 18 group cells; received {len(prepared)} groups")
 
-    # The repository image is the finished design. Keep every original pixel
-    # and add only the schedule text inside the reserved grid area.
     if not TEMPLATE_PATH.is_file():
         raise FileNotFoundError(f"Required winter template is missing: {TEMPLATE_PATH}")
     with Image.open(TEMPLATE_PATH) as template:
         template.load()
         img = template.convert("RGBA")
 
-    W, template_height = img.size
-    rows = math.ceil(len(prepared) / COLS)
-    available_height = template_height - HEADER_H - FOOTER_H - max(0, rows - 1) * GAP
-    if available_height <= 0:
-        raise ValueError("Winter template is too short for the schedule grid")
-    card_h = available_height // max(1, rows)
-    card_w = (W - PAD * 2 - GAP * (COLS - 1)) // COLS
-    if card_h < 110:
-        raise ValueError("Winter template does not have enough room for all schedule groups")
+    width, height = img.size
+    cols, rows = 3, 6
+    pad, gap = 36, 24
+    header_h, footer_h = 430, 260
+    cell_w = (width - pad * 2 - gap * (cols - 1)) // cols
+    cell_h = (height - header_h - footer_h - gap * (rows - 1)) // rows
+    if cell_w <= 190 or cell_h <= 120:
+        raise ValueError(f"Winter template has unexpected dimensions: {width}x{height}")
 
-    d = ImageDraw.Draw(img, "RGBA")
+    # Use the date from the same schedule day that is being published.
+    date_value = next(
+        (schedule.get(item["key"], {}).get(day_key, {}).get("date")
+         for item in prepared
+         if schedule.get(item["key"], {}).get(day_key, {}).get("date")),
+        None,
+    )
+    date_label = ukrainian_date(str(date_value)) if date_value else ukrainian_date(None)
+
+    draw = ImageDraw.Draw(img)
+    # The template's calendar/date pill is in the upper header. Add only the
+    # dynamic date text; do not draw a replacement calendar, pill or heading.
+    date_x = int(width * 0.15)
+    date_y = int(height * 0.105)
+    date_font = _fit_font(draw, date_label, int(width * 0.34), 34, 22, True)
+    draw.text((date_x, date_y), date_label, font=date_font, fill="#f2f8ff",
+              anchor="lm", stroke_width=1, stroke_fill=(0, 12, 28, 170))
+
     for index, item in enumerate(prepared):
-        row, col = divmod(index, COLS)
-        x = PAD + col * (card_w + GAP)
-        y = HEADER_H + row * (card_h + GAP)
+        row, col = divmod(index, cols)
+        x = pad + col * (cell_w + gap)
+        y = header_h + row * (cell_h + gap)
 
-        # Text only: no new cards, badges, icons, header, logo, footer,
-        # gradients, snow, or decorative elements are drawn over the template.
-        group_font = _fit_font(d, item["key"], max(80, card_w - 70), 58, 30, True)
-        d.text((x + 28, y + 42), item["key"], font=group_font, fill="#ffffff",
-               anchor="lm", stroke_width=2, stroke_fill=(0, 0, 0, 180))
-
+        # Group number and red "без світла" badge are already part of the
+        # background artwork. Time text belongs only in the right-hand text
+        # column of each cell, never over the group-number badge.
         lines = item["diff"] if item["diff"] else item["off"]
-        if not lines:
-            lines = ["Дані тимчасово недоступні"]
-        top = y + 95
-        bottom = y + card_h - 16
-        step = max(1, (bottom - top) // len(lines))
-        size = min(46, max(20, int(step * 0.58)))
+        lines = lines or ["Дані тимчасово недоступні"]
+        text_x = x + int(cell_w * 0.365)
+        max_text_width = cell_w - (text_x - x) - 18
+        top = y + int(cell_h * 0.285)
+        bottom = y + cell_h - int(cell_h * 0.10)
+        step = (bottom - top) / max(1, len(lines))
+        font_size = max(17, min(32, int(step * 0.58)))
+
         for line_index, line in enumerate(lines):
-            cy = top + line_index * step + step // 2
             if item["diff"]:
-                label = line["text"]
+                label = str(line["text"])
                 color = line["color"]
                 strike = bool(line["strike"])
             else:
@@ -332,14 +349,15 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
                     ICE if item["status"] == "WaitingForSchedule" else WHITE
                 )
                 strike = False
-            line_font = _fit_font(d, label, card_w - 56, size, 18, True)
-            cx = x + card_w // 2
-            d.text((cx, cy), label, font=line_font, fill=color, anchor="mm",
-                   stroke_width=2, stroke_fill=(0, 0, 0, 190))
+
+            line_font = _fit_font(draw, label, max_text_width, font_size, 17, True)
+            cy = int(top + step * (line_index + 0.5))
+            draw.text((text_x, cy), label, font=line_font, fill=color,
+                      anchor="lm", stroke_width=1, stroke_fill=(0, 10, 24, 180))
             if strike:
-                text_width = d.textlength(label, font=line_font)
-                d.line((cx - text_width / 2 - 4, cy + 2,
-                        cx + text_width / 2 + 4, cy + 2), fill=OLD, width=4)
+                text_width = draw.textlength(label, font=line_font)
+                draw.line((text_x - 2, cy + 2, text_x + text_width + 2, cy + 2),
+                          fill=OLD, width=3)
 
     out = img.convert("RGB")
     out.save(output_path, "PNG", optimize=True)

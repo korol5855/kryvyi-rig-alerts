@@ -30,10 +30,11 @@ Telegram-публікація запускається лише за виявл�
 
 ## Локальний запуск
 
-Потрібен Python 3.13 або сумісна версія, Pillow та бібліотека `ukraine-energy-monitor`, яку використовує резервний парсер ДТЕК.
+Потрібен Python 3.13 або сумісна версія та Pillow. `ukraine-energy-monitor` v0.7.2 — необов'язкова залежність резервного парсера ДТЕК: її помилка не блокує основний валідний графік YASNO.
 
 ```bash
 python -m pip install Pillow
+# Optional: DTEK fallback parser
 python -m pip install "git+https://github.com/fastiuk/ukraine-energy-monitor.git@v0.7.2"
 ```
 
@@ -47,7 +48,7 @@ python scripts/validate_schedule.py --file schedule.json --mode structural
 
 ```bash
 cd scripts
-python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_source_selection.py
+python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_source_selection.py test_schedule_publication.py test_schedule_commit_needed.py
 cd ..
 ```
 

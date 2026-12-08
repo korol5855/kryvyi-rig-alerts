@@ -316,7 +316,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     # The template's calendar/date pill is in the upper header. Add only the
     # dynamic date text; do not draw a replacement calendar, pill or heading.
     date_x = int(width * 0.14)
-    date_y = int(height * 0.125)
+    date_y = int(height * 0.157)
     date_font = _fit_font(draw, date_label, int(width * 0.34), 34, 22, True)
     draw.text((date_x, date_y), date_label, font=date_font, fill="#f2f8ff",
               anchor="lm", stroke_width=1, stroke_fill=(0, 12, 28, 170))
@@ -333,8 +333,8 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         lines = lines or ["Дані тимчасово недоступні"]
         text_x = x + int(cell_w * 0.46)
         max_text_width = cell_w - (text_x - x) - 18
-        top = y + int(cell_h * 0.285)
-        bottom = y + cell_h - int(cell_h * 0.10)
+        top = y + int(cell_h * 0.37)
+        bottom = y + cell_h - int(cell_h * 0.08)
         step = (bottom - top) / max(1, len(lines))
         font_size = max(17, min(32, int(step * 0.58)))
 

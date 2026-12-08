@@ -36,7 +36,7 @@ CORAL = "#ff7884"
 GREEN = "#72e6bd"
 FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-TEMPLATE_PATH = Path("assets/schedule-template.png")
+TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "assets" / "schedule-template.png"
 
 
 def font(size: int, bold: bool = False):

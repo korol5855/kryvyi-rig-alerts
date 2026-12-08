@@ -28,9 +28,14 @@ class ScheduleDiffTests(unittest.TestCase):
         after["slots"][1]["type"] = "NotPlanned"
         self.assertTrue(day_changed(before, after))
 
-    def test_unknown_intervals_are_not_reported_as_changes(self):
+    def test_newly_published_known_intervals_are_detected(self):
         before = {"date": "2026-12-08", "status": "WaitingForSchedule", "slots": []}
         after = entry(status="WaitingForSchedule")
+        self.assertTrue(day_changed(before, after))
+
+    def test_loss_of_known_data_does_not_publish_an_empty_schedule(self):
+        before = entry(status="ScheduleApplies")
+        after = {"date": "2026-12-08", "status": "ScheduleApplies", "slots": []}
         self.assertFalse(day_changed(before, after))
 
     def test_publication_status_transition_is_detected(self):

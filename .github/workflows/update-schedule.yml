@@ -1,11 +1,9 @@
 name: Update DTEK outage schedule
-# One-time winter redesign preview is queued via .publish-winter-redesign.
 
 on:
   push:
     paths:
       - ".github/workflows/update-schedule.yml"
-      - ".publish-winter-redesign"
       - "index.html"
       - "scripts/schedule_to_png.py"
       - "scripts/test_schedule_png_renderer.py"
@@ -79,7 +77,7 @@ jobs:
             cp schedule-backup.json schedule.json
           fi
 
-      # Verify the standard dark Telegram PNG renderer as part of every update.
+      # Verify the template-based Telegram renderer as part of every update.
       - name: Run schedule validator regression tests
         run: |
           set -euo pipefail
@@ -212,11 +210,7 @@ jobs:
             echo "target_day=${{ inputs.send_day }}" >> "$GITHUB_OUTPUT"
             echo "Manual Telegram publication requested for ${{ inputs.send_day }}."
           fi
-          if [ -f .publish-winter-redesign ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "target_day=today" >> "$GITHUB_OUTPUT"
-            echo "One-time publication of the redesigned real schedule requested."
-          fi
+
       - name: Create schedule PNG
         if: steps.change.outputs.changed == 'true'
         run: |
@@ -288,10 +282,7 @@ jobs:
           # Keep the exact pre-update schedule available to the website diff renderer.
           # previous-schedule.json was created above from HEAD:schedule.json.
           git add schedule.json schedule-backup.json previous-schedule.json
-          if [ -f .publish-winter-redesign ]; then
-            rm .publish-winter-redesign
-            git add -u .publish-winter-redesign
-          fi
+
           if git diff --cached --quiet; then
             echo "No repository changes to commit."
             exit 0

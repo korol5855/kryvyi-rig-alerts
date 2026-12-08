@@ -8,8 +8,6 @@ import os
 import tempfile
 from zoneinfo import ZoneInfo
 
-from ua_outages import Fetcher, now_kyiv, operator
-from ua_outages.http import new_session
 
 TZ = ZoneInfo("Europe/Kyiv")
 PATH = Path("schedule.json")
@@ -128,6 +126,11 @@ def day_entry(day_schedule, group, source_name):
 
 async def fetch_fallback():
     """Fetch all configured DTEK sources; select the newest complete snapshot per day."""
+    # The optional DTEK parser is isolated from the primary YASNO API.
+    # Missing/broken parser dependencies must never block a valid primary schedule.
+    from ua_outages import Fetcher, now_kyiv, operator
+    from ua_outages.http import new_session
+
     op = operator("dtek-dnem")
     if not op or len(op.sources) < 2:
         print("No independent DTEK fallback sources are configured.")
@@ -180,7 +183,11 @@ def main():
         schedule = json.loads(PATH.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise SystemExit(f"Cannot load current trusted schedule; refusing DTEK merge: {type(exc).__name__}: {exc}")
-    fallback = asyncio.run(fetch_fallback())
+    try:
+        fallback = asyncio.run(fetch_fallback())
+    except Exception as exc:
+        print(f"WARNING: optional DTEK fallback unavailable: {type(exc).__name__}: {exc}")
+        return
     if not fallback:
         print("No complete, timestamped DTEK schedule; keeping trusted data unchanged.")
         return

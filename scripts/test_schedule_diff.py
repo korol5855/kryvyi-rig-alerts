@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for semantic half-hour schedule comparison."""
 import unittest
-from detect_schedule_changes import day_changed, day_states, semantic_hash
+from detect_schedule_changes import day_changed, day_states, semantic_hash, tomorrow_is_fully_published
 
 
 def entry(status="ScheduleApplies", source="yasno"):
@@ -56,17 +56,11 @@ class ScheduleDiffTests(unittest.TestCase):
             group: {"tomorrow": entry()}
             for group in [f"{number}.1" for number in range(1, 19)]
         }
-        self.assertTrue(all(
-            schedule.get(group, {}).get("tomorrow", {}).get("status") in {"ScheduleApplies", "NoOutages"}
-            for group in [f"{number}.1" for number in range(1, 19)]
-        ))
+        self.assertTrue(tomorrow_is_fully_published(schedule))
         schedule["18.1"]["tomorrow"] = {
             "date": "2026-12-08", "status": "WaitingForSchedule", "slots": []
         }
-        self.assertFalse(all(
-            schedule.get(group, {}).get("tomorrow", {}).get("status") in {"ScheduleApplies", "NoOutages"}
-            for group in [f"{number}.1" for number in range(1, 19)]
-        ))
+        self.assertFalse(tomorrow_is_fully_published(schedule))
 
     def test_no_outages_counts_as_a_published_group(self):
         schedule = {
@@ -76,13 +70,14 @@ class ScheduleDiffTests(unittest.TestCase):
         schedule["18.1"]["tomorrow"] = {
             "date": "2026-12-08", "status": "NoOutages", "slots": []
         }
-        self.assertTrue(all(
-            isinstance(schedule.get(group), dict)
-            and isinstance(schedule[group].get("tomorrow"), dict)
-            and schedule[group]["tomorrow"].get("status") in {"ScheduleApplies", "NoOutages"}
-            and bool(schedule[group]["tomorrow"].get("slots") or schedule[group]["tomorrow"].get("status") == "NoOutages")
-            for group in [f"{number}.1" for number in range(1, 19)]
-        ))
+        self.assertTrue(tomorrow_is_fully_published(schedule))
+
+    def test_missing_group_prevents_tomorrow_publication(self):
+        schedule = {
+            group: {"tomorrow": entry()}
+            for group in [f"{number}.1" for number in range(1, 18)]
+        }
+        self.assertFalse(tomorrow_is_fully_published(schedule))
 
 
 if __name__ == "__main__":

@@ -76,6 +76,15 @@ def semantic_hash(schedule, day_key):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def tomorrow_is_fully_published(schedule):
+    """True only when every required group has a confirmed tomorrow status."""
+    return all(
+        isinstance(schedule.get(group), dict)
+        and isinstance(schedule[group].get("tomorrow"), dict)
+        and schedule[group]["tomorrow"].get("status") in PUBLISHED
+        for group in GROUPS
+    )
+
 def main():
     try:
         old = json.loads(Path("old-schedule.json").read_text(encoding="utf-8"))
@@ -94,12 +103,7 @@ def main():
 
     tomorrow_hash = semantic_hash(current, "tomorrow")
     # Never publish a partial tomorrow snapshot as the complete 18-group schedule.
-    tomorrow_published = all(
-        isinstance(current.get(group), dict)
-        and isinstance(current[group].get("tomorrow"), dict)
-        and current[group]["tomorrow"].get("status") in PUBLISHED
-        for group in GROUPS
-    )
+    tomorrow_published = tomorrow_is_fully_published(current)
     published_hash = Path(".telegram-published-tomorrow.sha256")
     previous_hash = published_hash.read_text(encoding="utf-8").strip() if published_hash.exists() else ""
     if tomorrow_published and tomorrow_hash != previous_hash:

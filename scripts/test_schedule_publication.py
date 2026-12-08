@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+import unittest
+
+from detect_schedule_changes import GROUPS, day_is_fully_published, publication_plan, semantic_hash
+from remove_weekly_forecast import strip_forecasts
+
+
+def published_entry(date, outage_start=120, outage_end=240):
+    return {
+        "date": date,
+        "status": "ScheduleApplies",
+        "slots": [
+            {"start": 0, "end": outage_start, "type": "NotPlanned"},
+            {"start": outage_start, "end": outage_end, "type": "Definite"},
+            {"start": outage_end, "end": 1440, "type": "NotPlanned"},
+        ],
+    }
+
+
+def schedule():
+    return {
+        group: {
+            "today": published_entry("2026-12-08"),
+            "tomorrow": published_entry("2026-12-09", 300, 420),
+        }
+        for group in GROUPS
+    }
+
+
+class IndependentTelegramPublicationTests(unittest.TestCase):
+    def test_both_days_are_queued_in_the_same_run(self):
+        data = schedule()
+        changed, _ = publication_plan(data, {})
+        self.assertEqual(changed, {"today": True, "tomorrow": True})
+
+    def test_success_markers_suppress_repeated_posts(self):
+        data = schedule()
+        markers = {
+            "today": semantic_hash(data, "today"),
+            "tomorrow": semantic_hash(data, "tomorrow"),
+        }
+        changed, _ = publication_plan(data, markers)
+        self.assertEqual(changed, {"today": False, "tomorrow": False})
+
+    def test_today_and_tomorrow_markers_are_independent(self):
+        data = schedule()
+        markers = {"today": semantic_hash(data, "today"), "tomorrow": ""}
+        changed, _ = publication_plan(data, markers)
+        self.assertEqual(changed, {"today": False, "tomorrow": True})
+
+    def test_incomplete_group_set_is_never_published(self):
+        data = schedule()
+        del data["18.1"]
+        self.assertFalse(day_is_fully_published(data, "today"))
+
+    def test_partial_day_coverage_is_never_published(self):
+        data = schedule()
+        data["4.1"]["tomorrow"]["slots"] = [
+            {"start": 0, "end": 300, "type": "NotPlanned"},
+            {"start": 300, "end": 420, "type": "Definite"},
+        ]
+        self.assertFalse(day_is_fully_published(data, "tomorrow"))
+
+    def test_no_outages_is_a_confirmed_full_day(self):
+        data = schedule()
+        for group in GROUPS:
+            data[group]["tomorrow"] = {
+                "date": "2026-12-09", "status": "NoOutages", "slots": []
+            }
+        self.assertTrue(day_is_fully_published(data, "tomorrow"))
+
+    def test_weekly_forecast_is_demoted_to_unpublished(self):
+        data = {"1.1": {"tomorrow": {
+            "date": "2026-12-09", "status": "ScheduleApplies",
+            "source": "yasno-probable", "forecast": True,
+            "slots": [{"start": 0, "end": 1440, "type": "NotPlanned"}],
+        }}}
+        self.assertEqual(strip_forecasts(data), 1)
+        entry = data["1.1"]["tomorrow"]
+        self.assertEqual(entry["status"], "WaitingForSchedule")
+        self.assertEqual(entry["slots"], [])
+        self.assertNotIn("forecast", entry)
+        self.assertNotIn("source", entry)
+
+
+if __name__ == "__main__":
+    unittest.main()

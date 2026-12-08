@@ -353,7 +353,7 @@ jobs:
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256
+          git add -A
           if git diff --cached --quiet; then
             echo "No Telegram state changes to persist."
             exit 0

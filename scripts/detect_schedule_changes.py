@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 PUBLISHED = {"ScheduleApplies", "NoOutages"}
+GROUPS = {f"{number}.1" for number in range(1, 19)}
 
 
 def day_states(entry):
@@ -92,14 +93,12 @@ def main():
         )
 
     tomorrow_hash = semantic_hash(current, "tomorrow")
-    tomorrow_published = any(
-        isinstance(item, dict)
-        and isinstance(item.get("tomorrow"), dict)
-        and (
-            item["tomorrow"].get("status") in PUBLISHED
-            or bool(item["tomorrow"].get("slots"))
-        )
-        for item in current.values()
+    # Never publish a partial tomorrow snapshot as the complete 18-group schedule.
+    tomorrow_published = all(
+        isinstance(current.get(group), dict)
+        and isinstance(current[group].get("tomorrow"), dict)
+        and current[group]["tomorrow"].get("status") in PUBLISHED
+        for group in GROUPS
     )
     published_hash = Path(".telegram-published-tomorrow.sha256")
     previous_hash = published_hash.read_text(encoding="utf-8").strip() if published_hash.exists() else ""

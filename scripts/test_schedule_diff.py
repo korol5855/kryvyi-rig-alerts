@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for semantic half-hour schedule comparison."""
 import unittest
-from detect_schedule_changes import day_changed, day_states, semantic_hash
+from detect_schedule_changes import day_changed, day_states, semantic_hash, tomorrow_is_fully_published
 
 
 def entry(status="ScheduleApplies", source="yasno"):
@@ -46,6 +46,16 @@ class ScheduleDiffTests(unittest.TestCase):
     def test_no_outages_means_powered_all_day(self):
         self.assertEqual(set(day_states({"status": "NoOutages"})), {"on"})
 
+    def test_tomorrow_requires_all_18_confirmed_groups(self):
+        schedule = {group: {"tomorrow": entry()} for group in (f"{n}.1" for n in range(1, 19))}
+        self.assertTrue(tomorrow_is_fully_published(schedule))
+        schedule["18.1"]["tomorrow"] = {"status": "WaitingForSchedule", "slots": []}
+        self.assertFalse(tomorrow_is_fully_published(schedule))
+
+    def test_tomorrow_rejects_missing_group(self):
+        schedule = {group: {"tomorrow": entry()} for group in (f"{n}.1" for n in range(1, 19))}
+        del schedule["7.1"]
+        self.assertFalse(tomorrow_is_fully_published(schedule))
     def test_semantic_hash_ignores_source_metadata(self):
         first = {"1.1": {"tomorrow": entry(source="one")}}
         second = {"1.1": {"tomorrow": entry(source="two")}}

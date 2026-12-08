@@ -288,10 +288,22 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     prepared=prepare_groups(schedule,previous_schedule,day_key)
     if not prepared:
         raise ValueError("No schedule groups were found; refusing to publish an empty infographic")
+    # The template defines the real canvas width. Load it before calculating
+    # card geometry; the old order calculated cards for the stale 2400px width.
+    img = Image.open(TEMPLATE_PATH).convert("RGBA")
+    W, template_height = img.size
     layout=calculate_layout(prepared)
     card_w,card_h=layout["card_w"],layout["card_h"]
-    img = Image.open(TEMPLATE_PATH).convert("RGBA")
-    W, height = img.size
+    height=layout["height"]
+    if height > template_height:
+        # Keep the approved template intact and extend only its bottom edge so
+        # all 18 groups and the legend remain inside the exported PNG.
+        edge=img.crop((0,template_height-1,W,template_height))
+        extension=edge.resize((W,height-template_height),Image.Resampling.NEAREST)
+        extended=Image.new("RGBA",(W,height))
+        extended.paste(img,(0,0))
+        extended.paste(extension,(0,template_height))
+        img=extended
     d=ImageDraw.Draw(img,"RGBA")
     # Brand capsule
     cap=(PAD+210,18,W-PAD-210,142)

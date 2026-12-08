@@ -10,6 +10,7 @@ TZ = ZoneInfo("Europe/Kyiv")
 GROUPS = {f"{n}.1" for n in range(1, 19)}
 DAYS = ("today", "tomorrow")
 ALLOWED_SLOT_TYPES = {"Definite", "NotPlanned"}
+ALLOWED_STATUSES = {"ScheduleApplies", "NoOutages", "EmergencyShutdowns", "WaitingForSchedule"}
 
 class ValidationError(Exception):
     pass
@@ -87,11 +88,17 @@ def validate(path, mode):
             if mode == "incoming" and actual_date != expected[day_key]:
                 fail(f"{label}: expected {expected[day_key]}, got {actual_date}")
             status = entry.get("status")
-            if not isinstance(status, str) or not status.strip():
-                fail(f"{label}: missing status")
+            if status not in ALLOWED_STATUSES:
+                fail(f"{label}: unsupported status {status!r}")
             slot_count += validate_slots(entry.get("slots"), label, status)
-            if status == "NoOutages" and any(slot.get("type") == "Definite" for slot in entry["slots"]):
-                fail(f"{label}: NoOutages status conflicts with outage intervals")
+            if status == "NoOutages" and entry["slots"]:
+                fail(f"{label}: NoOutages must not contain time slots")
+            if status == "ScheduleApplies" and not entry["slots"]:
+                fail(f"{label}: ScheduleApplies must contain a complete day")
+            if status == "EmergencyShutdowns" and any(
+                slot.get("type") == "NotPlanned" for slot in entry["slots"]
+            ):
+                fail(f"{label}: EmergencyShutdowns cannot claim planned power availability")
             if day_key == "today" and (status != "WaitingForSchedule" or bool(entry["slots"])):
                 published_today += 1
     for day_key, dates in dates_by_day.items():

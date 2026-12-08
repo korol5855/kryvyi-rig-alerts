@@ -33,7 +33,7 @@ class ScheduleDiffTests(unittest.TestCase):
         after = entry(status="WaitingForSchedule")
         self.assertTrue(day_changed(before, after))
 
-    def test_loss_of_known_data_does_not_publish_an_empty_schedule(self):
+    def test_unknown_intervals_are_not_reported_as_changes(self):
         before = entry(status="ScheduleApplies")
         after = {"date": "2026-12-08", "status": "ScheduleApplies", "slots": []}
         self.assertFalse(day_changed(before, after))

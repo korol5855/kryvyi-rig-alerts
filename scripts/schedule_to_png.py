@@ -295,11 +295,17 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         img = template.convert("RGBA")
 
     width, height = img.size
+    # Geometry measured from the actual 3x6 template artwork. Keep all
+    # coordinates proportional so the overlay remains aligned if the image
+    # is exported at a different resolution.
     cols, rows = 3, 6
-    pad, gap = 36, 24
-    header_h, footer_h = 430, 260
-    cell_w = (width - pad * 2 - gap * (cols - 1)) // cols
-    cell_h = (height - header_h - footer_h - gap * (rows - 1)) // rows
+    pad_x = round(width * 0.030)
+    gap_x = round(width * 0.0175)
+    grid_top = round(height * 0.185)
+    grid_bottom = round(height * 0.9375)
+    gap_y = round(height * 0.010)
+    cell_w = (width - pad_x * 2 - gap_x * (cols - 1)) // cols
+    cell_h = (grid_bottom - grid_top - gap_y * (rows - 1)) // rows
     if cell_w <= 190 or cell_h <= 120:
         raise ValueError(f"Winter template has unexpected dimensions: {width}x{height}")
 
@@ -323,20 +329,20 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
 
     for index, item in enumerate(prepared):
         row, col = divmod(index, cols)
-        x = pad + col * (cell_w + gap)
-        y = header_h + row * (cell_h + gap)
+        x = pad_x + col * (cell_w + gap_x)
+        y = grid_top + row * (cell_h + gap_y)
 
-        # Group number and red "без світла" badge are already part of the
-        # background artwork. Time text belongs only in the right-hand text
-        # column of each cell, never over the group-number badge.
+        # The group number and outage badge are already printed in the
+        # template. Center only the time labels in the open right/lower area
+        # of each matching card; never redraw a group label.
         lines = item["diff"] if item["diff"] else item["off"]
         lines = lines or ["Дані тимчасово недоступні"]
-        text_x = x + int(cell_w * 0.38)
-        max_text_width = cell_w - (text_x - x) - 18
-        top = y + int(cell_h * 0.44)
-        bottom = y + cell_h - int(cell_h * 0.08)
+        text_center_x = x + int(cell_w * 0.68)
+        max_text_width = int(cell_w * 0.56)
+        top = y + int(cell_h * 0.43)
+        bottom = y + int(cell_h * 0.84)
         step = (bottom - top) / max(1, len(lines))
-        font_size = max(17, min(28, int(step * 0.52)))
+        font_size = max(17, min(30, int(step * 0.52)))
 
         for line_index, line in enumerate(lines):
             if item["diff"]:
@@ -352,11 +358,12 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
 
             line_font = _fit_font(draw, label, max_text_width, font_size, 17, True)
             cy = int(top + step * (line_index + 0.5))
-            draw.text((text_x, cy), label, font=line_font, fill=color,
-                      anchor="lm", stroke_width=1, stroke_fill=(0, 10, 24, 180))
+            draw.text((text_center_x, cy), label, font=line_font, fill=color,
+                      anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 180))
             if strike:
                 text_width = draw.textlength(label, font=line_font)
-                draw.line((text_x - 2, cy + 2, text_x + text_width + 2, cy + 2),
+                strike_left = text_center_x - text_width / 2
+                draw.line((strike_left - 2, cy + 2, strike_left + text_width + 2, cy + 2),
                           fill=OLD, width=3)
 
     out = img.convert("RGB")

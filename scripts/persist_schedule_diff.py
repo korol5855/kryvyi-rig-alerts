@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Persist schedule-diff baselines independently for every group and day.
+"""Persist only the latest schedule update's diff for each day.
 
-A baseline advances only when that group's schedule actually changes. Routine
-polls and updates to another group/day therefore cannot erase visible changes.
+When any group's schedule changes for a day, the baseline for every group on
+that day advances to the schedule immediately before that update. This clears
+older highlights in unaffected groups while highlighting only this update.
+Routine polls do not advance the baseline.
 """
 from __future__ import annotations
 
@@ -65,29 +67,44 @@ def load(path):
 
 def persist_baselines(old, current, previous):
     result = json.loads(json.dumps(previous))
-    for group, current_group in current.items():
-        if not isinstance(current_group, dict) or "." not in group:
-            continue
-        result.setdefault(group, {})
-        old_group = old.get(group, {}) if isinstance(old.get(group), dict) else {}
-        prior_group = previous.get(group, {}) if isinstance(previous.get(group), dict) else {}
-        for day in ("today", "tomorrow"):
+    groups = [
+        group for group, value in current.items()
+        if isinstance(value, dict) and "." in group
+    ]
+
+    for day in ("today", "tomorrow"):
+        day_changed = any(
+            meaningful_change(
+                old.get(group, {}).get(day) if isinstance(old.get(group), dict) else {},
+                current.get(group, {}).get(day),
+            )
+            for group in groups
+        )
+
+        for group in groups:
+            old_group = old.get(group, {}) if isinstance(old.get(group), dict) else {}
+            current_group = current.get(group, {})
+            prior_group = previous.get(group, {}) if isinstance(previous.get(group), dict) else {}
             old_entry = old_group.get(day, {})
             new_entry = current_group.get(day, {})
             prior_entry = prior_group.get(day, {})
+
             old_date = str(old_entry.get("date", ""))[:10] if isinstance(old_entry, dict) else ""
             new_date = str(new_entry.get("date", ""))[:10] if isinstance(new_entry, dict) else ""
             prior_date = str(prior_entry.get("date", ""))[:10] if isinstance(prior_entry, dict) else ""
 
+            result.setdefault(group, {})
             if old_date and new_date and old_date != new_date:
-                # A genuinely new calendar-day schedule starts with no old marks.
+                # A new calendar day starts with no highlights.
                 result[group][day] = new_entry
-            elif meaningful_change(old_entry, new_entry):
-                # Keep the exact schedule that preceded this group's new update.
-                result[group][day] = old_entry
+            elif day_changed:
+                # Reset every group's baseline for this day to the snapshot
+                # immediately before this update. Only changed groups now diff.
+                result[group][day] = old_entry if old_date == new_date and old_entry else new_entry
             elif not prior_date or (new_date and prior_date != new_date):
                 # Initialize missing baselines without inventing a change.
                 result[group][day] = new_entry
+
     return result
 
 
@@ -100,7 +117,7 @@ def main():
         json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
-    print("Persistent per-group, per-day schedule-diff baselines saved.")
+    print("Latest-update schedule-diff baselines saved.")
 
 
 if __name__ == "__main__":

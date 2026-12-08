@@ -346,17 +346,30 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # user's visual group numbering (left-to-right, top-to-bottom).
         right_shift = int(cell_w * 0.102)
         text_center_x = x + cell_w // 2 + right_shift
-        max_text_width = int(cell_w * 0.82)
-        line_step = max(22, int(cell_h * 0.14))
-        if group_number in {5, 8, 9, 11}:
-            vertical_center = 0.482
-        elif group_number in {15, 18}:
-            vertical_center = 0.462
-        else:
-            vertical_center = 0.472
-        block_center_y = y + int(cell_h * vertical_center)
-        first_center_y = block_center_y - (len(lines) - 1) * line_step / 2
-        font_size = max(21, min(38, int(line_step * 0.78)))
+        # Keep the text safely inside its own cell. The rightward visual
+        # offset is retained, but the available width is clamped to the cell.
+        max_text_width = int(cell_w * 0.76)
+        text_center_x = min(
+            x + cell_w - max_text_width / 2 - cell_w * 0.02,
+            max(x + max_text_width / 2 + cell_w * 0.02,
+                x + cell_w / 2 + cell_w * 0.102),
+        )
+
+        # Anchor the stack below the red badge instead of centering it around
+        # the middle of the card. All rows share the same safe vertical zone.
+        # Four rows fill the zone; five or more rows compress evenly.
+        vertical_offset = 0.010 if group_number in {5, 8, 9, 11} else (
+            -0.010 if group_number in {15, 18} else 0.0
+        )
+        zone_top = 0.535 + vertical_offset
+        zone_bottom = 0.895 + vertical_offset
+        count = max(1, len(lines))
+        preferred_step = cell_h * 0.12
+        stack_height = min((count - 1) * preferred_step, cell_h * (zone_bottom - zone_top))
+        line_step = stack_height / (count - 1) if count > 1 else 0
+        first_center_y = y + cell_h * zone_top + (cell_h * (zone_bottom - zone_top) - stack_height) / 2
+        font_ratio = 0.072 if count >= 5 else (0.085 if count == 4 else 0.10)
+        font_size = max(18, min(32, int(cell_h * font_ratio)))
 
         for line_index, line in enumerate(lines):
             if item["diff"]:
@@ -370,7 +383,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
                 )
                 strike = False
 
-            line_font = _fit_font(draw, label, max_text_width, font_size, 20, True)
+            line_font = _fit_font(draw, label, max_text_width, font_size, 16, True)
             cy = int(first_center_y + line_index * line_step)
             draw.text((text_center_x, cy), label, font=line_font, fill=color,
                       anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 210))

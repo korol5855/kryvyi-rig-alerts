@@ -139,7 +139,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
 
     prepared = prepare_groups(schedule, previous_schedule, day_key)
     expected_groups = {f"{number}.1" for number in range(1, 19)}
-    actual_groups = {key for key in schedule if re.fullmatch(r"\\d+\\.\\d+", key)}
+    actual_groups = {key for key in schedule if re.fullmatch(r"\d+\.\d+", key)}
     missing = sorted(expected_groups - actual_groups)
     extra = sorted(actual_groups - expected_groups)
     if missing or extra or len(prepared) != 18:

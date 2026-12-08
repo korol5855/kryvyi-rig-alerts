@@ -41,6 +41,10 @@ def build_diff_items(old_entry, new_entry):
     # actually changes those intervals.
     if new_entry.get("forecast") is True:
         return None
+    # The first complete schedule replaces an empty WaitingForSchedule entry.
+    # That is publication, not a change: show every interval in white.
+    if old_entry.get("status") == "WaitingForSchedule" and new_entry.get("status") == "ScheduleApplies":
+        return None
     if old_entry.get("status") not in valid or new_entry.get("status") not in valid:
         return None
     old_date = str(old_entry.get("date", ""))[:10]

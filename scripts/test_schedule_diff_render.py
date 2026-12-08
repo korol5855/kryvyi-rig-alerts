@@ -71,6 +71,12 @@ class VisualScheduleDiffTests(unittest.TestCase):
         forecast["forecast"] = True
         self.assertIsNone(build_diff_items(old, forecast))
 
+    def test_first_published_schedule_without_forecast_flag_is_white_baseline(self):
+        old = {"date": "2026-12-09", "status": "WaitingForSchedule", "slots": []}
+        published = entry([(0, 90), (420, 810), (960, 1350)])
+        published["date"] = "2026-12-09"
+        self.assertIsNone(build_diff_items(old, published))
+
     def test_same_schedule_has_no_diff(self):
         self.assertIsNone(build_diff_items(entry([(480, 540)]), entry([(480, 540)])))
 

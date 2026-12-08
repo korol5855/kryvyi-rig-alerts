@@ -350,7 +350,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         text_center_x = min(
             x + cell_w - max_text_width / 2 - cell_w * 0.02,
             max(x + max_text_width / 2 + cell_w * 0.02,
-                x + cell_w / 2 + cell_w * 0.102),
+                x + cell_w / 2 + cell_w * 0.117),
         )
 
         # Anchor the stack below the red badge instead of centering it around
@@ -365,8 +365,8 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # Keep the complete stack in the upper-middle of the cell, well clear
         # of the lower border. Two rows get generous spacing and a larger font;
         # dense groups compress into the same bounded vertical zone.
-        zone_top = 0.390 + vertical_offset
-        zone_bottom = 0.720 + vertical_offset
+        zone_top = 0.375 + vertical_offset
+        zone_bottom = 0.705 + vertical_offset
         count = max(1, len(lines))
         preferred_step = cell_h * 0.16
         stack_height = min((count - 1) * preferred_step, cell_h * (zone_bottom - zone_top))

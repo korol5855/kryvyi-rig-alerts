@@ -336,7 +336,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         top = y + int(cell_h * 0.44)
         bottom = y + cell_h - int(cell_h * 0.08)
         step = (bottom - top) / max(1, len(lines))
-        font_size = max(17, min(32, int(step * 0.68)))
+        font_size = max(17, min(28, int(step * 0.52)))
 
         for line_index, line in enumerate(lines):
             if item["diff"]:

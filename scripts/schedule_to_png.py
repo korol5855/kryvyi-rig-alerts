@@ -315,8 +315,8 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     draw = ImageDraw.Draw(img)
     # The template's calendar/date pill is in the upper header. Add only the
     # dynamic date text; do not draw a replacement calendar, pill or heading.
-    date_x = int(width * 0.15)
-    date_y = int(height * 0.105)
+    date_x = int(width * 0.14)
+    date_y = int(height * 0.125)
     date_font = _fit_font(draw, date_label, int(width * 0.34), 34, 22, True)
     draw.text((date_x, date_y), date_label, font=date_font, fill="#f2f8ff",
               anchor="lm", stroke_width=1, stroke_fill=(0, 12, 28, 170))
@@ -331,7 +331,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # column of each cell, never over the group-number badge.
         lines = item["diff"] if item["diff"] else item["off"]
         lines = lines or ["Дані тимчасово недоступні"]
-        text_x = x + int(cell_w * 0.365)
+        text_x = x + int(cell_w * 0.46)
         max_text_width = cell_w - (text_x - x) - 18
         top = y + int(cell_h * 0.285)
         bottom = y + cell_h - int(cell_h * 0.10)

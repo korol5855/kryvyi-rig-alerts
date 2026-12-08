@@ -226,13 +226,14 @@ async function exportScheduleImage(){
    // within a fixed safe zone; five or more rows are compressed evenly.
    const groupNumber=index+1;
    const verticalOffset=([5,8,9,11].includes(groupNumber)?.010:([15,18].includes(groupNumber)?-.010:0));
-   const zoneTop=.535+verticalOffset,zoneBottom=.895+verticalOffset;
-   const count=Math.max(1,lines.length),preferredStep=cellH*.12;
+   // Higher bounded zone: two rows use larger type; dense groups compress evenly.
+   const zoneTop=.390+verticalOffset,zoneBottom=.720+verticalOffset;
+   const count=Math.max(1,lines.length),preferredStep=cellH*.16;
    const stackHeight=Math.min((count-1)*preferredStep,cellH*(zoneBottom-zoneTop));
    const lineStep=count>1?stackHeight/(count-1):0;
    const firstY=y+cellH*zoneTop+(cellH*(zoneBottom-zoneTop)-stackHeight)/2;
-   const nominalStep=count>1?lineStep:cellH*.10;
-   const fontSize=Math.max(14,Math.min(32,Math.round(nominalStep*.78)));
+   const nominalStep=count>1?lineStep:cellH*.12;
+   const fontSize=Math.max(16,Math.min(40,Math.round(nominalStep*.95)));
    c.textAlign='center';c.textBaseline='middle';
    lines.forEach((item,lineIndex)=>{
     const size=fitFont(item.text,maxWidth,fontSize,14),cy=firstY+lineIndex*lineStep;

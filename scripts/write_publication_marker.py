@@ -6,14 +6,21 @@ import argparse
 import json
 from pathlib import Path
 
-from detect_schedule_changes import day_is_fully_published, semantic_hash
+from detect_schedule_changes import day_is_fully_published, publication_date, semantic_hash
 
 
 def write_marker(day_key, schedule, directory=Path(".")):
     if not day_is_fully_published(schedule, day_key):
         raise ValueError(f"Refusing to mark incomplete {day_key} schedule as published")
     path = directory / f".telegram-published-{day_key}.sha256"
-    path.write_text(semantic_hash(schedule, day_key) + "\n", encoding="utf-8")
+    marker = {
+        "day": day_key,
+        "date": publication_date(schedule, day_key),
+        "sha256": semantic_hash(schedule, day_key),
+    }
+    if not marker["date"]:
+        raise ValueError(f"Refusing to mark {day_key}: groups do not share one calendar date")
+    path.write_text(json.dumps(marker, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 

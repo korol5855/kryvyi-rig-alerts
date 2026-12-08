@@ -341,14 +341,16 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # Group numbers below refer to the visual order of the 18 cells (left-to-right,
         # top-to-bottom), not to the DTEK subgroup suffix.
         group_number = index + 1
+        special_groups = {5, 8, 9, 11, 15, 18}
         regular_shift = int(cell_w * 0.025)
-        stronger_shift = int(cell_w * 0.045)
-        right_shift = stronger_shift if group_number in {5, 8, 9, 11, 15, 18} else regular_shift
+        stronger_shift = int(cell_w * 0.060)
+        right_shift = stronger_shift if group_number in special_groups else regular_shift
         text_center_x = x + cell_w // 2 + right_shift
         max_text_width = int(cell_w * 0.82)
-        compact_groups = {5, 8, 9, 11, 15, 18}
-        line_step = max(22, int(cell_h * (0.10 if group_number in compact_groups else 0.14)))
-        block_center_y = y + int(cell_h * 0.54)
+        # All groups use identical text sizing and line spacing.
+        line_step = max(22, int(cell_h * 0.14))
+        # Move only the six requested groups slightly higher.
+        block_center_y = y + int(cell_h * (0.52 if group_number in special_groups else 0.54))
         first_center_y = block_center_y - (len(lines) - 1) * line_step / 2
         font_size = max(21, min(38, int(line_step * 0.78)))
 

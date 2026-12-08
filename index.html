@@ -215,17 +215,17 @@ async function exportScheduleImage(){
   const fmt=min=>String(Math.floor(Number(min)/60)).padStart(2,'0')+':'+String(Number(min)%60).padStart(2,'0');
   const colW=(W-pad*2-gap*(cols-1))/cols;
   const textColW=colW-60;
-const prepared=keys.map(key=>{
+const prepared=keys.map((key,groupIndex)=>{
    const entry=entryForExpectedDate(key,dayKey,expectedKey),slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
    const offLines=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано'];
    const onLines=[];
    const changeItems=outageChangeItems(key,dayKey,entry);
    const offDisplay=changeItems?changeItems.flatMap(item=>wrap(item.text,textColW,118,'800').map(text=>({...item,text}))):offLines.flatMap(line=>wrap(line,textColW,118,'800').map(text=>({text,color:'#fff0f0',strike:false})));
    const h=370+offDisplay.length*160;
-   return {key,offLines,changeItems,offDisplay,h};
+   return {key,groupIndex,offLines,changeItems,offDisplay,h};
   });
   const maxLines=Math.max(1,...prepared.map(v=>v.offDisplay.length));
-  const cardHeight=Math.max(330,185+maxLines*64);
+  const cardHeight=Math.max(330,300+maxLines*110);
   const rows=[];
   for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=cardHeight;rows.push(row)}
   let y=startY;
@@ -255,9 +255,13 @@ const prepared=keys.map(key=>{
    c.fillStyle='#344b63';c.fillRect(x+30,cy+185,cardW-60,2);
    setFont(82,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+cardW/2,cy+225);
    setFont(118,'800');
+   const specialShift=[4,7,8,10,14,17].includes(v.groupIndex)?cardW*.045:cardW*.025;
+   const timeCenterX=innerX+colW/2+specialShift;
+   const lineStep=110;
+   const firstTimeY=cy+365-(v.offDisplay.length-1)*lineStep/2;
    v.offDisplay.forEach((item,i)=>{
-    const yy=cy+365+i*160;c.fillStyle=item.color;c.fillText(item.text,innerX+colW/2,yy);
-    if(item.strike){const tw=c.measureText(item.text).width;c.strokeStyle=item.color;c.lineWidth=4;c.beginPath();c.moveTo(innerX+colW/2-tw/2,yy-42);c.lineTo(innerX+colW/2+tw/2,yy-42);c.stroke();}
+    const yy=firstTimeY+i*lineStep;c.fillStyle=item.color;c.fillText(item.text,timeCenterX,yy);
+    if(item.strike){const tw=c.measureText(item.text).width;c.strokeStyle=item.color;c.lineWidth=4;c.beginPath();c.moveTo(timeCenterX-tw/2,yy-42);c.lineTo(timeCenterX+tw/2,yy-42);c.stroke();}
    });
    
    c.textAlign='start';

@@ -344,14 +344,14 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # Keep every time block on the same horizontal axis, directly under
         # the red "БЕЗ СВІТЛА" label. The three vertical tiers follow the
         # user's visual group numbering (left-to-right, top-to-bottom).
-        right_shift = int(cell_w * 0.090)
+        right_shift = int(cell_w * 0.102)
         text_center_x = x + cell_w // 2 + right_shift
         max_text_width = int(cell_w * 0.82)
         line_step = max(22, int(cell_h * 0.14))
         if group_number in {5, 8, 9, 11}:
-            vertical_center = 0.49
+            vertical_center = 0.4722
         elif group_number in {15, 18}:
-            vertical_center = 0.47
+            vertical_center = 0.462
         else:
             vertical_center = 0.48
         block_center_y = y + int(cell_h * vertical_center)

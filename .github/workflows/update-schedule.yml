@@ -5,11 +5,9 @@ on:
   push:
     paths:
       - ".github/workflows/update-schedule.yml"
-      - ".publish-winter-redesign"
       - "index.html"
       - "scripts/schedule_to_png.py"
       - "scripts/test_schedule_png_renderer.py"
-      - "scripts/merge_probable_schedule.py"
       - "scripts/telegram_caption.py"
       - "scripts/merge_dtek_fallback.py"
       - "scripts/test_schedule_source_selection.py"
@@ -21,6 +19,8 @@ on:
       - "scripts/test_schedule_diff_render.py"
       - "scripts/persist_schedule_diff.py"
       - "scripts/test_persist_schedule_diff.py"
+      - "scripts/remove_weekly_forecast.py"
+      - "scripts/test_schedule_publication.py"
   # Stagger polling away from the top of the hour to reduce GitHub Actions queue delays.
   schedule:
     - cron: "2-59/5 * * * *"
@@ -60,7 +60,7 @@ jobs:
       - name: Load Telegram publication markers
         run: |
           set -euo pipefail
-          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-tomorrow.sha256; do
+          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256; do
             if [ -f ".runtime-state/$marker" ]; then
               cp ".runtime-state/$marker" "$marker"
             else
@@ -82,13 +82,19 @@ jobs:
             cp schedule-backup.json schedule.json
           fi
 
-      # Verify the standard dark Telegram PNG renderer as part of every update.
+      - name: Remove obsolete provisional weekly forecast data
+        id: sanitize
+        run: |
+          set -euo pipefail
+          python scripts/remove_weekly_forecast.py
+
+      # Verify the fixed-template Telegram PNG renderer as part of every update.
       - name: Run schedule validator regression tests
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check Pillow
           cd scripts
-          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py
+          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_publication.py
       - name: Check Python and website JavaScript syntax
         run: |
           set -euo pipefail
@@ -135,24 +141,6 @@ jobs:
             echo "::warning::YASNO request failed (curl exit $status); retaining last trusted data and trying DTEK fallback."
           fi
           rm -f schedule-primary.json.tmp
-
-      - name: Fetch YASNO weekly probable schedule
-        run: |
-          set -uo pipefail
-          if curl --fail --silent --show-error --location --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 60 \
-            -H "Accept: application/json" \
-            -H "User-Agent: KryvyiRigAlerts-Schedule/1.0" \
-            "https://app.yasno.ua/api/blackout-service/public/shutdowns/probable-outages?regionId=3&dsoId=301" \
-            -o probable-outages.json && jq -e 'type == "object"' probable-outages.json >/dev/null; then
-            echo "YASNO weekly forecast received."
-          else
-            printf '{}' > probable-outages.json
-            echo "::warning::YASNO weekly forecast unavailable."
-          fi
-
-      - name: Use weekly forecast when tomorrow is not published yet
-        run: |
-          python scripts/merge_probable_schedule.py
 
       - name: Try DTEK official page and independent mirror
         run: |
@@ -208,6 +196,7 @@ jobs:
         run: |
           set -euo pipefail
           git show HEAD:schedule.json > old-schedule.json
+          python scripts/remove_weekly_forecast.py --files old-schedule.json
           python scripts/persist_schedule_diff.py
           python scripts/detect_schedule_changes.py
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
@@ -219,20 +208,22 @@ jobs:
             echo "One-time publication of the redesigned real schedule requested."
           fi
       - name: Validate manual publication target
-        if: github.event_name == 'workflow_dispatch' && inputs.send_day == 'tomorrow'
+        if: github.event_name == 'workflow_dispatch'
         run: |
           set -euo pipefail
           python - <<'PY'
           import json
           from pathlib import Path
-          from scripts.detect_schedule_changes import tomorrow_is_fully_published
+          from scripts.detect_schedule_changes import day_is_fully_published
           data = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
-          if not tomorrow_is_fully_published(data):
-              raise SystemExit("Tomorrow's schedule is not complete for all 18 groups; refusing to send an incomplete Telegram image.")
-          print("Tomorrow's schedule is complete for all 18 groups.")
+          day = "${{ inputs.send_day }}"
+          if not day_is_fully_published(data, day):
+              raise SystemExit(f"{day} schedule is not complete for all 18 groups; refusing to send an incomplete Telegram image.")
+          print(f"{day} schedule is complete for all 18 groups.")
           PY
 
       - name: Create today's schedule PNG
+        id: today_png
         if: steps.change.outputs.today_changed == 'true'
         run: |
           set -euo pipefail
@@ -241,7 +232,7 @@ jobs:
           cp schedule-update.png schedule-today.png
 
       - name: Send today's schedule to Telegram
-        if: steps.change.outputs.today_changed == 'true'
+        if: always() && steps.change.outputs.today_changed == 'true' && steps.today_png.outcome == 'success'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -260,6 +251,15 @@ jobs:
           if echo "$response" | jq -e '.ok == true' >/dev/null; then
             echo "Today's schedule image successfully sent to Telegram."
             python scripts/telegram_caption.py today --date > .telegram-has-published
+            python - <<'PY'
+            import json
+            from pathlib import Path
+            from scripts.detect_schedule_changes import semantic_hash
+            schedule = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
+            Path(".telegram-published-today.sha256").write_text(
+                semantic_hash(schedule, "today") + "\n", encoding="utf-8"
+            )
+            PY
           else
             description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
             echo "::error::Telegram rejected today's schedule: $description"
@@ -323,17 +323,13 @@ jobs:
           retention-days: 2
 
       - name: Commit updated schedule and Telegram publication marker
-        if: always() && (steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true')
+        if: always() && (steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true' || steps.sanitize.outputs.forecast_removed == 'true')
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Keep persistent per-group/day diff baselines for both website and PNG renderers.
           git add schedule.json schedule-backup.json previous-schedule.json
-          if [ -f .publish-winter-redesign ]; then
-            rm .publish-winter-redesign
-            git add -u .publish-winter-redesign
-          fi
           if git diff --cached --quiet; then
             echo "No repository changes to commit."
             exit 0
@@ -356,7 +352,7 @@ jobs:
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .telegram-has-published .telegram-has-published-tomorrow .telegram-published-tomorrow.sha256
+          git add .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256
           if git diff --cached --quiet; then
             echo "No Telegram state changes to persist."
             exit 0

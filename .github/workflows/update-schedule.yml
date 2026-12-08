@@ -1,5 +1,4 @@
 name: Update DTEK outage schedule
-# One-time winter redesign preview is queued via .publish-winter-redesign.
 
 on:
   push:
@@ -200,12 +199,14 @@ jobs:
           python scripts/persist_schedule_diff.py
           python scripts/detect_schedule_changes.py
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            echo "${{ inputs.send_day }}_changed=true" >> "$GITHUB_OUTPUT"
+            if [ "${{ inputs.send_day }}" = "today" ]; then
+              echo "today_changed=true" >> "$GITHUB_OUTPUT"
+              echo "tomorrow_changed=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "today_changed=false" >> "$GITHUB_OUTPUT"
+              echo "tomorrow_changed=true" >> "$GITHUB_OUTPUT"
+            fi
             echo "Manual Telegram publication requested for ${{ inputs.send_day }}."
-          fi
-          if [ -f .publish-winter-redesign ]; then
-            echo "today_changed=true" >> "$GITHUB_OUTPUT"
-            echo "One-time publication of the redesigned real schedule requested."
           fi
       - name: Validate manual publication target
         if: github.event_name == 'workflow_dispatch'
@@ -302,7 +303,7 @@ jobs:
             from scripts.detect_schedule_changes import semantic_hash
             schedule = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
             Path(".telegram-published-tomorrow.sha256").write_text(
-                semantic_hash(schedule, "tomorrow") + "\\n", encoding="utf-8"
+                semantic_hash(schedule, "tomorrow") + "\n", encoding="utf-8"
             )
             PY
           else
@@ -343,7 +344,7 @@ jobs:
         working-directory: .runtime-state
         run: |
           set -euo pipefail
-          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-tomorrow.sha256; do
+          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256; do
             if [ -f "$GITHUB_WORKSPACE/$marker" ]; then
               cp "$GITHUB_WORKSPACE/$marker" "$marker"
             else

@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/update-schedule.yml"
+      - ".publish-winter-redesign"
       - "index.html"
       - "scripts/schedule_to_png.py"
       - "scripts/test_schedule_png_renderer.py"

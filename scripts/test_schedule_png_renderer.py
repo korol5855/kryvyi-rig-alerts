@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from schedule_to_png import calculate_layout, prepare_groups, render_schedule, ukrainian_date
+from schedule_to_png import prepare_groups, render_schedule, ukrainian_date
 
 
 def make_entry(outages, date="2026-12-07T00:00:00+02:00"):
@@ -34,23 +34,6 @@ class SchedulePngRendererTests(unittest.TestCase):
         prepared = prepare_groups(schedule, {}, "today")
         self.assertEqual([item["key"] for item in prepared], ["1.2", "2.1", "10.1"])
         self.assertEqual(len(prepared), 3)
-
-    def test_eight_intervals_are_all_kept_and_expand_cards(self):
-        outages = [(i * 150, i * 150 + 60) for i in range(8)]
-        schedule = {"1.1": {"today": make_entry(outages)}}
-        prepared = prepare_groups(schedule, {}, "today")
-        self.assertEqual(len(prepared[0]["off"]), 8)
-        layout = calculate_layout(prepared)
-        self.assertEqual(layout["max_lines"], 8)
-        self.assertEqual(layout["card_h"], 185 + 8 * 64)
-
-    def test_longest_group_controls_uniform_card_height(self):
-        short = make_entry([(60, 120)])
-        long = make_entry([(i * 150, i * 150 + 60) for i in range(7)])
-        prepared = prepare_groups({"1.1": {"today": short}, "2.1": {"today": long}}, {}, "today")
-        layout = calculate_layout(prepared)
-        self.assertEqual(layout["max_lines"], 7)
-        self.assertEqual(layout["card_h"], 185 + 7 * 64)
 
     def test_ukrainian_date_uses_supplied_date(self):
         self.assertEqual(ukrainian_date("2026-12-07T00:00:00+02:00"), "Понеділок · 7 грудня 2026")

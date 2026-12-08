@@ -24,6 +24,13 @@ def make_entry(outages, date="2026-12-07T00:00:00+02:00"):
     return {"date": date, "status": "ScheduleApplies", "slots": slots}
 
 
+def full_schedule(first_entry=None):
+    return {
+        f"{number}.1": {"today": first_entry or make_entry([(60, 120)])}
+        for number in range(1, 19)
+    }
+
+
 class SchedulePngRendererTests(unittest.TestCase):
     def test_dynamic_group_count_and_natural_sort(self):
         schedule = {
@@ -120,9 +127,9 @@ class SchedulePngRendererTests(unittest.TestCase):
         self.assertEqual(prepared[0]["off"], ["23:30–24:00"])
 
     def test_missing_template_fails_instead_of_silent_publish(self):
-        with patch.object(schedule_to_png, "TEMPLATE_PATH", Path("/definitely/missing/winter-template.png")):
+        with patch.object(schedule_to_png, "TEMPLATE_PATH", Path("/definitely/missing/schedule-template.png")):
             with self.assertRaises(FileNotFoundError):
-                render_schedule({"1.1": {"today": make_entry([(60, 120)])}}, {}, "today")
+                render_schedule(full_schedule(), {}, "today")
 
     def test_original_template_pixels_outside_schedule_area_are_preserved(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -132,7 +139,7 @@ class SchedulePngRendererTests(unittest.TestCase):
             original.save(template_path)
             with patch.object(schedule_to_png, "TEMPLATE_PATH", template_path):
                 render_schedule(
-                    {"1.1": {"today": make_entry([(60, 120)])}}, {}, "today",
+                    full_schedule(), {}, "today",
                     output_path=output_path,
                 )
             with Image.open(output_path) as rendered:
@@ -147,7 +154,7 @@ class SchedulePngRendererTests(unittest.TestCase):
             original.save(template_path)
             with patch.object(schedule_to_png, "TEMPLATE_PATH", template_path):
                 render_schedule(
-                    {"1.1": {"today": make_entry([(60, 120)])}}, {}, "today",
+                    full_schedule(), {}, "today",
                     output_path=output_path,
                 )
             with Image.open(output_path) as rendered:
@@ -161,11 +168,9 @@ class SchedulePngRendererTests(unittest.TestCase):
                 ]
                 self.assertTrue(any(pixel != (17, 39, 61) for pixel in date_pixels))
 
-    def test_png_renders_with_dynamic_group_count(self):
-        schedule = {
-            "1.1": {"today": make_entry([(i * 150, i * 150 + 60) for i in range(8)])},
-            "2.1": {"today": {"date": "2026-12-07T00:00:00+02:00", "status": "NoOutages", "slots": []}},
-        }
+    def test_png_requires_and_renders_all_eighteen_groups(self):
+        schedule = full_schedule(make_entry([(i * 150, i * 150 + 60) for i in range(8)]))
+        schedule["2.1"]["today"] = {"date": "2026-12-07T00:00:00+02:00", "status": "NoOutages", "slots": []}
         with tempfile.TemporaryDirectory() as tmp:
             logo_path = Path(tmp) / "logo.png"
             output_path = Path(tmp) / "schedule.png"
@@ -174,6 +179,10 @@ class SchedulePngRendererTests(unittest.TestCase):
             self.assertTrue(output_path.is_file())
             self.assertGreater(output_path.stat().st_size, 1000)
             self.assertLessEqual(sum(size), 9900)
+
+    def test_partial_group_set_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "incomplete 18-group"):
+            render_schedule({"1.1": {"today": make_entry([(60, 120)])}}, {}, "today")
 
 
 if __name__ == "__main__":

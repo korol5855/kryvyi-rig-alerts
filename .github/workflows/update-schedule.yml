@@ -211,13 +211,11 @@ jobs:
           python scripts/persist_schedule_diff.py
           python scripts/detect_schedule_changes.py
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "target_day=${{ inputs.send_day }}" >> "$GITHUB_OUTPUT"
+            echo "${{ inputs.send_day }}_changed=true" >> "$GITHUB_OUTPUT"
             echo "Manual Telegram publication requested for ${{ inputs.send_day }}."
           fi
           if [ -f .publish-winter-redesign ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            echo "target_day=today" >> "$GITHUB_OUTPUT"
+            echo "today_changed=true" >> "$GITHUB_OUTPUT"
             echo "One-time publication of the redesigned real schedule requested."
           fi
       - name: Validate manual publication target
@@ -230,61 +228,101 @@ jobs:
           from scripts.detect_schedule_changes import tomorrow_is_fully_published
           data = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
           if not tomorrow_is_fully_published(data):
-              raise SystemExit("Tomorrow's schedule is not published for all 18 groups; refusing to send an incomplete Telegram image.")
-          print("Tomorrow's schedule is published for all 18 groups.")
+              raise SystemExit("Tomorrow's schedule is not complete for all 18 groups; refusing to send an incomplete Telegram image.")
+          print("Tomorrow's schedule is complete for all 18 groups.")
           PY
 
-      - name: Create schedule PNG
-        if: steps.change.outputs.changed == 'true'
+      - name: Create today's schedule PNG
+        if: steps.change.outputs.today_changed == 'true'
         run: |
           set -euo pipefail
-          SCHEDULE_DAY="${{ steps.change.outputs.target_day || 'today' }}" python scripts/schedule_to_png.py
+          SCHEDULE_DAY=today python scripts/schedule_to_png.py
           test -s schedule-update.png
+          cp schedule-update.png schedule-today.png
 
-      - name: Save generated PNG preview
-        if: steps.change.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: schedule-update-preview
-          path: schedule-update.png
-          if-no-files-found: error
-          retention-days: 2
-
-      - name: Send updated schedule to Telegram
-        if: steps.change.outputs.changed == 'true'
+      - name: Send today's schedule to Telegram
+        if: steps.change.outputs.today_changed == 'true'
         env:
-          SCHEDULE_DAY: ${{ steps.change.outputs.target_day || 'today' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           set -euo pipefail
           test -n "$TELEGRAM_BOT_TOKEN"
           test -n "$TELEGRAM_CHAT_ID"
-          caption="$(python scripts/telegram_caption.py "$SCHEDULE_DAY")"
+          caption="$(python scripts/telegram_caption.py today)"
           response="$(curl --silent --show-error --location \
             --retry 5 --retry-all-errors --retry-delay 3 \
             --connect-timeout 20 --max-time 120 \
             -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
             -F "chat_id=${TELEGRAM_CHAT_ID}" \
-            -F "photo=@schedule-update.png" \
+            -F "photo=@schedule-today.png" \
             -F "caption=${caption}")"
           if echo "$response" | jq -e '.ok == true' >/dev/null; then
-            echo "Schedule image successfully sent to Telegram."
-            schedule_date="$(python scripts/telegram_caption.py "$SCHEDULE_DAY" --date)"
-            if [[ "${{ steps.change.outputs.target_day }}" == "tomorrow" ]]; then
-              printf '%s\n' "$schedule_date" > .telegram-has-published-tomorrow
-              printf '%s\n' "${{ steps.change.outputs.tomorrow_hash }}" > .telegram-published-tomorrow.sha256
-            else
-              printf '%s\n' "$schedule_date" > .telegram-has-published
-            fi
+            echo "Today's schedule image successfully sent to Telegram."
+            python scripts/telegram_caption.py today --date > .telegram-has-published
           else
             description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
-            echo "::error::Telegram rejected the message: $description"
+            echo "::error::Telegram rejected today's schedule: $description"
             exit 1
           fi
 
+      - name: Create tomorrow's schedule PNG
+        if: steps.change.outputs.tomorrow_changed == 'true'
+        run: |
+          set -euo pipefail
+          SCHEDULE_DAY=tomorrow python scripts/schedule_to_png.py
+          test -s schedule-update.png
+          cp schedule-update.png schedule-tomorrow.png
+
+      - name: Send tomorrow's schedule to Telegram
+        if: steps.change.outputs.tomorrow_changed == 'true'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$TELEGRAM_BOT_TOKEN"
+          test -n "$TELEGRAM_CHAT_ID"
+          caption="$(python scripts/telegram_caption.py tomorrow)"
+          response="$(curl --silent --show-error --location \
+            --retry 5 --retry-all-errors --retry-delay 3 \
+            --connect-timeout 20 --max-time 120 \
+            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "photo=@schedule-tomorrow.png" \
+            -F "caption=${caption}")"
+          if echo "$response" | jq -e '.ok == true' >/dev/null; then
+            echo "Tomorrow's schedule image successfully sent to Telegram."
+            python scripts/telegram_caption.py tomorrow --date > .telegram-has-published-tomorrow
+            python - <<'PY'
+            import json
+            import hashlib
+            from pathlib import Path
+            from scripts.detect_schedule_changes import semantic_hash
+            schedule = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
+            Path(".telegram-published-tomorrow.sha256").write_text(
+                semantic_hash(schedule, "tomorrow") + "\\n", encoding="utf-8"
+            )
+            PY
+          else
+            description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
+            echo "::error::Telegram rejected tomorrow's schedule: $description"
+            exit 1
+          fi
+
+      - name: Upload sent schedule previews
+        if: steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: telegram-schedule-previews
+          path: |
+            schedule-today.png
+            schedule-tomorrow.png
+          if-no-files-found: ignore
+          retention-days: 2
+
       - name: Commit updated schedule and Telegram publication marker
-        if: steps.change.outputs.changed == 'true'
+        if: steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -304,7 +342,7 @@ jobs:
           git push
 
       - name: Persist Telegram publication state
-        if: steps.change.outputs.changed == 'true'
+        if: steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true'
         working-directory: .runtime-state
         run: |
           set -euo pipefail

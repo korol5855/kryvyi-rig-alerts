@@ -192,7 +192,7 @@ async function exportScheduleImage(){
   const expectedDate=new Date();if(dayKey==='tomorrow')expectedDate.setDate(expectedDate.getDate()+1);
   const expectedKey=expectedDate.getFullYear()+'-'+String(expectedDate.getMonth()+1).padStart(2,'0')+'-'+String(expectedDate.getDate()).padStart(2,'0');
   const dateLabel=expectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const template=new Image();template.src='assets/schedule-template.jpeg';await template.decode();
+  const template=new Image();template.src='assets/schedule-template.png';await template.decode();
   const W=template.naturalWidth,H=template.naturalHeight;
   const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
   const c=canvas.getContext('2d');if(!c)throw new Error('Браузер не підтримує створення картинки.');

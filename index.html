@@ -87,6 +87,8 @@ function outageChangeItems(key,day,entry){
  // A fresh weekly forecast is the initial schedule for tomorrow, not a diff.
  // Keep its times white until a subsequent source update changes them.
  if(entry?.forecast===true)return null;
+ // First publication replaces an empty waiting entry; it is a white baseline.
+ if(oldEntry?.status==='WaitingForSchedule'&&entry?.status==='ScheduleApplies')return null;
  const valid=['ScheduleApplies','WaitingForSchedule','NoOutages'];
  if(!oldEntry||!valid.includes(oldEntry.status)||!entry||!valid.includes(entry.status)||!entry.date||!oldEntry.date||String(entry.date).slice(0,10)!==String(oldEntry.date).slice(0,10))return null;
  const readOutages=e=>{

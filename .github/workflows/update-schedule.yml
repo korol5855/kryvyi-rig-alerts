@@ -322,7 +322,7 @@ jobs:
           retention-days: 2
 
       - name: Commit only semantic schedule changes
-        if: always() && steps.commit_check.outputs.needed == 'true'
+        if: always() && steps.change.outputs.needed == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"

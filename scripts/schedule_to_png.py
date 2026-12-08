@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import math
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -101,22 +100,6 @@ def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> lis
             "source": entry.get("source"),
         })
     return prepared
-
-
-def calculate_layout(prepared: list[dict]) -> dict:
-    """Uniform portrait cards sized for the busiest group; no interval is clipped."""
-    max_lines = max((len(item["diff"]) if item["diff"] else len(item["off"]) for item in prepared), default=1)
-    max_lines = max(1, max_lines)
-    card_h = max(330, 185 + max_lines * 64)
-    rows = math.ceil(len(prepared) / COLS) if prepared else 0
-    grid_bottom = HEADER_H + rows * card_h + max(0, rows - 1) * GAP
-    return {
-        "card_w": (W - PAD * 2 - GAP * (COLS - 1)) // COLS,
-        "card_h": card_h,
-        "rows": rows,
-        "height": grid_bottom + FOOTER_H,
-        "max_lines": max_lines,
-    }
 
 
 def _fit_font(draw, text: str, max_width: int, start_size: int, min_size: int = 38, bold: bool = True):

@@ -42,7 +42,7 @@ let dataStale=false;
 let schedule=(()=>{try{const saved=localStorage.getItem(CACHE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object'&&parsed['1.1']&&parsed['18.1'])return stripWeeklyForecast(parsed)}}catch(e){}return null})();
 let previousSchedule=(()=>{try{return stripWeeklyForecast(JSON.parse(localStorage.getItem('krr_alerts_previous_schedule_v1')||'{}'))}catch(e){return {}}})();
 let dayKey='today';
-let selectedGroup=(()=>{try{const saved=localStorage.getItem('krr_alerts_selected_group_v1')||'';return /^(?:[1-9]|1[0-8])\\.1$/.test(saved)?saved:''}catch(e){return ''}})();
+let selectedGroup=(()=>{try{const saved=localStorage.getItem('krr_alerts_selected_group_v1')||'';return /^(?:[1-9]|1[0-8])\.1$/.test(saved)?saved:''}catch(e){return ''}})();
 const localDateKey=(date=new Date())=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
 let lastRenderedDate=localDateKey();
 const $=id=>document.getElementById(id);

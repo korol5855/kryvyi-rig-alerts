@@ -267,7 +267,8 @@ jobs:
           fi
 
       - name: Create tomorrow's schedule PNG
-        if: steps.change.outputs.tomorrow_changed == 'true'
+        id: tomorrow_png
+        if: always() && steps.change.outputs.tomorrow_changed == 'true'
         run: |
           set -euo pipefail
           SCHEDULE_DAY=tomorrow python scripts/schedule_to_png.py
@@ -275,7 +276,7 @@ jobs:
           cp schedule-update.png schedule-tomorrow.png
 
       - name: Send tomorrow's schedule to Telegram
-        if: steps.change.outputs.tomorrow_changed == 'true'
+        if: always() && steps.change.outputs.tomorrow_changed == 'true' && steps.tomorrow_png.outcome == 'success'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -322,7 +323,7 @@ jobs:
           retention-days: 2
 
       - name: Commit updated schedule and Telegram publication marker
-        if: steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true'
+        if: always() && (steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true')
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -342,7 +343,7 @@ jobs:
           git push
 
       - name: Persist Telegram publication state
-        if: steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true'
+        if: always() && (steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true')
         working-directory: .runtime-state
         run: |
           set -euo pipefail

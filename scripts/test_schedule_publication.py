@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 import unittest
+import tempfile
+from pathlib import Path
 
 from detect_schedule_changes import GROUPS, day_is_fully_published, publication_plan, semantic_hash
 from remove_weekly_forecast import strip_forecasts
+from write_publication_marker import write_marker
 
 
 def published_entry(date, outage_start=120, outage_end=240):
@@ -68,6 +71,14 @@ class IndependentTelegramPublicationTests(unittest.TestCase):
                 "date": "2026-12-09", "status": "NoOutages", "slots": []
             }
         self.assertTrue(day_is_fully_published(data, "tomorrow"))
+
+    def test_success_marker_is_written_only_for_a_complete_day(self):
+        data = schedule()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_marker("today", data, Path(tmp))
+            self.assertEqual(path.read_text(encoding="utf-8").strip(), semantic_hash(data, "today"))
+            with self.assertRaises(ValueError):
+                write_marker("tomorrow", {"1.1": data["1.1"]}, Path(tmp))
 
     def test_weekly_forecast_is_demoted_to_unpublished(self):
         data = {"1.1": {"tomorrow": {

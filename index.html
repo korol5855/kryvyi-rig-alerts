@@ -188,108 +188,98 @@ async function exportScheduleImage(){
  button.disabled=true;
  button.classList.add('camera-busy');
  button.textContent='Створюємо…';
- // Дати браузеру намалювати плавне розширення до важкого рендерингу canvas.
- await new Promise(resolve=>setTimeout(resolve,750));
  try{
-  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
-  if(!keys.length)throw new Error('Немає даних для створення картинки.');
-  const expectedDate=new Date();if(dayKey==='tomorrow')expectedDate.setDate(expectedDate.getDate()+1);
+  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>{
+   const aa=a.split('.').map(Number),bb=b.split('.').map(Number);
+   return aa[0]-bb[0]||aa[1]-bb[1];
+  });
+  if(keys.length!==18)throw new Error('Для картинки потрібні всі 18 груп. Зараз отримано: '+keys.length+'.');
+  const expectedDate=new Date();
+  if(dayKey==='tomorrow')expectedDate.setDate(expectedDate.getDate()+1);
   const expectedKey=expectedDate.getFullYear()+'-'+String(expectedDate.getMonth()+1).padStart(2,'0')+'-'+String(expectedDate.getDate()).padStart(2,'0');
-  const dateLabel=expectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const template=new Image();template.src='assets/schedule-template.jpeg';await template.decode();
-  // Match the Telegram renderer's geometry and use the template's native width.
-  const W=template.naturalWidth,H=template.naturalHeight,pad=36,gap=24,cols=3,cardW=(W-pad*2-gap*(cols-1))/cols,startY=430;
-  const logo=new Image();logo.src='assets/logo.png';await logo.decode();
-  const SCALE=0.5,canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+  const entries=keys.map(key=>entryForExpectedDate(key,dayKey,expectedKey));
+  if(entries.some(entry=>!entry.date||String(entry.date).slice(0,10)!==expectedKey||!['ScheduleApplies','NoOutages','EmergencyShutdowns','WaitingForSchedule'].includes(entry.status))){
+   throw new Error('Не всі 18 груп мають підтверджені дані на вибрану дату. Картинку не створено, щоб не показувати неповний графік.');
+  }
+  const template=new Image();
+  template.src='assets/schedule-template.jpeg';
+  await template.decode();
+  const W=template.naturalWidth,H=template.naturalHeight;
+  if(!W||!H)throw new Error('Не вдалося прочитати розмір шаблону.');
+  const canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=H;
+  const c=canvas.getContext('2d');
   if(!c)throw new Error('Браузер не підтримує створення картинки.');
-  const rr=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke()}};
-  const setFont=(size,weight='400')=>{c.font=weight+' '+size+'px system-ui, sans-serif'};
-  const watermark=(x,y,w,h)=>{
-   c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
-   c.translate(x,y);c.rotate(-Math.PI/12);c.globalAlpha=.075;
-   setFont(46,'700');c.fillStyle='#b7d0e5';
-   for(let yy=-h;yy<h*2;yy+=210)for(let xx=-h;xx<w+h;xx+=560)c.fillText('™ Кривий Ріг АЛЕРТС',xx,yy);
-   c.restore();
+  c.drawImage(template,0,0);
+  const fitFont=(value,maxWidth,startSize,minSize=20)=>{
+   let size=startSize;
+   c.font='800 '+size+'px system-ui, sans-serif';
+   while(size>minSize&&c.measureText(value).width>maxWidth){size-=1;c.font='800 '+size+'px system-ui, sans-serif';}
+   return c.font;
   };
-  const wrap=(value,maxWidth,size,weight='400')=>{setFont(size,weight);const words=String(value).split(/\s+/),lines=[];let line='';for(const word of words){const candidate=line?line+' '+word:word;if(c.measureText(candidate).width>maxWidth&&line){lines.push(line);line=word}else line=candidate}if(line)lines.push(line);return lines.length?lines:['—']};
-  const fmt=min=>String(Math.floor(Number(min)/60)).padStart(2,'0')+':'+String(Number(min)%60).padStart(2,'0');
-  const colW=(W-pad*2-gap*(cols-1))/cols;
-  const textColW=colW-60;
-const prepared=keys.map((key,groupIndex)=>{
-   const entry=entryForExpectedDate(key,dayKey,expectedKey),slots=Array.isArray(entry.slots)?entry.slots:[],out=slots.filter(v=>v.type==='Definite'),on=slots.filter(v=>v.type==='NotPlanned');
-   const offLines=out.length?out.map(v=>fmt(v.start)+'–'+fmt(v.end)):[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':'Графік не опубліковано'];
-   const onLines=[];
-   const changeItems=outageChangeItems(key,dayKey,entry);
-   const offDisplay=changeItems?changeItems.flatMap(item=>wrap(item.text,textColW,118,'800').map(text=>({...item,text}))):offLines.flatMap(line=>wrap(line,textColW,118,'800').map(text=>({text,color:'#fff0f0',strike:false})));
-   const h=370+offDisplay.length*160;
-   return {key,groupIndex,offLines,changeItems,offDisplay,h};
-  });
-  const maxLines=Math.max(1,...prepared.map(v=>v.offDisplay.length));
-  const cardHeight=Math.max(330,300+maxLines*110);
-  const rows=[];
-  for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=cardHeight;rows.push(row)}
-  let y=startY;
-  rows.forEach(row=>{row.y=y;row.forEach((v,i)=>{v.h=row.height;v.x=pad+i*(cardW+gap);v.y=y});y+=row.height+gap});
-  const footerY=y- gap + 20;
-  const footerHeight=260;
-  const outputHeight=Math.max(H,footerY+footerHeight);
-  canvas.width=W*SCALE;canvas.height=outputHeight*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
-  c.drawImage(template,0,0,W,H);
-  if(outputHeight>H)c.drawImage(template,0,H-1,W,1,0,H,W,outputHeight-H);
-  watermark(0,0,W,650);
-  // Match the website export header to the approved layout: text left, emblem full-height on the right.
-  const logoH=700,logoW=logo.width*(logoH/logo.height);
-  c.drawImage(logo,W-pad-logoW,0,logoW,logoH);
-  const headerX=pad;
-  setFont(88,'700');c.fillStyle='#7ccfec';c.fillText('Графік відключень від @krrig_alerts',headerX,132);
-  setFont(108,'800');c.fillStyle='#edf5ff';c.fillText('Усі групи на '+dateLabel,headerX,258);
-  setFont(74,'500');c.fillStyle='#b7c8d9';c.fillText('Дніпропетровська обл., Кривий Ріг',headerX,378);
-  setFont(68,'700');c.fillStyle='#91a4ba';c.fillText('™ Кривий Ріг АЛЕРТС',headerX,490);
-  c.fillStyle='#26384d';c.fillRect(pad,700,W-pad*2,2);
-  prepared.forEach(v=>{
-   const x=v.x,cy=v.y;rr(x,cy,cardW,v.h,18,'#142337','#46617e');
-   watermark(x,cy,cardW,v.h);
-   const innerX=x+30,colW=cardW-60;
-   c.textAlign='center';
-   setFont(104,'800');c.fillStyle='#55dcff';c.fillText(v.key,x+cardW/2,cy+122);
-   c.fillStyle='#344b63';c.fillRect(x+30,cy+185,cardW-60,2);
-   setFont(82,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+cardW/2,cy+225);
-   setFont(118,'800');
-   // Keep every time block on one horizontal axis, directly under the
-   // red "БЕЗ СВІТЛА" label. Vertical tiers follow visual group numbering.
-   const timeCenterX=innerX+colW/2+cardW*.102;
-   const lineStep=100;
-   const verticalShift=([5,8,9,11].includes(v.groupIndex+1)?45:([15,18].includes(v.groupIndex+1)?60:55));
-   const firstTimeY=cy+345-verticalShift-(v.offDisplay.length-1)*lineStep/2;
-   v.offDisplay.forEach((item,i)=>{
-    const yy=firstTimeY+i*lineStep;c.fillStyle=item.color;c.fillText(item.text,timeCenterX,yy);
-    if(item.strike){const tw=c.measureText(item.text).width;c.strokeStyle=item.color;c.lineWidth=4;c.beginPath();c.moveTo(timeCenterX-tw/2,yy-42);c.lineTo(timeCenterX+tw/2,yy-42);c.stroke();}
+  const dateValue=entries.find(entry=>entry.date)?.date||expectedKey;
+  const date=new Date(dateValue);
+  const dateLabel=date.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Kyiv'});
+  c.textAlign='left';c.textBaseline='middle';
+  c.font=fitFont(dateLabel,W*.34,32,22);
+  c.fillStyle='#f2f8ff';
+  c.strokeStyle='rgba(0,12,28,.67)';c.lineWidth=2;
+  const dateX=Math.round(W*.152),dateY=Math.round(H*.15);
+  c.strokeText(dateLabel,dateX,dateY);c.fillText(dateLabel,dateX,dateY);
+  const cols=3,rows=6;
+  const padX=Math.round(W*.030),gapX=Math.round(W*.0175);
+  const gridTop=Math.round(H*.185),gridBottom=Math.round(H*.9375),gapY=Math.round(H*.010);
+  const cellW=Math.floor((W-padX*2-gapX*(cols-1))/cols);
+  const cellH=Math.floor((gridBottom-gridTop-gapY*(rows-1))/rows);
+  if(cellW<=190||cellH<=120)throw new Error('Розмір шаблону не відповідає затвердженій сітці 3×6.');
+  const groupFmt=min=>String(Math.floor(Number(min)/60)).padStart(2,'0')+':'+String(Number(min)%60).padStart(2,'0');
+  keys.forEach((key,index)=>{
+   const entry=entries[index],row=Math.floor(index/cols),col=index%cols;
+   const x=padX+col*(cellW+gapX),y=gridTop+row*(cellH+gapY);
+   const outages=(Array.isArray(entry.slots)?entry.slots:[]).filter(slot=>slot&&slot.type==='Definite')
+    .map(slot=>({start:Number(slot.start),end:Number(slot.end)}))
+    .filter(slot=>Number.isInteger(slot.start)&&Number.isInteger(slot.end)&&slot.start>=0&&slot.end<=1440&&slot.start<slot.end)
+    .map(slot=>groupFmt(slot.start)+'–'+groupFmt(slot.end));
+   let fallback=outages;
+   if(!fallback.length){
+    fallback=[entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':entry.status==='WaitingForSchedule'?'Графік ще не опубліковано':'Дані тимчасово недоступні'];
+   }
+   const changes=outageChangeItems(key,dayKey,entry);
+   const lines=(changes||fallback.map(text=>({text,color:entry.status==='NoOutages'?'#72e6bd':entry.status==='WaitingForSchedule'?'#9cecff':'#f1f8ff',strike:false})));
+   const groupNumber=index+1;
+   const rightShift=Math.round(cellW*.102);
+   const centerX=x+cellW/2+rightShift;
+   const maxWidth=cellW*.82;
+   const lineStep=Math.max(22,Math.round(cellH*.14));
+   const verticalCenter=[5,8,9,11].includes(groupNumber)?.482:([15,18].includes(groupNumber)?.462:.472);
+   const blockCenterY=y+Math.round(cellH*verticalCenter);
+   const firstCenterY=blockCenterY-(lines.length-1)*lineStep/2;
+   lines.forEach((line,lineIndex)=>{
+    const label=String(line.text);
+    c.font=fitFont(label,maxWidth,Math.max(21,Math.min(38,Math.round(lineStep*.78))),20);
+    c.textAlign='center';c.textBaseline='middle';
+    c.lineWidth=2;c.strokeStyle='rgba(0,10,24,.82)';c.fillStyle=line.color||'#f1f8ff';
+    const cy=Math.round(firstCenterY+lineIndex*lineStep);
+    c.strokeText(label,centerX,cy);c.fillText(label,centerX,cy);
+    if(line.strike){
+     const width=c.measureText(label).width;
+     c.strokeStyle='#ff6b6b';c.lineWidth=4;
+     c.beginPath();c.moveTo(centerX-width/2-3,cy+2);c.lineTo(centerX+width/2+3,cy+2);c.stroke();
+    }
    });
-   
-   c.textAlign='start';
   });
-  watermark(0,footerY,W,outputHeight-footerY);
-  const legendY=footerY+60;
-  const legendItems=[['#ffffff','Без змін'],['#ef6262','Старий час'],['#55dcff','Новий час']];
-  legendItems.forEach((item,i)=>{
-   const centerX=pad+i*(cardW+gap)+cardW/2;
-   setFont(76,'700');const labelWidth=c.measureText(item[1]).width;
-   const startX=centerX-(labelWidth+78)/2;
-   c.fillStyle=item[0];c.beginPath();c.arc(startX+22,legendY-10,22,0,Math.PI*2);c.fill();
-   c.fillStyle='#e1edf8';c.textAlign='left';c.fillText(item[1],startX+66,legendY+10);
-  });
-  setFont(56,'700');c.fillStyle='#c4d4e5';c.textAlign='center';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',W/2,outputHeight-55);c.textAlign='start';
-  canvas.toBlob(blob=>{
-   try{
-    if(!blob)throw new Error('Не вдалося сформувати PNG.');
-    const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download='kryvyi-rig-alerts-grafik.png';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),10000);
-    $('scheduleStatus').textContent='Готово: PNG збережено у завантаженнях. Для максимальної чіткості надсилай у Telegram як файл, не як фото.';
-   }catch(e){$('scheduleStatus').textContent=e.message||'Не вдалося зберегти картинку.'}
-   finally{button.disabled=false;button.classList.remove('camera-busy');button.textContent='📷'}
-  },'image/png');
- }catch(e){$('scheduleStatus').textContent=e.message||'Не вдалося створити картинку.';button.disabled=false;button.classList.remove('camera-busy');button.textContent='📷'}
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!blob)throw new Error('Не вдалося сформувати PNG.');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='kryvyi-rig-alerts-grafik.png';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  $('scheduleStatus').textContent='Готово: PNG збережено. Сайт використовує той самий шаблон і координати, що й Telegram.';
+ }catch(e){
+  $('scheduleStatus').textContent=e.message||'Не вдалося створити картинку.';
+ }finally{
+  button.disabled=false;button.classList.remove('camera-busy');button.textContent='📷';
+ }
 }
 renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(renderGroups,30000);
 </script></body></html>

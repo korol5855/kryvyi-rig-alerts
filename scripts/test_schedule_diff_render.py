@@ -64,6 +64,13 @@ class VisualScheduleDiffTests(unittest.TestCase):
         items = build_diff_items(old, new)
         self.assertEqual([(item["text"], item["strike"]) for item in items], [("08:00–09:00", True), ("09:00–10:00", False)])
 
+    def test_new_forecast_is_white_baseline_not_a_change(self):
+        old = {"date": "2026-12-09", "status": "WaitingForSchedule", "slots": []}
+        forecast = entry([(480, 600)])
+        forecast["date"] = "2026-12-09"
+        forecast["forecast"] = True
+        self.assertIsNone(build_diff_items(old, forecast))
+
     def test_same_schedule_has_no_diff(self):
         self.assertIsNone(build_diff_items(entry([(480, 540)]), entry([(480, 540)])))
 

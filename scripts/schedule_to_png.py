@@ -349,11 +349,11 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         max_text_width = int(cell_w * 0.82)
         line_step = max(22, int(cell_h * 0.14))
         if group_number in {5, 8, 9, 11}:
-            vertical_center = 0.4722
+            vertical_center = 0.482
         elif group_number in {15, 18}:
             vertical_center = 0.462
         else:
-            vertical_center = 0.48
+            vertical_center = 0.472
         block_center_y = y + int(cell_h * vertical_center)
         first_center_y = block_center_y - (len(lines) - 1) * line_step / 2
         font_size = max(21, min(38, int(line_step * 0.78)))

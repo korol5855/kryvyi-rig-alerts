@@ -196,7 +196,7 @@ async function exportScheduleImage(){
   const expectedDate=new Date();if(dayKey==='tomorrow')expectedDate.setDate(expectedDate.getDate()+1);
   const expectedKey=expectedDate.getFullYear()+'-'+String(expectedDate.getMonth()+1).padStart(2,'0')+'-'+String(expectedDate.getDate()).padStart(2,'0');
   const dateLabel=expectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const template=new Image();template.src='assets/schedule-template.png';await template.decode();
+  const template=new Image();template.src='assets/schedule-template.jpeg';await template.decode();
   // Match the Telegram renderer's geometry and use the template's native width.
   const W=template.naturalWidth,H=template.naturalHeight,pad=36,gap=24,cols=3,cardW=(W-pad*2-gap*(cols-1))/cols,startY=430;
   const logo=new Image();logo.src='assets/logo.png';await logo.decode();
@@ -257,8 +257,8 @@ const prepared=keys.map((key,groupIndex)=>{
    setFont(118,'800');
    const specialShift=[4,7,8,10,14,17].includes(v.groupIndex)?cardW*.045:cardW*.025;
    const timeCenterX=innerX+colW/2+specialShift;
-   const lineStep=110;
-   const firstTimeY=cy+365-(v.offDisplay.length-1)*lineStep/2;
+   const lineStep=100;
+   const firstTimeY=cy+345-(v.offDisplay.length-1)*lineStep/2;
    v.offDisplay.forEach((item,i)=>{
     const yy=firstTimeY+i*lineStep;c.fillStyle=item.color;c.fillText(item.text,timeCenterX,yy);
     if(item.strike){const tw=c.measureText(item.text).width;c.strokeStyle=item.color;c.lineWidth=4;c.beginPath();c.moveTo(timeCenterX-tw/2,yy-42);c.lineTo(timeCenterX+tw/2,yy-42);c.stroke();}

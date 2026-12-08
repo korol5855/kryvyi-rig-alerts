@@ -257,9 +257,9 @@ const prepared=keys.map((key,groupIndex)=>{
    setFont(118,'800');
    // Keep every time block on one horizontal axis, directly under the
    // red "БЕЗ СВІТЛА" label. Vertical tiers follow visual group numbering.
-   const timeCenterX=innerX+colW/2+cardW*.090;
+   const timeCenterX=innerX+colW/2+cardW*.102;
    const lineStep=100;
-   const verticalShift=([5,8,9,11].includes(v.groupIndex+1)?35:([15,18].includes(v.groupIndex+1)?50:45));
+   const verticalShift=([5,8,9,11].includes(v.groupIndex+1)?45:([15,18].includes(v.groupIndex+1)?60:55));
    const firstTimeY=cy+345-verticalShift-(v.offDisplay.length-1)*lineStep/2;
    v.offDisplay.forEach((item,i)=>{
     const yy=firstTimeY+i*lineStep;c.fillStyle=item.color;c.fillText(item.text,timeCenterX,yy);

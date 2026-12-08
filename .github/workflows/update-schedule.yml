@@ -149,6 +149,14 @@ jobs:
             echo "::warning::YASNO weekly forecast unavailable."
           fi
 
+      - name: Preserve YASNO weekly response for parser verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: yasno-probable-response
+          path: probable-outages.json
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Use weekly forecast when tomorrow is not published yet
         run: |
           python scripts/merge_probable_schedule.py

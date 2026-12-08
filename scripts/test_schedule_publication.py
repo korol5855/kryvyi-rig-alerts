@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 import unittest
 import tempfile
+import json
 from pathlib import Path
 
-from detect_schedule_changes import GROUPS, day_is_fully_published, publication_plan, semantic_hash
+from detect_schedule_changes import (GROUPS, day_is_fully_published, marker_matches,
+                                     publication_plan, publication_date, semantic_hash)
 from remove_weekly_forecast import strip_forecasts
 from write_publication_marker import write_marker
 
@@ -39,11 +41,59 @@ class IndependentTelegramPublicationTests(unittest.TestCase):
     def test_success_markers_suppress_repeated_posts(self):
         data = schedule()
         markers = {
-            "today": semantic_hash(data, "today"),
-            "tomorrow": semantic_hash(data, "tomorrow"),
+            day: json.dumps({
+                "day": day,
+                "date": publication_date(data, day),
+                "sha256": semantic_hash(data, day),
+            })
+            for day in ("today", "tomorrow")
         }
         changed, _ = publication_plan(data, markers)
         self.assertEqual(changed, {"today": False, "tomorrow": False})
+
+    def test_new_calendar_date_is_published_even_when_hours_are_identical(self):
+        old = schedule()
+        new = schedule()
+        for group in GROUPS:
+            new[group]["today"]["date"] = "2026-12-09"
+        markers = {"today": json.dumps({
+            "day": "today",
+            "date": publication_date(old, "today"),
+            "sha256": semantic_hash(old, "today"),
+        })}
+        changed, _ = publication_plan(new, markers)
+        self.assertTrue(changed["today"])
+
+    def test_real_hour_change_is_published_again(self):
+        data = schedule()
+        marker = json.dumps({
+            "day": "today",
+            "date": publication_date(data, "today"),
+            "sha256": semantic_hash(data, "today"),
+        })
+        data["5.1"]["today"]["slots"][1]["end"] = 270
+        data["5.1"]["today"]["slots"][2]["start"] = 270
+        self.assertFalse(marker_matches(marker, "today", publication_date(data, "today"), semantic_hash(data, "today")))
+        changed, _ = publication_plan(data, {"today": marker})
+        self.assertTrue(changed["today"])
+
+    def test_marker_for_today_never_suppresses_tomorrow(self):
+        data = schedule()
+        today_marker = json.dumps({
+            "day": "today",
+            "date": publication_date(data, "today"),
+            "sha256": semantic_hash(data, "today"),
+        })
+        self.assertFalse(marker_matches(today_marker, "tomorrow", publication_date(data, "tomorrow"), semantic_hash(data, "tomorrow")))
+
+    def test_incomplete_tomorrow_does_not_publish_or_repeat(self):
+        data = schedule()
+        for group in GROUPS:
+            data[group]["tomorrow"] = {
+                "date": "2026-12-09", "status": "WaitingForSchedule", "slots": []
+            }
+        changed, _ = publication_plan(data, {})
+        self.assertFalse(changed["tomorrow"])
 
     def test_today_and_tomorrow_markers_are_independent(self):
         data = schedule()
@@ -76,7 +126,10 @@ class IndependentTelegramPublicationTests(unittest.TestCase):
         data = schedule()
         with tempfile.TemporaryDirectory() as tmp:
             path = write_marker("today", data, Path(tmp))
-            self.assertEqual(path.read_text(encoding="utf-8").strip(), semantic_hash(data, "today"))
+            marker = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(marker["day"], "today")
+            self.assertEqual(marker["date"], "2026-12-08")
+            self.assertEqual(marker["sha256"], semantic_hash(data, "today"))
             with self.assertRaises(ValueError):
                 write_marker("tomorrow", {"1.1": data["1.1"]}, Path(tmp))
 

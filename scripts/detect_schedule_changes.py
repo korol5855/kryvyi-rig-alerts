@@ -38,6 +38,23 @@ def day_states(entry):
     return states
 
 
+def day_changed(old_entry, new_entry):
+    """Compare two snapshots for persistent website diff-baseline updates."""
+    if not isinstance(new_entry, dict):
+        return False
+    if not isinstance(old_entry, dict):
+        return new_entry.get("status") in PUBLISHED or bool(new_entry.get("slots"))
+    old_date = str(old_entry.get("date", ""))[:10]
+    new_date = str(new_entry.get("date", ""))[:10]
+    if old_date and new_date and old_date != new_date:
+        return True
+    old_status, new_status = old_entry.get("status"), new_entry.get("status")
+    if old_status != new_status and (old_status in PUBLISHED or new_status in PUBLISHED):
+        return True
+    before, after = day_states(old_entry), day_states(new_entry)
+    return any(a != b and b != "unknown" for a, b in zip(before, after))
+
+
 def semantic_hash(schedule, day_key):
     normalized = {}
     for group in GROUPS:
@@ -89,6 +106,11 @@ def day_is_fully_published(schedule, day_key):
         if cursor != 1440:
             return False
     return len(dates) == 1
+
+
+def tomorrow_is_fully_published(schedule):
+    """Backward-compatible alias used by older validators and diagnostics."""
+    return day_is_fully_published(schedule, "tomorrow")
 
 
 def publication_plan(schedule, published_hashes):

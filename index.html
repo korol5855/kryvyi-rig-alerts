@@ -217,15 +217,25 @@ async function exportScheduleImage(){
    const lines=changes?changes.map(v=>({text:v.text,color:v.color,strike:!!v.strike})):fallback.map(text=>({text,color:entry.status==='NoOutages'?'#72e6bd':entry.status==='WaitingForSchedule'?'#9cecff':'#ffffff',strike:false}));
    const row=Math.floor(index/3),col=index%3;
    const x=padX+col*(cellW+gapX),y=gridTop+row*(cellH+gapY);
-   const rightShift=Math.round(cellW*.102),centerX=x+cellW/2+rightShift;
-   const maxWidth=cellW*.82,lineStep=Math.max(22,Math.round(cellH*.14));
-   const verticalCenter=([5,8,9,11].includes(index+1)?.482:([15,18].includes(index+1)?.462:.472));
-   const blockCenterY=y+cellH*verticalCenter;
-   const firstY=blockCenterY-(lines.length-1)*lineStep/2;
-   const fontSize=Math.max(21,Math.min(38,Math.round(lineStep*.78)));
+   const rightShift=cellW*.102,maxWidth=cellW*.76;
+   const centerX=Math.min(
+    x+cellW-maxWidth/2-cellW*.02,
+    Math.max(x+maxWidth/2+cellW*.02,x+cellW/2+rightShift)
+   );
+   // Anchor every stack below the red badge. The stack expands downwards
+   // within a fixed safe zone; five or more rows are compressed evenly.
+   const groupNumber=index+1;
+   const verticalOffset=([5,8,9,11].includes(groupNumber)?.010:([15,18].includes(groupNumber)?-.010:0));
+   const zoneTop=.535+verticalOffset,zoneBottom=.895+verticalOffset;
+   const count=Math.max(1,lines.length),preferredStep=cellH*.12;
+   const stackHeight=Math.min((count-1)*preferredStep,cellH*(zoneBottom-zoneTop));
+   const lineStep=count>1?stackHeight/(count-1):0;
+   const firstY=y+cellH*zoneTop+(cellH*(zoneBottom-zoneTop)-stackHeight)/2;
+   const fontRatio=count>=5?.072:(count===4?.085:.10);
+   const fontSize=Math.max(18,Math.min(32,Math.round(cellH*fontRatio)));
    c.textAlign='center';c.textBaseline='middle';
    lines.forEach((item,lineIndex)=>{
-    const size=fitFont(item.text,maxWidth,fontSize,20),cy=firstY+lineIndex*lineStep;
+    const size=fitFont(item.text,maxWidth,fontSize,16),cy=firstY+lineIndex*lineStep;
     c.fillStyle=item.color||'#ffffff';c.lineWidth=1;c.strokeStyle='rgba(0,10,24,.82)';
     c.strokeText(item.text,centerX,cy);c.fillText(item.text,centerX,cy);
     if(item.strike){const tw=c.measureText(item.text).width;c.beginPath();c.moveTo(centerX-tw/2-3,cy+2);c.lineTo(centerX+tw/2+3,cy+2);c.strokeStyle='#ff6b6b';c.lineWidth=4;c.stroke()}

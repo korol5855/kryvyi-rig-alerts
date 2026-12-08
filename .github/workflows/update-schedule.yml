@@ -267,27 +267,7 @@ jobs:
           set -euo pipefail
           test -n "$TELEGRAM_BOT_TOKEN"
           test -n "$TELEGRAM_CHAT_ID"
-          caption="$(python - <<'PY'
-          import json
-          from datetime import datetime
-          from zoneinfo import ZoneInfo
-          with open("schedule.json", encoding="utf-8") as f:
-              data = json.load(f)
-          import os
-          day_key = os.environ.get("SCHEDULE_DAY", "today")
-          date_value = next((v.get(day_key, {}).get("date") for v in data.values() if isinstance(v, dict) and v.get(day_key, {}).get("date")), None)
-          dt = datetime.fromisoformat(date_value).astimezone(ZoneInfo("Europe/Kyiv")) if date_value else datetime.now(ZoneInfo("Europe/Kyiv"))
-          weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
-          day_label = "завтра" if day_key == "tomorrow" else "сьогодні"
-          day_marker = ".telegram-has-published-tomorrow" if day_key == "tomorrow" else ".telegram-has-published"
-          published_date = ""
-          if os.path.exists(day_marker):
-              published_date = open(day_marker, encoding="utf-8").read().strip()
-          schedule_date = dt.date().isoformat()
-          prefix = f"🔄 Оновлення на {day_label}:" if published_date == schedule_date else f"📅 На {day_label}:"
-          print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\n📊 Дніпропетровська обл., всі групи")
-          PY
-          )"
+          caption="$(python scripts/telegram_caption.py "$SCHEDULE_DAY")"
           response="$(curl --silent --show-error \
             -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
             -F "chat_id=${TELEGRAM_CHAT_ID}" \
@@ -295,19 +275,7 @@ jobs:
             -F "caption=${caption}")"
           if echo "$response" | jq -e '.ok == true' >/dev/null; then
             echo "Schedule image successfully sent to Telegram."
-            schedule_date="$(python - <<'PY'
-            import json
-            from datetime import datetime
-            from zoneinfo import ZoneInfo
-            import os
-            with open("schedule.json", encoding="utf-8") as f:
-                data = json.load(f)
-            day_key = os.environ.get("SCHEDULE_DAY", "today")
-            date_value = next((v.get(day_key, {}).get("date") for v in data.values() if isinstance(v, dict) and v.get(day_key, {}).get("date")), None)
-            dt = datetime.fromisoformat(date_value).astimezone(ZoneInfo("Europe/Kyiv")) if date_value else datetime.now(ZoneInfo("Europe/Kyiv"))
-            print(dt.date().isoformat())
-            PY
-            )"
+            schedule_date="$(python scripts/telegram_caption.py "$SCHEDULE_DAY" --date)"
             if [[ "${{ steps.change.outputs.target_day }}" == "tomorrow" ]]; then
               printf '%s\n' "$schedule_date" > .telegram-has-published-tomorrow
               printf '%s\n' "${{ steps.change.outputs.tomorrow_hash }}" > .telegram-published-tomorrow.sha256

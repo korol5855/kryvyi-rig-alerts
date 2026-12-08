@@ -290,8 +290,11 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         raise ValueError("No schedule groups were found; refusing to publish an empty infographic")
     # The template defines the real canvas width. Load it before calculating
     # card geometry; the old order calculated cards for the stale 2400px width.
-    img = Image.open(TEMPLATE_PATH).convert("RGBA")
-    W, template_height = img.size
+    # Keep the approved template dimensions, but render the actual winter
+    # background instead of reusing the old template artwork as the canvas.
+    with Image.open(TEMPLATE_PATH) as template:
+        W, template_height = template.size
+    img = make_background(template_height)
     layout=calculate_layout(prepared)
     card_w,card_h=layout["card_w"],layout["card_h"]
     height=layout["height"]

@@ -97,7 +97,6 @@ def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> lis
             "off": off_lines,
             "diff": diff or [],
             "status": entry.get("status"),
-            "source": entry.get("source"),
         })
     return prepared
 
@@ -110,7 +109,6 @@ def _fit_font(draw, text: str, max_width: int, start_size: int, min_size: int = 
 
 
 def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "today",
-                    logo_path: str | Path = "assets/logo.png",
                     output_path: str | Path = "schedule-update.png") -> tuple[int, int]:
     """Overlay only the date and outage times on the immutable template.
 

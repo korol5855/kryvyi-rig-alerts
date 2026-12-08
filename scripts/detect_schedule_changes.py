@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare outage schedules as 48 half-hour states, ignoring unknown intervals."""
+"""Compare outage schedules as 48 half-hour states; detect newly known slots safely."""
 from __future__ import annotations
 import hashlib
 import json
@@ -52,7 +52,10 @@ def day_changed(old_entry, new_entry):
         return True
     before = day_states(old_entry)
     after = day_states(new_entry)
-    return any(a != "unknown" and b != "unknown" and a != b for a, b in zip(before, after))
+    # Newly known states are real publication/update events and must trigger Telegram.
+    # A transition to unknown is ignored so incomplete upstream data cannot
+    # replace a previously published schedule with an empty-looking one.
+    return any(a != b and b != "unknown" for a, b in zip(before, after))
 
 
 def semantic_hash(schedule, day_key):

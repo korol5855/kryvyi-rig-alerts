@@ -356,9 +356,12 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # Anchor the stack below the red badge instead of centering it around
         # the middle of the card. All rows share the same safe vertical zone.
         # Four rows fill the zone; five or more rows compress evenly.
-        vertical_offset = 0.010 if group_number in {5, 8, 9, 11} else (
-            -0.010 if group_number in {15, 18} else 0.0
-        )
+        # Groups 10–18 sit higher; retain the small per-group corrections.
+        vertical_offset = (-0.045 if group_number >= 10 else 0.0)
+        if group_number in {5, 8, 9, 11}:
+            vertical_offset += 0.010
+        elif group_number in {15, 18}:
+            vertical_offset -= 0.010
         # Keep the complete stack in the upper-middle of the cell, well clear
         # of the lower border. Two rows get generous spacing and a larger font;
         # dense groups compress into the same bounded vertical zone.

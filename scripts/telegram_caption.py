@@ -16,4 +16,4 @@ else:
     marker = ".telegram-has-published-tomorrow" if day_key == "tomorrow" else ".telegram-has-published"
     published_date = Path(marker).read_text(encoding="utf-8").strip() if Path(marker).exists() else ""
     prefix = f"🔄 Оновлення на {day_label}:" if published_date == dt.date().isoformat() else f"📅 На {day_label}:"
-    print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\\n📊 Дніпропетровська обл., всі групи")
+    print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\n📊 Дніпропетровська обл., всі групи")

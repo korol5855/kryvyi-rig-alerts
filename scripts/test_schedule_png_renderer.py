@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 import tempfile
 import unittest
+from unittest.mock import patch
+
+import schedule_to_png
 from pathlib import Path
 
 from PIL import Image
@@ -116,10 +119,25 @@ class SchedulePngRendererTests(unittest.TestCase):
         prepared = prepare_groups({"1.1": {"today": source}}, {}, "today")
         self.assertEqual(prepared[0]["off"], ["23:30–24:00"])
 
-    def test_missing_logo_fails_instead_of_silent_publish(self):
-        with self.assertRaises(FileNotFoundError):
-            render_schedule({"1.1": {"today": make_entry([(60, 120)])}}, {}, "today",
-                            logo_path="/definitely/missing/original-logo.png")
+    def test_missing_template_fails_instead_of_silent_publish(self):
+        with patch.object(schedule_to_png, "TEMPLATE_PATH", Path("/definitely/missing/winter-template.png")):
+            with self.assertRaises(FileNotFoundError):
+                render_schedule({"1.1": {"today": make_entry([(60, 120)])}}, {}, "today")
+
+    def test_original_template_pixels_outside_schedule_area_are_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            template_path = Path(tmp) / "template.png"
+            output_path = Path(tmp) / "schedule.png"
+            original = Image.new("RGBA", (2400, 3200), (17, 39, 61, 255))
+            original.save(template_path)
+            with patch.object(schedule_to_png, "TEMPLATE_PATH", template_path):
+                render_schedule(
+                    {"1.1": {"today": make_entry([(60, 120)])}}, {}, "today",
+                    output_path=output_path,
+                )
+            with Image.open(output_path) as rendered:
+                self.assertEqual(rendered.getpixel((10, 10)), (17, 39, 61))
+                self.assertEqual(rendered.getpixel((2390, 10)), (17, 39, 61))
 
     def test_png_renders_with_dynamic_group_count(self):
         schedule = {

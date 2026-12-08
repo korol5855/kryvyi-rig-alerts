@@ -274,107 +274,76 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
 def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "today",
                     logo_path: str | Path = "assets/logo.png",
                     output_path: str | Path = "schedule-update.png") -> tuple[int, int]:
+    """Overlay schedule text onto the approved image; never redraw the artwork."""
     global W
     if day_key not in ("today", "tomorrow"):
         raise ValueError("SCHEDULE_DAY must be today or tomorrow")
-    logo_file=Path(logo_path)
-    if not logo_file.is_file():
-        raise FileNotFoundError(f"Required original logo is missing: {logo_file}")
-    with Image.open(logo_file) as opened:
-        opened.load()
-        logo=opened.convert("RGBA")
-    if logo.width<2 or logo.height<2:
-        raise ValueError(f"Required original logo is invalid: {logo_file}")
-    prepared=prepare_groups(schedule,previous_schedule,day_key)
+
+    prepared = prepare_groups(schedule, previous_schedule, day_key)
     if not prepared:
         raise ValueError("No schedule groups were found; refusing to publish an empty infographic")
-    # The template defines the real canvas width. Load it before calculating
-    # card geometry; the old order calculated cards for the stale 2400px width.
-    # Keep the approved template dimensions, but render the actual winter
-    # background instead of reusing the old template artwork as the canvas.
-    with Image.open(TEMPLATE_PATH) as template:
-        W, template_height = template.size
-    img = make_background(template_height)
-    layout=calculate_layout(prepared)
-    card_w,card_h=layout["card_w"],layout["card_h"]
-    height=layout["height"]
-    if height > template_height:
-        # Keep the approved template intact and extend only its bottom edge so
-        # all 18 groups and the legend remain inside the exported PNG.
-        edge=img.crop((0,template_height-1,W,template_height))
-        extension=edge.resize((W,height-template_height),Image.Resampling.NEAREST)
-        extended=Image.new("RGBA",(W,height))
-        extended.paste(img,(0,0))
-        extended.paste(extension,(0,template_height))
-        img=extended
-    d=ImageDraw.Draw(img,"RGBA")
-    # Brand capsule
-    cap=(PAD+210,18,W-PAD-210,142)
-    d.rounded_rectangle(cap,radius=62,fill=(2,20,48,225),outline=(94,198,245,235),width=5)
-    logo_h=150
-    logo_w=round(logo.width*logo_h/logo.height)
-    logo=logo.resize((logo_w,logo_h),Image.Resampling.LANCZOS)
-    img.alpha_composite(logo,(W//2-430,8))
-    d=ImageDraw.Draw(img,"RGBA")
-    d.text((W//2-230,57),"⚡ КРИВИЙ РІГ ALERTS",font=font(58,True),fill=WHITE,anchor="lm")
-    d.text((W//2-220,111),"✈ @krrig_alerts",font=font(38),fill="#bfeaff",anchor="lm")
-    d.text((W//2,205),"Графік відключень ⚡",font=font(104,True),fill="#f0f8ff",anchor="mm",
-           stroke_width=2,stroke_fill=(38,105,155,220))
-    date_value=next((schedule.get(k,{}).get(day_key,{}).get("date")
-                     for k in sorted(schedule,key=group_sort_key)
-                     if isinstance(schedule.get(k),dict) and schedule.get(k,{}).get(day_key,{}).get("date")),None)
-    date_text=ukrainian_date(date_value)
-    d.rounded_rectangle((PAD+120,278,W-PAD-120,365),radius=42,
-                        fill=(2,27,59,215),outline=(79,174,221,210),width=4)
-    d.text((W//2,321),f"▦  {date_text}     |     Дніпропетровська область · Кривий Ріг",
-           font=_fit_font(d,f"▦  {date_text}     |     Дніпропетровська область · Кривий Ріг",W-400,43,28,False),
-           fill="#e4f5ff",anchor="mm")
-    for index,item in enumerate(prepared):
-        row,col=divmod(index,COLS)
-        x=PAD+col*(card_w+GAP)
-        y=HEADER_H+row*(card_h+GAP)
-        draw_card(img,item,x,y,card_w,card_h,layout["max_lines"])
-    footer_y=HEADER_H+layout["rows"]*card_h+max(0,layout["rows"]-1)*GAP+20
-    d=ImageDraw.Draw(img,"RGBA")
-    # Frosted legend panel
-    panel=(PAD,footer_y,W-PAD,footer_y+FOOTER_H-22)
-    d.rounded_rectangle(panel,radius=42,fill=(3,28,62,235),outline=(111,207,247,245),width=5)
-    d.text((PAD+35,footer_y+48),"Умовні позначення:",font=font(42,True),fill=WHITE,anchor="lm")
-    legend_y=footer_y+142
-    legend=[
-        (WHITE,"Без змін",False),
-        (OLD,"Старий час",True),
-        (CYAN,"Новий / змінений",False),
-        ("#ff5265","Період без світла",False),
-    ]
-    cell_w=(W-2*PAD-50)//4
-    for i,(color,label,strike) in enumerate(legend):
-        lx=PAD+25+i*cell_w
-        # clock / plug marker
-        if i<3:
-            d.ellipse((lx+4,legend_y-22,lx+48,legend_y+22),outline=color,width=5)
-            d.line((lx+26,legend_y-12,lx+26,legend_y+2,lx+37,legend_y+10),fill=color,width=4)
-        else:
-            d.rounded_rectangle((lx+1,legend_y-26,lx+53,legend_y+26),radius=15,fill=(175,20,43,255))
-            d.text((lx+27,legend_y),"✚",font=font(35,True),fill="white",anchor="mm")
-        tx=lx+64
-        fnt=_fit_font(d,label,cell_w-78,31,22,True)
-        d.text((tx,legend_y),label,font=fnt,fill=color,anchor="lm")
-        if strike:
-            tw=d.textlength(label,font=fnt)
-            d.line((tx-2,legend_y+2,tx+tw+2,legend_y+2),fill=OLD,width=4)
-    # Bottom snowline and lantern-like warm accent
-    d.ellipse((PAD+12,footer_y+FOOTER_H-68,PAD+80,footer_y+FOOTER_H-1),
-              fill=(255,181,66,210),outline=(255,229,157,230),width=4)
-    d.text((W//2,footer_y+FOOTER_H-48),"КРИВИЙ РІГ ALERTS  ·  @krrig_alerts",
-           font=font(27,True),fill="#c7e8fa",anchor="mm")
-    out=img.convert("RGB")
-    scale=min(1.0,9900/(out.width+out.height))
-    if scale<1.0:
-        out=out.resize((round(out.width*scale),round(out.height*scale)),Image.Resampling.LANCZOS)
-    out.save(output_path,"PNG",optimize=True)
-    return out.size
 
+    # The repository image is the finished design. Keep every original pixel
+    # and add only the schedule text inside the reserved grid area.
+    if not TEMPLATE_PATH.is_file():
+        raise FileNotFoundError(f"Required winter template is missing: {TEMPLATE_PATH}")
+    with Image.open(TEMPLATE_PATH) as template:
+        template.load()
+        img = template.convert("RGBA")
+
+    W, template_height = img.size
+    rows = math.ceil(len(prepared) / COLS)
+    available_height = template_height - HEADER_H - FOOTER_H - max(0, rows - 1) * GAP
+    if available_height <= 0:
+        raise ValueError("Winter template is too short for the schedule grid")
+    card_h = available_height // max(1, rows)
+    card_w = (W - PAD * 2 - GAP * (COLS - 1)) // COLS
+    if card_h < 110:
+        raise ValueError("Winter template does not have enough room for all schedule groups")
+
+    d = ImageDraw.Draw(img, "RGBA")
+    for index, item in enumerate(prepared):
+        row, col = divmod(index, COLS)
+        x = PAD + col * (card_w + GAP)
+        y = HEADER_H + row * (card_h + GAP)
+
+        # Text only: no new cards, badges, icons, header, logo, footer,
+        # gradients, snow, or decorative elements are drawn over the template.
+        group_font = _fit_font(d, item["key"], max(80, card_w - 70), 58, 30, True)
+        d.text((x + 28, y + 42), item["key"], font=group_font, fill="#ffffff",
+               anchor="lm", stroke_width=2, stroke_fill=(0, 0, 0, 180))
+
+        lines = item["diff"] if item["diff"] else item["off"]
+        if not lines:
+            lines = ["Дані тимчасово недоступні"]
+        top = y + 95
+        bottom = y + card_h - 16
+        step = max(1, (bottom - top) // len(lines))
+        size = min(46, max(20, int(step * 0.58)))
+        for line_index, line in enumerate(lines):
+            cy = top + line_index * step + step // 2
+            if item["diff"]:
+                label = line["text"]
+                color = line["color"]
+                strike = bool(line["strike"])
+            else:
+                label = str(line)
+                color = GREEN if item["status"] == "NoOutages" else (
+                    ICE if item["status"] == "WaitingForSchedule" else WHITE
+                )
+                strike = False
+            line_font = _fit_font(d, label, card_w - 56, size, 18, True)
+            cx = x + card_w // 2
+            d.text((cx, cy), label, font=line_font, fill=color, anchor="mm",
+                   stroke_width=2, stroke_fill=(0, 0, 0, 190))
+            if strike:
+                text_width = d.textlength(label, font=line_font)
+                d.line((cx - text_width / 2 - 4, cy + 2,
+                        cx + text_width / 2 + 4, cy + 2), fill=OLD, width=4)
+
+    out = img.convert("RGB")
+    out.save(output_path, "PNG", optimize=True)
+    return out.size
 
 def main():
     day_key = os.environ.get("SCHEDULE_DAY", "today")

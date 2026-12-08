@@ -197,7 +197,8 @@ async function exportScheduleImage(){
   const expectedKey=expectedDate.getFullYear()+'-'+String(expectedDate.getMonth()+1).padStart(2,'0')+'-'+String(expectedDate.getDate()).padStart(2,'0');
   const dateLabel=expectedDate.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const template=new Image();template.src='assets/schedule-template.png';await template.decode();
-  const W=template.naturalWidth,H=template.naturalHeight,pad=90,gap=115,cols=3,cardW=(W-pad*2-gap*(cols-1))/cols,startY=880;
+  // Match the Telegram renderer's geometry and use the template's native width.
+  const W=template.naturalWidth,H=template.naturalHeight,pad=36,gap=24,cols=3,cardW=(W-pad*2-gap*(cols-1))/cols,startY=430;
   const logo=new Image();logo.src='assets/logo.png';await logo.decode();
   const SCALE=0.5,canvas=document.createElement('canvas'),c=canvas.getContext('2d');
   if(!c)throw new Error('Браузер не підтримує створення картинки.');
@@ -223,13 +224,18 @@ const prepared=keys.map(key=>{
    const h=370+offDisplay.length*160;
    return {key,offLines,changeItems,offDisplay,h};
   });
+  const maxLines=Math.max(1,...prepared.map(v=>v.offDisplay.length));
+  const cardHeight=Math.max(330,185+maxLines*64);
   const rows=[];
-  for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=Math.max(...row.map(v=>v.h));rows.push(row)}
+  for(let i=0;i<prepared.length;i+=cols){const row=prepared.slice(i,i+cols);row.height=cardHeight;rows.push(row)}
   let y=startY;
   rows.forEach(row=>{row.y=y;row.forEach((v,i)=>{v.h=row.height;v.x=pad+i*(cardW+gap);v.y=y});y+=row.height+gap});
-  const footerY=y+40;
-  canvas.width=W*SCALE;canvas.height=H*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
+  const footerY=y- gap + 20;
+  const footerHeight=260;
+  const outputHeight=Math.max(H,footerY+footerHeight);
+  canvas.width=W*SCALE;canvas.height=outputHeight*SCALE;c.setTransform(SCALE,0,0,SCALE,0,0);
   c.drawImage(template,0,0,W,H);
+  if(outputHeight>H)c.drawImage(template,0,H-1,W,1,0,H,W,outputHeight-H);
   watermark(0,0,W,650);
   // Match the website export header to the approved layout: text left, emblem full-height on the right.
   const logoH=700,logoW=logo.width*(logoH/logo.height);
@@ -256,7 +262,7 @@ const prepared=keys.map(key=>{
    
    c.textAlign='start';
   });
-  watermark(0,footerY,W,H-footerY);
+  watermark(0,footerY,W,outputHeight-footerY);
   const legendY=footerY+60;
   const legendItems=[['#ffffff','Без змін'],['#ef6262','Старий час'],['#55dcff','Новий час']];
   legendItems.forEach((item,i)=>{
@@ -266,7 +272,7 @@ const prepared=keys.map(key=>{
    c.fillStyle=item[0];c.beginPath();c.arc(startX+22,legendY-10,22,0,Math.PI*2);c.fill();
    c.fillStyle='#e1edf8';c.textAlign='left';c.fillText(item[1],startX+66,legendY+10);
   });
-  setFont(56,'700');c.fillStyle='#c4d4e5';c.textAlign='center';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',W/2,H-55);c.textAlign='start';
+  setFont(56,'700');c.fillStyle='#c4d4e5';c.textAlign='center';c.fillText('Дані за графіком ДТЕК · Графік може змінюватися',W/2,outputHeight-55);c.textAlign='start';
   canvas.toBlob(blob=>{
    try{
     if(!blob)throw new Error('Не вдалося сформувати PNG.');

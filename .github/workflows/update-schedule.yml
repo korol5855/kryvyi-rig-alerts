@@ -18,6 +18,8 @@ on:
       - "scripts/test_schedule_diff.py"
       - "scripts/schedule_diff.py"
       - "scripts/test_schedule_diff_render.py"
+      - "scripts/persist_schedule_diff.py"
+      - "scripts/test_persist_schedule_diff.py"
   # Poll frequently so newly published schedules are picked up promptly.
   schedule:
     - cron: "*/5 * * * *"
@@ -85,7 +87,7 @@ jobs:
           set -euo pipefail
           python -m pip install --disable-pip-version-check Pillow
           cd scripts
-          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py
+          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py
       - name: Check Python and website JavaScript syntax
         run: |
           set -euo pipefail
@@ -205,7 +207,7 @@ jobs:
         run: |
           set -euo pipefail
           git show HEAD:schedule.json > old-schedule.json
-          cp old-schedule.json previous-schedule.json
+          python scripts/persist_schedule_diff.py
           python scripts/detect_schedule_changes.py
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -285,8 +287,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Keep the exact pre-update schedule available to the website diff renderer.
-          # previous-schedule.json was created above from HEAD:schedule.json.
+          # Keep persistent per-group/day diff baselines for both website and PNG renderers.
           git add schedule.json schedule-backup.json previous-schedule.json
           if [ -f .publish-winter-redesign ]; then
             rm .publish-winter-redesign

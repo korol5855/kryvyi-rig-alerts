@@ -337,12 +337,19 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # that badge, centered and stacked vertically inside the same cell.
         lines = item["diff"] if item["diff"] else item["off"]
         lines = lines or ["Дані тимчасово недоступні"]
-        text_center_x = x + cell_w // 2
-        max_text_width = int(cell_w * 0.88)
-        top = y + int(cell_h * 0.345)
-        bottom = y + int(cell_h * 0.895)
-        step = (bottom - top) / max(1, len(lines))
-        font_size = max(21, min(38, int(step * 0.84)))
+        # Keep each group's times compact, slightly higher, and individually aligned.
+        # Group numbers below refer to the visual order of the 18 cells (left-to-right,
+        # top-to-bottom), not to the DTEK subgroup suffix.
+        group_number = index + 1
+        regular_shift = int(cell_w * 0.025)
+        stronger_shift = int(cell_w * 0.045)
+        right_shift = stronger_shift if group_number in {5, 8, 9, 11, 15, 18} else regular_shift
+        text_center_x = x + cell_w // 2 + right_shift
+        max_text_width = int(cell_w * 0.82)
+        line_step = max(26, int(cell_h * 0.14))
+        block_center_y = y + int(cell_h * 0.54)
+        first_center_y = block_center_y - (len(lines) - 1) * line_step / 2
+        font_size = max(21, min(38, int(line_step * 0.78)))
 
         for line_index, line in enumerate(lines):
             if item["diff"]:
@@ -357,7 +364,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
                 strike = False
 
             line_font = _fit_font(draw, label, max_text_width, font_size, 20, True)
-            cy = int(top + step * (line_index + 0.5))
+            cy = int(first_center_y + line_index * line_step)
             draw.text((text_center_x, cy), label, font=line_font, fill=color,
                       anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 210))
             if strike:

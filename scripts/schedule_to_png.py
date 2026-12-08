@@ -44,6 +44,26 @@ def font(size: int, bold: bool = False):
     return ImageFont.truetype(path, max(12, int(size)))
 
 
+
+def draw_cell_watermark(img: Image.Image, x: int, y: int, width: int, height: int) -> None:
+    """Draw the channel's subtle repeating watermark over one template cell."""
+    scale = width / 700
+    tile = Image.new("RGBA", (width * 2, height * 2), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tile)
+    mark_font = font(max(18, round(46 * scale)), True)
+    color = (183, 208, 229, 255)
+    step_x = max(260, round(width * 0.80))
+    step_y = max(110, round(height * 0.48))
+    for yy in range(0, height * 2, step_y):
+        for xx in range(0, width * 2, step_x):
+            td.text((xx, yy), "™ Кривий Ріг АЛЕРТС", font=mark_font, fill=color)
+    tile = tile.rotate(15, resample=Image.Resampling.BICUBIC, expand=False)
+    crop = tile.crop((width // 2, height // 2, width + width // 2, height + height // 2))
+    alpha = crop.getchannel("A").point(lambda value: round(value * 0.075))
+    crop.putalpha(alpha)
+    img.alpha_composite(crop, (x, y))
+
+
 def ukrainian_date(value: str | None) -> str:
     weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
     months = ["січня", "лютого", "березня", "квітня", "травня", "червня",
@@ -331,6 +351,9 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         row, col = divmod(index, cols)
         x = pad_x + col * (cell_w + gap_x)
         y = grid_top + row * (cell_h + gap_y)
+
+        # Restore the subtle repeating channel watermark as a separate overlay.
+        draw_cell_watermark(img, x, y, cell_w, cell_h)
 
         # The template already contains every group square and its red
         # "БЕЗ СВІТЛА" badge. Put only the outage times directly underneath

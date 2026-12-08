@@ -36,6 +36,7 @@ CORAL = "#ff7884"
 GREEN = "#72e6bd"
 FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+TEMPLATE_PATH = Path("assets/schedule-template.png")
 
 
 def font(size: int, bold: bool = False):
@@ -273,6 +274,7 @@ def draw_card(img: Image.Image, item: dict, x: int, y: int, card_w: int, card_h:
 def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "today",
                     logo_path: str | Path = "assets/logo.png",
                     output_path: str | Path = "schedule-update.png") -> tuple[int, int]:
+    global W
     if day_key not in ("today", "tomorrow"):
         raise ValueError("SCHEDULE_DAY must be today or tomorrow")
     logo_file=Path(logo_path)
@@ -287,8 +289,9 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     if not prepared:
         raise ValueError("No schedule groups were found; refusing to publish an empty infographic")
     layout=calculate_layout(prepared)
-    card_w,card_h,height=layout["card_w"],layout["card_h"],layout["height"]
-    img=make_background(height)
+    card_w,card_h=layout["card_w"],layout["card_h"]
+    img = Image.open(TEMPLATE_PATH).convert("RGBA")
+    W, height = img.size
     d=ImageDraw.Draw(img,"RGBA")
     # Brand capsule
     cap=(PAD+210,18,W-PAD-210,142)
@@ -373,3 +376,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    

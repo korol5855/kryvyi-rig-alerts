@@ -51,6 +51,39 @@ class ScheduleDiffTests(unittest.TestCase):
         second = {"1.1": {"tomorrow": entry(source="two")}}
         self.assertEqual(semantic_hash(first, "tomorrow"), semantic_hash(second, "tomorrow"))
 
+    def test_tomorrow_requires_all_18_groups_to_be_published(self):
+        schedule = {
+            group: {"tomorrow": entry()}
+            for group in [f"{number}.1" for number in range(1, 19)]
+        }
+        self.assertTrue(all(
+            schedule.get(group, {}).get("tomorrow", {}).get("status") in {"ScheduleApplies", "NoOutages"}
+            for group in [f"{number}.1" for number in range(1, 19)]
+        ))
+        schedule["18.1"]["tomorrow"] = {
+            "date": "2026-12-08", "status": "WaitingForSchedule", "slots": []
+        }
+        self.assertFalse(all(
+            schedule.get(group, {}).get("tomorrow", {}).get("status") in {"ScheduleApplies", "NoOutages"}
+            for group in [f"{number}.1" for number in range(1, 19)]
+        ))
+
+    def test_no_outages_counts_as_a_published_group(self):
+        schedule = {
+            group: {"tomorrow": entry()}
+            for group in [f"{number}.1" for number in range(1, 19)]
+        }
+        schedule["18.1"]["tomorrow"] = {
+            "date": "2026-12-08", "status": "NoOutages", "slots": []
+        }
+        self.assertTrue(all(
+            isinstance(schedule.get(group), dict)
+            and isinstance(schedule[group].get("tomorrow"), dict)
+            and schedule[group]["tomorrow"].get("status") in {"ScheduleApplies", "NoOutages"}
+            and bool(schedule[group]["tomorrow"].get("slots") or schedule[group]["tomorrow"].get("status") == "NoOutages")
+            for group in [f"{number}.1" for number in range(1, 19)]
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()

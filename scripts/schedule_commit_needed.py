@@ -88,7 +88,7 @@ def main():
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as stream:
-            stream.write(f"needed={'true' if changed else 'false'}\\n")
+            stream.write(f"needed={'true' if changed else 'false'}\n")
 
 
 if __name__ == "__main__":

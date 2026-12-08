@@ -113,19 +113,53 @@ def tomorrow_is_fully_published(schedule):
     return day_is_fully_published(schedule, "tomorrow")
 
 
+def publication_date(schedule, day_key):
+    dates = {
+        str(schedule[group][day_key].get("date", ""))[:10]
+        for group in GROUPS
+        if isinstance(schedule.get(group), dict)
+        and isinstance(schedule[group].get(day_key), dict)
+    }
+    return next(iter(dates)) if len(dates) == 1 else ""
+
+
+def marker_matches(marker_value, day_key, schedule_date, current_hash):
+    """Match a successful publication to this exact day and schedule.
+
+    JSON markers bind the hash to its day/date. Legacy plain hashes remain
+    readable during migration, but only suppress a post on an exact hash match.
+    """
+    if not marker_value:
+        return False
+    try:
+        marker = json.loads(marker_value)
+    except (TypeError, json.JSONDecodeError):
+        return marker_value.strip() == current_hash
+    if not isinstance(marker, dict):
+        return False
+    return (
+        marker.get("day") == day_key
+        and marker.get("date") == schedule_date
+        and marker.get("sha256") == current_hash
+    )
+
+
 def publication_plan(schedule, published_hashes):
     changed = {}
     hashes = {}
     for day_key in ("today", "tomorrow"):
         hashes[day_key] = semantic_hash(schedule, day_key)
         complete = day_is_fully_published(schedule, day_key)
-        changed[day_key] = complete and hashes[day_key] != published_hashes.get(day_key, "")
+        day = publication_date(schedule, day_key) if complete else ""
+        changed[day_key] = complete and not marker_matches(
+            published_hashes.get(day_key, ""), day_key, day, hashes[day_key]
+        )
         if not complete:
             print(f"{day_key}: no complete confirmed schedule for all 18 groups; publication skipped.")
         elif changed[day_key]:
-            print(f"{day_key}: confirmed schedule is new or has changed; Telegram publication queued.")
+            print(f"{day_key}: first confirmed schedule for {day} or real outage-hour changes; Telegram publication queued.")
         else:
-            print(f"{day_key}: no semantic change since the last successful Telegram publication.")
+            print(f"{day_key}: same date and same outage hours as the last successful Telegram publication; skipped.")
     return changed, hashes
 
 

@@ -187,7 +187,7 @@ async function exportScheduleImage(){
  const button=$('exportImage');
  button.disabled=true;button.classList.add('camera-busy');button.textContent='Створюємо…';
  try{
-  const keys=Object.keys(schedule||{}).filter(k=>/^\\d+\\.\\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
+  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
   if(keys.length!==18)throw new Error('Для експорту потрібні всі 18 груп. Зараз отримано: '+keys.length+'.');
   const expectedDate=new Date();if(dayKey==='tomorrow')expectedDate.setDate(expectedDate.getDate()+1);
   const expectedKey=expectedDate.getFullYear()+'-'+String(expectedDate.getMonth()+1).padStart(2,'0')+'-'+String(expectedDate.getDate()).padStart(2,'0');

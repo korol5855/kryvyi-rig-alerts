@@ -194,7 +194,7 @@ def main():
 
     changed = 0
     for date_text, (day_schedule, source_name) in fallback.items():
-        day_key = "today" if date_text == now_kyiv().date().isoformat() else "tomorrow"
+        day_key = "today" if date_text == datetime.now(TZ).date().isoformat() else "tomorrow"
         replace, reason = should_replace_day(schedule, day_key, date_text, day_schedule.updated_at)
         print(f"{date_text}: {reason}")
         if not replace:

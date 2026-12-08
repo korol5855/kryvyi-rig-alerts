@@ -332,17 +332,17 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         x = pad_x + col * (cell_w + gap_x)
         y = grid_top + row * (cell_h + gap_y)
 
-        # The group number and outage badge are already printed in the
-        # template. Center only the time labels in the open right/lower area
-        # of each matching card; never redraw a group label.
+        # The template already contains every group square and its red
+        # "БЕЗ СВІТЛА" badge. Put only the outage times directly underneath
+        # that badge, centered and stacked vertically inside the same cell.
         lines = item["diff"] if item["diff"] else item["off"]
         lines = lines or ["Дані тимчасово недоступні"]
-        text_center_x = x + int(cell_w * 0.68)
-        max_text_width = int(cell_w * 0.56)
-        top = y + int(cell_h * 0.43)
-        bottom = y + int(cell_h * 0.84)
+        text_center_x = x + cell_w // 2
+        max_text_width = int(cell_w * 0.88)
+        top = y + int(cell_h * 0.345)
+        bottom = y + int(cell_h * 0.895)
         step = (bottom - top) / max(1, len(lines))
-        font_size = max(17, min(30, int(step * 0.52)))
+        font_size = max(21, min(38, int(step * 0.84)))
 
         for line_index, line in enumerate(lines):
             if item["diff"]:
@@ -356,15 +356,15 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
                 )
                 strike = False
 
-            line_font = _fit_font(draw, label, max_text_width, font_size, 17, True)
+            line_font = _fit_font(draw, label, max_text_width, font_size, 20, True)
             cy = int(top + step * (line_index + 0.5))
             draw.text((text_center_x, cy), label, font=line_font, fill=color,
-                      anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 180))
+                      anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 210))
             if strike:
                 text_width = draw.textlength(label, font=line_font)
                 strike_left = text_center_x - text_width / 2
-                draw.line((strike_left - 2, cy + 2, strike_left + text_width + 2, cy + 2),
-                          fill=OLD, width=3)
+                draw.line((strike_left - 3, cy + 2, strike_left + text_width + 3, cy + 2),
+                          fill=OLD, width=4)
 
     out = img.convert("RGB")
     out.save(output_path, "PNG", optimize=True)

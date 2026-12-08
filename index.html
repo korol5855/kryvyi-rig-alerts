@@ -217,7 +217,7 @@ async function exportScheduleImage(){
    const lines=changes?changes.map(v=>({text:v.text,color:v.color,strike:!!v.strike})):fallback.map(text=>({text,color:entry.status==='NoOutages'?'#72e6bd':entry.status==='WaitingForSchedule'?'#9cecff':'#ffffff',strike:false}));
    const row=Math.floor(index/3),col=index%3;
    const x=padX+col*(cellW+gapX),y=gridTop+row*(cellH+gapY);
-   const rightShift=cellW*.102,maxWidth=cellW*.76;
+   const rightShift=cellW*.117,maxWidth=cellW*.76;
    const centerX=Math.min(
     x+cellW-maxWidth/2-cellW*.02,
     Math.max(x+maxWidth/2+cellW*.02,x+cellW/2+rightShift)
@@ -228,7 +228,7 @@ async function exportScheduleImage(){
    // Groups 10–18 are raised; retain the small individual corrections.
    const verticalOffset=(groupNumber>=10?-.045:0)+([5,8,9,11].includes(groupNumber)?.010:([15,18].includes(groupNumber)?-.010:0));
    // Higher bounded zone: two rows use larger type; dense groups compress evenly.
-   const zoneTop=.390+verticalOffset,zoneBottom=.720+verticalOffset;
+   const zoneTop=.375+verticalOffset,zoneBottom=.705+verticalOffset;
    const count=Math.max(1,lines.length),preferredStep=cellH*.16;
    const stackHeight=Math.min((count-1)*preferredStep,cellH*(zoneBottom-zoneTop));
    const lineStep=count>1?stackHeight/(count-1):0;

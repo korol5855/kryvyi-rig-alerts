@@ -285,7 +285,9 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add schedule.json schedule-backup.json
+          # Keep the exact pre-update schedule available to the website diff renderer.
+          # previous-schedule.json was created above from HEAD:schedule.json.
+          git add schedule.json schedule-backup.json previous-schedule.json
           if [ -f .publish-winter-redesign ]; then
             rm .publish-winter-redesign
             git add -u .publish-winter-redesign

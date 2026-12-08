@@ -39,8 +39,8 @@ const API='https://raw.githubusercontent.com/korol5855/kryvyi-rig-alerts/main/sc
  const PREVIOUS_API='https://raw.githubusercontent.com/korol5855/kryvyi-rig-alerts/main/previous-schedule.json';
 const CACHE_KEY='krr_alerts_last_schedule_v1';
 let dataStale=false;
-let schedule=(()=>{try{const saved=localStorage.getItem(CACHE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object'&&parsed['1.1']&&parsed['18.1'])return parsed}}catch(e){}return null})();
-let previousSchedule=(()=>{try{return JSON.parse(localStorage.getItem('krr_alerts_previous_schedule_v1')||'{}')}catch(e){return {}}})();
+let schedule=(()=>{try{const saved=localStorage.getItem(CACHE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object'&&parsed['1.1']&&parsed['18.1'])return stripWeeklyForecast(parsed)}}catch(e){}return null})();
+let previousSchedule=(()=>{try{return stripWeeklyForecast(JSON.parse(localStorage.getItem('krr_alerts_previous_schedule_v1')||'{}'))}catch(e){return {}}})();
 let dayKey='today';
 let selectedGroup='';
 const localDateKey=(date=new Date())=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
@@ -61,25 +61,28 @@ function entryForExpectedDate(key,requestedDay,expectedKey){
 function updateLastUpdated(){const stamps=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).map(k=>schedule[k]?.updatedOn).filter(Boolean).sort();const stamp=stamps.length?stamps[stamps.length-1]:schedule?.updatedOn;$('lastUpdated').textContent='Останнє оновлення графіка: '+(stamp&&!Number.isNaN(Date.parse(stamp))?new Date(stamp).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'час не вказаний');}
 const safeText=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=min=>String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
+function stripWeeklyForecast(data){
+ if(!data||typeof data!=='object')return data;
+ Object.keys(data).forEach(group=>{
+  const groupData=data[group];
+  if(!groupData||typeof groupData!=='object'||!group.includes('.'))return;
+  ['today','tomorrow'].forEach(day=>{
+   const entry=groupData[day];
+   if(entry&&typeof entry==='object'&&(entry.forecast===true||entry.source==='yasno-probable')){
+    entry.slots=[];entry.status='WaitingForSchedule';
+    delete entry.forecast;delete entry.source;delete entry.sourceUpdatedOn;
+   }
+  });
+ });
+ return data;
+}
+
 
 async function loadSchedule(){
  $('refresh').disabled=true;$('scheduleStatus').textContent='Оновлюємо дані…';
- try{const r=await fetch(API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const raw=await r.json();if(!raw||typeof raw!=='object'||!raw['1.1']||!raw['18.1'])throw new Error('Файл графіка ще не оновлений');schedule=raw;dataStale=false;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}try{const pr=await fetch(PREVIOUS_API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(pr.ok){const prev=await pr.json();if(prev&&prev['1.1']&&prev['18.1']){previousSchedule=prev;localStorage.setItem('krr_alerts_previous_schedule_v1',JSON.stringify(prev))}}}catch(e){}renderGroups()}
+ try{const r=await fetch(API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const raw=await r.json();if(!raw||typeof raw!=='object'||!raw['1.1']||!raw['18.1'])throw new Error('Файл графіка ще не оновлений');schedule=stripWeeklyForecast(raw);dataStale=false;try{localStorage.setItem(CACHE_KEY,JSON.stringify(raw))}catch(e){}try{const pr=await fetch(PREVIOUS_API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(pr.ok){const prev=stripWeeklyForecast(await pr.json());if(prev&&prev['1.1']&&prev['18.1']){previousSchedule=prev;localStorage.setItem('krr_alerts_previous_schedule_v1',JSON.stringify(prev))}}}catch(e){}renderGroups()}
  catch(e){dataStale=true;if(!schedule)$('groupGrid').innerHTML='<div class="notice error">Дані тимчасово недоступні. Натисни «Оновити» пізніше.</div>';else renderGroups()}
  finally{$('refresh').disabled=false}
-}
-function outageTimes(data,key,day){
- const e=data?.[key]?.[day]||{};
- if(!['ScheduleApplies','WaitingForSchedule','NoOutages'].includes(e.status))return null;
- const slots=Array.isArray(e.slots)?e.slots:[];
- return slots.filter(x=>x.type==='Definite').map(x=>fmt(x.start)+'–'+fmt(x.end));
-}
-function changedOutages(key,day,entry){
- const oldEntry=previousSchedule?.[key]?.[day];
- if(!oldEntry||!entry?.date||!oldEntry.date||String(entry.date).slice(0,10)!==String(oldEntry.date).slice(0,10))return null;
- const oldTimes=outageTimes(previousSchedule,key,day),newTimes=outageTimes(schedule,key,day);
- if(!oldTimes||!newTimes||JSON.stringify(oldTimes)===JSON.stringify(newTimes))return null;
- return {old:oldTimes.length?oldTimes.join(', '):'Немає відключень',now:newTimes.length?newTimes.join(', '):'Немає відключень'};
 }
 function outageChangeItems(key,day,entry){
  const oldEntry=previousSchedule?.[key]?.[day];

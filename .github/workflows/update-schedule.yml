@@ -20,9 +20,9 @@ on:
       - "scripts/test_schedule_diff_render.py"
       - "scripts/persist_schedule_diff.py"
       - "scripts/test_persist_schedule_diff.py"
-  # Poll frequently so newly published schedules are picked up promptly.
+  # Stagger polling away from the top of the hour to reduce GitHub Actions queue delays.
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "2-59/5 * * * *"
   workflow_dispatch:
     inputs:
       send_day:

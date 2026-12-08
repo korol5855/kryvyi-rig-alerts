@@ -219,6 +219,20 @@ jobs:
             echo "target_day=today" >> "$GITHUB_OUTPUT"
             echo "One-time publication of the redesigned real schedule requested."
           fi
+      - name: Validate manual publication target
+        if: github.event_name == 'workflow_dispatch' && inputs.send_day == 'tomorrow'
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.detect_schedule_changes import tomorrow_is_fully_published
+          data = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
+          if not tomorrow_is_fully_published(data):
+              raise SystemExit("Tomorrow's schedule is not published for all 18 groups; refusing to send an incomplete Telegram image.")
+          print("Tomorrow's schedule is published for all 18 groups.")
+          PY
+
       - name: Create schedule PNG
         if: steps.change.outputs.changed == 'true'
         run: |
@@ -258,7 +272,11 @@ jobs:
           weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
           day_label = "завтра" if day_key == "tomorrow" else "сьогодні"
           day_marker = ".telegram-has-published-tomorrow" if day_key == "tomorrow" else ".telegram-has-published"
-          prefix = f"🔄 Оновлення на {day_label}:" if os.path.exists(day_marker) else f"📅 На {day_label}:"
+          published_date = ""
+          if os.path.exists(day_marker):
+              published_date = open(day_marker, encoding="utf-8").read().strip()
+          schedule_date = dt.date().isoformat()
+          prefix = f"🔄 Оновлення на {day_label}:" if published_date == schedule_date else f"📅 На {day_label}:"
           print(f"{prefix} {dt:%d.%m.%Y} ({weekdays[dt.weekday()]})\n📊 Дніпропетровська обл., всі групи")
           PY
           )"
@@ -269,11 +287,24 @@ jobs:
             -F "caption=${caption}")"
           if echo "$response" | jq -e '.ok == true' >/dev/null; then
             echo "Schedule image successfully sent to Telegram."
+            schedule_date="$(python - <<'PY'
+            import json
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+            import os
+            with open("schedule.json", encoding="utf-8") as f:
+                data = json.load(f)
+            day_key = os.environ.get("SCHEDULE_DAY", "today")
+            date_value = next((v.get(day_key, {}).get("date") for v in data.values() if isinstance(v, dict) and v.get(day_key, {}).get("date")), None)
+            dt = datetime.fromisoformat(date_value).astimezone(ZoneInfo("Europe/Kyiv")) if date_value else datetime.now(ZoneInfo("Europe/Kyiv"))
+            print(dt.date().isoformat())
+            PY
+            )"
             if [[ "${{ steps.change.outputs.target_day }}" == "tomorrow" ]]; then
-              touch .telegram-has-published-tomorrow
+              printf '%s\n' "$schedule_date" > .telegram-has-published-tomorrow
               printf '%s\n' "${{ steps.change.outputs.tomorrow_hash }}" > .telegram-published-tomorrow.sha256
             else
-              touch .telegram-has-published
+              printf '%s\n' "$schedule_date" > .telegram-has-published
             fi
           else
             description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"

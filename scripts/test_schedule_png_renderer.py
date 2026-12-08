@@ -160,10 +160,8 @@ class SchedulePngRendererTests(unittest.TestCase):
         schedule = full_schedule(make_entry([(i * 150, i * 150 + 60) for i in range(8)]))
         schedule["2.1"]["today"] = {"date": "2026-12-07T00:00:00+02:00", "status": "NoOutages", "slots": []}
         with tempfile.TemporaryDirectory() as tmp:
-            logo_path = Path(tmp) / "logo.png"
             output_path = Path(tmp) / "schedule.png"
-            Image.new("RGBA", (120, 120), (20, 120, 180, 255)).save(logo_path)
-            size = render_schedule(schedule, {}, "today", logo_path, output_path)
+            size = render_schedule(schedule, {}, "today", output_path=output_path)
             self.assertTrue(output_path.is_file())
             self.assertGreater(output_path.stat().st_size, 1000)
             self.assertLessEqual(sum(size), 9900)

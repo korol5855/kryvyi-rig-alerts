@@ -255,13 +255,11 @@ const prepared=keys.map((key,groupIndex)=>{
    c.fillStyle='#344b63';c.fillRect(x+30,cy+185,cardW-60,2);
    setFont(82,'800');c.fillStyle='#ff8585';c.fillText('БЕЗ СВІТЛА',x+cardW/2,cy+225);
    setFont(118,'800');
-   const specialGroups=[4,7,8,10,14,17].includes(v.groupIndex);
-   const specialShift=specialGroups?cardW*.060:cardW*.025;
-   const timeCenterX=innerX+colW/2+specialShift;
+   // Apply the same rightward and upward adjustment to all 18 groups.
+   const timeCenterX=innerX+colW/2+cardW*.060;
    // Keep the same text size and line spacing in every group.
    const lineStep=100;
-   // Raise only groups 5, 8, 9, 11, 15 and 18 slightly.
-   const verticalShift=specialGroups?20:0;
+   const verticalShift=20;
    const firstTimeY=cy+345-verticalShift-(v.offDisplay.length-1)*lineStep/2;
    v.offDisplay.forEach((item,i)=>{
     const yy=firstTimeY+i*lineStep;c.fillStyle=item.color;c.fillText(item.text,timeCenterX,yy);

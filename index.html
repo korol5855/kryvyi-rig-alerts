@@ -230,7 +230,7 @@ async function exportScheduleImage(){
    c.font='700 '+Math.max(18,Math.round(cellW*.066))+'px Arial, sans-serif';c.fillStyle='#b7d0e5';
    for(let wy=-cellH;wy<cellH*2;wy+=Math.round(cellH*.48))for(let wx=-cellH;wx<cellW+cellH;wx+=Math.round(cellW*.80))c.fillText('™ Кривий Ріг АЛЕРТС',wx,wy);
    c.restore();
-   const maxWidth=cellW*.76,centerX=x+cellW*.58;
+   const maxWidth=cellW*.72,centerX=x+cellW*.61;
    // Anchor row one below the template's red badge; fit all further rows
    // into the remaining card area without changing the anchor.
    const count=Math.max(1,lines.length);

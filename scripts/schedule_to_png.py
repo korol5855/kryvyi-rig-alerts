@@ -182,8 +182,8 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         lines = lines or ["Дані тимчасово недоступні"]
         # Anchor the first time row to the bottom edge of the fixed red
         # "БЕЗ СВІТЛА" badge in the template, then fit the stack below it.
-        max_text_width = int(cell_w * 0.76)
-        text_center_x = x + cell_w * 0.58
+        max_text_width = int(cell_w * 0.72)
+        text_center_x = x + cell_w * 0.61
         count = max(1, len(lines))
         badge_bottom_y = y + cell_h * 0.26
         badge_gap = cell_h * 0.04

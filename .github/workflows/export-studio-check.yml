@@ -1,0 +1,39 @@
+name: Export Studio validation
+
+on:
+  pull_request:
+    paths:
+      - "export-studio.html"
+      - ".github/workflows/export-studio-check.yml"
+  push:
+    branches:
+      - feature/export-studio
+    paths:
+      - "export-studio.html"
+      - ".github/workflows/export-studio-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate inline JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("export-studio.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", html, flags=re.I | re.S)
+          if not scripts:
+              raise SystemExit("No inline JavaScript found")
+          Path("/tmp/export-studio.js").write_text("\n;\n".join(scripts), encoding="utf-8")
+          required = ["exportPng", "saveConfig", "loadConfig", "watermarkEnabled", "groupList"]
+          missing = [name for name in required if name not in html]
+          if missing:
+              raise SystemExit("Missing expected editor controls: " + ", ".join(missing))
+          PY
+          node --check /tmp/export-studio.js

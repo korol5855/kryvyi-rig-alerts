@@ -214,6 +214,15 @@ async function exportScheduleImage(){
   const dateSize=fitFont(dateLabel,W*.34,32,22);
   c.textAlign='left';c.textBaseline='middle';c.fillStyle='#f2f8ff';
   c.lineWidth=1;c.strokeStyle='rgba(0,12,28,.67)';c.strokeText(dateLabel,dateX,dateY);c.fillText(dateLabel,dateX,dateY);
+  // One continuous watermark layer across the complete 18-group grid.
+  c.save();c.beginPath();c.rect(padX,gridTop,W-padX*2,gridBottom-gridTop);c.clip();
+  c.translate(padX,gridTop);c.rotate(-Math.PI/12);c.globalAlpha=.075;
+  const watermarkW=W-padX*2,watermarkH=gridBottom-gridTop;
+  c.font='700 '+Math.max(18,Math.round(watermarkW*.022))+'px Arial, sans-serif';c.fillStyle='#b7d0e5';
+  for(let wy=0;wy<watermarkH*2;wy+=Math.max(110,Math.round(watermarkH*.08)))
+   for(let wx=0;wx<watermarkW*2;wx+=Math.max(300,Math.round(watermarkW*.27)))
+    c.fillText('™ Кривий Ріг АЛЕРТС',wx,wy);
+  c.restore();
   keys.forEach((key,index)=>{
    const entry=entryForExpectedDate(key,dayKey,expectedKey);
    const slots=Array.isArray(entry.slots)?entry.slots:[];
@@ -224,12 +233,6 @@ async function exportScheduleImage(){
    const lines=changes?changes.map(v=>({text:v.text,color:v.color,strike:!!v.strike})):fallback.map(text=>({text,color:entry.status==='NoOutages'?'#72e6bd':entry.status==='WaitingForSchedule'?'#9cecff':'#ffffff',strike:false}));
    const row=Math.floor(index/3),col=index%3;
    const x=padX+col*(cellW+gapX),y=gridTop+row*(cellH+gapY);
-   // Separate repeating watermark overlay, matching the previous channel style.
-   c.save();c.beginPath();c.rect(x,y,cellW,cellH);c.clip();
-   c.translate(x,y);c.rotate(-Math.PI/12);c.globalAlpha=.075;
-   c.font='700 '+Math.max(18,Math.round(cellW*.066))+'px Arial, sans-serif';c.fillStyle='#b7d0e5';
-   for(let wy=-cellH;wy<cellH*2;wy+=Math.round(cellH*.48))for(let wx=-cellH;wx<cellW+cellH;wx+=Math.round(cellW*.80))c.fillText('™ Кривий Ріг АЛЕРТС',wx,wy);
-   c.restore();
    const maxWidth=cellW*.72,centerX=x+cellW*.61;
    // Anchor row one below the template's red badge; fit all further rows
    // into the remaining card area without changing the anchor.

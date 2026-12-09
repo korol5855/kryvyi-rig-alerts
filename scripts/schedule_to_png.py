@@ -183,10 +183,10 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # Anchor the first time row to the bottom edge of the fixed red
         # "БЕЗ СВІТЛА" badge in the template, then fit the stack below it.
         max_text_width = int(cell_w * 0.76)
-        text_center_x = x + cell_w / 2
+        text_center_x = x + cell_w * 0.58
         count = max(1, len(lines))
         badge_bottom_y = y + cell_h * 0.26
-        badge_gap = cell_h * 0.12
+        badge_gap = cell_h * 0.04
         first_center_y = badge_bottom_y + badge_gap
         safe_bottom_y = y + cell_h * 0.88
         available_step = (safe_bottom_y - first_center_y) / (count - 1) if count > 1 else cell_h * 0.14

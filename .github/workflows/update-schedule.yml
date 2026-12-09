@@ -23,6 +23,7 @@ on:
       - "scripts/write_publication_marker.py"
       - "scripts/schedule_commit_needed.py"
       - "scripts/test_schedule_commit_needed.py"
+      - "assets/schedule-template.png"
   # Stagger polling away from the top of the hour to reduce GitHub Actions queue delays.
   schedule:
     - cron: "2-59/5 * * * *"

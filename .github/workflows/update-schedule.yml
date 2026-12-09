@@ -392,7 +392,7 @@ jobs:
             exit 0
           fi
           git commit -m "chore: refresh validated outage schedule"
-          git pull --rebase origin main
+          git pull --rebase --autostash origin main
           git push
 
       - name: Mark Export Studio design as published

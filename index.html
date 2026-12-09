@@ -230,17 +230,18 @@ async function exportScheduleImage(){
    c.font='700 '+Math.max(18,Math.round(cellW*.066))+'px Arial, sans-serif';c.fillStyle='#b7d0e5';
    for(let wy=-cellH;wy<cellH*2;wy+=Math.round(cellH*.48))for(let wx=-cellH;wx<cellW+cellH;wx+=Math.round(cellW*.80))c.fillText('™ Кривий Ріг АЛЕРТС',wx,wy);
    c.restore();
-   const maxWidth=cellW*.76;
-   const centerX=x+cellW/2;
-   // Match Telegram: fixed first-row height and even spacing for every group.
-   const count=Math.max(1,lines.length),firstRow=.37,lastRow=.77;
-   const lineStep=count>1?Math.min(.15,(lastRow-firstRow)/(count-1)):0;
-   const firstY=y+cellH*firstRow;
-   const nominalStep=count>1?cellH*lineStep:cellH*.12;
-   const fontSize=Math.max(16,Math.min(40,Math.round(nominalStep*.95)));
+   const maxWidth=cellW*.76,centerX=x+cellW/2;
+   // Anchor row one below the template's red badge; fit all further rows
+   // into the remaining card area without changing the anchor.
+   const count=Math.max(1,lines.length);
+   const badgeBottomY=y+cellH*.26,gapAfterBadge=cellH*.12;
+   const firstY=badgeBottomY+gapAfterBadge,safeBottomY=y+cellH*.88;
+   const availableStep=count>1?(safeBottomY-firstY)/(count-1):cellH*.14;
+   const lineStep=count>1?Math.min(cellH*.14,availableStep):0;
+   const fontSize=Math.max(14,Math.min(40,Math.round(count>1?lineStep*.78:cellH*.105)));
    c.textAlign='center';c.textBaseline='middle';
    lines.forEach((item,lineIndex)=>{
-    const size=fitFont(item.text,maxWidth,fontSize,14),cy=firstY+lineIndex*cellH*lineStep;
+    const size=fitFont(item.text,maxWidth,fontSize,14),cy=firstY+lineIndex*lineStep;
     c.fillStyle=item.color||'#ffffff';c.lineWidth=1;c.strokeStyle='rgba(0,10,24,.82)';
     c.strokeText(item.text,centerX,cy);c.fillText(item.text,centerX,cy);
     if(item.strike){const tw=c.measureText(item.text).width;c.beginPath();c.moveTo(centerX-tw/2-3,cy+2);c.lineTo(centerX+tw/2+3,cy+2);c.strokeStyle='#ff6b6b';c.lineWidth=4;c.stroke()}

@@ -51,6 +51,28 @@ class SchedulePngRendererTests(unittest.TestCase):
         self.assertEqual(ukrainian_date("2026-12-07T00:00:00+02:00"), "Понеділок · 7 грудня 2026")
         self.assertEqual(ukrainian_date("2027-01-01T00:00:00+02:00"), "П’ятниця · 1 січня 2027")
 
+    def test_tomorrow_render_ignores_stale_editor_date_text(self):
+        schedule = {
+            f"{number}.1": {
+                "today": make_entry([(60, 120)], "2026-12-09T00:00:00+02:00"),
+                "tomorrow": make_entry([(120, 180)], "2026-12-10T00:00:00+02:00"),
+            }
+            for number in range(1, 19)
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            template_path = Path(tmp) / "template.png"
+            output_path = Path(tmp) / "tomorrow.png"
+            Image.new("RGBA", (1729, 3072), (17, 39, 61, 255)).save(template_path)
+            with patch.object(schedule_to_png, "TEMPLATE_PATH", template_path):
+                with patch.object(schedule_to_png, "_fit_font", wraps=schedule_to_png._fit_font) as fit:
+                    render_schedule(
+                        schedule, {}, "tomorrow", output_path=output_path,
+                        design_settings={"dateText": "Середа · 9 грудня 2026"},
+                    )
+            rendered_text = [call.args[1] for call in fit.call_args_list]
+            self.assertIn("Четвер · 10 грудня 2026", rendered_text)
+            self.assertNotIn("Середа · 9 грудня 2026", rendered_text)
+
 
     def test_parser_interval_values_are_preserved_without_recalculation(self):
         source = make_entry([(0, 90), (240, 420), (720, 1440)])

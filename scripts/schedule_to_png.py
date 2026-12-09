@@ -29,9 +29,23 @@ FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "assets" / "schedule-template.png"
 
 
-def font(size: int, bold: bool = False):
-    path = FONT_BOLD if bold else FONT_REGULAR
-    return ImageFont.truetype(path, max(12, int(size)))
+def font(size: int, bold: bool = False, family: str = "Arial"):
+    family_key = str(family).strip().lower()
+    candidates = {
+        "georgia": ("/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+                    "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"),
+        "arial": ("/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+                  "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"),
+        "verdana": ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        "inter": (FONT_BOLD, FONT_REGULAR),
+        "system-ui": (FONT_BOLD, FONT_REGULAR),
+    }
+    bold_path, regular_path = candidates.get(family_key, (FONT_BOLD, FONT_REGULAR))
+    path = bold_path if bold else regular_path
+    if not Path(path).is_file():
+        path = FONT_BOLD if bold else FONT_REGULAR
+    return ImageFont.truetype(path, max(10, int(size)))
 
 
 
@@ -41,7 +55,7 @@ def draw_schedule_watermark(img: Image.Image, x: int, y: int, width: int, height
     td = ImageDraw.Draw(tile)
     settings = settings or {}
     mark_size = max(8, min(120, int(settings.get("watermarkSize", max(18, round(width * 0.022))))))
-    mark_font = font(mark_size, True)
+    mark_font = font(mark_size, True, str(settings.get("fontFamily", "Arial")))
     raw_color = str(settings.get("watermarkColor", "#b7d0e5")).lstrip("#")
     try:
         rgb = tuple(int(raw_color[i:i + 2], 16) for i in (0, 2, 4))
@@ -113,11 +127,11 @@ def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> lis
     return prepared
 
 
-def _fit_font(draw, text: str, max_width: int, start_size: int, min_size: int = 38, bold: bool = True):
+def _fit_font(draw, text: str, max_width: int, start_size: int, min_size: int = 38, bold: bool = True, family: str = "Arial"):
     size = start_size
-    while size > min_size and draw.textbbox((0, 0), text, font=font(size, bold))[2] > max_width:
+    while size > min_size and draw.textbbox((0, 0), text, font=font(size, bold, family))[2] > max_width:
         size -= 2
-    return font(size, bold)
+    return font(size, bold, family)
 
 
 def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "today",
@@ -171,7 +185,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
          if schedule.get(item["key"], {}).get(day_key, {}).get("date")),
         None,
     )
-    date_label = ukrainian_date(str(date_value)) if date_value else ukrainian_date(None)
+    date_label = str(settings.get("dateText") or (ukrainian_date(str(date_value)) if date_value else ukrainian_date(None)))
 
     draw = ImageDraw.Draw(img)
     # The template's calendar/date pill is in the upper header. Add only the
@@ -179,7 +193,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     date_x = int(width * float(settings.get("dateX", 15.2)) / 100)
     date_y = int(height * float(settings.get("dateY", 14.3)) / 100)
     date_size = max(10, min(180, int(settings.get("dateSize", 32))))
-    date_font = _fit_font(draw, date_label, int(width * 0.65), date_size, 10, True)
+    date_font = _fit_font(draw, date_label, int(width * 0.65), date_size, 10, True, str(settings.get("fontFamily", "Arial")))
     date_color = str(settings.get("dateColor", "#f2f8ff"))
     draw.text((date_x, date_y), date_label, font=date_font, fill=date_color,
               anchor="lm", stroke_width=1, stroke_fill=(0, 12, 28, 170))
@@ -226,12 +240,10 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
                 strike = bool(line["strike"])
             else:
                 label = str(line)
-                color = GREEN if item["status"] == "NoOutages" else (
-                    ICE if item["status"] == "WaitingForSchedule" else WHITE
-                )
+                color = str(settings.get("timeColor", WHITE))
                 strike = False
 
-            line_font = _fit_font(draw, label, max_text_width, font_size, 14, True)
+            line_font = _fit_font(draw, label, max_text_width, font_size, 10, True, str(settings.get("fontFamily", "Arial")) )
             cy = int(first_center_y + line_index * line_step)
             draw.text((text_center_x, cy), label, font=line_font, fill=color,
                       anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 210))

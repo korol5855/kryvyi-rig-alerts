@@ -185,7 +185,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
          if schedule.get(item["key"], {}).get(day_key, {}).get("date")),
         None,
     )
-    date_label = str(settings.get("dateText") or (ukrainian_date(str(date_value)) if date_value else ukrainian_date(None)))
+    date_label = ukrainian_date(str(date_value)) if date_value else ukrainian_date(None)
 
     draw = ImageDraw.Draw(img)
     # The template's calendar/date pill is in the upper header. Add only the

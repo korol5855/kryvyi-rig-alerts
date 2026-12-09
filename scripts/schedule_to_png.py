@@ -6,6 +6,8 @@ never fetches, transforms, or writes schedule data.
 """
 from __future__ import annotations
 
+import base64
+import io
 import json
 import os
 import re
@@ -27,28 +29,53 @@ FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "assets" / "schedule-template.png"
 
 
-def font(size: int, bold: bool = False):
-    path = FONT_BOLD if bold else FONT_REGULAR
-    return ImageFont.truetype(path, max(12, int(size)))
+def font(size: int, bold: bool = False, family: str = "Arial"):
+    family_key = str(family).strip().lower()
+    candidates = {
+        "georgia": ("/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+                    "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"),
+        "arial": ("/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+                  "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"),
+        "verdana": ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        "inter": (FONT_BOLD, FONT_REGULAR),
+        "system-ui": (FONT_BOLD, FONT_REGULAR),
+    }
+    bold_path, regular_path = candidates.get(family_key, (FONT_BOLD, FONT_REGULAR))
+    path = bold_path if bold else regular_path
+    if not Path(path).is_file():
+        path = FONT_BOLD if bold else FONT_REGULAR
+    return ImageFont.truetype(path, max(10, int(size)))
 
 
 
-def draw_schedule_watermark(img: Image.Image, x: int, y: int, width: int, height: int) -> None:
+def draw_schedule_watermark(img: Image.Image, x: int, y: int, width: int, height: int, settings: dict | None = None) -> None:
     """Draw one continuous, subtly repeated watermark layer across the full group grid."""
     tile = Image.new("RGBA", (width * 2, height * 2), (0, 0, 0, 0))
     td = ImageDraw.Draw(tile)
-    mark_font = font(max(18, round(width * 0.022)), True)
-    color = (183, 208, 229, 255)
-    step_x = max(300, round(width * 0.27))
-    step_y = max(110, round(height * 0.08))
+    settings = settings or {}
+    mark_size = max(8, min(120, int(settings.get("watermarkSize", max(18, round(width * 0.022))))))
+    mark_font = font(mark_size, True, str(settings.get("fontFamily", "Arial")))
+    raw_color = str(settings.get("watermarkColor", "#b7d0e5")).lstrip("#")
+    try:
+        rgb = tuple(int(raw_color[i:i + 2], 16) for i in (0, 2, 4))
+    except (ValueError, IndexError):
+        rgb = (183, 208, 229)
+    color = (*rgb, 255)
+    step_x = max(120, round(width * 0.27))
+    step_y = max(60, round(height * 0.08))
+    watermark_text = str(settings.get("watermarkText", "™ Кривий Ріг АЛЕРТС"))
     for yy in range(0, height * 2, step_y):
         for xx in range(0, width * 2, step_x):
-            td.text((xx, yy), "™ Кривий Ріг АЛЕРТС", font=mark_font, fill=color)
-    tile = tile.rotate(15, resample=Image.Resampling.BICUBIC, expand=False)
+            td.text((xx, yy), watermark_text, font=mark_font, fill=color)
+    angle = max(-90, min(90, float(settings.get("watermarkAngle", 15))))
+    tile = tile.rotate(angle, resample=Image.Resampling.BICUBIC, expand=False)
     crop = tile.crop((width // 2, height // 2, width + width // 2, height + height // 2))
-    alpha = crop.getchannel("A").point(lambda value: round(value * 0.075))
+    opacity = max(0, min(100, float(settings.get("watermarkOpacity", 7.5)))) / 100
+    alpha = crop.getchannel("A").point(lambda value: round(value * opacity))
     crop.putalpha(alpha)
-    img.alpha_composite(crop, (x, y))
+    if bool(settings.get("watermarkEnabled", True)) and str(settings.get("watermarkText", "™ Кривий Ріг АЛЕРТС")).strip():
+        img.alpha_composite(crop, (x, y))
 
 
 def ukrainian_date(value: str | None) -> str:
@@ -100,15 +127,16 @@ def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> lis
     return prepared
 
 
-def _fit_font(draw, text: str, max_width: int, start_size: int, min_size: int = 38, bold: bool = True):
+def _fit_font(draw, text: str, max_width: int, start_size: int, min_size: int = 38, bold: bool = True, family: str = "Arial"):
     size = start_size
-    while size > min_size and draw.textbbox((0, 0), text, font=font(size, bold))[2] > max_width:
+    while size > min_size and draw.textbbox((0, 0), text, font=font(size, bold, family))[2] > max_width:
         size -= 2
-    return font(size, bold)
+    return font(size, bold, family)
 
 
 def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "today",
-                    output_path: str | Path = "schedule-update.png") -> tuple[int, int]:
+                    output_path: str | Path = "schedule-update.png",
+                    design_settings: dict | None = None) -> tuple[int, int]:
     """Overlay only the date and outage times on the immutable template.
 
     The artwork already contains group labels, badges, cards, icons and decoration.
@@ -134,17 +162,19 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         img = template.convert("RGBA")
 
     width, height = img.size
-    # Geometry measured from the actual 3x6 template artwork. Keep all
-    # coordinates proportional so the overlay remains aligned if the image
-    # is exported at a different resolution.
-    cols, rows = 3, 6
-    pad_x = round(width * 0.030)
-    gap_x = round(width * 0.0175)
-    grid_top = round(height * 0.185)
-    grid_bottom = round(height * 0.9375)
-    gap_y = round(height * 0.010)
-    cell_w = (width - pad_x * 2 - gap_x * (cols - 1)) // cols
-    cell_h = (grid_bottom - grid_top - gap_y * (rows - 1)) // rows
+    # All editor geometry is stored as percentages, independent of PNG resolution.
+    settings = design_settings if isinstance(design_settings, dict) else {}
+    cols = max(1, min(18, int(settings.get("columns", 3))))
+    rows = (18 + cols - 1) // cols
+    pad_x = round(width * float(settings.get("gridX", 3)) / 100)
+    grid_top = round(height * float(settings.get("gridY", 18.5)) / 100)
+    grid_width = round(width * float(settings.get("gridW", 94)) / 100)
+    grid_height = round(height * float(settings.get("gridH", 75.25)) / 100)
+    gap_x = round(width * float(settings.get("gap", 1.75)) / 100)
+    gap_y = round(height * float(settings.get("gap", 1.75)) / 100)
+    grid_bottom = grid_top + grid_height
+    cell_w = (grid_width - gap_x * (cols - 1)) // cols
+    cell_h = (grid_height - gap_y * (rows - 1)) // rows
     if cell_w <= 190 or cell_h <= 120:
         raise ValueError(f"Schedule template has unexpected dimensions: {width}x{height}")
 
@@ -155,25 +185,35 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
          if schedule.get(item["key"], {}).get(day_key, {}).get("date")),
         None,
     )
-    date_label = ukrainian_date(str(date_value)) if date_value else ukrainian_date(None)
+    date_label = str(settings.get("dateText") or (ukrainian_date(str(date_value)) if date_value else ukrainian_date(None)))
 
     draw = ImageDraw.Draw(img)
     # The template's calendar/date pill is in the upper header. Add only the
     # dynamic date text; do not draw a replacement calendar, pill or heading.
-    date_x = int(width * 0.152)
-    date_y = int(height * 0.143)
-    date_font = _fit_font(draw, date_label, int(width * 0.34), 32, 22, True)
-    draw.text((date_x, date_y), date_label, font=date_font, fill="#f2f8ff",
+    date_x = int(width * float(settings.get("dateX", 15.2)) / 100)
+    date_y = int(height * float(settings.get("dateY", 14.3)) / 100)
+    date_size = max(10, min(180, int(settings.get("dateSize", 32))))
+    date_font = _fit_font(draw, date_label, int(width * 0.65), date_size, 10, True, str(settings.get("fontFamily", "Arial")))
+    date_color = str(settings.get("dateColor", "#f2f8ff"))
+    draw.text((date_x, date_y), date_label, font=date_font, fill=date_color,
               anchor="lm", stroke_width=1, stroke_fill=(0, 12, 28, 170))
 
     # One uninterrupted watermark layer spans all 18 group cards and gutters.
     draw_schedule_watermark(img, pad_x, grid_top,
-                            width - pad_x * 2, grid_bottom - grid_top)
+                            max(1, grid_width), max(1, grid_height), settings)
 
     for index, item in enumerate(prepared):
         row, col = divmod(index, cols)
+        card_w, card_h = cell_w, cell_h
         x = pad_x + col * (cell_w + gap_x)
         y = grid_top + row * (cell_h + gap_y)
+        transforms = settings.get("transforms")
+        if isinstance(transforms, list) and index < len(transforms) and isinstance(transforms[index], dict):
+            transform = transforms[index]
+            x = round(width * float(transform.get("x", x / width * 100)) / 100)
+            y = round(height * float(transform.get("y", y / height * 100)) / 100)
+            card_w = max(1, round(width * float(transform.get("w", card_w / width * 100)) / 100))
+            card_h = max(1, round(height * float(transform.get("h", card_h / height * 100)) / 100))
 
         # The template already contains every group square and its red
         # "БЕЗ СВІТЛА" badge. Put only the outage times directly underneath
@@ -182,30 +222,28 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         lines = lines or ["Дані тимчасово недоступні"]
         # Anchor the first time row to the bottom edge of the fixed red
         # "БЕЗ СВІТЛА" badge in the template, then fit the stack below it.
-        max_text_width = int(cell_w * 0.72)
-        text_center_x = x + cell_w * 0.61
+        max_text_width = int(card_w * 0.72)
+        text_center_x = x + card_w * 0.61
         count = max(1, len(lines))
-        badge_bottom_y = y + cell_h * 0.26
-        badge_gap = cell_h * 0.04
+        badge_bottom_y = y + card_h * 0.26
+        badge_gap = card_h * 0.04
         first_center_y = badge_bottom_y + badge_gap
-        safe_bottom_y = y + cell_h * 0.88
-        available_step = (safe_bottom_y - first_center_y) / (count - 1) if count > 1 else cell_h * 0.14
-        line_step = min(cell_h * 0.14, available_step) if count > 1 else 0
-        font_size = max(14, min(40, int(line_step * 0.78 if count > 1 else cell_h * 0.105)))
+        safe_bottom_y = y + card_h * 0.88
+        available_step = (safe_bottom_y - first_center_y) / (count - 1) if count > 1 else card_h * 0.14
+        line_step = min(card_h * 0.14, available_step) if count > 1 else 0
+        font_size = max(10, min(100, int((line_step * 0.78 if count > 1 else card_h * 0.105) * max(0.4, min(1.8, float(settings.get("timeScale", 100)) / 100)))))
 
         for line_index, line in enumerate(lines):
             if item["diff"]:
                 label = str(line["text"])
-                color = line["color"]
+                color = str(settings.get("oldColor", line["color"])) if bool(line["strike"]) else str(settings.get("newColor", line["color"]))
                 strike = bool(line["strike"])
             else:
                 label = str(line)
-                color = GREEN if item["status"] == "NoOutages" else (
-                    ICE if item["status"] == "WaitingForSchedule" else WHITE
-                )
+                color = str(settings.get("timeColor", WHITE))
                 strike = False
 
-            line_font = _fit_font(draw, label, max_text_width, font_size, 14, True)
+            line_font = _fit_font(draw, label, max_text_width, font_size, 10, True, str(settings.get("fontFamily", "Arial")) )
             cy = int(first_center_y + line_index * line_step)
             draw.text((text_center_x, cy), label, font=line_font, fill=color,
                       anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 210))
@@ -214,6 +252,23 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
                 strike_left = text_center_x - text_width / 2
                 draw.line((strike_left - 3, cy + 2, strike_left + text_width + 3, cy + 2),
                           fill=OLD, width=4)
+
+    # The editor logo is stored as a data URL in export-settings.json.
+    logo_data = settings.get("logoDataUrl")
+    if isinstance(logo_data, str) and logo_data.startswith("data:image/") and "," in logo_data:
+        try:
+            encoded = logo_data.split(",", 1)[1]
+            logo_image = Image.open(io.BytesIO(base64.b64decode(encoded, validate=True))).convert("RGBA")
+            logo_width = max(1, round(width * max(1, min(60, float(settings.get("logoWidth", 12)))) / 100))
+            logo_height = max(1, round(logo_width * logo_image.height / logo_image.width))
+            logo_image.thumbnail((logo_width, logo_height), Image.Resampling.LANCZOS)
+            alpha = logo_image.getchannel("A").point(lambda value: round(value * max(0, min(100, float(settings.get("logoOpacity", 100)))) / 100))
+            logo_image.putalpha(alpha)
+            logo_x = round(width * max(0, min(100, float(settings.get("logoX", 5)))) / 100)
+            logo_y = round(height * max(0, min(100, float(settings.get("logoY", 4)))) / 100)
+            img.alpha_composite(logo_image, (logo_x, logo_y))
+        except (ValueError, OSError, TypeError) as exc:
+            raise ValueError(f"Invalid logoDataUrl in export-settings.json: {exc}") from exc
 
     out = img.convert("RGB")
     out.save(output_path, "PNG", optimize=True)
@@ -228,7 +283,18 @@ def main():
             previous_schedule = json.load(f)
     except (OSError, json.JSONDecodeError):
         previous_schedule = {}
-    width, height = render_schedule(schedule, previous_schedule, day_key)
+    design_settings = {}
+    settings_path = Path("export-settings.json")
+    if settings_path.is_file():
+        try:
+            stored = json.loads(settings_path.read_text(encoding="utf-8"))
+            if isinstance(stored, dict) and isinstance(stored.get("settings"), dict):
+                design_settings = {**stored["settings"], "transforms": stored.get("transforms", []),
+                                   "logoDataUrl": stored.get("logoDataUrl")}
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Warning: could not load export-settings.json ({exc}); using built-in design.")
+    width, height = render_schedule(schedule, previous_schedule, day_key,
+                                    design_settings=design_settings)
     print(f"Created schedule-update.png ({width}x{height})")
 
 

@@ -180,42 +180,17 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # that badge, centered and stacked vertically inside the same cell.
         lines = item["diff"] if item["diff"] else item["off"]
         lines = lines or ["Дані тимчасово недоступні"]
-        # Keep each group's times compact, slightly higher, and individually aligned.
-        # Group numbers below refer to the visual order of the 18 cells (left-to-right,
-        # top-to-bottom), not to the DTEK subgroup suffix.
-        group_number = index + 1
-        # Keep every time block on the same horizontal axis, directly under
-        # the red "БЕЗ СВІТЛА" label. The three vertical tiers follow the
-        # user's visual group numbering (left-to-right, top-to-bottom).
-        # Keep the text safely inside its own cell. The rightward visual
-        # offset is retained, but the available width is clamped to the cell.
+        # All groups use the same centered horizontal axis and fixed first-row height.
+        # Additional rows use an even step; dense stacks compress only when needed.
         max_text_width = int(cell_w * 0.76)
-        text_center_x = min(
-            x + cell_w - max_text_width / 2 - cell_w * 0.02,
-            max(x + max_text_width / 2 + cell_w * 0.02,
-                x + cell_w / 2 + cell_w * 0.117),
-        )
+        text_center_x = x + cell_w / 2
 
-        # Anchor the stack below the red badge instead of centering it around
-        # the middle of the card. All rows share the same safe vertical zone.
-        # Four rows fill the zone; five or more rows compress evenly.
-        # Groups 10–18 sit higher; retain the small per-group corrections.
-        vertical_offset = (-0.045 if group_number >= 10 else 0.0)
-        if group_number in {5, 8, 9, 11}:
-            vertical_offset += 0.010
-        elif group_number in {15, 18}:
-            vertical_offset -= 0.010
-        # Keep the complete stack in the upper-middle of the cell, well clear
-        # of the lower border. Two rows get generous spacing and a larger font;
-        # dense groups compress into the same bounded vertical zone.
-        zone_top = 0.375 + vertical_offset
-        zone_bottom = 0.705 + vertical_offset
         count = max(1, len(lines))
-        preferred_step = cell_h * 0.16
-        stack_height = min((count - 1) * preferred_step, cell_h * (zone_bottom - zone_top))
-        line_step = stack_height / (count - 1) if count > 1 else 0
-        first_center_y = y + cell_h * zone_top + (cell_h * (zone_bottom - zone_top) - stack_height) / 2
-        nominal_step = line_step if count > 1 else cell_h * 0.12
+        first_row = 0.46
+        last_row = 0.87
+        line_step = min(0.15, (last_row - first_row) / (count - 1)) if count > 1 else 0
+        first_center_y = y + cell_h * first_row
+        nominal_step = cell_h * line_step if count > 1 else cell_h * 0.12
         font_size = max(16, min(40, int(nominal_step * 0.95)))
 
         for line_index, line in enumerate(lines):
@@ -231,7 +206,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
                 strike = False
 
             line_font = _fit_font(draw, label, max_text_width, font_size, 14, True)
-            cy = int(first_center_y + line_index * line_step)
+            cy = int(first_center_y + line_index * cell_h * line_step)
             draw.text((text_center_x, cy), label, font=line_font, fill=color,
                       anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 210))
             if strike:

@@ -230,27 +230,17 @@ async function exportScheduleImage(){
    c.font='700 '+Math.max(18,Math.round(cellW*.066))+'px Arial, sans-serif';c.fillStyle='#b7d0e5';
    for(let wy=-cellH;wy<cellH*2;wy+=Math.round(cellH*.48))for(let wx=-cellH;wx<cellW+cellH;wx+=Math.round(cellW*.80))c.fillText('™ Кривий Ріг АЛЕРТС',wx,wy);
    c.restore();
-   const rightShift=cellW*.117,maxWidth=cellW*.76;
-   const centerX=Math.min(
-    x+cellW-maxWidth/2-cellW*.02,
-    Math.max(x+maxWidth/2+cellW*.02,x+cellW/2+rightShift)
-   );
-   // Anchor every stack below the red badge. The stack expands downwards
-   // within a fixed safe zone; five or more rows are compressed evenly.
-   const groupNumber=index+1;
-   // Groups 10–18 are raised; retain the small individual corrections.
-   const verticalOffset=(groupNumber>=10?-.045:0)+([5,8,9,11].includes(groupNumber)?.010:([15,18].includes(groupNumber)?-.010:0));
-   // Higher bounded zone: two rows use larger type; dense groups compress evenly.
-   const zoneTop=.375+verticalOffset,zoneBottom=.705+verticalOffset;
-   const count=Math.max(1,lines.length),preferredStep=cellH*.16;
-   const stackHeight=Math.min((count-1)*preferredStep,cellH*(zoneBottom-zoneTop));
-   const lineStep=count>1?stackHeight/(count-1):0;
-   const firstY=y+cellH*zoneTop+(cellH*(zoneBottom-zoneTop)-stackHeight)/2;
-   const nominalStep=count>1?lineStep:cellH*.12;
+   const maxWidth=cellW*.76;
+   const centerX=x+cellW/2;
+   // Match Telegram: fixed first-row height and even spacing for every group.
+   const count=Math.max(1,lines.length),firstRow=.46,lastRow=.87;
+   const lineStep=count>1?Math.min(.15,(lastRow-firstRow)/(count-1)):0;
+   const firstY=y+cellH*firstRow;
+   const nominalStep=count>1?cellH*lineStep:cellH*.12;
    const fontSize=Math.max(16,Math.min(40,Math.round(nominalStep*.95)));
    c.textAlign='center';c.textBaseline='middle';
    lines.forEach((item,lineIndex)=>{
-    const size=fitFont(item.text,maxWidth,fontSize,14),cy=firstY+lineIndex*lineStep;
+    const size=fitFont(item.text,maxWidth,fontSize,14),cy=firstY+lineIndex*cellH*lineStep;
     c.fillStyle=item.color||'#ffffff';c.lineWidth=1;c.strokeStyle='rgba(0,10,24,.82)';
     c.strokeText(item.text,centerX,cy);c.fillText(item.text,centerX,cy);
     if(item.strike){const tw=c.measureText(item.text).width;c.beginPath();c.moveTo(centerX-tw/2-3,cy+2);c.lineTo(centerX+tw/2+3,cy+2);c.strokeStyle='#ff6b6b';c.lineWidth=4;c.stroke()}

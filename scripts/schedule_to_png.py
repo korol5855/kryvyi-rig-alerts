@@ -33,15 +33,14 @@ def font(size: int, bold: bool = False):
 
 
 
-def draw_cell_watermark(img: Image.Image, x: int, y: int, width: int, height: int) -> None:
-    """Draw the channel's subtle repeating watermark over one template cell."""
-    scale = width / 700
+def draw_schedule_watermark(img: Image.Image, x: int, y: int, width: int, height: int) -> None:
+    """Draw one continuous, subtly repeated watermark layer across the full group grid."""
     tile = Image.new("RGBA", (width * 2, height * 2), (0, 0, 0, 0))
     td = ImageDraw.Draw(tile)
-    mark_font = font(max(18, round(46 * scale)), True)
+    mark_font = font(max(18, round(width * 0.022)), True)
     color = (183, 208, 229, 255)
-    step_x = max(260, round(width * 0.80))
-    step_y = max(110, round(height * 0.48))
+    step_x = max(300, round(width * 0.27))
+    step_y = max(110, round(height * 0.08))
     for yy in range(0, height * 2, step_y):
         for xx in range(0, width * 2, step_x):
             td.text((xx, yy), "™ Кривий Ріг АЛЕРТС", font=mark_font, fill=color)
@@ -167,13 +166,14 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     draw.text((date_x, date_y), date_label, font=date_font, fill="#f2f8ff",
               anchor="lm", stroke_width=1, stroke_fill=(0, 12, 28, 170))
 
+    # One uninterrupted watermark layer spans all 18 group cards and gutters.
+    draw_schedule_watermark(img, pad_x, grid_top,
+                            width - pad_x * 2, grid_bottom - grid_top)
+
     for index, item in enumerate(prepared):
         row, col = divmod(index, cols)
         x = pad_x + col * (cell_w + gap_x)
         y = grid_top + row * (cell_h + gap_y)
-
-        # Restore the subtle repeating channel watermark as a separate overlay.
-        draw_cell_watermark(img, x, y, cell_w, cell_h)
 
         # The template already contains every group square and its red
         # "БЕЗ СВІТЛА" badge. Put only the outage times directly underneath

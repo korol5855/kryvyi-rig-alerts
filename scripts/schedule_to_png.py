@@ -162,7 +162,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     # The template's calendar/date pill is in the upper header. Add only the
     # dynamic date text; do not draw a replacement calendar, pill or heading.
     date_x = int(width * 0.152)
-    date_y = int(height * 0.15)
+    date_y = int(height * 0.143)
     date_font = _fit_font(draw, date_label, int(width * 0.34), 32, 22, True)
     draw.text((date_x, date_y), date_label, font=date_font, fill="#f2f8ff",
               anchor="lm", stroke_width=1, stroke_fill=(0, 12, 28, 170))

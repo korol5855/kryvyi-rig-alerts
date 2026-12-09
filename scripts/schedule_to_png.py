@@ -190,15 +190,16 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
 
     for index, item in enumerate(prepared):
         row, col = divmod(index, cols)
-        x = pad_x + col * (cell_w + gap_x)
-        y = grid_top + row * (cell_h + gap_y)
+        x = pad_x + col * (card_w + gap_x)
+        y = grid_top + row * (card_h + gap_y)
+        card_w, card_h = card_w, card_h
         transforms = settings.get("transforms")
         if isinstance(transforms, list) and index < len(transforms) and isinstance(transforms[index], dict):
             transform = transforms[index]
             x = round(width * float(transform.get("x", x / width * 100)) / 100)
             y = round(height * float(transform.get("y", y / height * 100)) / 100)
-            cell_w = max(1, round(width * float(transform.get("w", cell_w / width * 100)) / 100))
-            cell_h = max(1, round(height * float(transform.get("h", cell_h / height * 100)) / 100))
+            card_w = max(1, round(width * float(transform.get("w", card_w / width * 100)) / 100))
+            card_h = max(1, round(height * float(transform.get("h", card_h / height * 100)) / 100))
 
         # The template already contains every group square and its red
         # "БЕЗ СВІТЛА" badge. Put only the outage times directly underneath
@@ -207,16 +208,16 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         lines = lines or ["Дані тимчасово недоступні"]
         # Anchor the first time row to the bottom edge of the fixed red
         # "БЕЗ СВІТЛА" badge in the template, then fit the stack below it.
-        max_text_width = int(cell_w * 0.72)
-        text_center_x = x + cell_w * 0.61
+        max_text_width = int(card_w * 0.72)
+        text_center_x = x + card_w * 0.61
         count = max(1, len(lines))
-        badge_bottom_y = y + cell_h * 0.26
-        badge_gap = cell_h * 0.04
+        badge_bottom_y = y + card_h * 0.26
+        badge_gap = card_h * 0.04
         first_center_y = badge_bottom_y + badge_gap
-        safe_bottom_y = y + cell_h * 0.88
-        available_step = (safe_bottom_y - first_center_y) / (count - 1) if count > 1 else cell_h * 0.14
-        line_step = min(cell_h * 0.14, available_step) if count > 1 else 0
-        font_size = max(10, min(100, int((line_step * 0.78 if count > 1 else cell_h * 0.105) * max(0.4, min(1.8, float(settings.get("timeScale", 100)) / 100)))))
+        safe_bottom_y = y + card_h * 0.88
+        available_step = (safe_bottom_y - first_center_y) / (count - 1) if count > 1 else card_h * 0.14
+        line_step = min(card_h * 0.14, available_step) if count > 1 else 0
+        font_size = max(10, min(100, int((line_step * 0.78 if count > 1 else card_h * 0.105) * max(0.4, min(1.8, float(settings.get("timeScale", 100)) / 100)))))
 
         for line_index, line in enumerate(lines):
             if item["diff"]:

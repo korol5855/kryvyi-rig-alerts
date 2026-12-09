@@ -27,10 +27,10 @@ jobs:
           import re
           from pathlib import Path
           html = Path("export-studio.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", html, flags=re.I | re.S)
+          scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", html, flags=re.I | re.S)
           if not scripts:
               raise SystemExit("No inline JavaScript found")
-          Path("/tmp/export-studio.js").write_text("\\n;\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/export-studio.js").write_text("\n;\n".join(scripts), encoding="utf-8")
           required = ["exportPng", "saveConfig", "loadConfig", "watermarkEnabled", "groupList"]
           missing = [name for name in required if name not in html]
           if missing:

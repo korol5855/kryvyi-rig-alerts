@@ -233,7 +233,7 @@ async function exportScheduleImage(){
    const maxWidth=cellW*.76;
    const centerX=x+cellW/2;
    // Match Telegram: fixed first-row height and even spacing for every group.
-   const count=Math.max(1,lines.length),firstRow=.46,lastRow=.87;
+   const count=Math.max(1,lines.length),firstRow=.37,lastRow=.77;
    const lineStep=count>1?Math.min(.15,(lastRow-firstRow)/(count-1)):0;
    const firstY=y+cellH*firstRow;
    const nominalStep=count>1?cellH*lineStep:cellH*.12;

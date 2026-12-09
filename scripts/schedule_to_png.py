@@ -186,8 +186,8 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         text_center_x = x + cell_w / 2
 
         count = max(1, len(lines))
-        first_row = 0.46
-        last_row = 0.87
+        first_row = 0.37
+        last_row = 0.77
         line_step = min(0.15, (last_row - first_row) / (count - 1)) if count > 1 else 0
         first_center_y = y + cell_h * first_row
         nominal_step = cell_h * line_step if count > 1 else cell_h * 0.12

@@ -61,10 +61,47 @@ jobs:
           token: ${{ github.token }}
           persist-credentials: true
 
+      - name: Load saved Export Studio design
+        id: design
+        uses: actions/checkout@v4
+        with:
+          ref: feature/export-studio
+          path: .export-design
+          sparse-checkout: export-settings.json
+          sparse-checkout-cone-mode: false
+
+      - name: Activate saved design and detect design changes
+        id: design_hash
+        run: |
+          set -euo pipefail
+          design_file=".export-design/export-settings.json"
+          if [ -s "$design_file" ]; then
+            cp "$design_file" export-settings.json
+            current_hash="$(sha256sum export-settings.json | cut -d ' ' -f 1)"
+            echo "Saved Export Studio design loaded: $current_hash"
+          else
+            current_hash="default"
+            rm -f export-settings.json
+            echo "No saved Export Studio design found; using built-in default."
+          fi
+          previous_hash=""
+          if [ -f ".runtime-state/.export-settings.sha256" ]; then
+            previous_hash="$(cat .runtime-state/.export-settings.sha256)"
+          fi
+          if [ "$current_hash" != "$previous_hash" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "hash=$current_hash" >> "$GITHUB_OUTPUT"
+            echo "Export design changed since last successful publication."
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "hash=$current_hash" >> "$GITHUB_OUTPUT"
+            echo "Export design is unchanged."
+          fi
+
       - name: Load Telegram publication markers
         run: |
           set -euo pipefail
-          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256; do
+          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256 .export-settings.sha256; do
             if [ -f ".runtime-state/$marker" ]; then
               cp ".runtime-state/$marker" "$marker"
             else
@@ -215,10 +252,22 @@ jobs:
           python scripts/persist_schedule_diff.py
           python scripts/detect_schedule_changes.py
           python scripts/schedule_commit_needed.py
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && git diff --name-only HEAD^ HEAD 2>/dev/null | grep -qx "export-settings.json"; then
-            echo "today_changed=true" >> "$GITHUB_OUTPUT"
-            echo "tomorrow_changed=true" >> "$GITHUB_OUTPUT"
-            echo "Design settings changed; republishing both schedule images."
+          if [ "${{ steps.design_hash.outputs.changed }}" = "true" ]; then
+            for day in today tomorrow; do
+              if python - "$day" <<'PY'
+          import json, sys
+          from pathlib import Path
+          from scripts.detect_schedule_changes import day_is_fully_published
+          schedule = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
+          raise SystemExit(0 if day_is_fully_published(schedule, sys.argv[1]) else 1)
+          PY
+              then
+                echo "${day}_changed=true" >> "$GITHUB_OUTPUT"
+                echo "Design changed: $day schedule is complete and will be republished."
+              else
+                echo "Design changed: $day schedule is not complete for all 18 groups; publication deferred."
+              fi
+            done
           fi
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             if [ "${{ inputs.send_day }}" = "today" ]; then
@@ -344,12 +393,18 @@ jobs:
           git pull --rebase origin main
           git push
 
+      - name: Mark Export Studio design as published
+        if: always() && steps.design_hash.outputs.changed == 'true' && steps.change.outputs.today_changed == 'true' && steps.change.outputs.tomorrow_changed == 'true' && steps.today_png.outcome == 'success' && steps.tomorrow_png.outcome == 'success'
+        run: |
+          set -euo pipefail
+          printf '%s\\n' "${{ steps.design_hash.outputs.hash }}" > .export-settings.sha256
+
       - name: Persist Telegram publication state
         if: always() && (steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true')
         working-directory: .runtime-state
         run: |
           set -euo pipefail
-          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256; do
+          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256 .export-settings.sha256; do
             if [ -f "$GITHUB_WORKSPACE/$marker" ]; then
               cp "$GITHUB_WORKSPACE/$marker" "$marker"
             else

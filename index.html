@@ -210,7 +210,7 @@ async function exportScheduleImage(){
   const fmt=min=>String(Math.floor(Number(min)/60)).padStart(2,'0')+':'+String(Number(min)%60).padStart(2,'0');
   const padX=Math.round(W*.030),gapX=Math.round(W*.0175),gridTop=Math.round(H*.185),gridBottom=Math.round(H*.9375),gapY=Math.round(H*.010);
   const cellW=(W-padX*2-gapX*2)/3,cellH=(gridBottom-gridTop-gapY*5)/6;
-  const dateX=Math.round(W*.152),dateY=Math.round(H*.15);
+  const dateX=Math.round(W*.152),dateY=Math.round(H*.143);
   const dateSize=fitFont(dateLabel,W*.34,32,22);
   c.textAlign='left';c.textBaseline='middle';c.fillStyle='#f2f8ff';
   c.lineWidth=1;c.strokeStyle='rgba(0,12,28,.67)';c.strokeText(dateLabel,dateX,dateY);c.fillText(dateLabel,dateX,dateY);

@@ -190,9 +190,9 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
 
     for index, item in enumerate(prepared):
         row, col = divmod(index, cols)
-        x = pad_x + col * (card_w + gap_x)
-        y = grid_top + row * (card_h + gap_y)
-        card_w, card_h = card_w, card_h
+        card_w, card_h = cell_w, cell_h
+        x = pad_x + col * (cell_w + gap_x)
+        y = grid_top + row * (cell_h + gap_y)
         transforms = settings.get("transforms")
         if isinstance(transforms, list) and index < len(transforms) and isinstance(transforms[index], dict):
             transform = transforms[index]

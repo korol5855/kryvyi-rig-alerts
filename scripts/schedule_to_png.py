@@ -180,18 +180,18 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         # that badge, centered and stacked vertically inside the same cell.
         lines = item["diff"] if item["diff"] else item["off"]
         lines = lines or ["Дані тимчасово недоступні"]
-        # All groups use the same centered horizontal axis and fixed first-row height.
-        # Additional rows use an even step; dense stacks compress only when needed.
+        # Anchor the first time row to the bottom edge of the fixed red
+        # "БЕЗ СВІТЛА" badge in the template, then fit the stack below it.
         max_text_width = int(cell_w * 0.76)
         text_center_x = x + cell_w / 2
-
         count = max(1, len(lines))
-        first_row = 0.37
-        last_row = 0.77
-        line_step = min(0.15, (last_row - first_row) / (count - 1)) if count > 1 else 0
-        first_center_y = y + cell_h * first_row
-        nominal_step = cell_h * line_step if count > 1 else cell_h * 0.12
-        font_size = max(16, min(40, int(nominal_step * 0.95)))
+        badge_bottom_y = y + cell_h * 0.26
+        badge_gap = cell_h * 0.12
+        first_center_y = badge_bottom_y + badge_gap
+        safe_bottom_y = y + cell_h * 0.88
+        available_step = (safe_bottom_y - first_center_y) / (count - 1) if count > 1 else cell_h * 0.14
+        line_step = min(cell_h * 0.14, available_step) if count > 1 else 0
+        font_size = max(14, min(40, int(line_step * 0.78 if count > 1 else cell_h * 0.105)))
 
         for line_index, line in enumerate(lines):
             if item["diff"]:
@@ -206,7 +206,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
                 strike = False
 
             line_font = _fit_font(draw, label, max_text_width, font_size, 14, True)
-            cy = int(first_center_y + line_index * cell_h * line_step)
+            cy = int(first_center_y + line_index * line_step)
             draw.text((text_center_x, cy), label, font=line_font, fill=color,
                       anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 210))
             if strike:

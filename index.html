@@ -790,23 +790,9 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
  let simulation=null;
  const baseLookup=window.entryForExpectedDate;
  if(typeof baseLookup==='function')window.entryForExpectedDate=function(key,requestedDay,expectedKey){if(simulation&&simulation.key===key&&simulation.day===requestedDay&&simulation.date===expectedKey)return simulation.entry;return baseLookup(key,requestedDay,expectedKey)};
- const toMinutes=value=>{const match=/^(\\d{2}):(\\d{2})$/.exec(value||'');return match?Number(match[1])*60+Number(match[2]):NaN};
+ const toMinutes=value=>{const match=/^(\d{2}):(\d{2})$/.exec(value||'');return match?Number(match[1])*60+Number(match[2]):NaN};
  const formatMinutes=value=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
  function setMessage(text,type=''){message.textContent=text;message.classList.toggle('is-active',type==='active');message.classList.toggle('is-error',type==='error')}
- function entryForExpectedDateWithSimulation(key,requestedDay,expectedKey){
-  if(simulation&&simulation.key===key&&simulation.day===requestedDay&&simulation.date===expectedKey)return simulation.entry;
-  return null;
- }
- const originalEntryForExpectedDate=window.entryForExpectedDate;
- // Hook the page's schedule lookup so every existing visualization uses the simulated copy.
- const lookupScript=[...document.scripts].find(node=>node.textContent.includes('function entryForExpectedDate'));
- if(!lookupScript)return;
- const install=()=>{
-  if(typeof window.renderGroups!=='function')return false;
-  const original=window.renderGroups;
-  window.renderGroups=function(){original();};
-  return true;
- };
  function buildChangedSlots(entry,from,to,action){
   const source=Array.isArray(entry.slots)?entry.slots:[];
   if(!source.length)return null;
@@ -837,17 +823,13 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
   window.__krrScheduleSimulation=simulation;
   const controller=document.getElementById('schedule-simulation-controller');
   controller.dataset.active='true';
-  const lookup=window.entryForExpectedDate;
-  // Re-render by temporarily wrapping the core entry lookup used by render functions.
-  window.__krrSimulationLookup=entryForExpectedDateWithSimulation;
-  document.dispatchEvent(new CustomEvent('krr-schedule-simulation',{detail:{active:true}}));
   renderGroups();
   resetButton.disabled=false;
   setMessage('Тестова зміна застосована лише до групи '+selectedGroup+' · '+(dayKey==='today'?'сьогодні':'завтра')+' · '+formatMinutes(from)+'–'+formatMinutes(to)+'. Реальні дані ДТЕК не змінено.', 'active');
  }
  applyButton.addEventListener('click',applySimulation);
  resetButton.addEventListener('click',()=>{
-  simulation=null;window.__krrScheduleSimulation=null;window.__krrSimulationLookup=null;
+  simulation=null;window.__krrScheduleSimulation=null;
   delete document.getElementById('schedule-simulation-controller').dataset.active;
   resetButton.disabled=true;
   renderGroups();

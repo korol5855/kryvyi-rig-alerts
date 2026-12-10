@@ -2,11 +2,11 @@
   "version": 3,
   "settings": {
     "dateText": "четвер, 10 грудня 2026 р.",
-    "dateSize": 35,
+    "dateSize": 37,
     "dateColor": "#ffffff",
-    "dateX": 14.247761707077956,
-    "dateY": 14.360145402050692,
-    "fontFamily": "Arial",
+    "dateX": 14.161331283568876,
+    "dateY": 14.311499875918924,
+    "fontFamily": "Aptos Display",
     "columns": 3,
     "gap": 1.75,
     "gridX": 3,
@@ -213,5 +213,5 @@
     }
   ],
   "logoDataUrl": null,
-  "updatedAt": "2026-12-10T07:52:52.934Z"
+  "updatedAt": "2026-12-10T11:40:41.465Z"
 }

@@ -9,6 +9,8 @@ on:
       - "scripts/test_schedule_png_renderer.py"
       - "scripts/telegram_caption.py"
       - "scripts/merge_dtek_fallback.py"
+      - "scripts/merge_yasno_schedule.py"
+      - "scripts/test_yasno_schedule_merge.py"
       - "scripts/test_schedule_source_selection.py"
       - "scripts/validate_schedule.py"
       - "scripts/test_schedule_validation.py"
@@ -178,7 +180,7 @@ jobs:
         run: |
           set -euo pipefail
           cd scripts
-          python -m unittest -v test_schedule_source_selection.py
+          python -m unittest -v test_schedule_source_selection.py test_yasno_schedule_merge.py
 
       - name: Fetch DTEK Dnipro schedule from YASNO
         run: |
@@ -192,9 +194,8 @@ jobs:
               echo "::warning::YASNO returned an empty response."
             elif python scripts/validate_schedule.py --file schedule-primary.json.tmp --mode incoming; then
               mv schedule-primary.json.tmp schedule-primary.json
-              cp schedule-primary.json schedule.json.tmp
-              mv schedule.json.tmp schedule.json
-              echo "YASNO primary schedule received and validated."
+              python scripts/merge_yasno_schedule.py --incoming schedule-primary.json --target schedule.json
+              echo "YASNO response merged day-by-day; missing/incomplete days were preserved."
             else
               echo "::warning::YASNO response failed schema validation; retaining last trusted schedule."
             fi

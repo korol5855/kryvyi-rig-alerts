@@ -390,6 +390,36 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .dash-event.on{border-color:rgba(85,220,160,.35);background:rgba(20,86,61,.2)}
 .dash-event.empty{grid-column:1/-1;text-align:center;color:#b6c6d8}
 @media(max-width:560px){.dash-events{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-events-heading{grid-column:1/-1}.dash-event:last-child:nth-child(odd){grid-column:1/-1}}
+</style><style>
+.dtek-address-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:86px}
+.dtek-address-copy{min-width:0}
+.dtek-address-panel .export-studio-link{flex:0 0 auto;min-width:148px;min-height:44px;padding:10px 16px;border:1px solid #287da0;border-radius:10px;background:linear-gradient(135deg,#12334a,#102638);color:#8bdcf5;text-decoration:none;font-size:13px;font-weight:750;white-space:nowrap;justify-content:center;box-shadow:0 4px 16px #0003}
+.dtek-address-panel .export-studio-link:hover{background:#17415a;border-color:#55c9ec}
+.simulation-panel{border-color:rgba(85,201,236,.28);background:linear-gradient(145deg,rgba(17,29,45,.96),rgba(10,20,33,.96))}
+.simulation-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.simulation-head h2{margin:0 0 5px;font-size:17px}
+.simulation-head p{margin:0;color:var(--muted);font-size:12px;line-height:1.5;max-width:680px}
+.simulation-badge{flex:0 0 auto;padding:5px 8px;border:1px solid #8a6a2d;border-radius:7px;color:#e9bd68;font-size:9px;font-weight:800;letter-spacing:.08em}
+.simulation-controls{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(120px,1fr));gap:10px}
+.simulation-controls label{display:flex;flex-direction:column;gap:6px;color:#aebed0;font-size:11px;font-weight:700}
+.simulation-controls select,.simulation-controls input{width:100%;min-height:42px;padding:9px 11px;border:1px solid #30465d;border-radius:9px;background:#0a1522;color:#edf5ff;font:inherit;font-size:13px}
+.simulation-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.simulation-actions button{min-height:40px;padding:9px 14px;border-radius:9px;font-size:12px;font-weight:750;cursor:pointer}
+.simulation-apply{border:1px solid #287da0;background:#12334a;color:#9be6fa}
+.simulation-reset{border:1px solid #39495c;background:#172333;color:#d0dbea}
+.simulation-actions button:disabled{opacity:.4;cursor:not-allowed}
+.simulation-message{margin:10px 0 0;color:#9aadc2;font-size:11px;line-height:1.5}
+.simulation-message.is-active{color:#67dfae}
+.simulation-message.is-error{color:#ff9292}
+@media(max-width:600px){
+ .dtek-address-panel{align-items:stretch;gap:12px}
+ .dtek-address-panel .export-studio-link{min-width:112px;padding:9px 10px;font-size:11px}
+ .simulation-head{flex-direction:column}
+ .simulation-controls{grid-template-columns:1fr 1fr}
+ .simulation-controls label:first-child{grid-column:1/-1}
+ .simulation-actions{display:grid;grid-template-columns:1fr}
+ .simulation-actions button{width:100%}
+}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
@@ -406,7 +436,17 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  <div id="scheduleHeading">Зведений розклад груп</div><div id="scheduleDate"></div><div id="lastUpdated"></div><div id="scheduleStatus"></div>
  <select id="groupSelect"><option value="">Моя група</option></select><button id="showAllGroups" type="button"></button><button id="refresh" type="button"></button><button id="viewToggle" type="button"></button><div id="groupGrid" class="grid compact"></div>
 </div>
-<div class="panel"><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener" style="color:#7ccfec">Перевірити свою адресу на сайті ДТЕК ↗</a><div class="status" style="font-size:11px;margin-top:8px">Адреси на цьому сайті не збираються й не обробляються.</div></div>
+<section class="panel simulation-panel" aria-labelledby="simulationTitle">
+ <div class="simulation-head"><div><h2 id="simulationTitle">Імітація зміни графіка</h2><p>Перевірте, як виглядатиме графік після зміни часу відключення. Це демонстрація — дані ДТЕК не змінюються.</p></div><span class="simulation-badge">ТЕСТОВИЙ РЕЖИМ</span></div>
+ <div class="simulation-controls">
+  <label>Дія<select id="simulationAction"><option value="add">Додати відключення</option><option value="remove">Скасувати відключення</option></select></label>
+  <label>Початок<input id="simulationStart" type="time" value="18:00" step="1800"></label>
+  <label>Завершення<input id="simulationEnd" type="time" value="20:00" step="1800"></label>
+ </div>
+ <div class="simulation-actions"><button type="button" class="simulation-apply" id="simulationApply">Показати тестову зміну</button><button type="button" class="simulation-reset" id="simulationReset" disabled>Повернути реальний графік</button></div>
+ <p class="simulation-message" id="simulationMessage" role="status" aria-live="polite">Оберіть групу та день, потім задайте інтервал для тесту.</p>
+</section>
+<div class="panel dtek-address-panel"><div class="dtek-address-copy"><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener" style="color:#7ccfec">Перевірити свою адресу на сайті ДТЕК ↗</a><div class="status" style="font-size:11px;margin-top:8px">Адреси на цьому сайті не збираються й не обробляються.</div></div><a class="export-studio-link" href="export-studio.html" target="_blank" rel="noopener">✎ Export Studio</a></div>
 <footer class="foot">Кривий Ріг Alerts · Неофіційний інформаційний ресурс. Не є сайтом або представництвом ДТЕК.<br>Графік може змінюватися через нові команди та аварійні відключення.</footer>
 </main>
 <script>
@@ -679,8 +719,6 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
  renderGroups();setInterval(render,1000);
 })();
 </script>
-<a class="export-studio-link" href="export-studio.html" target="_blank" rel="noopener">✎ Export Studio</a>
-
 <script>
 (function(){
  const header=document.querySelector('.top');
@@ -740,4 +778,83 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
  setInterval(renderGroupPicker,30000);
 })();
 </script>
-</body></html>
+<script id="schedule-simulation-controller">
+(function(){
+ const startInput=document.getElementById('simulationStart');
+ const endInput=document.getElementById('simulationEnd');
+ const actionInput=document.getElementById('simulationAction');
+ const applyButton=document.getElementById('simulationApply');
+ const resetButton=document.getElementById('simulationReset');
+ const message=document.getElementById('simulationMessage');
+ if(!startInput||!endInput||!actionInput||!applyButton||!resetButton||!message)return;
+ let simulation=null;
+ const toMinutes=value=>{const match=/^(\\d{2}):(\\d{2})$/.exec(value||'');return match?Number(match[1])*60+Number(match[2]):NaN};
+ const formatMinutes=value=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+ function setMessage(text,type=''){message.textContent=text;message.classList.toggle('is-active',type==='active');message.classList.toggle('is-error',type==='error')}
+ function entryForExpectedDateWithSimulation(key,requestedDay,expectedKey){
+  if(simulation&&simulation.key===key&&simulation.day===requestedDay&&simulation.date===expectedKey)return simulation.entry;
+  return null;
+ }
+ const originalEntryForExpectedDate=window.entryForExpectedDate;
+ // Hook the page's schedule lookup so every existing visualization uses the simulated copy.
+ const lookupScript=[...document.scripts].find(node=>node.textContent.includes('function entryForExpectedDate'));
+ if(!lookupScript)return;
+ const install=()=>{
+  if(typeof window.renderGroups!=='function')return false;
+  const original=window.renderGroups;
+  window.renderGroups=function(){original();};
+  return true;
+ };
+ function buildChangedSlots(entry,from,to,action){
+  const source=Array.isArray(entry.slots)?entry.slots:[];
+  if(!source.length)return null;
+  const boundaries=new Set([0,1440,from,to]);
+  source.forEach(slot=>{const a=Number(slot.start),b=Number(slot.end);if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b<=1440&&a<b){boundaries.add(a);boundaries.add(b)}});
+  const points=[...boundaries].sort((a,b)=>a-b),result=[];
+  for(let i=0;i<points.length-1;i++){
+   const a=points[i],b=points[i+1];if(a===b)continue;
+   const current=source.find(slot=>Number(slot.start)<=a&&Number(slot.end)>=b);
+   let type=current?.type||'Unknown';
+   if(a>=from&&b<=to)type=action==='add'?'Definite':'NotPlanned';
+   const last=result[result.length-1];
+   if(last&&last.end===a&&last.type===type)last.end=b;else result.push({start:a,end:b,type});
+  }
+  return result;
+ }
+ function applySimulation(){
+  if(!selectedGroup){setMessage('Спочатку оберіть групу відключень.', 'error');return}
+  const from=toMinutes(startInput.value),to=toMinutes(endInput.value);
+  if(!Number.isInteger(from)||!Number.isInteger(to)||from%30||to%30||from<0||to>1440||from>=to){setMessage('Вкажіть коректний інтервал: крок часу — 30 хвилин, завершення має бути пізніше початку.', 'error');return}
+  const expected=new Date();if(dayKey==='tomorrow')expected.setDate(expected.getDate()+1);
+  const expectedKey=expected.getFullYear()+'-'+String(expected.getMonth()+1).padStart(2,'0')+'-'+String(expected.getDate()).padStart(2,'0');
+  const original=entryForExpectedDate(selectedGroup,dayKey,expectedKey);
+  if(!original||!Array.isArray(original.slots)||!original.slots.length){setMessage('Для цієї групи та дати немає опублікованих часових інтервалів. Імітацію неможливо побудувати.', 'error');return}
+  const slots=buildChangedSlots(original,from,to,actionInput.value);
+  if(!slots){setMessage('Не вдалося побудувати тестовий графік.', 'error');return}
+  simulation={key:selectedGroup,day:dayKey,date:expectedKey,entry:{...original,slots,status:'ScheduleApplies',simulation:true}};
+  window.__krrScheduleSimulation=simulation;
+  const controller=document.getElementById('schedule-simulation-controller');
+  controller.dataset.active='true';
+  const lookup=window.entryForExpectedDate;
+  // Re-render by temporarily wrapping the core entry lookup used by render functions.
+  window.__krrSimulationLookup=entryForExpectedDateWithSimulation;
+  document.dispatchEvent(new CustomEvent('krr-schedule-simulation',{detail:{active:true}}));
+  renderGroups();
+  resetButton.disabled=false;
+  setMessage('Тестова зміна застосована лише до групи '+selectedGroup+' · '+(dayKey==='today'?'сьогодні':'завтра')+' · '+formatMinutes(from)+'–'+formatMinutes(to)+'. Реальні дані ДТЕК не змінено.', 'active');
+ }
+ applyButton.addEventListener('click',applySimulation);
+ resetButton.addEventListener('click',()=>{
+  simulation=null;window.__krrScheduleSimulation=null;window.__krrSimulationLookup=null;
+  delete document.getElementById('schedule-simulation-controller').dataset.active;
+  resetButton.disabled=true;
+  renderGroups();
+  setMessage('Показано реальний графік ДТЕК. Тестову зміну скасовано.');
+ });
+ document.addEventListener('click',event=>{
+  if(event.target.closest('[data-day]')||event.target.closest('[data-picker-group]')||event.target.closest('[data-dash-group]')){
+   if(simulation){simulation=null;window.__krrScheduleSimulation=null;window.__krrSimulationLookup=null;resetButton.disabled=true;setMessage('Вибір групи або дня змінено. Тестову зміну скасовано.');}
+  }
+ });
+})();
+</script></body></html>

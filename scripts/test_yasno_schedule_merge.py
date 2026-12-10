@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Regression tests ensuring YASNO updates cannot erase a complete other day."""
+import unittest
+from merge_yasno_schedule import GROUPS, merge_day
+
+TODAY = "2026-12-10"
+TOMORROW = "2026-12-11"
+
+def make_day(updated="2026-12-09T22:15:00+02:00"):
+    entry = {"date": TODAY, "status": "ScheduleApplies", "slots": [{"start": 0, "end": 1440, "type": "NotPlanned"}]}
+    tomorrow = {"date": TOMORROW, "status": "ScheduleApplies", "slots": [{"start": 0, "end": 1440, "type": "NotPlanned"}]}
+    return {g: {"today": dict(entry), "tomorrow": dict(tomorrow), "updatedOn": updated} for g in GROUPS}
+
+class YasnoMergeTests(unittest.TestCase):
+    def test_missing_tomorrow_does_not_erase_existing_complete_tomorrow(self):
+        current, incoming = make_day(), make_day()
+        for g in GROUPS:
+            incoming[g]["tomorrow"] = {"date": TOMORROW, "status": "WaitingForSchedule", "slots": []}
+        changed, _ = merge_day(current, incoming, "today")
+        self.assertTrue(changed)
+        self.assertEqual(current["1.1"]["tomorrow"]["status"], "ScheduleApplies")
+
+    def test_complete_tomorrow_is_accepted_when_current_is_waiting(self):
+        current, incoming = make_day(), make_day("2026-12-10T18:00:00+02:00")
+        for g in GROUPS:
+            current[g]["tomorrow"] = {"date": TOMORROW, "status": "WaitingForSchedule", "slots": []}
+        changed, _ = merge_day(current, incoming, "tomorrow")
+        self.assertTrue(changed)
+        self.assertEqual(current["18.1"]["tomorrow"]["status"], "ScheduleApplies")
+
+    def test_older_candidate_does_not_replace_current_complete_day(self):
+        current = make_day("2026-12-10T19:00:00+02:00")
+        incoming = make_day("2026-12-10T18:00:00+02:00")
+        changed, _ = merge_day(current, incoming, "today")
+        self.assertFalse(changed)
+
+    def test_emergency_status_is_not_overwritten(self):
+        current, incoming = make_day(), make_day("2026-12-10T20:00:00+02:00")
+        current["7.1"]["tomorrow"]["status"] = "EmergencyShutdowns"
+        current["7.1"]["tomorrow"]["slots"] = []
+        changed, _ = merge_day(current, incoming, "tomorrow")
+        self.assertFalse(changed)
+
+    def test_partial_incoming_day_is_rejected(self):
+        current, incoming = make_day(), make_day()
+        incoming["18.1"]["tomorrow"] = {"date": TOMORROW, "status": "WaitingForSchedule", "slots": []}
+        changed, _ = merge_day(current, incoming, "tomorrow")
+        self.assertFalse(changed)
+
+if __name__ == "__main__":
+    unittest.main()

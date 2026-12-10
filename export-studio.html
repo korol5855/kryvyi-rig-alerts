@@ -14,25 +14,35 @@ button,.btn{border:1px solid var(--line);border-radius:10px;background:#142438;c
 main{max-width:1600px;margin:auto;padding:18px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px}.sidebar{display:flex;flex-direction:column;gap:12px;min-width:0}.panel{background:linear-gradient(145deg,#122236,#0e1928);border:1px solid var(--line);border-radius:15px;padding:14px}.panel h2{font-size:14px;margin:0 0 12px;letter-spacing:.02em}.panel h3{font-size:12px;color:var(--cyan);margin:14px 0 8px}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:11px;color:#b3c6d8;font-weight:650}.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%;min-width:0;border:1px solid #314b65;background:#091522;color:var(--text);border-radius:8px;padding:8px;font:inherit}.field input[type=color]{width:100%;height:35px;border:1px solid #314b65;border-radius:8px;background:#091522;padding:3px}.field input[type=range]{width:100%;accent-color:var(--cyan)}.field input[type=file]{width:100%;font-size:11px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.inline{display:flex;align-items:center;gap:8px}.inline input[type=checkbox]{accent-color:var(--cyan)}.muted{color:var(--muted);font-size:11px}.workspace{min-width:0}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.toolbar .muted{font-size:12px}.canvas-wrap{position:relative;overflow:auto;max-height:calc(100vh - 150px);min-height:300px;display:grid;place-items:start center;padding:16px;background:#060c14;border:1px solid var(--line);border-radius:15px}.canvas-wrap canvas{display:block;max-width:100%;height:auto;box-shadow:0 12px 50px #0009;touch-action:none}.canvas-wrap .empty{padding:70px 20px;text-align:center;color:var(--muted)}.status{margin-top:9px;color:var(--muted);font-size:12px;min-height:18px}.status.error{color:var(--red)}.preset-row{display:flex;gap:7px;flex-wrap:wrap}.group-list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:210px;overflow:auto}.group-chip{padding:7px 4px;font-size:11px}.group-chip.active{border-color:var(--cyan);background:#10364a;color:var(--cyan)}.danger{color:#ffaaaa}.help{font-size:11px;color:var(--muted);line-height:1.5}.footer-note{max-width:1600px;margin:0 auto;padding:0 18px 22px;color:#7890a8;font-size:11px}
 @media(max-width:980px){main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-row:1}.canvas-wrap{max-height:none}.canvas-wrap canvas{max-width:min(100%,720px)}}
 @media(max-width:620px){header{padding:11px 12px;align-items:flex-start}.head-actions button{padding:8px;font-size:11px}main{padding:10px;gap:10px}.sidebar{grid-template-columns:1fr}.panel{padding:12px}.canvas-wrap{padding:6px;min-height:180px}.toolbar{align-items:flex-start}}
+body{font-family:"Aptos","Aptos Display",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:14px;font-weight:800;letter-spacing:.02em;user-select:none}
+.panel-title::-webkit-details-marker{display:none}
+.panel-title::after{content:"";width:8px;height:8px;flex:0 0 8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .18s ease;margin:0 4px 4px 0}
+details.panel:not([open])>.panel-title::after{transform:rotate(-45deg);margin-bottom:0}
+details.panel>.panel-title{margin:0 0 12px}
+details.panel:not([open])>.panel-title{margin:0}
+details.panel{transition:border-color .18s ease,background .18s ease}
+details.panel[open]>.panel-title{color:var(--text)}
+@media(prefers-reduced-motion:reduce){.panel-title::after{transition:none}}
 </style>
 </head>
 <body>
 <header><div class="brand">КРИВИЙ РІГ ALERTS <small>EXPORT STUDIO · PNG TEMPLATE EDITOR</small></div><div class="head-actions"><button id="reset">Скинути</button><button id="connectGithub">Підключити GitHub</button><button class="primary" id="saveConfig">Зберегти налаштування</button><button id="exportJson">Експорт JSON</button><button id="loadConfig">Імпорт JSON</button><button class="primary" id="exportPng">Експортувати PNG</button><input id="configFile" type="file" accept="application/json,.json" hidden></div></header>
 <main>
 <aside class="sidebar">
-<section class="panel"><h2>Джерела та шаблон</h2>
+<details class="panel" open><summary class="panel-title">Джерела та шаблон</summary>
 <div class="field"><label>Фоновий шаблон PNG</label><input id="templateFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
 <div class="field"><label>Логотип (накладання поверх шаблону)</label><input id="logoFile" type="file" accept="image/*"></div>
 <div class="two"><div class="field"><label>Ширина логотипа, %</label><input id="logoWidth" type="number" min="1" max="60" step="1"></div><div class="field"><label>Прозорість, %</label><input id="logoOpacity" type="number" min="0" max="100"></div></div>
 <div class="two"><div class="field"><label>Логотип X, %</label><input id="logoX" type="number" min="0" max="100"></div><div class="field"><label>Логотип Y, %</label><input id="logoY" type="number" min="0" max="100"></div></div>
-<div class="muted">Початковий фон: assets/schedule-template.png. Для збереження конфігурації в репозиторій підключи GitHub.</div></section>
-<section class="panel"><h2>Дата та заголовок</h2>
+<div class="muted">Початковий фон: assets/schedule-template.png. Для збереження конфігурації в репозиторій підключи GitHub.</div></details>
+<details class="panel" open><summary class="panel-title">Дата та заголовок</summary>
 <div class="field"><label>Текст дати</label><input id="dateText" type="text"></div>
 <div class="two"><div class="field"><label>Розмір шрифту</label><input id="dateSize" type="number" min="10" max="180"></div><div class="field"><label>Колір</label><input id="dateColor" type="color"></div></div>
 <div class="two"><div class="field"><label>X, %</label><input id="dateX" type="number" min="0" max="100"></div><div class="field"><label>Y, %</label><input id="dateY" type="number" min="0" max="100"></div></div>
-<div class="field"><label>Шрифт</label><select id="fontFamily"><option value="Arial">Arial</option><option value="Inter">Inter</option><option value="system-ui">System UI</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select></div>
-</section>
-<section class="panel"><h2>Сітка 18 груп</h2>
+<div class="field"><label>Шрифт</label><select id="fontFamily"><option value="Arial">Arial</option><option value="Aptos">Aptos</option><option value="Aptos Display">Aptos Display</option><option value="Inter">Inter</option><option value="system-ui">System UI</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select></div>
+</details>
+<details class="panel" open><summary class="panel-title">Сітка 18 груп</summary>
 <div class="two"><div class="field"><label>Колонки</label><select id="columns"><option>3</option><option>2</option><option>1</option><option>6</option></select></div><div class="field"><label>Відступ між картками, %</label><input id="gap" type="number" min="0" max="8" step=".1"></div></div>
 <div class="two"><div class="field"><label>Початок X, %</label><input id="gridX" type="number" min="0" max="40" step=".1"></div><div class="field"><label>Початок Y, %</label><input id="gridY" type="number" min="0" max="50" step=".1"></div></div>
 <div class="two"><div class="field"><label>Ширина сітки, %</label><input id="gridW" type="number" min="20" max="100" step=".1"></div><div class="field"><label>Висота сітки, %</label><input id="gridH" type="number" min="20" max="100" step=".1"></div></div>
@@ -48,13 +58,13 @@ main{max-width:1600px;margin:auto;padding:18px;display:grid;grid-template-column
 <div class="help">На полотні: перетягування всередині рамки — переміщення; маркери по кутах і сторонах — зміна розміру.</div>
 <div class="field"><label>Текст вибраної групи (рядки через кому)</label><textarea id="groupText" rows="3"></textarea></div>
 <div class="help">Редагування груп тут змінює лише текст PNG. JSON графіка та автоматична публікація не змінюються.</div>
-</section>
-<section class="panel"><h2>Водяний знак</h2>
+</details>
+<details class="panel" open><summary class="panel-title">Водяний знак</summary>
 <div class="inline"><input id="watermarkEnabled" type="checkbox"><label for="watermarkEnabled">Показувати водяний знак</label></div>
 <div class="field"><label>Текст</label><input id="watermarkText" type="text"></div>
 <div class="two"><div class="field"><label>Розмір</label><input id="watermarkSize" type="number" min="8" max="120"></div><div class="field"><label>Прозорість, %</label><input id="watermarkOpacity" type="number" min="0" max="100"></div></div>
 <div class="two"><div class="field"><label>Колір</label><input id="watermarkColor" type="color"></div><div class="field"><label>Кут, °</label><input id="watermarkAngle" type="number" min="-90" max="90"></div></div>
-</section>
+</details>
 </aside>
 <section class="workspace">
 <div class="toolbar"><div><strong>Попередній перегляд</strong><div class="muted">Натисни на дату або логотип на полотні, щоб вибрати елемент. Перетягни його для зміни позиції.</div></div><div class="preset-row"><label class="muted" for="sampleRows">Часових рядків</label><select id="sampleRows" aria-label="Кількість часових рядків" style="border:1px solid var(--line);border-radius:10px;background:#142438;color:var(--text);padding:9px"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select><button class="primary" id="generateSample">Згенерувати тестовий графік</button><button id="fit">Вписати</button><button id="actual">100%</button><button id="sample">Завантажити графік</button></div></div>

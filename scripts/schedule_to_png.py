@@ -89,7 +89,7 @@ def ukrainian_date(value: str | None) -> str:
         dt = parsed.astimezone(TZ)
     else:
         dt = datetime.now(TZ)
-    return f"{weekdays[dt.weekday()]}, {dt.day} {months[dt.month - 1]} {dt.year} р."
+    return f"{weekdays[dt.weekday()].capitalize()} · {dt.day} {months[dt.month - 1]} {dt.year}"
 
 
 def group_sort_key(value: str):

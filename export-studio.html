@@ -67,13 +67,11 @@ details.panel[open]>.panel-title{color:var(--text)}
 <div class="help">Редагування груп тут змінює лише текст PNG. JSON графіка та автоматична публікація не змінюються.</div>
 </details>
 <details class="panel" open id="scheduleSimulationPanel">
-<summary class="panel-title">Імітація зміни графіка для PNG</summary>
-<p class="help">Змоделюй зміну електропостачання для вибраної групи та одразу побач, як вона виглядатиме на зображенні, яке експортується для Telegram. Це лише тест у редакторі — реальні дані ДТЕК і графік сайту не змінюються.</p>
+<summary class="panel-title">Імітація випадкової зміни графіка</summary>
+<p class="help">Випадково змінює часи відключень у різних групах, щоб перевірити оформлення оновленого PNG для Telegram. Старі скасовані години залишаються перекресленими, нові години додаються кольором налаштування «Колір нових годин». Реальний графік ДТЕК не змінюється.</p>
 <div class="field"><label for="simulationDay">День графіка</label><select id="simulationDay"><option value="today">Сьогодні</option><option value="tomorrow">Завтра</option></select></div>
-<div class="field"><label for="simulationAction">Що змоделювати</label><select id="simulationAction"><option value="off">Додати відключення (світла немає)</option><option value="on">Скасувати відключення (світло є)</option></select></div>
-<div class="two"><div class="field"><label for="simulationStart">Початок</label><input id="simulationStart" type="time" value="18:00" step="1800"></div><div class="field"><label for="simulationEnd">Завершення</label><input id="simulationEnd" type="time" value="20:00" step="1800"></div></div>
-<div class="inline"><button class="primary" id="applyScheduleSimulation">Застосувати до перегляду PNG</button><button id="resetScheduleSimulation" disabled>Скасувати тест</button></div>
-<div class="help" id="scheduleSimulationStatus" role="status" aria-live="polite">Спочатку натисни «Завантажити графік», щоб отримати актуальні дані для тестування.</div>
+<div class="inline"><button class="primary" id="applyScheduleSimulation">Згенерувати випадкові зміни</button><button id="resetScheduleSimulation" disabled>Показати реальний графік</button></div>
+<div class="help" id="scheduleSimulationStatus" role="status" aria-live="polite">Завантаж актуальний графік, щоб згенерувати тестові зміни для груп.</div>
 </details>
 <details class="panel" open><summary class="panel-title">Водяний знак</summary>
 <div class="inline"><input id="watermarkEnabled" type="checkbox"><label for="watermarkEnabled">Показувати водяний знак</label></div>
@@ -105,7 +103,19 @@ function fitCanvas(){if(!template.complete||!template.naturalWidth)return;const 
 function parseDate(s){if(!s)return new Date();const d=new Date(s);return Number.isNaN(d.getTime())?new Date():d}
 function dateLabel(){if(cfg.dateText.trim())return cfg.dateText.trim();const d=schedule?.['1.1']?.today?.date;return parseDate(d).toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 function loadTemplate(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Не вдалося завантажити PNG шаблон'));im.src=src})}
-function groupLines(i){const g=groups[i];if(g.text.trim())return g.text.split(',').map(x=>x.trim()).filter(Boolean);const e=schedule?.[g.key]?.today||{};const slots=Array.isArray(e.slots)?e.slots.filter(s=>s.type==='Definite'):[];if(slots.length)return slots.map(s=>fmt(s.start)+'–'+fmt(s.end));if(e.status==='NoOutages')return ['Немає відключень'];if(e.status==='WaitingForSchedule')return ['Графік ще не опубліковано'];if(e.status==='EmergencyShutdowns')return ['Екстрені відключення'];return ['Дані тимчасово недоступні']}
+function groupLines(i){
+ const g=groups[i],changes=scheduleSimulation?.[g.key];
+ if(changes)return [...changes.cancelled.map(x=>({text:fmt(x.start)+'–'+fmt(x.end),kind:'cancelled'})),...changes.added.map(x=>({text:fmt(x.start)+'–'+fmt(x.end),kind:'added'})),...changes.unchanged.map(x=>({text:fmt(x.start)+'–'+fmt(x.end),kind:'normal'}))].sort((a,b)=>a.text.localeCompare(b.text));
+ if(g.text.trim())return g.text.split(',').map(x=>({text:x.trim(),kind:'normal'})).filter(x=>x.text);
+ const e=schedule?.[g.key]?.[simulationDayValue()]||{};
+ const slots=Array.isArray(e.slots)?e.slots.filter(x=>x.type==='Definite'):[];
+ if(slots.length)return slots.map(x=>({text:fmt(x.start)+'–'+fmt(x.end),kind:'normal'}));
+ if(e.status==='NoOutages')return [{text:'Немає відключень',kind:'normal'}];
+ if(e.status==='WaitingForSchedule')return [{text:'Графік ще не опубліковано',kind:'normal'}];
+ if(e.status==='EmergencyShutdowns')return [{text:'Екстрені відключення',kind:'normal'}];
+ return [{text:'Дані тимчасово недоступні',kind:'normal'}];
+}
+function simulationDayValue(){return $('simulationDay')?.value||'today'}
 function fmt(n){n=Number(n)||0;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
 function columnRect(i){const W=canvas.width,H=canvas.height,x=W*cfg.gridX/100,y=H*cfg.gridY/100,gw=W*cfg.gridW/100,gh=H*cfg.gridH/100,cols=Math.max(1,Number(cfg.columns)||3),rows=Math.ceil(18/cols),gapX=W*cfg.gap/100,gapY=H*cfg.gap/100,cw=(gw-gapX*(cols-1))/cols,ch=(gh-gapY*(rows-1))/rows,row=Math.floor(i/cols),col=i%cols;const base={x:x+col*(cw+gapX),y:y+row*(ch+gapY),w:cw,h:ch};const t=transforms[i];return t?{x:W*t.x/100,y:H*t.y/100,w:W*t.w/100,h:H*t.h/100}:base}
 function syncColumnControls(){const r=columnRect(activeGroup),W=canvas.width||1,H=canvas.height||1;$('colX').value=(r.x/W*100).toFixed(2);$('colY').value=(r.y/H*100).toFixed(2);$('colW').value=(r.w/W*100).toFixed(2);$('colH').value=(r.h/H*100).toFixed(2)}
@@ -167,9 +177,15 @@ function draw(){
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=1;
   ctx.strokeStyle='rgba(0,10,24,.82)';
   lines.forEach((line,j)=>{
-   const label=String(line),size=fitCanvasFontSize(label,maxTextWidth,startSize,10);
+   const item=typeof line==='string'?{text:line,kind:'normal'}:line;
+   const label=String(item.text),size=fitCanvasFontSize(label,maxTextWidth,startSize,10);
    const cy=Math.round(firstCenterY+j*lineStep);
-   ctx.fillStyle=cfg.timeColor;ctx.strokeText(label,textCenterX,cy);ctx.fillText(label,textCenterX,cy);
+   ctx.fillStyle=item.kind==='added'?cfg.newColor:item.kind==='cancelled'?cfg.oldColor:cfg.timeColor;
+   ctx.strokeText(label,textCenterX,cy);ctx.fillText(label,textCenterX,cy);
+   if(item.kind==='cancelled'){
+    const width=ctx.measureText(label).width;
+    ctx.save();ctx.strokeStyle=cfg.oldColor;ctx.lineWidth=Math.max(2,size*.09);ctx.beginPath();ctx.moveTo(textCenterX-width/2,cy);ctx.lineTo(textCenterX+width/2,cy);ctx.stroke();ctx.restore();
+   }
   });
   ctx.restore();
  }
@@ -255,49 +271,64 @@ function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
 function formatMinutes(value){value=((value%1440)+1440)%1440;return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0')}
 function generateTestSchedule(){const count=Math.max(2,Math.min(6,Number($('sampleRows').value)||3));groups.forEach((g,i)=>{const segment=1440/count,slots=[];for(let j=0;j<count;j++){const center=j*segment+segment*.18;const start=Math.max(j===0?0:j*segment+10,Math.min(1430,Math.round(center+randomInt(-Math.floor(segment*.12),Math.floor(segment*.12)))));const nextBoundary=(j+1)*segment;const maxDuration=Math.max(20,Math.min(180,nextBoundary-start-8));const duration=randomInt(Math.min(45,maxDuration),maxDuration);const end=Math.min(1440,start+duration);slots.push(formatMinutes(start)+'–'+formatMinutes(end))}g.text=slots.join(', ')});activeGroup=0;selected='column';renderGroupList();$('groupText').value=groups[0].text;draw();syncColumnControls();status('Згенеровано тестовий графік: '+count+' часових рядки для кожної з 18 груп. Реальний schedule.json не змінено.')}
 $('generateSample').addEventListener('click',generateTestSchedule);
+let scheduleSimulation=null;
 function setSimulationStatus(message,error=false){const el=$('scheduleSimulationStatus');if(!el)return;el.textContent=message;el.classList.toggle('error',error);el.classList.toggle('active',!error)}
-function parseSimulationTime(value){const match=/^(\\d{2}):(\\d{2})$/.exec(value||'');if(!match)return NaN;const h=Number(match[1]),m=Number(match[2]);return h<=23&&m<=59&&m%30===0?h*60+m:NaN}
 function cloneSchedule(value){return JSON.parse(JSON.stringify(value))}
-function applyScheduleSimulation(){
+function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function mergeRanges(ranges){
+ const sorted=ranges.map(x=>({start:Number(x.start),end:Number(x.end)})).filter(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.start>=0&&x.end<=1440&&x.start<x.end).sort((a,b)=>a.start-b.start);
+ const result=[];for(const range of sorted){const last=result[result.length-1];if(last&&range.start<=last.end)last.end=Math.max(last.end,range.end);else result.push(range)}return result;
+}
+function randomAddedRange(existing){
+ const available=[];let cursor=0;
+ for(const range of existing){if(range.start-cursor>=60)available.push({start:cursor,end:range.start});cursor=Math.max(cursor,range.end)}
+ if(1440-cursor>=60)available.push({start:cursor,end:1440});
+ const choices=available.filter(x=>x.end-x.start>=60);
+ if(!choices.length)return null;
+ const area=choices[randomInt(0,choices.length-1)];
+ const maxUnits=Math.min(4,Math.floor((area.end-area.start)/30));
+ const duration=randomInt(2,maxUnits)*30;
+ const positions=Math.floor((area.end-area.start-duration)/30);
+ if(positions<0)return null;
+ const start=area.start+randomInt(0,positions)*30;
+ return {start,end:start+duration};
+}
+function generateRandomScheduleSimulation(){
  if(!schedule){setSimulationStatus('Спочатку завантаж актуальний графік кнопкою «Завантажити графік».',true);return}
- const group=groups[activeGroup],day=$('simulationDay').value,action=$('simulationAction').value;
- const start=parseSimulationTime($('simulationStart').value),end=parseSimulationTime($('simulationEnd').value);
- if(!Number.isInteger(start)||!Number.isInteger(end)||start>=end){setSimulationStatus('Вкажи коректний інтервал. Час задається з кроком 30 хвилин, завершення має бути пізніше початку.',true);return}
- const entry=schedule?.[group.key]?.[day];
- if(!entry||!Array.isArray(entry.slots)||!entry.slots.length){setSimulationStatus('Для групи '+group.key+' на обрану дату немає опублікованих інтервалів. Завантаж графік з даними для цього дня.',true);return}
- if(!simulationBackup)simulationBackup={schedule:cloneSchedule(schedule),groupText:groups[activeGroup].text,activeGroup,day,action,start,end};
- else simulationBackup={...simulationBackup,activeGroup,day,action,start,end};
- const boundaries=new Set([0,1440,start,end]);
- entry.slots.forEach(slot=>{const a=Number(slot.start),b=Number(slot.end);if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b<=1440&&a<b){boundaries.add(a);boundaries.add(b)}});
- const points=[...boundaries].sort((a,b)=>a-b),nextSlots=[];
- for(let i=0;i<points.length-1;i++){
-  const a=points[i],b=points[i+1];if(a>=b)continue;
-  const current=entry.slots.find(slot=>Number(slot.start)<=a&&Number(slot.end)>=b);
-  const type=a>=start&&b<=end?(action==='off'?'Definite':'NotPlanned'):(current?.type||'NotPlanned');
-  const last=nextSlots[nextSlots.length-1];
-  if(last&&last.end===a&&last.type===type)last.end=b;else nextSlots.push({start:a,end:b,type});
+ const day=simulationDayValue(),changes={},changed=[];
+ const eligible=groups.filter(g=>{const slots=schedule?.[g.key]?.[day]?.slots;return Array.isArray(slots)&&slots.some(x=>x.type==='Definite')});
+ if(eligible.length<2){setSimulationStatus('Для обраного дня недостатньо груп з опублікованими годинами відключень. Спробуй інший день або завантаж актуальний графік.',true);return}
+ const shuffled=[...eligible].sort(()=>Math.random()-.5);
+ const count=Math.min(shuffled.length,randomInt(Math.max(2,Math.ceil(eligible.length*.35)),Math.max(2,Math.ceil(eligible.length*.65))));
+ for(const group of shuffled.slice(0,count)){
+  const entry=schedule[group.key][day],definite=mergeRanges(entry.slots.filter(x=>x.type==='Definite').map(x=>({start:x.start,end:x.end})));
+  if(!definite.length)continue;
+  const cancelledCount=randomInt(1,Math.min(2,definite.length));
+  const cancelled=[...definite].sort(()=>Math.random()-.5).slice(0,cancelledCount);
+  const remaining=definite.filter(x=>!cancelled.some(c=>c.start===x.start&&c.end===x.end));
+  const added=randomAddedRange(mergeRanges(remaining));
+  const unchanged=remaining;
+  if(!cancelled.length&&!added)continue;
+  changes[group.key]={cancelled,added:added?[added]:[],unchanged};
+  changed.push(group.key);
  }
- entry.slots=nextSlots;entry.status='ScheduleApplies';
- groups[activeGroup].text='';
- $('groupText').value='';
+ if(!changed.length){setSimulationStatus('Не вдалося згенерувати зміни для цих даних. Спробуй ще раз.',true);return}
+ scheduleSimulation=changes;
  $('resetScheduleSimulation').disabled=false;
- const actionText=action==='off'?'додано тестове відключення':'змодельовано скасування відключення';
- setSimulationStatus('Для групи '+group.key+' '+actionText+' з '+$('simulationStart').value+' до '+$('simulationEnd').value+'. Перегляд праворуч показує саме тестове PNG для Telegram. Натисни «Експортувати PNG», щоб завантажити його.',false);
+ const cancelledTotal=Object.values(changes).reduce((n,x)=>n+x.cancelled.length,0);
+ const addedTotal=Object.values(changes).reduce((n,x)=>n+x.added.length,0);
+ setSimulationStatus('Згенеровано випадкове оновлення для '+changed.length+' груп із '+groups.length+': скасовано '+cancelledTotal+' старих інтервалів і додано '+addedTotal+' нових. Перекреслені години — '+cfg.oldColor+', нові — '+cfg.newColor+'. Перегляд праворуч відповідає PNG для Telegram.',false);
  draw();
 }
 function resetScheduleSimulation(){
- if(!simulationBackup){setSimulationStatus('Активної тестової зміни немає.');return}
- schedule=cloneSchedule(simulationBackup.schedule);
- groups[simulationBackup.activeGroup].text=simulationBackup.groupText||'';
- if(activeGroup===simulationBackup.activeGroup)$('groupText').value=groups[activeGroup].text;
- simulationBackup=null;
- $('resetScheduleSimulation').disabled=true;
- setSimulationStatus('Тест скасовано. На полотні знову реальний графік ДТЕК.');
+ if(!scheduleSimulation){setSimulationStatus('Активних тестових змін немає.');return}
+ scheduleSimulation=null;$('resetScheduleSimulation').disabled=true;
+ setSimulationStatus('Тестові зміни прибрано. На полотні показано початковий графік ДТЕК.');
  draw();
 }
-$('applyScheduleSimulation').addEventListener('click',applyScheduleSimulation);
+$('applyScheduleSimulation').addEventListener('click',generateRandomScheduleSimulation);
 $('resetScheduleSimulation').addEventListener('click',resetScheduleSimulation);
-
+$('simulationDay').addEventListener('change',()=>{if(scheduleSimulation)resetScheduleSimulation();else draw()});
 $('sample').addEventListener('click',async()=>{try{const r=await fetch('schedule.json',{cache:'no-store'});if(!r.ok)throw new Error('schedule.json недоступний');schedule=await r.json();originalSchedule=structuredClone(schedule);simulationBackup=null;groups.forEach(g=>g.text='');$('groupText').value='';$('resetScheduleSimulation').disabled=true;setSimulationStatus('Актуальний графік ДТЕК завантажено. Обери групу та змоделюй зміну.');draw();status('Актуальний графік завантажено для попереднього перегляду PNG.')}catch(e){status(e.message,true);setSimulationStatus(e.message,true)}});
 new ResizeObserver(()=>fitCanvas()).observe($('canvasWrap'));
 init();

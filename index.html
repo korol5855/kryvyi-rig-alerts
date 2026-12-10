@@ -42,6 +42,47 @@ body>.wrap>.panel{background:#0d1724;border:1px solid #23384e;border-radius:16px
 @media(max-width:680px){.wrap{padding:12px 10px 36px}.dash-hero{padding:18px 15px;gap:12px;min-height:0}.dash-dial{width:178px;height:178px;flex-basis:178px}.dash-status-grid{grid-template-columns:1fr}.dash-section-head{align-items:flex-start;flex-direction:column;gap:8px}.dash-timeline-section{padding:13px 10px}.dash-timeline-legend{gap:8px}}
 @media(max-width:420px){.dash-hero{flex-direction:column}.dash-dial{width:190px;height:190px;flex-basis:190px}.dash-info{width:100%}.dash-state{font-size:27px}.dash-timer{font-size:39px}}
 @media(prefers-reduced-motion:reduce){.dash-progress i,.dash-chip{transition:none}}
+
+/* CLEAN PUBLIC-FACING UI */
+.top{margin-bottom:10px}
+.utility-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#101e2d,#0c1724)}
+.utility-clock{display:grid;gap:1px;min-width:0}
+.utility-clock strong{font:700 20px/1.2 "IBM Plex Mono",ui-monospace,monospace;color:#f2f8ff;font-variant-numeric:tabular-nums}
+.utility-clock span{font-size:11px;color:var(--muted)}
+.utility-bar .tg-center{margin:0;gap:8px;flex:0 0 auto}
+.utility-bar .tg-link{padding:10px 12px}
+.utility-bar .camera-slot{width:auto;min-width:0;flex:0 0 auto}
+.utility-bar #exportImage{width:auto;min-width:46px;height:42px;padding:8px 13px;border-radius:11px;font-size:17px}
+.utility-bar #exportImage.camera-busy{width:100px}
+.dash-hero{min-height:0}
+.dash-section{margin-top:22px}
+.dash-status-card{box-shadow:0 8px 22px #0002}
+.dash-status-card.is-on{border-color:#24684e;background:linear-gradient(145deg,#10281f,#0b1a18)}
+.dash-status-card.is-off{border-color:#65313c;background:linear-gradient(145deg,#2a1620,#1a121b)}
+.dash-chip{min-height:44px}
+.dash-chip[aria-pressed=true]{border-color:var(--cyan);background:#12344a;box-shadow:0 0 0 2px #53d3ff22}
+.dash-timeline-section{box-shadow:0 8px 24px #0002}
+.dash-segment{animation:none!important}
+.dash-row,.dash-row-label,.dash-chip,.dash-progress i,.schedule-details>summary>i{transition:none!important}
+.led.on,.led.off{animation:none!important}
+.pulse,.dash-state:before{animation:none!important}
+.export-studio-link{display:none!important}
+.schedule-panel>.tg-center{display:none!important}
+.panel:has(>#groupGrid){display:none}
+@media(max-width:600px){
+ .utility-bar{align-items:center;padding:9px 10px;margin-bottom:14px}
+ .utility-clock strong{font-size:18px}
+ .utility-clock span{font-size:10px}
+ .utility-bar .tg-link{font-size:11px;padding:9px 10px}
+ .utility-bar #exportImage{min-width:42px;height:40px}
+ .dash-status-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:370px){
+ .utility-bar{gap:6px}.utility-bar .tg-link{font-size:10px;padding:8px}
+ .utility-clock strong{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
 </style>
 <style>.export-studio-link{position:fixed;right:16px;bottom:16px;z-index:20;padding:11px 15px;border:1px solid #287da0;border-radius:12px;background:#102638;color:#7ccfec;text-decoration:none;font:700 13px system-ui;box-shadow:0 8px 28px #0008}.export-studio-link:hover{border-color:#55dcff;color:#fff}@media(max-width:600px){.export-studio-link{right:10px;bottom:10px;padding:9px 11px;font-size:12px}}
 /* MOBILE POWER MONITOR LAYOUT */
@@ -470,4 +511,24 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
 })();
 </script>
 <a class="export-studio-link" href="export-studio.html" target="_blank" rel="noopener">✎ Export Studio</a>
+
+<script>
+(function(){
+ const header=document.querySelector('.top');
+ const actions=document.querySelector('.schedule-panel .tg-center');
+ if(!header||!actions)return;
+ const bar=document.createElement('div');
+ bar.className='utility-bar';
+ bar.innerHTML='<div class="utility-clock" aria-live="off"><strong id="kyivClock">--:--:--</strong><span id="kyivDate">Київ · дата</span></div>';
+ bar.appendChild(actions);
+ header.insertAdjacentElement('afterend',bar);
+ const clock=document.getElementById('kyivClock');
+ const date=document.getElementById('kyivDate');
+ const fmt=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ const dayFmt=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ function update(){const now=new Date();clock.textContent=fmt.format(now);date.textContent=dayFmt.format(now)+' · Київ';}
+ update();setInterval(update,1000);
+})();
+</script>
+
 </body></html>

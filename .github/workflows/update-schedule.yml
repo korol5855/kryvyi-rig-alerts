@@ -25,9 +25,9 @@ on:
       - "scripts/test_schedule_commit_needed.py"
       - "assets/schedule-template.png"
       - "export-settings.json"
-  # Stagger polling away from the top of the hour to reduce GitHub Actions queue delays.
+  # Run every five minutes, offset from the hour to reduce GitHub Actions queue delays.
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "2-59/5 * * * *"
   workflow_dispatch:
     inputs:
       send_day:

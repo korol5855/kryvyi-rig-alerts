@@ -11,7 +11,7 @@ import io
 import json
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -178,14 +178,18 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     if cell_w <= 190 or cell_h <= 120:
         raise ValueError(f"Schedule template has unexpected dimensions: {width}x{height}")
 
-    # Use the date from the same schedule day that is being published.
-    date_value = next(
-        (schedule.get(item["key"], {}).get(day_key, {}).get("date")
-         for item in prepared
-         if schedule.get(item["key"], {}).get(day_key, {}).get("date")),
-        None,
+    # Always derive the displayed date from the Kyiv calendar.
+    # Source schedule dates and saved editor dateText may be stale/static.
+    target_date = datetime.now(TZ).date()
+    if day_key == "tomorrow":
+        target_date += timedelta(days=1)
+    weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
+    months = ["січня", "лютого", "березня", "квітня", "травня", "червня",
+              "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"]
+    date_label = (
+        f"{weekdays[target_date.weekday()]}, {target_date.day} "
+        f"{months[target_date.month - 1]} {target_date.year} р."
     )
-    date_label = str(settings.get("dateText") or (ukrainian_date(str(date_value)) if date_value else ukrainian_date(None)))
 
     draw = ImageDraw.Draw(img)
     # The template's calendar/date pill is in the upper header. Add only the

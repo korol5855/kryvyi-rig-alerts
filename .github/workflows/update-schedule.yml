@@ -65,7 +65,7 @@ jobs:
         id: design
         uses: actions/checkout@v4
         with:
-          ref: feature/export-studio
+          ref: main
           path: .export-design
           sparse-checkout: export-settings.json
           sparse-checkout-cone-mode: false

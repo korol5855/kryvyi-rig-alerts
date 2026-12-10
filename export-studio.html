@@ -105,7 +105,7 @@ function dateLabel(){if(cfg.dateText.trim())return cfg.dateText.trim();const d=s
 function loadTemplate(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Не вдалося завантажити PNG шаблон'));im.src=src})}
 function groupLines(i){
  const g=groups[i],changes=scheduleSimulation?.[g.key];
- if(changes)return [...changes.cancelled.map(x=>({text:fmt(x.start)+'–'+fmt(x.end),kind:'cancelled'})),...changes.added.map(x=>({text:fmt(x.start)+'–'+fmt(x.end),kind:'added'})),...changes.unchanged.map(x=>({text:fmt(x.start)+'–'+fmt(x.end),kind:'normal'}))].sort((a,b)=>a.text.localeCompare(b.text));
+ if(changes)return [...changes.cancelled.map(x=>({start:x.start,text:fmt(x.start)+'–'+fmt(x.end),kind:'cancelled'})),...changes.added.map(x=>({start:x.start,text:fmt(x.start)+'–'+fmt(x.end),kind:'added'})),...changes.unchanged.map(x=>({start:x.start,text:fmt(x.start)+'–'+fmt(x.end),kind:'normal'}))].sort((a,b)=>a.start-b.start);
  if(g.text.trim())return g.text.split(',').map(x=>({text:x.trim(),kind:'normal'})).filter(x=>x.text);
  const e=schedule?.[g.key]?.[simulationDayValue()]||{};
  const slots=Array.isArray(e.slots)?e.slots.filter(x=>x.type==='Definite'):[];
@@ -329,7 +329,7 @@ function resetScheduleSimulation(){
 $('applyScheduleSimulation').addEventListener('click',generateRandomScheduleSimulation);
 $('resetScheduleSimulation').addEventListener('click',resetScheduleSimulation);
 $('simulationDay').addEventListener('change',()=>{if(scheduleSimulation)resetScheduleSimulation();else draw()});
-$('sample').addEventListener('click',async()=>{try{const r=await fetch('schedule.json',{cache:'no-store'});if(!r.ok)throw new Error('schedule.json недоступний');schedule=await r.json();originalSchedule=structuredClone(schedule);simulationBackup=null;groups.forEach(g=>g.text='');$('groupText').value='';$('resetScheduleSimulation').disabled=true;setSimulationStatus('Актуальний графік ДТЕК завантажено. Обери групу та змоделюй зміну.');draw();status('Актуальний графік завантажено для попереднього перегляду PNG.')}catch(e){status(e.message,true);setSimulationStatus(e.message,true)}});
+$('sample').addEventListener('click',async()=>{try{const r=await fetch('schedule.json',{cache:'no-store'});if(!r.ok)throw new Error('schedule.json недоступний');schedule=await r.json();originalSchedule=structuredClone(schedule);simulationBackup=null;scheduleSimulation=null;$('resetScheduleSimulation').disabled=true;groups.forEach(g=>g.text='');$('groupText').value='';$('resetScheduleSimulation').disabled=true;setSimulationStatus('Актуальний графік ДТЕК завантажено. Обери групу та змоделюй зміну.');draw();status('Актуальний графік завантажено для попереднього перегляду PNG.')}catch(e){status(e.message,true);setSimulationStatus(e.message,true)}});
 new ResizeObserver(()=>fitCanvas()).observe($('canvasWrap'));
 init();
 })();

@@ -377,6 +377,19 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  .dash-row-label{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.dash-timer,.dash-progress i{transition:none!important}}
+</style><style>
+/* Make upcoming schedule changes self-explanatory */
+.dash-events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:15px;width:100%}
+.dash-events-heading{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;text-align:left;margin-bottom:2px}
+.dash-events-heading strong{font-size:14px;color:#edf5ff}
+.dash-events-heading span{font-size:11px;line-height:1.45;color:#9aadc2}
+.dash-event{display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px 12px}
+.dash-event b{font-size:16px;margin:0}
+.dash-event span{font-size:11px;line-height:1.3}
+.dash-event.off{border-color:rgba(255,107,107,.35);background:rgba(95,30,42,.22)}
+.dash-event.on{border-color:rgba(85,220,160,.35);background:rgba(20,86,61,.2)}
+.dash-event.empty{grid-column:1/-1;text-align:center;color:#b6c6d8}
+@media(max-width:560px){.dash-events{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-events-heading{grid-column:1/-1}.dash-event:last-child:nth-child(odd){grid-column:1/-1}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
@@ -645,7 +658,16 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
   else{$('dashDial').innerHTML=dial(e,sec,selectedGroup);$('dashClock').textContent=now+':'+String(sec%60).padStart(2,'0');$('dashState').textContent=s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';
    if(p&&(p.state==='off'||p.state==='on')){const rem=Math.max(0,p.b*60-sec),nextAction=p.state==='off'?'увімкнення':'вимкнення';$('dashTimerLabel').textContent=p.state==='off'?'До увімкнення залишилося':'До вимкнення залишилося';$('dashTimer').textContent=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(v=>String(v).padStart(2,'0')).join(':');$('dashCaption').textContent='Наступна зміна за графіком ДТЕК — '+nextAction+' о '+clockFormat(p.b)+' · група '+selectedGroup;$('dashProgress').style.width=Math.min(100,Math.max(0,(minute-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
    else{$('dashTimerLabel').textContent='Час до зміни не визначено';$('dashTimer').textContent='--:--:--';$('dashCaption').textContent='Немає підтвердженого інтервалу в графіку ДТЕК для групи '+selectedGroup;$('dashProgress').style.width='0'}
-   const ev=parts(e).flatMap(x=>[{t:x.a,k:'off'},{t:x.b,k:'on'}]).filter(x=>x.t>minute&&x.t<1440).sort((a,b)=>a.t-b.t).slice(0,3);$('dashEvents').innerHTML=ev.map(x=>'<div class="dash-event '+x.k+'"><b>'+clockFormat(x.t)+'</b>'+(x.k==='off'?'Вимкнення':'Увімкнення')+'</div>').join('')||'<div class="dash-event">Змін до кінця доби немає</div>'}
+   const eventDayStart=dayKey==='today'?minute:0;
+   const ordered=parts(e).sort((a,b)=>a.a-b.a);
+   const merged=[];
+   ordered.forEach(x=>{const last=merged[merged.length-1];if(last&&last.b===x.a&&last.type===x.type)last.b=x.b;else merged.push({...x})});
+   const ev=[];
+   for(let i=1;i<merged.length;i++){const prev=merged[i-1],next=merged[i];if(prev.b!==next.a||prev.type===next.type||!['off','on'].includes(next.type))continue;if(next.a>=eventDayStart&&next.a<1440)ev.push({t:next.a,k:next.type})}
+   const upcoming=ev.slice(0,3);
+   const eventTitle=dayKey==='today'?'Найближчі зміни сьогодні':'Часові зміни завтра';
+   const eventIntro=dayKey==='today'?'Це час, коли за графіком ДТЕК зміниться стан електропостачання для вашої групи.':'Це заплановані переходи між періодами зі світлом та без світла.';
+   $('dashEvents').innerHTML='<div class="dash-events-heading"><strong>'+eventTitle+'</strong><span>'+eventIntro+'</span></div>'+(upcoming.length?upcoming.map(x=>'<div class="dash-event '+x.k+'"><b>'+clockFormat(x.t)+'</b><span>'+(x.k==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div>').join(''):'<div class="dash-event empty">Більше змін за графіком на цю добу немає.</div>')}
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
   let out='<div class="dash-hours"><div></div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
   keys.forEach(k=>{out+='<div class="dash-row '+(k===selectedGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+k+'">'+k+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{out+='<i class="dash-segment '+x.type+'" style="left:'+(x.a/1440*100)+'%;width:'+((x.b-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>'});out+='</div></div>'});

@@ -788,6 +788,8 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
  const message=document.getElementById('simulationMessage');
  if(!startInput||!endInput||!actionInput||!applyButton||!resetButton||!message)return;
  let simulation=null;
+ const baseLookup=window.entryForExpectedDate;
+ if(typeof baseLookup==='function')window.entryForExpectedDate=function(key,requestedDay,expectedKey){if(simulation&&simulation.key===key&&simulation.day===requestedDay&&simulation.date===expectedKey)return simulation.entry;return baseLookup(key,requestedDay,expectedKey)};
  const toMinutes=value=>{const match=/^(\\d{2}):(\\d{2})$/.exec(value||'');return match?Number(match[1])*60+Number(match[2]):NaN};
  const formatMinutes=value=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
  function setMessage(text,type=''){message.textContent=text;message.classList.toggle('is-active',type==='active');message.classList.toggle('is-error',type==='error')}

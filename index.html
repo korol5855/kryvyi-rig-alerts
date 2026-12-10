@@ -232,6 +232,7 @@ body>.wrap>.panel{background:#0d1724;border:1px solid #23384e;border-radius:16px
 
 <style id="mobile-first-redesign">
 /* Mobile-first group selection and refined daily timeline */
+.dash-section:has(.dash-status-grid){display:none!important}
 :root{--picker-on:#34e3a4;--picker-off:#ff6878;--picker-neutral:#8da2b9}
 .dash-hero{border-color:color-mix(in srgb,var(--dash-state,var(--cyan)) 38%,var(--line));box-shadow:0 16px 42px color-mix(in srgb,var(--dash-state,var(--cyan)) 12%,transparent);transition:border-color .28s ease,box-shadow .28s ease,background .28s ease}
 .dash-state,.dash-timer,.dash-caption{transition:color .28s ease}
@@ -621,7 +622,7 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
  const summary=document.getElementById('groupPickerSummary');
  if(!grid||!summary)return;
  function renderGroupPicker(){
-  const keys=Object.keys(schedule||{}).filter(k=>/^\\d+\\.\\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
+  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
   if(!keys.length){grid.innerHTML='<div class="notice">Очікуємо актуальні дані для 18 груп.</div>';summary.textContent='Статуси очікуються';return}
   const savedDay=dayKey;dayKey='today';
   let on=0,off=0;
@@ -642,7 +643,7 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
   const button=event.target.closest('[data-picker-group]');
   if(!button)return;
   const key=button.dataset.pickerGroup;
-  if(!/^(?:[1-9]|1[0-8])\\.1$/.test(key))return;
+  if(!/^(?:[1-9]|1[0-8])\.1$/.test(key))return;
   selectedGroup=key;
   try{localStorage.setItem('krr_alerts_selected_group_v1',key)}catch(e){}
   const select=document.getElementById('groupSelect');

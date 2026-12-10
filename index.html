@@ -855,7 +855,7 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
  });
  document.addEventListener('click',event=>{
   if(event.target.closest('[data-day]')||event.target.closest('[data-picker-group]')||event.target.closest('[data-dash-group]')){
-   if(simulation){simulation=null;window.__krrScheduleSimulation=null;window.__krrSimulationLookup=null;resetButton.disabled=true;setMessage('Вибір групи або дня змінено. Тестову зміну скасовано.');}
+   if(simulation){simulation=null;window.__krrScheduleSimulation=null;window.__krrSimulationLookup=null;resetButton.disabled=true;setMessage('Вибір групи або дня змінено. Тестову зміну скасовано.');renderGroups();}
   }
  });
 })();

@@ -68,7 +68,7 @@ main{max-width:1600px;margin:auto;padding:18px;display:grid;grid-template-column
 const $=id=>document.getElementById(id), canvas=$('preview'),ctx=canvas.getContext('2d');
 const defaults={dateText:'',dateSize:32,dateColor:'#f2f8ff',dateX:15.2,dateY:14.3,fontFamily:'Arial',columns:3,gap:1.75,gridX:3,gridY:18.5,gridW:94,gridH:75.25,timeScale:100,timeColor:'#ffffff',newColor:'#55dcff',oldColor:'#ff6b6b',watermarkEnabled:true,watermarkText:'™ Кривий Ріг АЛЕРТС',watermarkSize:26,watermarkOpacity:8,watermarkColor:'#b7d0e5',watermarkAngle:15,logoWidth:12,logoOpacity:100,logoX:5,logoY:4};
 let cfg={...defaults},template=new Image(),logo=null,logoDataUrl=null,schedule=null,selected='date',activeGroup=0,drag=null,scale=1,githubToken=null,transforms=Array.from({length:18},()=>null),groups=Array.from({length:18},(_,i)=>({key:(i+1)+'.1',text:''}));
-const GITHUB_OWNER='korol5855',GITHUB_REPO='kryvyi-rig-alerts',GITHUB_BRANCH='feature/export-studio',GITHUB_CONFIG_PATH='export-settings.json',GITHUB_CLIENT_ID='Ov23lizkTbTN46Dor98p',GITHUB_CLIENT_ID_KEY='krr-export-github-client-id';
+const GITHUB_OWNER='korol5855',GITHUB_REPO='kryvyi-rig-alerts',GITHUB_BRANCH='main',GITHUB_CONFIG_PATH='export-settings.json',GITHUB_CLIENT_ID='Ov23lizkTbTN46Dor98p',GITHUB_CLIENT_ID_KEY='krr-export-github-client-id';
 const fields=Object.keys(defaults);
 function status(msg,error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
 function setField(id,value){const el=$(id);if(el)el.value=value}
@@ -156,7 +156,49 @@ function draw(){
 }
 function renderGroupList(){const root=$('groupList');root.innerHTML='';groups.forEach((g,i)=>{const b=document.createElement('button');b.className='group-chip'+(i===activeGroup?' active':'');b.textContent='Група '+g.key;b.addEventListener('click',()=>{activeGroup=i;renderGroupList();$('groupText').value=groups[i].text;selected='column';draw();syncColumnControls();});root.appendChild(b)})}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),15000)}
-async function init(){try{template=await loadTemplate('assets/schedule-template.png');try{const r=await fetch('schedule.json',{cache:'no-store'});if(r.ok)schedule=await r.json()}catch{};const d=schedule?.['1.1']?.today?.date;if(d)cfg.dateText=new Date(d).toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});syncControls();renderGroupList();draw();syncColumnControls();status('Шаблон завантажено. Редактор готовий.')}catch(e){$('canvasWrap').innerHTML='<div class="empty">Не вдалося завантажити assets/schedule-template.png.<br>Переконайся, що сторінка відкрита з GitHub Pages або локального вебсервера.</div>';status(e.message,true)}}
+async function loadSavedDesign(){
+ const url='https://raw.githubusercontent.com/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/'+GITHUB_BRANCH+'/'+GITHUB_CONFIG_PATH+'?t='+Date.now();
+ const response=await fetch(url,{cache:'no-store'});
+ if(!response.ok)throw new Error('GitHub HTTP '+response.status+' while loading export-settings.json');
+ const data=await response.json();
+ if(!data||typeof data!=='object'||!data.settings||typeof data.settings!=='object')throw new Error('Некоректний формат export-settings.json');
+ const nextCfg={...defaults};
+ for(const key of fields){
+  if(!Object.prototype.hasOwnProperty.call(data.settings,key))continue;
+  const value=data.settings[key],defaultValue=defaults[key];
+  if(typeof defaultValue==='number'&&!Number.isFinite(Number(value)))continue;
+  if(typeof defaultValue==='boolean'&&typeof value!=='boolean')continue;
+  if(typeof defaultValue==='string'&&typeof value!=='string')continue;
+  nextCfg[key]=value;
+ }
+ cfg=nextCfg;
+ if(Array.isArray(data.groups)&&data.groups.length===18){
+  groups=data.groups.map((group,index)=>({key:(index+1)+'.1',text:typeof group?.text==='string'?group.text:''}));
+ }
+ if(Array.isArray(data.transforms)&&data.transforms.length===18){
+  transforms=data.transforms.map(transform=>transform&&['x','y','w','h'].every(key=>Number.isFinite(Number(transform[key])))?{x:Number(transform.x),y:Number(transform.y),w:Number(transform.w),h:Number(transform.h)}:null);
+ }
+ logoDataUrl=typeof data.logoDataUrl==='string'&&data.logoDataUrl.startsWith('data:image/')?data.logoDataUrl:null;
+ logo=null;
+ if(logoDataUrl){
+  const image=new Image();image.src=logoDataUrl;
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Не вдалося відновити збережений логотип'))});
+  logo=image;
+ }
+ return data.updatedAt||null;
+}
+async function init(){try{
+ template=await loadTemplate('assets/schedule-template.png');
+ try{const response=await fetch('schedule.json',{cache:'no-store'});if(response.ok)schedule=await response.json()}catch{}
+ let savedAt=null,savedError=null;
+ try{savedAt=await loadSavedDesign()}catch(error){savedError=error}
+ const d=schedule?.['1.1']?.today?.date;
+ if(d)cfg.dateText=new Date(d).toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ syncControls();renderGroupList();$('groupText').value=groups[activeGroup].text;draw();syncColumnControls();
+ if(savedAt)status('Останній збережений дизайн завантажено з основної гілки GitHub · '+new Date(savedAt).toLocaleString('uk-UA')+'.');
+ else if(savedError)status('Редактор відкрито, але не вдалося завантажити дизайн з GitHub: '+savedError.message,true);
+ else status('Шаблон завантажено. Файл дизайну ще не знайдено; використовуються стандартні параметри.');
+ }catch(e){$('canvasWrap').innerHTML='<div class="empty">Не вдалося завантажити assets/schedule-template.png.<br>Переконайся, що сторінка відкрита з GitHub Pages або локального вебсервера.</div>';status(e.message,true)}}
 fields.forEach(k=>{const el=$(k);if(el){el.addEventListener('input',draw);el.addEventListener('change',draw)}});
 $('groupText').addEventListener('input',()=>{groups[activeGroup].text=$('groupText').value;draw()});
 $('colX').addEventListener('change',()=>updateColumnFromFields());$('colY').addEventListener('change',()=>updateColumnFromFields());$('colW').addEventListener('change',()=>updateColumnFromFields());$('colH').addEventListener('change',()=>updateColumnFromFields());

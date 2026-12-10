@@ -13,7 +13,7 @@ def make_day(updated="2026-12-09T22:15:00+02:00"):
 
 class YasnoMergeTests(unittest.TestCase):
     def test_missing_tomorrow_does_not_erase_existing_complete_tomorrow(self):
-        current, incoming = make_day(), make_day()
+        current, incoming = make_day(), make_day("2026-12-10T18:00:00+02:00")
         for g in GROUPS:
             incoming[g]["tomorrow"] = {"date": TOMORROW, "status": "WaitingForSchedule", "slots": []}
         changed, _ = merge_day(current, incoming, "today")

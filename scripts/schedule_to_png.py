@@ -11,7 +11,7 @@ import io
 import json
 import os
 import re
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -89,7 +89,7 @@ def ukrainian_date(value: str | None) -> str:
         dt = parsed.astimezone(TZ)
     else:
         dt = datetime.now(TZ)
-    return f"{weekdays[dt.weekday()].capitalize()} · {dt.day} {months[dt.month - 1]} {dt.year}"
+    return f"{weekdays[dt.weekday()]}, {dt.day} {months[dt.month - 1]} {dt.year} р."
 
 
 def group_sort_key(value: str):
@@ -178,18 +178,21 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     if cell_w <= 190 or cell_h <= 120:
         raise ValueError(f"Schedule template has unexpected dimensions: {width}x{height}")
 
-    # Always derive the displayed date from the Kyiv calendar.
-    # Source schedule dates and saved editor dateText may be stale/static.
-    target_date = datetime.now(TZ).date()
-    if day_key == "tomorrow":
-        target_date += timedelta(days=1)
-    weekdays = ["понеділок", "вівторок", "середа", "четвер", "п’ятниця", "субота", "неділя"]
-    months = ["січня", "лютого", "березня", "квітня", "травня", "червня",
-              "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"]
-    date_label = (
-        f"{weekdays[target_date.weekday()]}, {target_date.day} "
-        f"{months[target_date.month - 1]} {target_date.year} р."
-    )
+    # Use the date supplied by the validated DTEK/YASNO schedule for this
+    # publication day. Never use the static dateText from editor settings or
+    # today's system date: both can disagree with the schedule being rendered.
+    source_dates = {
+        str(schedule[item["key"]][day_key]["date"])
+        for item in prepared
+        if isinstance(schedule.get(item["key"], {}).get(day_key), dict)
+        and schedule[item["key"]][day_key].get("date")
+    }
+    if len(source_dates) != 1:
+        raise ValueError(
+            f"Expected one consistent DTEK date for {day_key} across all groups; "
+            f"received {sorted(source_dates)}"
+        )
+    date_label = ukrainian_date(next(iter(source_dates)))
 
     draw = ImageDraw.Draw(img)
     # The template's calendar/date pill is in the upper header. Add only the

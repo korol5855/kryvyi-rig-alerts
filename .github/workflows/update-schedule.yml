@@ -98,6 +98,22 @@ jobs:
             echo "Export design is unchanged."
           fi
 
+      - name: Resolve Telegram publication settings
+        id: telegram_settings
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          path = Path("export-settings.json")
+          data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+          telegram = data.get("telegram") if isinstance(data.get("telegram"), dict) else {}
+          chat_id = str(telegram.get("chatId") or "").strip()
+          enabled = telegram.get("autoPublish") is not False
+          print("chat_id=" + chat_id)
+          print("enabled=" + ("true" if enabled else "false"))
+          PY
+          echo "Telegram auto publication: $([ "$(grep '^enabled=' "$GITHUB_OUTPUT" | cut -d= -f2)" = true ] && echo enabled || echo disabled)"
       - name: Load Telegram publication markers
         run: |
           set -euo pipefail
@@ -305,10 +321,10 @@ jobs:
 
       - name: Send today's schedule to Telegram
         id: send_today
-        if: always() && steps.change.outputs.today_changed == 'true' && steps.today_png.outcome == 'success'
+        if: always() && steps.change.outputs.today_changed == 'true' && steps.today_png.outcome == 'success' && steps.telegram_settings.outputs.enabled == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID: ${{ steps.telegram_settings.outputs.chat_id || secrets.TELEGRAM_CHAT_ID }}
         run: |
           set -euo pipefail
           test -n "$TELEGRAM_BOT_TOKEN"
@@ -342,7 +358,7 @@ jobs:
 
       - name: Send tomorrow's schedule to Telegram
         id: send_tomorrow
-        if: always() && steps.change.outputs.tomorrow_changed == 'true' && steps.tomorrow_png.outcome == 'success'
+        if: always() && steps.change.outputs.tomorrow_changed == 'true' && steps.tomorrow_png.outcome == 'success' && steps.telegram_settings.outputs.enabled == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

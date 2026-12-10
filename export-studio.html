@@ -156,7 +156,34 @@ function draw(){
 }
 function renderGroupList(){const root=$('groupList');root.innerHTML='';groups.forEach((g,i)=>{const b=document.createElement('button');b.className='group-chip'+(i===activeGroup?' active':'');b.textContent='Група '+g.key;b.addEventListener('click',()=>{activeGroup=i;renderGroupList();$('groupText').value=groups[i].text;selected='column';draw();syncColumnControls();});root.appendChild(b)})}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),15000)}
-async function init(){try{template=await loadTemplate('assets/schedule-template.png');try{const r=await fetch('schedule.json',{cache:'no-store'});if(r.ok)schedule=await r.json()}catch{};const d=schedule?.['1.1']?.today?.date;if(d)cfg.dateText=new Date(d).toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});syncControls();renderGroupList();draw();syncColumnControls();status('Шаблон завантажено. Редактор готовий.')}catch(e){$('canvasWrap').innerHTML='<div class="empty">Не вдалося завантажити assets/schedule-template.png.<br>Переконайся, що сторінка відкрита з GitHub Pages або локального вебсервера.</div>';status(e.message,true)}}
+async function loadSavedDesign(){
+ const url='https://raw.githubusercontent.com/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/'+GITHUB_BRANCH+'/'+GITHUB_CONFIG_PATH+'?t='+Date.now();
+ const response=await fetch(url,{cache:'no-store'});
+ if(!response.ok)throw new Error('GitHub повернув HTTP '+response.status+' під час завантаження export-settings.json');
+ const data=await response.json();
+ if(!data||typeof data!=='object'||!data.settings||typeof data.settings!=='object')throw new Error('Файл export-settings.json має неправильний формат');
+ const nextCfg={...defaults};
+ for(const key of fields){if(Object.prototype.hasOwnProperty.call(data.settings,key)){const value=data.settings[key];if(typeof defaults[key]==='number'&&!Number.isFinite(Number(value)))continue;if(typeof defaults[key]==='boolean'&&typeof value!=='boolean')continue;if(typeof defaults[key]==='string'&&typeof value!=='string')continue;nextCfg[key]=value}}
+ cfg=nextCfg;
+ if(Array.isArray(data.groups)&&data.groups.length===18){groups=data.groups.map((group,index)=>({key:(index+1)+'.1',text:typeof group?.text==='string'?group.text:''}))}
+ if(Array.isArray(data.transforms)&&data.transforms.length===18){transforms=data.transforms.map(transform=>transform&&['x','y','w','h'].every(key=>Number.isFinite(Number(transform[key])))?{x:Number(transform.x),y:Number(transform.y),w:Number(transform.w),h:Number(transform.h)}:null)}
+ logoDataUrl=typeof data.logoDataUrl==='string'&&data.logoDataUrl.startsWith('data:image/')?data.logoDataUrl:null;
+ logo=null;
+ if(logoDataUrl){const image=new Image();image.src=logoDataUrl;await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Не вдалося відновити збережений логотип'))});logo=image}
+ return data.updatedAt||null;
+}
+async function init(){try{
+ template=await loadTemplate('assets/schedule-template.png');
+ try{const response=await fetch('schedule.json',{cache:'no-store'});if(response.ok)schedule=await response.json()}catch{}
+ let savedAt=null,savedError=null;
+ try{savedAt=await loadSavedDesign()}catch(error){savedError=error}
+ const d=schedule?.['1.1']?.today?.date;
+ if(d)cfg.dateText=new Date(d).toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ syncControls();renderGroupList();$('groupText').value=groups[activeGroup].text;draw();syncColumnControls();
+ if(savedAt)status('Останній збережений дизайн завантажено з GitHub'+(savedAt?' · '+new Date(savedAt).toLocaleString('uk-UA'):'')+'.');
+ else if(savedError)status('Шаблон завантажено, але останній дизайн не вдалося отримати: '+savedError.message,true);
+ else status('Шаблон завантажено. Збережений дизайн ще не знайдено; використовуються стандартні параметри.');
+ }catch(error){$('canvasWrap').innerHTML='<div class="empty">Не вдалося завантажити assets/schedule-template.png.<br>Переконайся, що сторінка відкрита з GitHub Pages або локального вебсервера.</div>';status(error.message,true)}}
 fields.forEach(k=>{const el=$(k);if(el){el.addEventListener('input',draw);el.addEventListener('change',draw)}});
 $('groupText').addEventListener('input',()=>{groups[activeGroup].text=$('groupText').value;draw()});
 $('colX').addEventListener('change',()=>updateColumnFromFields());$('colY').addEventListener('change',()=>updateColumnFromFields());$('colW').addEventListener('change',()=>updateColumnFromFields());$('colH').addEventListener('change',()=>updateColumnFromFields());

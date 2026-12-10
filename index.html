@@ -549,7 +549,7 @@ $('refresh').addEventListener('click',()=>{window.location.reload()});
 $('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}renderGroups()});
 $('showAllGroups').addEventListener('click',()=>{selectedGroup='';try{localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}$('groupSelect').value='';renderGroups()});
  $('viewToggle').addEventListener('click',()=>{const grid=$('groupGrid'),compact=grid.classList.toggle('compact'),button=$('viewToggle');button.setAttribute('aria-pressed',String(compact));button.title=compact?'Повернути групи у стовпчик':'Показати всі групи у трьох колонках';});
-$('exportImage').addEventListener('click',exportScheduleImage);
+if($('exportImage'))$('exportImage').addEventListener('click',exportScheduleImage);
 async function exportScheduleImage(){
  const button=$('exportImage');
  button.disabled=true;button.classList.add('camera-busy');button.textContent='Створюємо…';

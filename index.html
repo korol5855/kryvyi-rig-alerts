@@ -229,11 +229,91 @@ body>.wrap>.panel{background:#0d1724;border:1px solid #23384e;border-radius:16px
 @media(prefers-reduced-motion:reduce){.dash-segment,.schedule-details-content{animation:none}.dash-row,.dash-row-label,.schedule-details>summary>i{transition:none}}
 
 </style>
+<style id="mobile-first-redesign">
+.dash-status-summary{display:none!important}
+.dash-hero{border-color:color-mix(in srgb,var(--dash-state,var(--cyan)) 38%,var(--line));box-shadow:0 16px 42px color-mix(in srgb,var(--dash-state,var(--cyan)) 12%,transparent);transition:border-color .28s ease,box-shadow .28s ease,background .28s ease}
+.dash-state,.dash-timer,.dash-caption{transition:color .28s ease}
+.dash-progress i{transition:width .45s ease,background-color .28s ease}
+.dash-state:before{box-shadow:0 0 12px color-mix(in srgb,var(--dash-state,var(--cyan)) 42%,transparent);animation:none!important}
+.group-picker-section{margin-top:20px}
+.group-picker-head{align-items:center}
+.group-picker-summary{flex:0 0 auto;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#0c1926;color:#c8d8e8;font:600 11px/1.3 "IBM Plex Mono",monospace;text-align:right}
+.group-picker-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.group-choice{display:flex;min-width:0;min-height:64px;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:10px 12px;border:1px solid #30465c;border-radius:13px;background:linear-gradient(145deg,#132235,#0d1927);color:var(--text);text-align:left;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.group-choice:hover{border-color:#5a7894}
+.group-choice strong{font:800 17px/1.1 "IBM Plex Mono",monospace;letter-spacing:-.04em}
+.group-choice small{font-size:10px;line-height:1.2;color:#b5c5d6}
+.group-choice[data-state="on"]{border-color:#236b50;background:linear-gradient(145deg,#123629,#0d241f)}
+.group-choice[data-state="on"] strong{color:#75efbd}
+.group-choice[data-state="off"]{border-color:#713844;background:linear-gradient(145deg,#351d27,#21151e)}
+.group-choice[data-state="off"] strong{color:#ff8995}
+.group-choice[data-state="unknown"]{border-color:#394b5e;background:linear-gradient(145deg,#1b2938,#121d2a)}
+.group-choice[aria-pressed="true"]{outline:2px solid var(--cyan);outline-offset:2px;box-shadow:0 0 0 4px #53d3ff18}
+.group-choice .choice-current{display:flex;align-items:center;gap:6px}
+.group-choice .choice-current:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:currentColor}
+.group-choice[data-state="on"] .choice-current{color:#78e9b8}
+.group-choice[data-state="off"] .choice-current{color:#ff8995}
+.group-choice[data-state="unknown"] .choice-current{color:#9aadc1}
+.group-picker-section .dash-section-head p{margin-top:4px}
+.timeline-scroll-hint{display:none;margin:0 0 8px;color:var(--muted);font-size:11px}
+.dash-timeline-section{overflow:hidden;background:linear-gradient(145deg,#101d2d,#0a1421);border-color:#2b4057}
+.dash-timeline-scroll{position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#45627c #101d2b}
+.dash-timeline-scroll::-webkit-scrollbar{height:7px}
+.dash-timeline-scroll::-webkit-scrollbar-track{background:#101d2b;border-radius:8px}
+.dash-timeline-scroll::-webkit-scrollbar-thumb{background:#45627c;border-radius:8px}
+.dash-timeline{min-width:760px}
+.dash-hours{height:31px}
+.dash-row{height:38px}
+.dash-row-label{font-size:12px;font-weight:800}
+.dash-track{height:19px;border-radius:6px;background:repeating-linear-gradient(90deg,#17283a 0,#17283a calc(4.1667% - 1px),#2a4055 calc(4.1667% - 1px),#2a4055 4.1667%)}
+.dash-segment{animation:none!important}
+.dash-segment.on{background:linear-gradient(180deg,#53efb5,#1ba879);box-shadow:0 1px 7px #34e3a455,inset 0 1px #ffffff50}
+.dash-segment.off{background:repeating-linear-gradient(135deg,#ff7784 0 5px,#c84658 5px 9px);box-shadow:0 1px 7px #ff5a6a40,inset 0 1px #ffffff38}
+.dash-segment.unknown{background:#75879a}
+.dash-row.selected .dash-track{outline:2px solid #53d3ff;outline-offset:2px}
+.dash-now{box-shadow:0 0 0 1px #ffb54744,0 0 12px #ffb54799}
+.dash-now span{white-space:nowrap}
+.dash-timeline-legend{padding:8px 11px;border:1px solid #2b435b;border-radius:12px;background:#091522aa}
+.dash-timeline-legend i{box-shadow:0 0 7px currentColor}
+@media(max-width:760px){
+ .group-picker-section{margin-top:17px}
+ .group-picker-head{align-items:flex-start;flex-direction:column;gap:8px}
+ .group-picker-summary{width:100%;text-align:left}
+ .group-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .group-choice{min-height:58px;padding:9px 10px;border-radius:11px}
+ .group-choice strong{font-size:16px}
+ .group-choice small{font-size:10px}
+ .timeline-scroll-hint{display:block}
+ .dash-timeline-section{padding:14px 10px}
+ .dash-timeline-scroll{margin:0 -2px;padding:8px 5px 10px}
+ .dash-timeline{min-width:760px}
+ .dash-row{height:39px}
+}
+@media(max-width:380px){
+ .group-picker-grid{gap:6px}
+ .group-choice{min-height:56px;padding:8px}
+ .group-choice strong{font-size:15px}
+ .group-choice small{font-size:9px}
+ .group-picker-summary{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dash-hero,.dash-state,.dash-timer,.dash-caption,.dash-progress i,.group-choice{transition:none!important}
+ .dash-segment,.dash-state:before{animation:none!important}
+}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
-<section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-dial" id="dashDial"></div><div class="dash-info"><div class="dash-eyebrow">СТАН ОБРАНОЇ ГРУПИ</div><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-timer num" id="dashTimer">--:--:--</div><div class="dash-caption" id="dashCaption">Поточний стан за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section><section class="dash-section"><div class="dash-section-head"><div><h2>Хто зараз зі світлом</h2><p>Поточний стан усіх 18 груп за графіком</p></div><span class="dash-live"><i></i> ОНЛАЙН</span></div><div class="dash-status-grid"><article class="dash-status-card is-on"><h3>Світло є <b id="dashOnCount">0</b></h3><div id="dashOnGroups" class="dash-chips"></div></article><article class="dash-status-card is-off"><h3>Світла немає <b id="dashOffCount">0</b></h3><div id="dashOffGroups" class="dash-chips"></div></article></div></section><section class="dash-section dash-timeline-section"><div class="dash-section-head"><div><h2>Графік на добу</h2><p id="dashTimelineDate">Розклад за даними ДТЕК</p></div><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div><div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div></section><section class="panel schedule-panel">
+<section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-dial" id="dashDial"></div><div class="dash-info"><div class="dash-eyebrow">СТАН ОБРАНОЇ ГРУПИ</div><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-timer num" id="dashTimer">--:--:--</div><div class="dash-caption" id="dashCaption">Поточний стан за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section>
+<section class="dash-section group-picker-section" aria-labelledby="groupPickerTitle">
+ <div class="dash-section-head group-picker-head">
+  <div><h2 id="groupPickerTitle">Оберіть свою групу</h2><p>Усі 18 груп · натисніть, щоб побачити свій стан</p></div>
+  <div class="group-picker-summary" id="groupPickerSummary" aria-live="polite">Завантаження статусів…</div>
+ </div>
+ <div class="group-picker-grid" id="groupPickerGrid" role="group" aria-label="Вибір групи відключень"></div>
+</section>
+<section class="dash-section dash-status-summary"><div class="dash-section-head"><div><h2>Хто зараз зі світлом</h2><p>Поточний стан усіх 18 груп за графіком</p></div><span class="dash-live"><i></i> ОНЛАЙН</span></div><div class="dash-status-grid"><article class="dash-status-card is-on"><h3>Світло є <b id="dashOnCount">0</b></h3><div id="dashOnGroups" class="dash-chips"></div></article><article class="dash-status-card is-off"><h3>Світла немає <b id="dashOffCount">0</b></h3><div id="dashOffGroups" class="dash-chips"></div></article></div></section><section class="dash-section dash-timeline-section"><div class="dash-section-head"><div><h2>Графік на добу</h2><p id="dashTimelineDate">Розклад за даними ДТЕК</p></div><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div><p class="timeline-scroll-hint">На телефоні гортайте шкалу вбік, щоб переглянути всі 24 години.</p><div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div></section><section class="panel schedule-panel">
 <div class="tg-center"><a class="tg-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram · Кривий Ріг Alerts ↗</a><span class="camera-slot"><button class="btn" id="exportImage" type="button" title="Зберегти графік як PNG" aria-label="Зберегти графік як PNG">📷</button></span></div>
 <details class="schedule-details">
 <summary><span><b>Детальний розклад груп</b><small>Порівняння змін, вибір дня та PNG-експорт</small></span><i aria-hidden="true">⌄</i></summary>
@@ -531,4 +611,44 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
 })();
 </script>
 
+<script id="group-picker-controller">
+(function(){
+ const grid=document.getElementById('groupPickerGrid');
+ const summary=document.getElementById('groupPickerSummary');
+ if(!grid||!summary)return;
+ function renderGroupPicker(){
+  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
+  if(!keys.length){grid.innerHTML='<div class="notice">Очікуємо актуальні дані для 18 груп.</div>';summary.textContent='Статуси очікуються';return}
+  const savedDay=dayKey;dayKey='today';
+  let on=0,off=0;
+  const buttons=keys.map(key=>{
+   const entry=entryForExpectedDate(key,'today',localDateKey());
+   const status=currentIndicator(entry);
+   const state=status.cls==='on'?'on':status.cls==='off'?'off':'unknown';
+   if(state==='on')on++;if(state==='off')off++;
+   const label=state==='on'?'Світло є':state==='off'?'Без світла':'Немає даних';
+   return '<button class="group-choice" type="button" data-picker-group="'+safeText(key)+'" data-state="'+state+'" aria-pressed="'+String(key===selectedGroup)+'"><strong>'+safeText(key)+'</strong><small class="choice-current">'+label+'</small></button>';
+  });
+  dayKey=savedDay;
+  grid.innerHTML=buttons.join('');
+  summary.textContent='Є світло: '+on+' · Немає: '+off+(keys.length<18?' · Очікуємо '+(18-keys.length):'');
+ }
+ grid.addEventListener('click',event=>{
+  const button=event.target.closest('[data-picker-group]');
+  if(!button)return;
+  const key=button.dataset.pickerGroup;
+  if(!/^(?:[1-9]|1[0-8])\.1$/.test(key))return;
+  selectedGroup=key;
+  try{localStorage.setItem('krr_alerts_selected_group_v1',key)}catch(e){}
+  const select=document.getElementById('groupSelect');
+  if(select)select.value=key;
+  if(typeof window.renderGroups==='function')window.renderGroups();
+  renderGroupPicker();
+ });
+ const previous=window.renderGroups;
+ if(typeof previous==='function')window.renderGroups=function(){previous();renderGroupPicker()};
+ renderGroupPicker();
+ setInterval(renderGroupPicker,30000);
+})();
+</script>
 </body></html>

@@ -328,7 +328,7 @@ jobs:
 
       - name: Send today's schedule to Telegram
         id: send_today
-        if: always() && steps.change.outputs.today_changed == 'true' && steps.today_png.outcome == 'success' && steps.telegram_settings.outputs.enabled == 'true'
+        if: always() && steps.change.outputs.today_changed == 'true' && steps.today_png.outcome == 'success' && (steps.telegram_settings.outputs.enabled == 'true' || github.event_name == 'workflow_dispatch')
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ steps.telegram_settings.outputs.chat_id || secrets.TELEGRAM_CHAT_ID }}
@@ -353,7 +353,7 @@ jobs:
 
       - name: Send tomorrow's schedule to Telegram
         id: send_tomorrow
-        if: always() && steps.change.outputs.tomorrow_changed == 'true' && steps.tomorrow_png.outcome == 'success' && steps.telegram_settings.outputs.enabled == 'true'
+        if: always() && steps.change.outputs.tomorrow_changed == 'true' && steps.tomorrow_png.outcome == 'success' && (steps.telegram_settings.outputs.enabled == 'true' || github.event_name == 'workflow_dispatch')
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ steps.telegram_settings.outputs.chat_id || secrets.TELEGRAM_CHAT_ID }}

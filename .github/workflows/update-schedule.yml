@@ -119,7 +119,7 @@ jobs:
       - name: Load Telegram publication markers
         run: |
           set -euo pipefail
-          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256 .export-settings.sha256; do
+          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256 .export-settings.sha256 telegram-posts.json; do
             if [ -f ".runtime-state/$marker" ]; then
               cp ".runtime-state/$marker" "$marker"
             else
@@ -331,22 +331,10 @@ jobs:
           test -n "$TELEGRAM_BOT_TOKEN"
           test -n "$TELEGRAM_CHAT_ID"
           caption="$(python scripts/telegram_caption.py today)"
-          response="$(curl --silent --show-error --location \
-            --retry 5 --retry-all-errors --retry-delay 3 \
-            --connect-timeout 20 --max-time 120 \
-            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
-            -F "chat_id=${TELEGRAM_CHAT_ID}" \
-            -F "photo=@schedule-today.png" \
-            -F "caption=${caption}")"
-          if echo "$response" | jq -e '.ok == true' >/dev/null; then
-            echo "Today's schedule image successfully sent to Telegram."
-            python scripts/telegram_caption.py today --date > .telegram-has-published
-            python scripts/write_publication_marker.py today
-          else
-            description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
-            echo "::error::Telegram rejected today's schedule: $description"
-            exit 1
-          fi
+          schedule_date="$(python scripts/telegram_caption.py today --date)"
+          python scripts/telegram_publish.py today "$schedule_date" schedule-today.png "$caption"
+          python scripts/telegram_caption.py today --date > .telegram-has-published
+          python scripts/write_publication_marker.py today
 
       - name: Create tomorrow's schedule PNG
         id: tomorrow_png
@@ -368,22 +356,10 @@ jobs:
           test -n "$TELEGRAM_BOT_TOKEN"
           test -n "$TELEGRAM_CHAT_ID"
           caption="$(python scripts/telegram_caption.py tomorrow)"
-          response="$(curl --silent --show-error --location \
-            --retry 5 --retry-all-errors --retry-delay 3 \
-            --connect-timeout 20 --max-time 120 \
-            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
-            -F "chat_id=${TELEGRAM_CHAT_ID}" \
-            -F "photo=@schedule-tomorrow.png" \
-            -F "caption=${caption}")"
-          if echo "$response" | jq -e '.ok == true' >/dev/null; then
-            echo "Tomorrow's schedule image successfully sent to Telegram."
-            python scripts/telegram_caption.py tomorrow --date > .telegram-has-published-tomorrow
-            python scripts/write_publication_marker.py tomorrow
-          else
-            description="$(echo "$response" | jq -r '.description // "Telegram returned an unknown error"')"
-            echo "::error::Telegram rejected tomorrow's schedule: $description"
-            exit 1
-          fi
+          schedule_date="$(python scripts/telegram_caption.py tomorrow --date)"
+          python scripts/telegram_publish.py tomorrow "$schedule_date" schedule-tomorrow.png "$caption"
+          python scripts/telegram_caption.py tomorrow --date > .telegram-has-published-tomorrow
+          python scripts/write_publication_marker.py tomorrow
 
       - name: Upload sent schedule previews
         if: steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true'
@@ -430,6 +406,9 @@ jobs:
               rm -f "$marker"
             fi
           done
+          if [ -f "$GITHUB_WORKSPACE/.runtime-state/telegram-posts.json" ]; then
+            cp "$GITHUB_WORKSPACE/.runtime-state/telegram-posts.json" telegram-posts.json
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A

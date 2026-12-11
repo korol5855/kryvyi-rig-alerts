@@ -140,35 +140,61 @@ async def fetch_fallback():
     wanted = {now.date(), now.date() + timedelta(days=1)}
     candidates = {day: [] for day in wanted}
 
-    async def query(session, priority, source):
-        """Fetch one fallback source; a failure only affects that source."""
-        found = []
+    async def query_anchor(session, source, anchor):
+        """Ask a provider explicitly for one calendar day; some parsers only return the anchor day."""
         try:
             http = Fetcher(session, source.hosts, timeout=25)
-            result = await source.fetch(http, now)
+            result = await source.fetch(http, anchor)
             if not isinstance(result, dict):
-                print(f"{source.name}: unexpected response type")
-                return found
-            for day in sorted(result):
+                print(f"{source.name} ({anchor.date()}): unexpected response type")
+                return []
+            found = []
+            for day, day_schedule in result.items():
                 if day not in wanted:
                     continue
-                day_schedule = result[day]
                 complete, reason = day_is_complete(day_schedule)
                 if not complete:
                     print(f"{source.name}: {day} rejected — {reason}")
                     continue
-                found.append((day, (day_schedule.updated_at, -priority, source.name, day_schedule)))
+                # Guard against providers returning a schedule under the wrong dictionary key.
+                if getattr(day_schedule, "day", day) != day:
+                    print(f"{source.name}: {day} rejected — payload date does not match its key")
+                    continue
+                found.append((day, day_schedule))
                 print(
                     f"{source.name}: complete candidate for {day}, "
                     f"updated {day_schedule.updated_at.isoformat()}"
                 )
+            return found
         except Exception as exc:
-            print(f"{source.name}: {type(exc).__name__}: {exc}")
-        return found
+            print(f"{source.name} ({anchor.date()}): {type(exc).__name__}: {exc}")
+            return []
+
+    async def query(session, priority, source):
+        """Fetch both today and tomorrow separately; isolate each source/day failure."""
+        anchors = [
+            datetime.combine(day, time.min, TZ) if day != now.date() else now
+            for day in sorted(wanted)
+        ]
+        results = await asyncio.gather(
+            *(query_anchor(session, source, anchor) for anchor in anchors)
+        )
+        # A source can return the same day from both requests; keep its newest snapshot.
+        newest = {}
+        for result in results:
+            for day, day_schedule in result:
+                previous = newest.get(day)
+                if previous is None or day_schedule.updated_at > previous.updated_at:
+                    newest[day] = day_schedule
+        return [
+            (day, (day_schedule.updated_at, -priority, source.name, day_schedule))
+            for day, day_schedule in newest.items()
+        ]
 
     async with new_session() as session:
-        # The first provider is YASNO. Query every DTEK alternative after it concurrently,
-        # so one slow source no longer delays the others (priority order is preserved).
+        # The first provider is YASNO. Query every DTEK alternative for both calendar
+        # days concurrently. Passing tomorrow's date explicitly is essential for parsers
+        # whose default fetch window contains only the current day.
         results = await asyncio.gather(
             *(query(session, priority, source) for priority, source in enumerate(op.sources[1:]))
         )

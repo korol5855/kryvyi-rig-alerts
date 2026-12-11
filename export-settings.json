@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "settings": {
     "dateText": "четвер, 10 грудня 2026 р.",
     "dateSize": 37,
@@ -213,5 +213,9 @@
     }
   ],
   "logoDataUrl": null,
-  "updatedAt": "2026-12-10T12:16:49.507Z"
+  "updatedAt": "2026-12-10T12:16:49.507Z",
+  "telegram": {
+    "chatId": "-1005926867690",
+    "autoPublish": true
+  }
 }

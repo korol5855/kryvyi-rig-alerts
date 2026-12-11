@@ -24,28 +24,21 @@ ICE = "#9cecff"
 WHITE = "#f1f8ff"
 OLD = "#ff6b6b"
 GREEN = "#72e6bd"
-FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+APTOS_FONT_DIR = Path.home() / ".local" / "share" / "fonts" / "aptos"
+FONT_REGULAR = APTOS_FONT_DIR / "Aptos-Display.ttf"
+FONT_BOLD = APTOS_FONT_DIR / "Aptos-Display-Bold.ttf"
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "assets" / "schedule-template.png"
 
 
-def font(size: int, bold: bool = False, family: str = "Arial"):
-    family_key = str(family).strip().lower()
-    candidates = {
-        "georgia": ("/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
-                    "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"),
-        "arial": ("/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
-                  "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"),
-        "verdana": ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-                    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-        "inter": (FONT_BOLD, FONT_REGULAR),
-        "system-ui": (FONT_BOLD, FONT_REGULAR),
-    }
-    bold_path, regular_path = candidates.get(family_key, (FONT_BOLD, FONT_REGULAR))
-    path = bold_path if bold else regular_path
-    if not Path(path).is_file():
-        path = FONT_BOLD if bold else FONT_REGULAR
-    return ImageFont.truetype(path, max(10, int(size)))
+def font(size: int, bold: bool = False, family: str = "Aptos Display"):
+    """Always use the real Microsoft Aptos Display font; never silently substitute."""
+    path = FONT_BOLD if bold else FONT_REGULAR
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Required Aptos Display font is missing: {path}. "
+            "Install the official Microsoft Aptos fonts before rendering."
+        )
+    return ImageFont.truetype(str(path), max(10, int(size)))
 
 
 
@@ -55,7 +48,7 @@ def draw_schedule_watermark(img: Image.Image, x: int, y: int, width: int, height
     td = ImageDraw.Draw(tile)
     settings = settings or {}
     mark_size = max(8, min(120, int(settings.get("watermarkSize", max(18, round(width * 0.022))))))
-    mark_font = font(mark_size, True, str(settings.get("fontFamily", "Arial")))
+    mark_font = font(mark_size, True, "Aptos Display")
     raw_color = str(settings.get("watermarkColor", "#b7d0e5")).lstrip("#")
     try:
         rgb = tuple(int(raw_color[i:i + 2], 16) for i in (0, 2, 4))
@@ -243,7 +236,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
                 color = str(settings.get("timeColor", WHITE))
                 strike = False
 
-            line_font = _fit_font(draw, label, max_text_width, font_size, 10, True, str(settings.get("fontFamily", "Arial")) )
+            line_font = _fit_font(draw, label, max_text_width, font_size, 10, True, "Aptos Display")
             cy = int(first_center_y + line_index * line_step)
             draw.text((text_center_x, cy), label, font=line_font, fill=color,
                       anchor="mm", stroke_width=1, stroke_fill=(0, 10, 24, 210))

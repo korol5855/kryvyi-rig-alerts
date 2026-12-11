@@ -319,16 +319,17 @@ jobs:
 
       - name: Create today's schedule PNG
         id: today_png
-        if: steps.change.outputs.today_changed == 'true'
+        if: (github.event_name == 'workflow_dispatch' && inputs.send_day == 'today') || steps.change.outputs.today_changed == 'true'
         run: |
           set -euo pipefail
+          echo "Preparing today's schedule PNG for Telegram publication."
           SCHEDULE_DAY=today python scripts/schedule_to_png.py
           test -s schedule-update.png
           cp schedule-update.png schedule-today.png
 
       - name: Send today's schedule to Telegram
         id: send_today
-        if: always() && steps.change.outputs.today_changed == 'true' && steps.today_png.outcome == 'success' && (steps.telegram_settings.outputs.enabled == 'true' || github.event_name == 'workflow_dispatch')
+        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.send_day == 'today') || steps.change.outputs.today_changed == 'true') && steps.today_png.outcome == 'success' && (steps.telegram_settings.outputs.enabled == 'true' || github.event_name == 'workflow_dispatch')
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ steps.telegram_settings.outputs.chat_id || secrets.TELEGRAM_CHAT_ID }}
@@ -344,16 +345,17 @@ jobs:
 
       - name: Create tomorrow's schedule PNG
         id: tomorrow_png
-        if: always() && steps.change.outputs.tomorrow_changed == 'true'
+        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.send_day == 'tomorrow') || steps.change.outputs.tomorrow_changed == 'true')
         run: |
           set -euo pipefail
+          echo "Preparing tomorrow's schedule PNG for Telegram publication."
           SCHEDULE_DAY=tomorrow python scripts/schedule_to_png.py
           test -s schedule-update.png
           cp schedule-update.png schedule-tomorrow.png
 
       - name: Send tomorrow's schedule to Telegram
         id: send_tomorrow
-        if: always() && steps.change.outputs.tomorrow_changed == 'true' && steps.tomorrow_png.outcome == 'success' && (steps.telegram_settings.outputs.enabled == 'true' || github.event_name == 'workflow_dispatch')
+        if: always() && ((github.event_name == 'workflow_dispatch' && inputs.send_day == 'tomorrow') || steps.change.outputs.tomorrow_changed == 'true') && steps.tomorrow_png.outcome == 'success' && (steps.telegram_settings.outputs.enabled == 'true' || github.event_name == 'workflow_dispatch')
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ steps.telegram_settings.outputs.chat_id || secrets.TELEGRAM_CHAT_ID }}

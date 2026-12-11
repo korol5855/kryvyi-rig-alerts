@@ -119,7 +119,7 @@ jobs:
       - name: Load Telegram publication markers
         run: |
           set -euo pipefail
-          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256 .export-settings.sha256 telegram-posts.json; do
+          for marker in .telegram-has-published .telegram-has-published-tomorrow .telegram-published-today.sha256 .telegram-published-tomorrow.sha256 .export-settings.sha256; do
             if [ -f ".runtime-state/$marker" ]; then
               cp ".runtime-state/$marker" "$marker"
             else
@@ -406,9 +406,6 @@ jobs:
               rm -f "$marker"
             fi
           done
-          if [ -f "$GITHUB_WORKSPACE/.runtime-state/telegram-posts.json" ]; then
-            cp "$GITHUB_WORKSPACE/.runtime-state/telegram-posts.json" telegram-posts.json
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A

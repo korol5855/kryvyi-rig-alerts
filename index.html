@@ -484,11 +484,41 @@ function stripWeeklyForecast(data){
 }
 
 
+let loadingSchedule=false,lastLoadAt=0;
+async function fetchJson(url,fallbackUrl){
+ // Remote copy first (freshest right after a commit), same-origin Pages copy if it is slow or down.
+ for(const target of [url+'?v='+Date.now(),fallbackUrl]){
+  try{
+   const opts={headers:{Accept:'application/json'},cache:'no-store'};
+   if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(8000);
+   const r=await fetch(target,opts);
+   if(r.ok)return await r.json();
+  }catch(e){}
+ }
+ throw new Error('Дані недоступні');
+}
 async function loadSchedule(){
+ if(loadingSchedule)return;
+ loadingSchedule=true;
  $('refresh').disabled=true;$('scheduleStatus').textContent='Оновлюємо дані…';
- try{const r=await fetch(API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const raw=await r.json();if(!raw||typeof raw!=='object'||!raw['1.1']||!raw['18.1'])throw new Error('Файл графіка ще не оновлений');schedule=stripWeeklyForecast(raw);dataStale=false;try{localStorage.setItem(CACHE_KEY,JSON.stringify(schedule))}catch(e){}try{const pr=await fetch(PREVIOUS_API+'?v='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store'});if(pr.ok){const prev=stripWeeklyForecast(await pr.json());if(prev&&prev['1.1']&&prev['18.1']){previousSchedule=prev;localStorage.setItem('krr_alerts_previous_schedule_v1',JSON.stringify(prev))}}}catch(e){}renderGroups()}
- catch(e){dataStale=true;if(!schedule)$('groupGrid').innerHTML='<div class="notice error">Дані тимчасово недоступні. Натисни «Оновити» пізніше.</div>';else renderGroups()}
- finally{$('refresh').disabled=false}
+ try{
+  // Both files are requested at the same time instead of one after another.
+  const [current,previous]=await Promise.allSettled([fetchJson(API,'schedule.json'),fetchJson(PREVIOUS_API,'previous-schedule.json')]);
+  if(current.status!=='fulfilled')throw current.reason;
+  const raw=current.value;
+  if(!raw||typeof raw!=='object'||!raw['1.1']||!raw['18.1'])throw new Error('Файл графіка ще не оновлений');
+  schedule=stripWeeklyForecast(raw);dataStale=false;lastLoadAt=Date.now();
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify(schedule))}catch(e){}
+  if(previous.status==='fulfilled'){
+   const prev=stripWeeklyForecast(previous.value);
+   if(prev&&prev['1.1']&&prev['18.1']){previousSchedule=prev;try{localStorage.setItem('krr_alerts_previous_schedule_v1',JSON.stringify(prev))}catch(e){}}
+  }
+  renderGroups();
+ }catch(e){
+  dataStale=true;
+  if(!schedule)$('groupGrid').innerHTML='<div class="notice error">Дані тимчасово недоступні. Натисни «Оновити» пізніше.</div>';
+  else renderGroups();
+ }finally{loadingSchedule=false;$('refresh').disabled=false}
 }
 function outageChangeItems(key,day,entry){
  const oldEntry=previousSchedule?.[key]?.[day];
@@ -667,7 +697,7 @@ async function exportScheduleImage(){
   },'image/png');
  }catch(e){$('scheduleStatus').textContent=e.message||'Не вдалося створити картинку.';button.disabled=false;button.classList.remove('camera-busy');button.textContent='📷'}
 }
-renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(renderGroups,30000);
+renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule()},300000);setInterval(()=>{if(!document.hidden)renderGroups()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-lastLoadAt>60000)loadSchedule();else renderGroups()}});
 </script>
 <script>
 (function(){
@@ -678,8 +708,25 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
  function parts(e){return(Array.isArray(e&&e.slots)?e.slots:[]).filter(s=>Number.isFinite(Number(s.start))&&Number.isFinite(Number(s.end))&&Number(s.end)>Number(s.start)).map(s=>({a:Number(s.start),b:Number(s.end),type:s.type==='Definite'?'off':s.type==='NotPlanned'?'on':'unknown'}))}
  function period(e,sec){if(dayKey!=='today'||!e.date||String(e.date).slice(0,10)!==localDateKey())return null;const m=sec/60,p=parts(e).sort((a,b)=>a.a-b.a),cur=p.find(x=>m>=x.a&&m<x.b);if(cur)return{state:cur.type,a:cur.a,b:cur.b};if(p.some(x=>x.type==='unknown'))return null;const prev=[...p].reverse().find(x=>x.b<=m),next=p.find(x=>x.a>m);return{state:'on',a:prev?prev.b:0,b:next?next.a:1440}}
  function dial(e,sec,key){const R=88,C=2*Math.PI*R;let arcs='';for(const p of parts(e)){const len=(p.b-p.a)/1440*C;arcs+='<circle cx="112" cy="112" r="'+R+'" fill="none" stroke="'+(p.type==='off'?'var(--red)':p.type==='on'?'var(--green)':'#64748b')+'" stroke-width="15" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-p.a/1440*C)+'" transform="rotate(-90 112 112)"/>'}let ticks='';for(let h=0;h<24;h+=3){const a=(h/24*360-90)*Math.PI/180;ticks+='<text x="'+(112+105*Math.cos(a))+'" y="'+(112+105*Math.sin(a)+4)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+h+'</text>'}return '<svg viewBox="0 0 224 224" role="img" aria-label="Добовий графік групи '+safeText(key)+'"><circle cx="112" cy="112" r="'+R+'" fill="none" stroke="#26384d" stroke-width="15"/>'+arcs+ticks+'<g transform="rotate('+(sec/86400*360)+' 112 112)"><line x1="112" y1="112" x2="112" y2="15" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"/><circle cx="112" cy="20" r="5" fill="var(--gold)"/></g></svg><div class="dash-dial-center"><b class="dash-clock" id="dashClock">--:--:--</b><small>ГРУПА '+safeText(key)+'</small></div>'}
+ let lastSig='',lastSchedule=null;
+ const pad2=v=>String(v).padStart(2,'0');
+ // Per-second path: only the clock, countdown and progress bar change between minutes.
+ function tick(sec){
+  const clock=$('dashClock');if(clock)clock.textContent=clockFormat(Math.floor(sec/60))+':'+pad2(sec%60);
+  if(!selectedGroup)return;
+  const e=entryFor(selectedGroup),p=e?period(e,sec):null;
+  if(p&&(p.state==='off'||p.state==='on')){
+   const rem=Math.max(0,p.b*60-sec);
+   $('dashTimer').textContent=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
+   $('dashProgress').style.width=Math.min(100,Math.max(0,(sec/60-p.a)/Math.max(1,p.b-p.a)*100))+'%';
+  }
+ }
  function render(){
-  const hero=$('dashHero');if(!hero)return;const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
+  const hero=$('dashHero');if(!hero)return;
+  const sec0=secondsNow(),sig=dayKey+'|'+selectedGroup+'|'+Math.floor(sec0/60);
+  if(sig===lastSig&&schedule===lastSchedule){tick(sec0);return}
+  lastSig=sig;lastSchedule=schedule;
+  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
   keys.forEach(k=>{const s=currentIndicator(entryFor(k));if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
   $('dashOnCount').textContent=on.length;$('dashOffCount').textContent=off.length;
   function chip(k){const p=period(entryFor(k),sec),left=p?clockFormat(p.b):'—';return '<button type="button" class="dash-chip" data-dash-group="'+k+'" aria-pressed="'+(k===selectedGroup)+'"><strong>'+k+'</strong><small>'+(p?(p.state==='off'?'до увімк. ':'до вимк. ')+left:'Стан невідомий')+'</small></button>'}
@@ -705,7 +752,7 @@ renderGroups();loadSchedule();setInterval(loadSchedule,300000);setInterval(rende
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
   $('dashTimeline').innerHTML=keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
  }
- window.renderGroups=function(){originalRenderGroups();render()};
+ window.renderGroups=function(){originalRenderGroups();lastSig='';render()};
  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-dash-group]');if(!b)return;selectedGroup=b.dataset.dashGroup;try{localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup)}catch(e){}$('groupSelect').value=selectedGroup;renderGroups()});
  renderGroups();setInterval(render,1000);
 })();

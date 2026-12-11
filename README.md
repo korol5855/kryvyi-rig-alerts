@@ -26,6 +26,8 @@
 
 Дані з джерела не записуються поверх робочого розкладу, доки не пройдуть перевірку. Якщо відповідь некоректна або неповна, система зберігає останні довірені дані чи відновлює резервну копію. Після об'єднання джерел виконується повторна структурна перевірка.
 
+Тести, перевірка синтаксису та встановлення рендерера (Pillow, шрифти) виконуються лише під час push або ручного запуску й лише коли потрібне зображення — звичайна перевірка кожні п'ять хвилин проходить без них. Запити до резервних джерел ДТЕК виконуються паралельно. Оновлення розкладу комітяться ДО відправлення в Telegram, тож сайт оновлюється швидше.
+
 Telegram-публікація запускається лише за виявленої зміни розкладу або за ручним запитом через GitHub Actions. Рутинна перевірка без змін не повинна скидати позначки змін і не повинна надсилати дубльоване повідомлення.
 
 ## Локальний запуск
@@ -48,7 +50,7 @@ python scripts/validate_schedule.py --file schedule.json --mode structural
 
 ```bash
 cd scripts
-python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_source_selection.py test_schedule_publication.py test_schedule_commit_needed.py
+python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_source_selection.py test_schedule_publication.py test_schedule_commit_needed.py test_yasno_schedule_merge.py test_send_power_reminders.py
 cd ..
 ```
 

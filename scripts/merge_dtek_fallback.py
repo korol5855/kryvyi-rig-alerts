@@ -140,31 +140,41 @@ async def fetch_fallback():
     wanted = {now.date(), now.date() + timedelta(days=1)}
     candidates = {day: [] for day in wanted}
 
-    async with new_session() as session:
-        # The first provider is YASNO. Query every configured DTEK alternative after it.
-        for priority, source in enumerate(op.sources[1:]):
-            try:
-                http = Fetcher(session, source.hosts, timeout=25)
-                result = await source.fetch(http, now)
-                if not isinstance(result, dict):
-                    print(f"{source.name}: unexpected response type")
+    async def query(session, priority, source):
+        """Fetch one fallback source; a failure only affects that source."""
+        found = []
+        try:
+            http = Fetcher(session, source.hosts, timeout=25)
+            result = await source.fetch(http, now)
+            if not isinstance(result, dict):
+                print(f"{source.name}: unexpected response type")
+                return found
+            for day in sorted(result):
+                if day not in wanted:
                     continue
+                day_schedule = result[day]
+                complete, reason = day_is_complete(day_schedule)
+                if not complete:
+                    print(f"{source.name}: {day} rejected — {reason}")
+                    continue
+                found.append((day, (day_schedule.updated_at, -priority, source.name, day_schedule)))
+                print(
+                    f"{source.name}: complete candidate for {day}, "
+                    f"updated {day_schedule.updated_at.isoformat()}"
+                )
+        except Exception as exc:
+            print(f"{source.name}: {type(exc).__name__}: {exc}")
+        return found
 
-                for day in sorted(result):
-                    if day not in wanted:
-                        continue
-                    day_schedule = result[day]
-                    complete, reason = day_is_complete(day_schedule)
-                    if not complete:
-                        print(f"{source.name}: {day} rejected — {reason}")
-                        continue
-                    candidates[day].append((day_schedule.updated_at, -priority, source.name, day_schedule))
-                    print(
-                        f"{source.name}: complete candidate for {day}, "
-                        f"updated {day_schedule.updated_at.isoformat()}"
-                    )
-            except Exception as exc:
-                print(f"{source.name}: {type(exc).__name__}: {exc}")
+    async with new_session() as session:
+        # The first provider is YASNO. Query every DTEK alternative after it concurrently,
+        # so one slow source no longer delays the others (priority order is preserved).
+        results = await asyncio.gather(
+            *(query(session, priority, source) for priority, source in enumerate(op.sources[1:]))
+        )
+    for found in results:
+        for day, candidate in found:
+            candidates[day].append(candidate)
 
     selected = {}
     for day, values in candidates.items():

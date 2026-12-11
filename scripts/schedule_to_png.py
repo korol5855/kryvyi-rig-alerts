@@ -154,11 +154,23 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
             f"Refusing to publish an incomplete 18-group image; missing={missing}, unexpected={extra}"
         )
 
-    if not TEMPLATE_PATH.is_file():
-        raise FileNotFoundError(f"Required schedule template is missing: {TEMPLATE_PATH}")
-    with Image.open(TEMPLATE_PATH) as template:
-        template.load()
-        img = template.convert("RGBA")
+    # A custom background selected in Export Studio is persisted as a data URL
+    # in export-settings.json and takes precedence over the repository default.
+    background_data = settings.get("templateDataUrl")
+    if isinstance(background_data, str) and background_data.startswith("data:image/") and "," in background_data:
+        try:
+            encoded_background = background_data.split(",", 1)[1]
+            with Image.open(io.BytesIO(base64.b64decode(encoded_background, validate=True))) as template:
+                template.load()
+                img = template.convert("RGBA")
+        except (ValueError, OSError) as exc:
+            raise ValueError(f"Invalid templateDataUrl in export-settings.json: {exc}") from exc
+    else:
+        if not TEMPLATE_PATH.is_file():
+            raise FileNotFoundError(f"Required schedule template is missing: {TEMPLATE_PATH}")
+        with Image.open(TEMPLATE_PATH) as template:
+            template.load()
+            img = template.convert("RGBA")
 
     width, height = img.size
     # All editor geometry is stored as percentages, independent of PNG resolution.
@@ -289,7 +301,8 @@ def main():
             stored = json.loads(settings_path.read_text(encoding="utf-8"))
             if isinstance(stored, dict) and isinstance(stored.get("settings"), dict):
                 design_settings = {**stored["settings"], "transforms": stored.get("transforms", []),
-                                   "logoDataUrl": stored.get("logoDataUrl")}
+                                   "logoDataUrl": stored.get("logoDataUrl"),
+                                   "templateDataUrl": stored.get("templateDataUrl")}
         except (OSError, json.JSONDecodeError) as exc:
             print(f"Warning: could not load export-settings.json ({exc}); using built-in design.")
     width, height = render_schedule(schedule, previous_schedule, day_key,

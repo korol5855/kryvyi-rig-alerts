@@ -186,7 +186,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
     date_x = int(width * float(settings.get("dateX", 15.2)) / 100)
     date_y = int(height * float(settings.get("dateY", 14.3)) / 100)
     date_size = max(10, min(180, int(settings.get("dateSize", 32))))
-    date_font = _fit_font(draw, date_label, int(width * 0.65), date_size, 10, True, str(settings.get("fontFamily", "Arial")))
+    date_font = _fit_font(draw, date_label, int(width * 0.65), date_size, 10, True, "Aptos Display")
     date_color = str(settings.get("dateColor", "#f2f8ff"))
     draw.text((date_x, date_y), date_label, font=date_font, fill=date_color,
               anchor="lm", stroke_width=1, stroke_fill=(0, 12, 28, 170))

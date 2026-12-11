@@ -132,43 +132,6 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install official Microsoft Aptos Display fonts
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import html
-          import io
-          import re
-          import urllib.request
-          import zipfile
-          from pathlib import Path
-
-          page_url = "https://www.microsoft.com/en-us/download/confirmation.aspx?id=106087"
-          request = urllib.request.Request(page_url, headers={"User-Agent": "Mozilla/5.0"})
-          with urllib.request.urlopen(request, timeout=30) as response:
-              page = html.unescape(response.read().decode("utf-8", "replace"))
-          matches = re.findall(r"https://download\.microsoft\.com/download/[^\"'<>\s]+?\.zip(?:\?[^\"'<>\\s]*)?", page, re.IGNORECASE)
-          if not matches:
-              raise SystemExit("Microsoft Aptos font archive URL was not found on the official download page.")
-          archive_url = matches[0].replace("&amp;", "&")
-          request = urllib.request.Request(archive_url, headers={"User-Agent": "Mozilla/5.0"})
-          with urllib.request.urlopen(request, timeout=60) as response:
-              archive = response.read()
-          destination = Path.home() / ".local" / "share" / "fonts" / "aptos"
-          destination.mkdir(parents=True, exist_ok=True)
-          with zipfile.ZipFile(io.BytesIO(archive)) as package:
-              for member in package.infolist():
-                  name = Path(member.filename).name
-                  if name.lower() in {"aptos-display.ttf", "aptos-display-bold.ttf"}:
-                      (destination / name).write_bytes(package.read(member))
-          required = [destination / "Aptos-Display.ttf", destination / "Aptos-Display-Bold.ttf"]
-          missing = [str(path) for path in required if not path.is_file()]
-          if missing:
-              raise SystemExit("Microsoft archive is missing required Aptos Display files: " + ", ".join(missing))
-          print("Installed official Microsoft Aptos Display regular and bold fonts.")
-          PY
-          fc-cache -f "$HOME/.local/share/fonts/aptos"
-
       - name: Verify and restore trusted schedule backup
         run: |
           set -euo pipefail

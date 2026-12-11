@@ -24,22 +24,17 @@ ICE = "#9cecff"
 WHITE = "#f1f8ff"
 OLD = "#ff6b6b"
 GREEN = "#72e6bd"
-APTOS_FONT_DIR = Path.home() / ".local" / "share" / "fonts" / "aptos"
-FONT_REGULAR = APTOS_FONT_DIR / "Aptos-Display.ttf"
-FONT_BOLD = APTOS_FONT_DIR / "Aptos-Display-Bold.ttf"
+FONT_REGULAR = "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
+FONT_BOLD = "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "assets" / "schedule-template.png"
 
 
 def font(size: int, bold: bool = False, family: str = "Aptos Display"):
-    """Always use the real Microsoft Aptos Display font; never silently substitute."""
+    """Use the installed metrically compatible sans-serif font on GitHub runners."""
     path = FONT_BOLD if bold else FONT_REGULAR
-    if not path.is_file():
-        raise FileNotFoundError(
-            f"Required Aptos Display font is missing: {path}. "
-            "Install the official Microsoft Aptos fonts before rendering."
-        )
-    return ImageFont.truetype(str(path), max(10, int(size)))
-
+    if not Path(path).is_file():
+        raise FileNotFoundError(f"Required renderer font is missing: {path}")
+    return ImageFont.truetype(path, max(10, int(size)))
 
 
 def draw_schedule_watermark(img: Image.Image, x: int, y: int, width: int, height: int, settings: dict | None = None) -> None:

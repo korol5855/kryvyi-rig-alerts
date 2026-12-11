@@ -154,6 +154,8 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
             f"Refusing to publish an incomplete 18-group image; missing={missing}, unexpected={extra}"
         )
 
+    # All editor settings are initialized before resolving the selected background.
+    settings = design_settings if isinstance(design_settings, dict) else {}
     # A custom background selected in Export Studio is persisted as a data URL
     # in export-settings.json and takes precedence over the repository default.
     background_data = settings.get("templateDataUrl")
@@ -174,7 +176,6 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
 
     width, height = img.size
     # All editor geometry is stored as percentages, independent of PNG resolution.
-    settings = design_settings if isinstance(design_settings, dict) else {}
     cols = max(1, min(18, int(settings.get("columns", 3))))
     rows = (18 + cols - 1) // cols
     pad_x = round(width * float(settings.get("gridX", 3)) / 100)

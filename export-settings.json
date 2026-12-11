@@ -1,11 +1,11 @@
 {
-  "version": 5,
+  "version": 4,
   "settings": {
-    "dateText": "четвер, 10 грудня 2026 р.",
+    "dateText": "пʼятниця, 11 грудня 2026 р.",
     "dateSize": 37,
     "dateColor": "#ffffff",
-    "dateX": 14.161331283568876,
-    "dateY": 14.311499875918924,
+    "dateX": 13.642748742514424,
+    "dateY": 14.311483235361596,
     "fontFamily": "Aptos Display",
     "columns": 3,
     "gap": 1.75,
@@ -27,6 +27,10 @@
     "logoOpacity": 100,
     "logoX": 5,
     "logoY": 4
+  },
+  "telegram": {
+    "chatId": "-1005926867690",
+    "autoPublish": true
   },
   "groups": [
     {
@@ -213,9 +217,5 @@
     }
   ],
   "logoDataUrl": null,
-  "updatedAt": "2026-12-11T04:15:59.549Z",
-  "telegram": {
-    "chatId": "-1005926867690",
-    "autoPublish": true
-  }
+  "updatedAt": "2026-12-11T06:16:04.777Z"
 }

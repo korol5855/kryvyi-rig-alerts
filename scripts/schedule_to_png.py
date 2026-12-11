@@ -24,16 +24,27 @@ ICE = "#9cecff"
 WHITE = "#f1f8ff"
 OLD = "#ff6b6b"
 GREEN = "#72e6bd"
-FONT_REGULAR = "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"
-FONT_BOLD = "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
+FONT_REGULAR_CANDIDATES = (
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+)
+FONT_BOLD_CANDIDATES = (
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+)
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "assets" / "schedule-template.png"
 
 
 def font(size: int, bold: bool = False, family: str = "Aptos Display"):
     """Use the installed metrically compatible sans-serif font on GitHub runners."""
-    path = FONT_BOLD if bold else FONT_REGULAR
-    if not Path(path).is_file():
-        raise FileNotFoundError(f"Required renderer font is missing: {path}")
+    candidates = FONT_BOLD_CANDIDATES if bold else FONT_REGULAR_CANDIDATES
+    path = next((candidate for candidate in candidates if Path(candidate).is_file()), None)
+    if path is None:
+        raise FileNotFoundError(
+            "Required renderer font is missing. Checked: " + ", ".join(candidates)
+        )
     return ImageFont.truetype(path, max(10, int(size)))
 
 

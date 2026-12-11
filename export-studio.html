@@ -357,7 +357,6 @@ async function publishLatestSchedule(){
   const chatId=$('telegramChatId').value.trim();
   if(!chatId)throw new Error('Вкажи ID Telegram-групи та збережи налаштування.');
   const config=buildExportConfig();
-  if(config.telegram.autoPublish!==true)throw new Error('Увімкни «Автоматично надсилати оновлений графік» або зміни налаштування перед публікацією.');
   if(!config.telegram.chatId)throw new Error('Не вказано Telegram-групу.');
   const configUrl='https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/contents/'+GITHUB_CONFIG_PATH;
   let current;

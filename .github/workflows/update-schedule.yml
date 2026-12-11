@@ -147,7 +147,7 @@ jobs:
           request = urllib.request.Request(page_url, headers={"User-Agent": "Mozilla/5.0"})
           with urllib.request.urlopen(request, timeout=30) as response:
               page = html.unescape(response.read().decode("utf-8", "replace"))
-          matches = re.findall(r"https://download\.microsoft\.com/download/[^\"'<>\\s]+?\.zip(?:\?[^\"'<>\\s]*)?", page, re.IGNORECASE)
+          matches = re.findall(r"https://download\.microsoft\.com/download/[^\"'<>\s]+?\.zip(?:\?[^\"'<>\\s]*)?", page, re.IGNORECASE)
           if not matches:
               raise SystemExit("Microsoft Aptos font archive URL was not found on the official download page.")
           archive_url = matches[0].replace("&amp;", "&")

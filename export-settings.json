@@ -4,9 +4,9 @@
     "dateText": "пʼятниця, 11 грудня 2026 р.",
     "dateSize": 37,
     "dateColor": "#ffffff",
-    "dateX": 8.802645026006218,
+    "dateX": 9.753379684606044,
     "dateY": 14.262837709229828,
-    "fontFamily": "Aptos Display",
+    "fontFamily": "Aptos",
     "columns": 3,
     "gap": 1.75,
     "gridX": 3,
@@ -217,5 +217,5 @@
     }
   ],
   "logoDataUrl": null,
-  "updatedAt": "2026-12-11T06:54:09.424Z"
+  "updatedAt": "2026-12-11T06:54:22.503Z"
 }

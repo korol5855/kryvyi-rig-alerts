@@ -9,6 +9,8 @@ from detect_schedule_changes import (GROUPS, day_is_fully_published, marker_matc
 from remove_weekly_forecast import strip_forecasts
 from write_publication_marker import write_marker
 
+TZ = ZoneInfo("Europe/Kyiv")
+
 
 def published_entry(date, outage_start=120, outage_end=240):
     return {
@@ -22,11 +24,12 @@ def published_entry(date, outage_start=120, outage_end=240):
     }
 
 
-def schedule():
+def schedule(today=None):
+    today = today or datetime.now(TZ).date()
     return {
         group: {
-            "today": published_entry("2026-12-08"),
-            "tomorrow": published_entry("2026-12-09", 300, 420),
+            "today": published_entry(today.isoformat()),
+            "tomorrow": published_entry((today + timedelta(days=1)).isoformat(), 300, 420),
         }
         for group in GROUPS
     }
@@ -52,10 +55,9 @@ class IndependentTelegramPublicationTests(unittest.TestCase):
         self.assertEqual(changed, {"today": False, "tomorrow": False})
 
     def test_new_calendar_date_is_published_even_when_hours_are_identical(self):
-        old = schedule()
+        yesterday = datetime.now(TZ).date() - timedelta(days=1)
+        old = schedule(yesterday)
         new = schedule()
-        for group in GROUPS:
-            new[group]["today"]["date"] = "2026-12-09"
         markers = {"today": json.dumps({
             "day": "today",
             "date": publication_date(old, "today"),
@@ -128,7 +130,7 @@ class IndependentTelegramPublicationTests(unittest.TestCase):
             path = write_marker("today", data, Path(tmp))
             marker = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(marker["day"], "today")
-            self.assertEqual(marker["date"], "2026-12-08")
+            self.assertEqual(marker["date"], publication_date(data, "today"))
             self.assertEqual(marker["sha256"], semantic_hash(data, "today"))
             with self.assertRaises(ValueError):
                 write_marker("tomorrow", {"1.1": data["1.1"]}, Path(tmp))

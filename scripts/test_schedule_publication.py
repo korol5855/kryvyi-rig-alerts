@@ -90,6 +90,14 @@ class IndependentTelegramPublicationTests(unittest.TestCase):
         })
         self.assertFalse(marker_matches(today_marker, "tomorrow", publication_date(data, "tomorrow"), semantic_hash(data, "tomorrow")))
 
+    def test_stale_todays_date_cannot_be_published_as_tomorrow(self):
+        data = schedule()
+        for group in GROUPS:
+            data[group]["tomorrow"]["date"] = datetime.now(TZ).date().isoformat()
+        self.assertFalse(day_is_fully_published(data, "tomorrow"))
+        changed, _ = publication_plan(data, {})
+        self.assertFalse(changed["tomorrow"])
+
     def test_incomplete_tomorrow_does_not_publish_or_repeat(self):
         data = schedule()
         for group in GROUPS:

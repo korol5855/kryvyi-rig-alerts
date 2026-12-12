@@ -5,10 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 PUBLISHED = {"ScheduleApplies", "NoOutages"}
 GROUPS = tuple(f"{number}.1" for number in range(1, 19))
+TZ = ZoneInfo("Europe/Kyiv")
 
 
 def day_states(entry):
@@ -71,7 +74,7 @@ def semantic_hash(schedule, day_key):
 
 
 def day_is_fully_published(schedule, day_key):
-    """Require one complete, confirmed entry for every DTEK group."""
+    """Require one complete, confirmed entry for every group on the correct calendar date."""
     if not isinstance(schedule, dict):
         return False
     dates = set()
@@ -105,7 +108,8 @@ def day_is_fully_published(schedule, day_key):
             cursor = end
         if cursor != 1440:
             return False
-    return len(dates) == 1
+    expected = datetime.now(TZ).date() + (timedelta(days=1) if day_key == "tomorrow" else timedelta())
+    return dates == {expected.isoformat()}
 
 
 def tomorrow_is_fully_published(schedule):

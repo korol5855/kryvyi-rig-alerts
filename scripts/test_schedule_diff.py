@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Regression tests for semantic half-hour schedule comparison."""
 import unittest
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("Europe/Kyiv")
 from detect_schedule_changes import day_changed, day_states, semantic_hash, tomorrow_is_fully_published
 
 
-def entry(status="ScheduleApplies", source="yasno"):
+def entry(status="ScheduleApplies", source="yasno", date_value=None):
     return {
-        "date": "2026-12-08",
+        "date": date_value or datetime.now(TZ).date().isoformat(),
         "status": status,
         "source": source,
         "slots": [
@@ -29,7 +33,7 @@ class ScheduleDiffTests(unittest.TestCase):
         self.assertTrue(day_changed(before, after))
 
     def test_newly_published_known_intervals_are_detected(self):
-        before = {"date": "2026-12-08", "status": "WaitingForSchedule", "slots": []}
+        before = {"date": (datetime.now(TZ).date() + timedelta(days=1)).isoformat(), "status": "WaitingForSchedule", "slots": []}
         after = entry(status="WaitingForSchedule")
         self.assertTrue(day_changed(before, after))
 
@@ -53,7 +57,7 @@ class ScheduleDiffTests(unittest.TestCase):
 
     def test_tomorrow_requires_all_18_groups_to_be_published(self):
         schedule = {
-            group: {"tomorrow": entry()}
+            group: {"tomorrow": entry(date_value=(datetime.now(TZ).date() + timedelta(days=1)).isoformat())}
             for group in [f"{number}.1" for number in range(1, 19)]
         }
         self.assertTrue(tomorrow_is_fully_published(schedule))
@@ -68,7 +72,7 @@ class ScheduleDiffTests(unittest.TestCase):
             for group in [f"{number}.1" for number in range(1, 19)]
         }
         schedule["18.1"]["tomorrow"] = {
-            "date": "2026-12-08", "status": "NoOutages", "slots": []
+            "date": (datetime.now(TZ).date() + timedelta(days=1)).isoformat(), "status": "NoOutages", "slots": []
         }
         self.assertTrue(tomorrow_is_fully_published(schedule))
 

@@ -39,11 +39,11 @@ class ScheduleDiffTests(unittest.TestCase):
 
     def test_unknown_intervals_are_not_reported_as_changes(self):
         before = entry(status="ScheduleApplies")
-        after = {"date": "2026-12-08", "status": "ScheduleApplies", "slots": []}
+        after = {"date": (datetime.now(TZ).date().isoformat()), "status": "ScheduleApplies", "slots": []}
         self.assertFalse(day_changed(before, after))
 
     def test_publication_status_transition_is_detected(self):
-        before = {"date": "2026-12-08", "status": "WaitingForSchedule", "slots": []}
+        before = {"date": (datetime.now(TZ).date().isoformat()), "status": "WaitingForSchedule", "slots": []}
         after = entry(status="ScheduleApplies")
         self.assertTrue(day_changed(before, after))
 
@@ -62,7 +62,7 @@ class ScheduleDiffTests(unittest.TestCase):
         }
         self.assertTrue(tomorrow_is_fully_published(schedule))
         schedule["18.1"]["tomorrow"] = {
-            "date": "2026-12-08", "status": "WaitingForSchedule", "slots": []
+            "date": (datetime.now(TZ).date().isoformat()), "status": "WaitingForSchedule", "slots": []
         }
         self.assertFalse(tomorrow_is_fully_published(schedule))
 

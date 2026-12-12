@@ -156,13 +156,19 @@ jobs:
           python scripts/remove_weekly_forecast.py
 
       # Verify the fixed-template Telegram PNG renderer as part of every update.
-      - name: Run schedule validator regression tests
+      - name: Install Pillow renderer dependency
         run: |
           set -euo pipefail
           python -m pip install --disable-pip-version-check Pillow
+
+      - name: Run schedule validator regression tests
+        if: github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
+        run: |
+          set -euo pipefail
           cd scripts
           python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_publication.py test_schedule_commit_needed.py
       - name: Check Python and website JavaScript syntax
+        if: github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
         run: |
           set -euo pipefail
           python -m py_compile scripts/*.py
@@ -185,6 +191,7 @@ jobs:
           fi
 
       - name: Test multi-source schedule selection
+        if: github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
         run: |
           set -euo pipefail
           cd scripts

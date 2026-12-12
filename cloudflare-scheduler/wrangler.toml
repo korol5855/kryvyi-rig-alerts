@@ -1,0 +1,6 @@
+name = "kryvyi-rig-alerts-scheduler"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+
+[triggers]
+crons = ["*/5 * * * *"]

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Regression tests ensuring YASNO updates cannot erase a complete other day."""
 import unittest
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from merge_yasno_schedule import GROUPS, merge_day
 
-TODAY = "2026-12-10"
-TOMORROW = "2026-12-11"
+TZ = ZoneInfo("Europe/Kyiv")
+TODAY = datetime.now(TZ).date().isoformat()
+TOMORROW = (datetime.now(TZ).date() + timedelta(days=1)).isoformat()
 
 def make_day(updated="2026-12-09T22:15:00+02:00"):
     entry = {"date": TODAY, "status": "ScheduleApplies", "slots": [{"start": 0, "end": 1440, "type": "NotPlanned"}]}

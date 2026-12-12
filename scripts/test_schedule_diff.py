@@ -68,7 +68,7 @@ class ScheduleDiffTests(unittest.TestCase):
 
     def test_no_outages_counts_as_a_published_group(self):
         schedule = {
-            group: {"tomorrow": entry()}
+            group: {"tomorrow": entry(date_value=(datetime.now(TZ).date() + timedelta(days=1)).isoformat())}
             for group in [f"{number}.1" for number in range(1, 19)]
         }
         schedule["18.1"]["tomorrow"] = {

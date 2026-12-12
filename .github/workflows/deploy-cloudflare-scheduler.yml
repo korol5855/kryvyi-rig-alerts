@@ -1,0 +1,30 @@
+name: Deploy Cloudflare schedule trigger
+
+on:
+  push:
+    paths:
+      - "cloudflare-scheduler/**"
+      - ".github/workflows/deploy-cloudflare-scheduler.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-scheduler-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy Cloudflare Worker and five-minute Cron Trigger
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: cloudflare-scheduler
+          command: deploy

@@ -2,7 +2,9 @@
 import unittest
 import tempfile
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from detect_schedule_changes import (GROUPS, day_is_fully_published, marker_matches,
                                      publication_plan, publication_date, semantic_hash)
@@ -92,7 +94,7 @@ class IndependentTelegramPublicationTests(unittest.TestCase):
         data = schedule()
         for group in GROUPS:
             data[group]["tomorrow"] = {
-                "date": "2026-12-09", "status": "WaitingForSchedule", "slots": []
+                "date": (datetime.now(TZ).date() + timedelta(days=1)).isoformat(), "status": "WaitingForSchedule", "slots": []
             }
         changed, _ = publication_plan(data, {})
         self.assertFalse(changed["tomorrow"])
@@ -120,7 +122,7 @@ class IndependentTelegramPublicationTests(unittest.TestCase):
         data = schedule()
         for group in GROUPS:
             data[group]["tomorrow"] = {
-                "date": "2026-12-09", "status": "NoOutages", "slots": []
+                "date": (datetime.now(TZ).date() + timedelta(days=1)).isoformat(), "status": "NoOutages", "slots": []
             }
         self.assertTrue(day_is_fully_published(data, "tomorrow"))
 

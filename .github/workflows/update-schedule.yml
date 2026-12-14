@@ -148,9 +148,9 @@ jobs:
             # ephemeral runner. It is unrelated to this project and is not needed
             # to install Ubuntu's fonts-liberation2 package.
             if [ -d /etc/apt/sources.list.d ]; then
-              while IFS= read -r source_file; do
-                sudo mv "$source_file" "${source_file}.disabled"
-              done < <(sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \\( -iname '*microsoft*' -o -iname '*msprod*' \\) -print)
+              for source_file in /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*msprod*; do
+                [ -f "$source_file" ] && sudo mv "$source_file" "${source_file}.disabled"
+              done
             fi
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends fonts-liberation2

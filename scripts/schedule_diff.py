@@ -72,7 +72,7 @@ def build_diff_items(old_entry, new_entry):
         }
 
     items = (
-        [item(v, "#fff0f0", False, 0) for v in unchanged]
+        [item(v, "#ffffff", False, 0) for v in unchanged]
         + [item(v, "#55dcff", True, 1) for v in removed]
         + [item(v, "#ff6b6b", False, 2) for v in added]
     )

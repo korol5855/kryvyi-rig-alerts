@@ -8,6 +8,7 @@ on:
       - "scripts/schedule_to_png.py"
       - "scripts/test_schedule_png_renderer.py"
       - "scripts/telegram_caption.py"
+      - "scripts/telegram_publish.py"
       - "scripts/merge_dtek_fallback.py"
       - "scripts/merge_yasno_schedule.py"
       - "scripts/test_yasno_schedule_merge.py"

@@ -2,8 +2,8 @@
  * Adaptive scheduler for Kryvyi Rih Alerts.
  *
  * Cloudflare wakes this Worker every minute. It dispatches a real GitHub
- * schedule check every 5 minutes from 01:00 to 18:59 Kyiv time, and every
- * 3 minutes from 19:00 to 00:59 Kyiv time. Europe/Kyiv handles DST changes.
+ * schedule check every 3 minutes, 24/7. Europe/Kyiv is retained for
+ * accurate local-time logging across DST changes.
  *
  * Stores the GitHub fine-grained token as the Worker secret GITHUB_TOKEN.
  */
@@ -22,7 +22,7 @@ function getKyivSchedule(scheduledTime) {
 
   const hour = Number(parts.find((part) => part.type === "hour")?.value);
   const minute = Number(parts.find((part) => part.type === "minute")?.value);
-  const intervalMinutes = hour >= 19 || hour < 1 ? 3 : 5;
+  const intervalMinutes = 3;
 
   return { hour, minute, intervalMinutes };
 }
@@ -57,12 +57,12 @@ export default {
 
     const { hour, minute, intervalMinutes } = getKyivSchedule(controller.scheduledTime);
     if (minute % intervalMinutes !== 0) {
-      console.log(`Skipped dispatch at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv; next cadence is every ${intervalMinutes} minutes.`);
+      console.log(`Skipped dispatch at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv; next check is every ${intervalMinutes} minutes.`);
       return;
     }
 
     await dispatchScheduleCheck(env.GITHUB_TOKEN, controller.scheduledTime);
-    console.log(`Dispatched ${EVENT_TYPE} at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv (every ${intervalMinutes} minutes).`);
+    console.log(`Dispatched ${EVENT_TYPE} at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv (every 3 minutes, 24/7).`);
   },
 
   // Read-only health endpoint for a manual deployment check.
@@ -74,10 +74,7 @@ export default {
       service: "kryvyi-rig-alerts-scheduler",
       configured: Boolean(env.GITHUB_TOKEN),
       cron: "* * * * *",
-      dispatch_schedule_kyiv: {
-        "01:00-18:59": "every 5 minutes",
-        "19:00-00:59": "every 3 minutes",
-      },
+      dispatch_schedule_kyiv: "every 3 minutes, 24/7",
     });
   },
 };

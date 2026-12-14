@@ -249,7 +249,7 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
         for line_index, line in enumerate(lines):
             if item["diff"]:
                 label = str(line["text"])
-                color = str(settings.get("oldColor", line["color"])) if bool(line["strike"]) else str(settings.get("newColor", line["color"]))
+                color = str(line["color"])  # Semantic diff colors must not be overridden by stale editor settings.
                 strike = bool(line["strike"])
             else:
                 label = str(line)

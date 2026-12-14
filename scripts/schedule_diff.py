@@ -32,7 +32,7 @@ def _outage_intervals(entry):
 
 
 def build_diff_items(old_entry, new_entry):
-    """Show unchanged outages white, full old intervals red/struck, and full new intervals cyan."""
+    """Show unchanged outages white, full old intervals cyan/struck, and full new intervals red."""
     valid = {"ScheduleApplies", "WaitingForSchedule", "NoOutages"}
     if not isinstance(old_entry, dict) or not isinstance(new_entry, dict):
         return None
@@ -73,8 +73,8 @@ def build_diff_items(old_entry, new_entry):
 
     items = (
         [item(v, "#fff0f0", False, 0) for v in unchanged]
-        + [item(v, "#ff6b6b", True, 1) for v in removed]
-        + [item(v, "#55dcff", False, 2) for v in added]
+        + [item(v, "#55dcff", True, 1) for v in removed]
+        + [item(v, "#ff6b6b", False, 2) for v in added]
     )
     # Chronological order; for the same start time, show the old interval
     # immediately before its replacement.

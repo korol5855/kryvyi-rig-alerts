@@ -61,40 +61,11 @@ def main() -> None:
     image = Path(image_name)
     if not image.is_file() or image.stat().st_size == 0:
         raise SystemExit(f"PNG not found or empty: {image}")
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
-        if not isinstance(state, dict):
-            state = {}
-    except (OSError, json.JSONDecodeError):
-        state = {}
-    key = f"{chat_id}:{date}"
-    previous = state.get(key, {})
-    message_id = previous.get("message_id") if isinstance(previous, dict) else None
-    published = None
+    # Every confirmed schedule update is a new Telegram post.
+    # Do not edit the previous post: subscribers must see a fresh notification.
+    published = telegram("sendPhoto", {"chat_id": chat_id, "caption": caption}, image)
+    print(f"Created new Telegram post for {date}: message_id={published['message_id']}")
 
-    if message_id:
-        media = json.dumps({"type": "photo", "media": "attach://photo", "caption": caption}, ensure_ascii=False)
-        try:
-            published = telegram("editMessageMedia", {
-                "chat_id": chat_id, "message_id": message_id, "media": media,
-            }, image)
-            print(f"Updated existing Telegram post for {date}: message_id={message_id}")
-        except Exception as error:
-            print(f"Could not edit previous post ({error}); sending a new post.")
-    if published is None:
-        published = telegram("sendPhoto", {"chat_id": chat_id, "caption": caption}, image)
-        message_id = published["message_id"]
-        print(f"Created Telegram post for {date}: message_id={message_id}")
-
-    state[key] = {
-        "chat_id": chat_id,
-        "date": date,
-        "day": day_key,
-        "message_id": int(message_id),
-        "updated_at": published.get("date"),
-    }
-    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

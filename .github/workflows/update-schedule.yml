@@ -132,11 +132,30 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install renderer fonts
+      - name: Ensure renderer fonts are available
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends fonts-liberation2
+          # GitHub-hosted Ubuntu images normally include DejaVu Sans already.
+          # Prefer the preinstalled font so unrelated third-party apt sources
+          # (notably packages.microsoft.com) cannot break Telegram rendering.
+          if [ -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ] && [ -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+            echo "DejaVu Sans is already available; no apt operation is needed."
+          elif [ -f /usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf ] && [ -f /usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf ]; then
+            echo "Liberation Sans is already available; no apt operation is needed."
+          else
+            echo "Renderer fonts are missing; installing Liberation Sans."
+            # Disable only the broken optional Microsoft package source on this
+            # ephemeral runner. It is unrelated to this project and is not needed
+            # to install Ubuntu's fonts-liberation2 package.
+            if [ -d /etc/apt/sources.list.d ]; then
+              while IFS= read -r source_file; do
+                sudo mv "$source_file" "${source_file}.disabled"
+              done < <(sudo find /etc/apt/sources.list.d -maxdepth 1 -type f \\( -iname '*microsoft*' -o -iname '*msprod*' \\) -print)
+            fi
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends fonts-liberation2
+          fi
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf -o -f /usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf
 
       - name: Verify and restore trusted schedule backup
         run: |

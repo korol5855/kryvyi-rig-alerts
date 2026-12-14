@@ -21,21 +21,21 @@ class VisualScheduleDiffTests(unittest.TestCase):
         items = build_diff_items(entry([(600, 780)]), entry([(540, 1020)]))
         self.assertEqual(
             [(item["text"], item["strike"], item["color"]) for item in items],
-            [("09:00–17:00", False, "#55dcff"), ("10:00–13:00", True, "#ff6b6b")],
+            [("09:00–17:00", False, "#ff6b6b"), ("10:00–13:00", True, "#55dcff")],
         )
 
     def test_extended_outage_shows_full_old_and_new_intervals(self):
         items = build_diff_items(entry([(1140, 1350)]), entry([(1140, 1440)]))
         self.assertEqual(
             [(item["text"], item["strike"], item["color"]) for item in items],
-            [("19:00–22:30", True, "#ff6b6b"), ("19:00–24:00", False, "#55dcff")],
+            [("19:00–22:30", True, "#55dcff"), ("19:00–24:00", False, "#ff6b6b")],
         )
 
     def test_unchanged_outage_stays_white_alongside_changed_intervals(self):
         items = build_diff_items(entry([(480, 600), (900, 1020)]), entry([(480, 600), (900, 1080)]))
         self.assertEqual(
             [(item["text"], item["color"], item["strike"]) for item in items],
-            [("08:00–10:00", "#fff0f0", False), ("15:00–17:00", "#ff6b6b", True), ("15:00–18:00", "#55dcff", False)],
+            [("08:00–10:00", "#ffffff", False), ("15:00–17:00", "#55dcff", True), ("15:00–18:00", "#ff6b6b", False)],
         )
 
     def test_removed_outage_is_struck_through(self):

@@ -93,8 +93,8 @@ class SchedulePngRendererTests(unittest.TestCase):
         self.assertEqual(
             [(v["text"], v["color"], v["strike"]) for v in prepared[0]["diff"]],
             [
-                ("09:00–17:00", "#55dcff", False),
-                ("10:00–13:00", "#ff6b6b", True),
+                ("09:00–17:00", "#ff6b6b", False),
+                ("10:00–13:00", "#55dcff", True),
             ],
         )
 
@@ -109,9 +109,9 @@ class SchedulePngRendererTests(unittest.TestCase):
         self.assertEqual(
             [(v["text"], v["color"], v["strike"]) for v in prepared[0]["diff"]],
             [
-                ("08:00–10:00", "#fff0f0", False),
-                ("15:00–17:00", "#ff6b6b", True),
-                ("15:00–18:00", "#55dcff", False),
+                ("08:00–10:00", "#ffffff", False),
+                ("15:00–17:00", "#55dcff", True),
+                ("15:00–18:00", "#ff6b6b", False),
             ],
         )
 

@@ -56,16 +56,36 @@ class IndependentTelegramPublicationTests(unittest.TestCase):
         changed, _ = publication_plan(data, markers)
         self.assertEqual(changed, {"today": False, "tomorrow": False})
 
-    def test_new_calendar_date_is_published_even_when_hours_are_identical(self):
-        yesterday = datetime.now(TZ).date() - timedelta(days=1)
-        old = schedule(yesterday)
-        new = schedule()
-        markers = {"today": json.dumps({
-            "day": "today",
-            "date": publication_date(old, "today"),
-            "sha256": semantic_hash(old, "today"),
-        })}
-        changed, _ = publication_plan(new, markers)
+    def test_tomorrow_post_suppresses_same_schedule_after_midnight_rollover(self):
+        today = datetime.now(TZ).date()
+        yesterday_schedule = schedule(today - timedelta(days=1))
+        current_schedule = schedule(today)
+        for group in GROUPS:
+            # The schedule that was "tomorrow" before midnight becomes "today".
+            current_schedule[group]["today"] = dict(yesterday_schedule[group]["tomorrow"])
+        tomorrow_marker = json.dumps({
+            "day": "tomorrow",
+            "date": publication_date(yesterday_schedule, "tomorrow"),
+            "sha256": semantic_hash(yesterday_schedule, "tomorrow"),
+        })
+        changed, _ = publication_plan(current_schedule, {"tomorrow": tomorrow_marker})
+        self.assertFalse(changed["today"])
+        self.assertTrue(changed["tomorrow"])
+
+    def test_real_change_after_midnight_still_publishes(self):
+        today = datetime.now(TZ).date()
+        yesterday_schedule = schedule(today - timedelta(days=1))
+        current_schedule = schedule(today)
+        for group in GROUPS:
+            current_schedule[group]["today"] = dict(yesterday_schedule[group]["tomorrow"])
+        tomorrow_marker = json.dumps({
+            "day": "tomorrow",
+            "date": publication_date(yesterday_schedule, "tomorrow"),
+            "sha256": semantic_hash(yesterday_schedule, "tomorrow"),
+        })
+        current_schedule["5.1"]["today"]["slots"][1]["end"] = 450
+        current_schedule["5.1"]["today"]["slots"][2]["start"] = 450
+        changed, _ = publication_plan(current_schedule, {"tomorrow": tomorrow_marker})
         self.assertTrue(changed["today"])
 
     def test_real_hour_change_is_published_again(self):

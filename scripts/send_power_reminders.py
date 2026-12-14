@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
 """Send grouped Telegram reminders before scheduled power transitions."""
 from __future__ import annotations
-import json, os, urllib.parse, urllib.request
+
+import json
+import os
+import urllib.parse
+import urllib.request
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Kyiv")
-GROUPS = [f"{n}.1" for n in range(1, 19)]
+GROUPS = [f"{number}.1" for number in range(1, 19)]
 DAY_KEYS = ("today", "tomorrow")
 VALID_STATUSES = {"ScheduleApplies", "NoOutages", "EmergencyShutdowns"}
-# GitHub-hosted cron is best-effort: runs are often late or skipped. The window is therefore
-# wide (not a narrow 15-19 minute slice) and the message states the real time left.
-# The sent-set below guarantees one message per transition regardless of window width.
+# Actions cron is not exact. The widened window catches delayed invocations; each
+# event is still sent once and the actual remaining time is shown in the message.
 LEAD_WINDOW_MINUTES = 20
 
 
-def read_json(path, default):
+def read_json(path: str | Path, default):
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
@@ -25,14 +28,14 @@ def read_json(path, default):
 
 
 def group_days(group_data):
-    """Return {date: slots} for a group's today/tomorrow entries, sorted by date."""
+    """Return validated available days as {date: slots}, sorted chronologically."""
     days = {}
     for day_key in DAY_KEYS:
         entry = group_data.get(day_key) if isinstance(group_data, dict) else None
         if not isinstance(entry, dict) or entry.get("status") not in VALID_STATUSES:
             continue
         try:
-            day = datetime.fromisoformat(str(entry.get("date", ""))[:10]).date()
+            day = date.fromisoformat(str(entry.get("date", ""))[:10])
         except ValueError:
             continue
         slots = entry.get("slots")
@@ -41,61 +44,152 @@ def group_days(group_data):
     return dict(sorted(days.items()))
 
 
+def collect_group_transitions(schedule, group):
+    """Return all known transitions for one group, including the next event."""
+    transitions = []
+    previous_kind = None
+    previous_day = None
+
+    for day, slots in group_days(schedule.get(group, {})).items():
+        if previous_day is None or day - previous_day != timedelta(days=1):
+            previous_kind = None
+
+        valid_slots = []
+        for slot in slots:
+            if not isinstance(slot, dict):
+                continue
+            kind = slot.get("type")
+            minute = slot.get("start")
+            if (
+                kind not in {"Definite", "NotPlanned"}
+                or isinstance(minute, bool)
+                or not isinstance(minute, int)
+                or not 0 <= minute <= 1440
+            ):
+                continue
+            valid_slots.append((minute, kind))
+
+        for minute, kind in sorted(valid_slots, key=lambda item: item[0]):
+            if previous_kind is not None and kind != previous_kind:
+                at = datetime.combine(day, datetime.min.time(), TZ) + timedelta(minutes=minute)
+                transitions.append((at, "off" if kind == "Definite" else "on"))
+            previous_kind = kind
+
+        previous_day = day
+
+    return transitions
+
+
 def collect_events(schedule, now, window_minutes=LEAD_WINDOW_MINUTES):
-    """Return {transition datetime: {"off": [groups], "on": [groups]}} inside (now, now+window]."""
+    """Group transitions by their exact scheduled time and state."""
     end = now + timedelta(minutes=window_minutes)
     events = defaultdict(lambda: {"off": [], "on": []})
+
     for group in GROUPS:
-        previous, previous_day = None, None
-        for day, slots in group_days(schedule.get(group, {})).items():
-            # Carry the state across midnight only when the two days are consecutive.
-            if previous_day is None or day - previous_day != timedelta(days=1):
-                previous = None
-            for slot in slots:
-                if not isinstance(slot, dict):
-                    continue
-                kind, minute = slot.get("type"), slot.get("start")
-                if isinstance(minute, bool) or not isinstance(minute, int) or kind not in {"Definite", "NotPlanned"}:
-                    continue
-                if previous is not None and kind != previous:
-                    at = datetime.combine(day, datetime.min.time(), TZ) + timedelta(minutes=minute)
-                    if now < at <= end:
-                        events[at]["off" if kind == "Definite" else "on"].append(group)
-                previous = kind
-            previous_day = day
+        for at, transition in collect_group_transitions(schedule, group):
+            if now < at <= end:
+                events[at][transition].append(group)
+
     return events
 
 
-def minutes_word(minutes):
-    return f"близько {max(1, minutes)} хв"
+def next_transition(schedule, group, after):
+    """Return the next known transition for a group after the current event."""
+    for at, transition in collect_group_transitions(schedule, group):
+        if at > after:
+            return at, transition
+    return None
 
 
-def build_messages(events, now, sent):
+def sorted_groups(groups):
+    return sorted(set(groups), key=lambda group: int(group.split(".")[0]))
+
+
+def transition_label(transition):
+    return "відключення" if transition == "off" else "включення"
+
+
+def build_messages(events, now, sent, schedule=None):
+    """Build one reminder per event time; same-time groups are combined."""
+    schedule = schedule or {}
     pending = []
+
     for at, sets in sorted(events.items()):
-        off = sorted(set(sets["off"]), key=lambda x: int(x.split(".")[0]))
-        on = sorted(set(sets["on"]), key=lambda x: int(x.split(".")[0]))
-        identity = at.strftime("%Y-%m-%dT%H:%M") + "|" + ",".join(off) + "|" + ",".join(on)
+        off = sorted_groups(sets["off"])
+        on = sorted_groups(sets["on"])
+        identity = (
+            at.strftime("%Y-%m-%dT%H:%M")
+            + "|"
+            + ",".join(off)
+            + "|"
+            + ",".join(on)
+        )
         if identity in sent:
             continue
+
         sections = []
+        event_groups = []
         if off:
-            sections.append("🔴 <b>ВІДКЛЮЧЕННЯ ЕЛЕКТРОЕНЕРГІЇ</b>\n<b>Групи:</b>\n" + "\n".join("• " + g for g in off))
+            sections.append(
+                "🔴 <b>ВІДКЛЮЧЕННЯ ЕЛЕКТРОЕНЕРГІЇ</b>\n"
+                "<b>Групи:</b>\n"
+                + "\n".join("• " + group for group in off)
+            )
+            event_groups.extend((group, "off") for group in off)
         if on:
-            sections.append("🟢 <b>ВІДНОВЛЕННЯ ЕЛЕКТРОПОСТАЧАННЯ</b>\n<b>Групи:</b>\n" + "\n".join("• " + g for g in on))
+            sections.append(
+                "🟢 <b>ВІДНОВЛЕННЯ ЕЛЕКТРОПОСТАЧАННЯ</b>\n"
+                "<b>Групи:</b>\n"
+                + "\n".join("• " + group for group in on)
+            )
+            event_groups.extend((group, "on") for group in on)
+
+        left = max(1, round((at - now).total_seconds() / 60))
+        next_by_transition = defaultdict(list)
+        for group, current_transition in event_groups:
+            following = next_transition(schedule, group, at)
+            if following is None:
+                continue
+            next_at, next_kind = following
+            next_by_transition[(next_at, next_kind)].append(group)
+
+        next_lines = []
+        for (next_at, next_kind), groups in sorted(next_by_transition.items()):
+            label = "🟢" if next_kind == "on" else "🔴"
+            next_lines.append(
+                f"{label} <b>Наступне {transition_label(next_kind)} "
+                f"({', '.join(sorted_groups(groups))}):</b> {next_at:%H:%M}"
+            )
+
         heading = "⚡ <b>ЗМІНИ В ЕЛЕКТРОПОСТАЧАННІ</b>\n\n" if off and on else ""
-        left = round((at - now).total_seconds() / 60)
-        pending.append((identity, heading + "\n\n".join(sections)
-                        + f"\n\n🕒 <b>Час:</b> {at:%H:%M}\n⏳ <b>До зміни:</b> {minutes_word(left)}"))
+        message = (
+            heading
+            + "\n\n".join(sections)
+            + f"\n\n🕒 <b>Час:</b> {at:%H:%M}"
+            + f"\n⏳ <b>До зміни:</b> близько {left} хв"
+        )
+        if next_lines:
+            message += "\n\n" + "\n".join(next_lines)
+
+        pending.append((identity, message))
+
     return pending
 
 
 def send(token, chat, message):
-    body = urllib.parse.urlencode({"chat_id": chat, "text": message, "parse_mode": "HTML",
-                                   "disable_web_page_preview": "true"}).encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body)
-    with urllib.request.urlopen(req, timeout=25) as response:
-        result = json.loads(response.read().decode())
+    body = urllib.parse.urlencode(
+        {
+            "chat_id": chat,
+            "text": message,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": "true",
+        }
+    ).encode()
+    request = urllib.request.Request(
+        f"https://api.telegram.org/bot{token}/sendMessage", data=body
+    )
+    with urllib.request.urlopen(request, timeout=25) as response:
+        result = json.loads(response.read().decode("utf-8"))
     if not result.get("ok"):
         raise RuntimeError("Telegram API error: " + str(result.get("description")))
     return result["result"]["message_id"]
@@ -103,9 +197,10 @@ def send(token, chat, message):
 
 def save_state(sent):
     Path(".runtime-state").mkdir(parents=True, exist_ok=True)
-    # Keep only recent identities (they start with a timestamp), never an unbounded history.
     Path(".runtime-state/power-reminder-state.json").write_text(
-        json.dumps({"sent": sorted(sent)[-1000:]}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps({"sent": sorted(sent)[-1000:]}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 def main():
@@ -113,23 +208,27 @@ def main():
     schedule = read_json("schedule.json", {})
     state = read_json(".runtime-state/power-reminder-state.json", {"sent": []})
     sent = set(state.get("sent", []))
-    pending = build_messages(collect_events(schedule, now), now, sent)
+    events = collect_events(schedule, now)
+    pending = build_messages(events, now, sent, schedule)
+
     if not pending:
         print("No upcoming transitions in the reminder window.")
         return 0
+
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat:
         raise RuntimeError("Telegram token or chat ID is missing.")
+
     try:
         for identity, message in pending:
             message_id = send(token, chat, message)
             sent.add(identity)
             print(f"Sent {identity}; message_id={message_id}")
     finally:
-        # Persist what was actually delivered even if a later message failed,
-        # so a retry never duplicates an already-sent reminder.
+        # Persist only events successfully delivered, including on partial failure.
         save_state(sent)
+
     return 0
 
 

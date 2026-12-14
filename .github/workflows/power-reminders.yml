@@ -2,8 +2,10 @@ name: Telegram power schedule reminders
 
 on:
   schedule:
-    - cron: "2-59/5 * * * *"
+    - cron: "*/1 * * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [schedule-check]
 
 permissions:
   contents: write

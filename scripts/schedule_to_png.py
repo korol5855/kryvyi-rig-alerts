@@ -22,7 +22,8 @@ from schedule_diff import build_diff_items
 TZ = ZoneInfo("Europe/Kyiv")
 ICE = "#9cecff"
 WHITE = "#f1f8ff"
-OLD = "#ff6b6b"
+OLD = "#55dcff"
+NEW = "#ff6b6b"
 GREEN = "#72e6bd"
 FONT_REGULAR_CANDIDATES = (
     "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",

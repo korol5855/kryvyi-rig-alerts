@@ -141,8 +141,13 @@ def marker_matches(marker_value, day_key, schedule_date, current_hash):
         return marker_value.strip() == current_hash
     if not isinstance(marker, dict):
         return False
+    # At midnight, yesterday's "tomorrow" becomes today's schedule. Treat
+    # that as already published when the calendar date and all 48 half-hour
+    # states are identical; a date rollover alone is not a schedule change.
+    same_day = marker.get("day") == day_key
+    rollover = {marker.get("day"), day_key} == {"today", "tomorrow"}
     return (
-        marker.get("day") == day_key
+        (same_day or rollover)
         and marker.get("date") == schedule_date
         and marker.get("sha256") == current_hash
     )
@@ -155,15 +160,17 @@ def publication_plan(schedule, published_hashes):
         hashes[day_key] = semantic_hash(schedule, day_key)
         complete = day_is_fully_published(schedule, day_key)
         day = publication_date(schedule, day_key) if complete else ""
-        changed[day_key] = complete and not marker_matches(
-            published_hashes.get(day_key, ""), day_key, day, hashes[day_key]
+        already_published = any(
+            marker_matches(published_hashes.get(marker_day, ""), day_key, day, hashes[day_key])
+            for marker_day in ("today", "tomorrow")
         )
+        changed[day_key] = complete and not already_published
         if not complete:
             print(f"{day_key}: no complete confirmed schedule for all 18 groups; publication skipped.")
         elif changed[day_key]:
             print(f"{day_key}: first confirmed schedule for {day} or real outage-hour changes; Telegram publication queued.")
         else:
-            print(f"{day_key}: same date and same outage hours as the last successful Telegram publication; skipped.")
+            print(f"{day_key}: same calendar date and outage hours already published (including midnight rollover); skipped.")
     return changed, hashes
 
 

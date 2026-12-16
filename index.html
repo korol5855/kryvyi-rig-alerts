@@ -545,7 +545,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro.is-android{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
  body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}
- #krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 2.25s cubic-bezier(.42,0,.22,1) both}
+ #krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 3s cubic-bezier(.42,0,.22,1) both}
  #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both}
  #krrIntro.is-greeting-out .intro-hello text{fill:transparent;stroke-dashoffset:0;opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
  #krrIntro.is-greeting-out .intro-hello{filter:blur(13px);opacity:0;transform:translateY(-3px) scale(1.015);transform-origin:center;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)}
@@ -889,12 +889,11 @@ body.tomorrow-static .dash-compare-card.on{
 </style>
 </head>
 <body class="krr-intro-running">
-<div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
+<div id="krrIntro" role="status" aria-label="Hello — Кривий Ріг Alerts">
  <div class="intro-stage">
   <svg class="intro-hello" viewBox="0 0 340 118" role="img" aria-label="hello" xmlns="http://www.w3.org/2000/svg">
    <text x="170" y="94" text-anchor="middle">hello</text>
   </svg>
-  <div class="intro-greeting">Вас вітає<br>Кривий Ріг Alerts</div>
  </div>
 </div>
 <main class="wrap">
@@ -2088,7 +2087,7 @@ html{scroll-behavior:auto!important}
  animation-duration:initial;
 }
 #krrIntro{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)!important}
-#krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 2.25s cubic-bezier(.42,0,.22,1) both!important}
+#krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 3s cubic-bezier(.42,0,.22,1) both!important}
 #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both!important}
 #krrIntro.is-greeting-out .intro-hello text{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)!important}
 #krrIntro.is-greeting-out .intro-hello{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}

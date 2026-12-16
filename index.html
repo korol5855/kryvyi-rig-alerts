@@ -788,7 +788,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const currentColor=p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8';
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
    if(showElapsed&&split>p.a)addArc(p.a,split,'#596574',baseR,14,false);
-   if(p.b>split)addArc(split,p.b,current&&split===p.a?currentColor:baseColor,current&&split===p.a?88:baseR,current&&split===p.a?17:14,current&&split===p.a);
+   if(p.b>split)addArc(split,p.b,current?currentColor:baseColor,current?88:baseR,current?17:14,current);
   }
   let ticks='',labels='';
   for(let h=0;h<24;h++){

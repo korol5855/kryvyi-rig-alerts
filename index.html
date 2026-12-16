@@ -260,8 +260,9 @@ body.krr-info-view #infoPage{display:block!important}
 
 </style>
 <style id="mobile-first-redesign">
-.all-groups-count{margin-top:7px;color:#c8d8e8;font:600 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.01em}
-.dash-status-summary{display:block}
+.daily-current-count{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin:5px 0 11px;padding:8px 12px;border:1px solid #263b50;border-radius:11px;background:linear-gradient(110deg,#10251f,#111b29 52%,#281820);color:#dce8f4;font:700 12px/1.3 'IBM Plex Mono',monospace}
+.daily-count-on{color:#65e2ad;white-space:nowrap}
+.daily-count-off{color:#ff7b86;white-space:nowrap}
 .dash-hero{border-color:color-mix(in srgb,var(--dash-state,var(--cyan)) 38%,var(--line));box-shadow:0 16px 42px color-mix(in srgb,var(--dash-state,var(--cyan)) 12%,transparent);transition:border-color .28s ease,box-shadow .28s ease,background .28s ease}
 .dash-state,.dash-timer,.dash-caption{transition:color .28s ease}
 .dash-progress i{transition:width .45s ease,background-color .28s ease}
@@ -733,9 +734,8 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
   <div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div>
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
+ <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on">🟢 — зі світлом</span><span class="daily-count-off">🔴 — без світла</span></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
-
-<section class="dash-section dash-status-summary"><div class="dash-section-head"><div><h2>Хто зараз зі світлом</h2><p>Поточний стан усіх 18 груп за графіком</p><div class="all-groups-count" id="dailyAllGroupsCount">🟢 — зі світлом · 🔴 — без світла</div></div></div><div class="dash-status-grid"><article class="dash-status-card is-on"><h3>Світло є <b id="dashOnCount">0</b></h3><div id="dashOnGroups" class="dash-chips"></div></article><article class="dash-status-card is-off"><h3>Світла немає <b id="dashOffCount">0</b></h3><div id="dashOffGroups" class="dash-chips"></div></article></div></section>
 </section>
 <nav class="app-page-nav" id="appPageNav" aria-label="Основна навігація"><button type="button" data-app-page="main" aria-label="Сторінка 1 — Головна" aria-current="page">1</button><button type="button" data-app-page="schedule" aria-label="Сторінка 2 — Графік на добу">2</button><button type="button" data-app-page="settings" aria-label="Сторінка 3 — Налаштування">3</button></nav>
 <div class="sr-only" aria-hidden="true">
@@ -884,9 +884,9 @@ function outageChangeItems(key,day,entry){
   ...added.map(v=>make(v,'#ff6b6b',false,2))
  ].sort((a,b)=>a.sortStart-b.sortStart||a.sortOrder-b.sortOrder||a.text.localeCompare(b.text,'uk'));
 }
-function currentIndicator(entry){
+function currentIndicator(entry,requestedDay=dayKey){
  const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
- if(dayKey!=='today'||!entry.date||String(entry.date).slice(0,10)!==today)return {cls:'',label:'Немає статусу на поточний момент'};
+ if(requestedDay!=='today'||!entry.date||String(entry.date).slice(0,10)!==today)return {cls:'',label:'Немає статусу на поточний момент'};
  if(entry.status==='EmergencyShutdowns')return {cls:'',label:'Немає достовірного статусу за графіком'};
  if(entry.status==='NoOutages')return {cls:'on',label:'За графіком світло має бути'};
  const minute=now.getHours()*60+now.getMinutes(),slot=(entry.slots||[]).find(x=>Number(x.start)<=minute&&minute<Number(x.end));
@@ -1152,9 +1152,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(sig===lastSig&&schedule===lastSchedule){tick(sec0);return}
   lastSig=sig;lastSchedule=schedule;
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
-  keys.forEach(k=>{const s=currentIndicator(entryFor(k));if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
-  $('dashOnCount').textContent=on.length;$('dashOffCount').textContent=off.length;
-   const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.textContent='🟢 '+on.length+' зі світлом · 🔴 '+off.length+' без світла';
+  keys.forEach(k=>{const todayEntry=entryForExpectedDate(k,'today',localDateKey());const s=currentIndicator(todayEntry,'today');if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
+  const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.innerHTML='<span class="daily-count-on">🟢 '+on.length+' '+(on.length===1?'група зі світлом':'груп зі світлом')+'</span><span class="daily-count-off">🔴 '+off.length+' '+(off.length===1?'без світла':'без світла')+'</span>';
   function chip(k){const p=period(entryFor(k),sec),left=p?clockFormat(p.b):'—';return '<button type="button" class="dash-chip" data-dash-group="'+k+'" aria-pressed="'+(k===activeGroup)+'"><strong>'+k+'</strong><small>'+(p?(p.state==='off'?'до увімк. ':'до вимк. ')+left:'Стан невідомий')+'</small></button>'}
   $('dashOnGroups').innerHTML=on.map(chip).join('')||'<span class="hint">Немає груп</span>';$('dashOffGroups').innerHTML=off.map(chip).join('')||'<span class="hint">Немає груп</span>';
   const e=activeGroup?entryFor(activeGroup):null,p=e?period(e,sec):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);

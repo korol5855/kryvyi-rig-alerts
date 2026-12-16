@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.045em;margin:22px 0 7px}.sub{
 .dash-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.dash-status-card{background:linear-gradient(145deg,#0f1b29,#0b1420);border:1px solid var(--line);border-radius:17px;padding:16px}.dash-status-card h3{display:flex;align-items:center;margin:0 0 13px;font-size:15px}.dash-status-card h3 b{margin-left:auto;font:700 22px "IBM Plex Mono",monospace}.dash-status-card.is-on h3{color:var(--green)}.dash-status-card.is-off h3{color:var(--red)}
 .dash-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:42px}.dash-chip{border:1px solid #294058;border-radius:10px;background:#122236;color:var(--text);min-width:62px;padding:7px 9px;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s}.dash-chip:hover{transform:translateY(-1px);border-color:var(--cyan)}.dash-chip[aria-pressed=true]{outline:2px solid var(--cyan);outline-offset:1px}.dash-chip strong{display:block;font:700 14px "IBM Plex Mono",monospace}.dash-chip small{font-size:10px;color:var(--muted)}.is-on .dash-chip{background:#10281f;border-color:#22503e}.is-off .dash-chip{background:#2a1620;border-color:#59303a}
 .dash-timeline-section{padding:17px;background:linear-gradient(145deg,#0f1b29,#0b1420);border:1px solid var(--line);border-radius:18px}.dash-timeline-legend{display:flex;flex-wrap:wrap;gap:11px;font-size:11px;color:var(--muted)}.dash-timeline-legend span{white-space:nowrap}.dash-timeline-legend i{display:inline-block;width:10px;height:8px;border-radius:2px;margin-right:5px}.tl-on{background:var(--green)}.tl-off{background:var(--red)}.tl-unknown{background:#64748b}
-.dash-timeline-scroll{overflow-x:auto;overscroll-behavior-x:contain}.dash-timeline{min-width:690px;position:relative}.dash-hours,.dash-row{display:grid;grid-template-columns:55px minmax(0,1fr);gap:8px;align-items:center}.dash-hours{height:25px;color:var(--muted);font:11px "IBM Plex Mono",monospace}.dash-hour-track{position:relative;height:100%}.dash-hour-track span{position:absolute;top:0;transform:translateX(-50%)}.dash-row{height:29px}.dash-row-label{font:600 12px "IBM Plex Mono",monospace;color:#c9d8e8;background:#0f1b29;position:sticky;left:0;z-index:3}.dash-row.selected .dash-row-label{color:var(--cyan)}.dash-track{height:13px;position:relative;border-radius:4px;background:#172638;overflow:hidden}.dash-segment{position:absolute;top:0;bottom:0;border-radius:3px}.dash-segment.on{background:linear-gradient(90deg,#1d9b73,#34e3a4)}.dash-segment.off{background:repeating-linear-gradient(135deg,#ff5a6a 0 4px,#b93d4c 4px 8px)}.dash-segment.unknown{background:#64748b}.dash-row.selected .dash-track{outline:1px solid var(--cyan);outline-offset:2px}.dash-now{position:absolute;top:24px;bottom:0;width:2px;background:var(--gold);z-index:4;pointer-events:none;box-shadow:0 0 7px #ffb54788}.dash-now span{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--gold);color:#251900;border-radius:4px;padding:1px 4px;font:10px "IBM Plex Mono",monospace}
+.dash-timeline-scroll{overflow-x:auto;overscroll-behavior-x:contain}.dash-timeline{min-width:690px;position:relative}.dash-hours,.dash-row{display:grid;grid-template-columns:55px minmax(0,1fr);gap:8px;align-items:center}.dash-hours{height:25px;color:var(--muted);font:11px "IBM Plex Mono",monospace}.dash-hour-track{position:relative;height:100%}.dash-hour-track span{position:absolute;top:0;transform:translateX(-50%)}.dash-row{height:29px}.dash-row-label{font:600 12px "IBM Plex Mono",monospace;color:#c9d8e8;background:#0f1b29;position:sticky;left:0;z-index:3}.dash-row.selected .dash-row-label{color:var(--cyan)}.dash-track{height:13px;position:relative;border-radius:4px;background:#172638;overflow:hidden}.dash-segment{position:absolute;top:0;bottom:0;border-radius:3px}.dash-segment.on{background:linear-gradient(90deg,#1d9b73,#34e3a4)}.dash-segment.off{background:repeating-linear-gradient(135deg,#ff5a6a 0 4px,#b93d4c 4px 8px)}.dash-segment.unknown{background:#64748b}.dash-segment.elapsed{background:#596574!important;box-shadow:inset 0 1px #ffffff18!important;opacity:.82}.dash-row.selected .dash-track{outline:1px solid var(--cyan);outline-offset:2px}.dash-now{position:absolute;top:24px;bottom:0;width:2px;background:var(--gold);z-index:4;pointer-events:none;box-shadow:0 0 7px #ffb54788}.dash-now span{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--gold);color:#251900;border-radius:4px;padding:1px 4px;font:10px "IBM Plex Mono",monospace}
 body>.wrap>.panel{background:#0d1724;border:1px solid #23384e;border-radius:16px}#groupGrid{display:none!important}.daytabs{margin:8px 0 12px}.tab{border-radius:10px;background:#101e2d}.tab.active{background:#12394e;color:#8fe4ff;border-color:#286989}.btn{border-radius:10px}.notice{border-radius:10px}.foot{line-height:1.8}
 @media(max-width:680px){.wrap{padding:12px 10px 36px}.dash-hero{padding:18px 15px;gap:12px;min-height:0}.dash-dial{width:178px;height:178px;flex-basis:178px}.dash-status-grid{grid-template-columns:1fr}.dash-section-head{align-items:flex-start;flex-direction:column;gap:8px}.dash-timeline-section{padding:13px 10px}.dash-timeline-legend{gap:8px}}
 @media(max-width:420px){.dash-hero{flex-direction:column}.dash-dial{width:190px;height:190px;flex-basis:190px}.dash-info{width:100%}.dash-state{font-size:27px}.dash-timer{font-size:39px}}
@@ -775,13 +775,20 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const schedule=parts(e),active=schedule.find(p=>minute>=p.a&&minute<p.b);
   const polar=(r,a)=>({x:112+r*Math.cos(a),y:112+r*Math.sin(a)});
   let arcs='';
+  const showElapsed=dayKey==='today',elapsedMinute=showElapsed?Math.max(0,Math.min(1440,minute)):0;
+  function addArc(a,b,color,r,w,current){
+   const arcLen=Math.max(0,(b-a)/1440*(2*Math.PI*r));
+   if(!arcLen)return;
+   const circumference=2*Math.PI*r;
+   arcs+='<circle class="'+(current?'dash-arc-current':'dash-arc')+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
+  }
   for(const p of schedule){
-   const len=Math.max(0,(p.b-p.a)/1440*C);
-   if(!len)continue;
-   const current=active===p,r=current?88:baseR,w=current?17:14;
-   const color=current?(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
-   const circumference=2*Math.PI*r,arcLen=(p.b-p.a)/1440*circumference;
-   arcs+='<circle class="'+(current?'dash-arc-current':'dash-arc')+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-p.a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
+   const current=active===p;
+   const baseColor=p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b';
+   const currentColor=p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8';
+   const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
+   if(showElapsed&&split>p.a)addArc(p.a,split,'#596574',baseR,14,false);
+   if(p.b>split)addArc(split,p.b,current?currentColor:baseColor,current?88:baseR,current?17:14,current);
   }
   let ticks='',labels='';
   for(let h=0;h<24;h++){
@@ -789,9 +796,10 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    // Enlarge only the hour labels belonging to the currently active interval.
    // The end boundary is included so the label remains prominent at the exact switch.
    const inActive=!!active&&h*60>=active.a&&h*60<=active.b;
+   const elapsedHour=showElapsed&&h*60<elapsedMinute;
    const p1=polar(inActive?93:96,angle),p2=polar(inActive?99:99,angle),pt=polar(inActive?106:105,angle);
    ticks+='<line x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+(inActive?'#dce8f4':'#61758c')+'" stroke-width="'+(inActive?'1.7':'1')+'" stroke-linecap="round"/>';
-   labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+2.8).toFixed(2)+'" text-anchor="middle" font-size="'+(inActive?'8.8':'6.5')+'" font-weight="'+(inActive?'800':'500')+'" fill="'+(inActive?'#f2f7ff':'#8495a9')+'">'+String(h).padStart(2,'0')+'</text>';
+   labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+2.8).toFixed(2)+'" text-anchor="middle" font-size="'+(inActive?'8.8':'6.5')+'" font-weight="'+(inActive?'800':'500')+'" fill="'+(elapsedHour?'#596574':inActive?'#f2f7ff':'#8495a9')+'">'+String(h).padStart(2,'0')+'</text>';
   }
   const angle=sec/86400*Math.PI*2-Math.PI/2,inner=polar(62,angle),outer=polar(active?105:98,angle);
   const label=active?(active.type==='off'?'До увімкнення':'До вимкнення'):'До наступної зміни';
@@ -849,7 +857,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    $('dashEvents').innerHTML='<div class="dash-events-heading"><strong>'+eventTitle+'</strong><span>'+eventIntro+'</span></div>'+(upcoming.length?upcoming.map(x=>'<div class="dash-event '+x.k+'"><b>'+clockFormat(x.t)+'</b><span>'+(x.k==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div>').join(''):'<div class="dash-event empty">Більше змін за графіком на цю добу немає.</div>')}
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
   let out='<div class="dash-hours"><div></div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
-  keys.forEach(k=>{out+='<div class="dash-row '+(k===selectedGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+k+'">'+k+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{out+='<i class="dash-segment '+x.type+'" style="left:'+(x.a/1440*100)+'%;width:'+((x.b-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>'});out+='</div></div>'});
+  keys.forEach(k=>{out+='<div class="dash-row '+(k===selectedGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+k+'">'+k+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
   $('dashTimeline').innerHTML=keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
  }

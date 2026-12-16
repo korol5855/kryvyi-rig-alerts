@@ -80,6 +80,23 @@ export async function onRequestPost({ request, env }) {
     });
     const contentType = upstream.headers.get("Content-Type");
     if (contentType) responseHeaders.set("Content-Type", contentType);
+
+    if (!upstream.ok) {
+      const responseText = await upstream.text();
+      let details = {};
+      try { details = JSON.parse(responseText); } catch {}
+      const message = typeof details.message === "string"
+        ? details.message
+        : responseText.slice(0, 500) || "GitHub повернув порожню відповідь.";
+      return Response.json({
+        message,
+        githubStatus: upstream.status,
+        documentationUrl: typeof details.documentation_url === "string" ? details.documentation_url : null,
+        acceptedScopes: upstream.headers.get("X-Accepted-GitHub-Permissions") || upstream.headers.get("X-Accepted-OAuth-Scopes") || null,
+        sso: upstream.headers.get("X-GitHub-SSO") || null
+      }, { status: upstream.status, headers: responseHeaders });
+    }
+
     return new Response(upstream.body, {
       status: upstream.status,
       headers: responseHeaders

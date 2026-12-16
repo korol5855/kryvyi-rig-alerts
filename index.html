@@ -1343,7 +1343,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    if(found[next.type]===null)found[next.type]=next.a;
   }
   const label=t=>t===null?'—':t>=1440?'завтра '+clockFormat(t-1440):clockFormat(t);
-  return '<div class="dash-minimal-event off"><span>Наступне відключення</span><b>'+label(found.off)+'</b></div><div class="dash-minimal-event on"><span>Наступне увімкнення</span><b>'+label(found.on)+'</b></div>';
+  const events=[{type:'off',time:found.off,title:'Наступне відключення'},{type:'on',time:found.on,title:'Наступне увімкнення'}].sort((a,b)=>(a.time??Infinity)-(b.time??Infinity));
+  return events.map(x=>'<div class="dash-minimal-event '+x.type+'"><span>'+x.title+'</span><b>'+label(x.time)+'</b></div>').join('');
  }
  function eventsMarkup(e,minute){
   const eventDayStart=dayKey==='today'?minute:0;

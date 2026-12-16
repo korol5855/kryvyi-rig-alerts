@@ -64,6 +64,29 @@ class MultiSourceSelectionTests(unittest.TestCase):
         replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
         self.assertFalse(replace)
 
+
+    def test_dtek_primary_replaces_yasno_even_when_yasno_timestamp_is_newer(self):
+        schedule = sample_schedule(timestamp="2026-12-07T10:10:00+02:00")
+        for group in GROUPS:
+            schedule[group]["tomorrow"]["source"] = "yasno"
+        replace, reason = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
+        self.assertTrue(replace)
+        self.assertIn("primary", reason)
+
+    def test_older_dtek_does_not_replace_existing_dtek(self):
+        schedule = sample_schedule(timestamp="2026-12-07T10:10:00+02:00")
+        for group in GROUPS:
+            schedule[group]["tomorrow"]["source"] = "dtek-official"
+        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
+        self.assertFalse(replace)
+
+    def test_newer_dtek_replaces_existing_dtek(self):
+        schedule = sample_schedule(timestamp="2026-12-07T10:00:00+02:00")
+        for group in GROUPS:
+            schedule[group]["tomorrow"]["source"] = "dtek-official"
+        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
+        self.assertTrue(replace)
+
     def test_timestamp_must_have_timezone(self):
         self.assertIsNone(parse_source_time("2026-12-07T10:00:00"))
         self.assertIsNotNone(parse_source_time("2026-12-07T10:00:00+02:00"))

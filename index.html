@@ -522,24 +522,24 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 @media(prefers-reduced-motion:reduce){.dash-hand{transition:none}.dash-arc-current{animation:none}}
 </style>
 <style id="krr-launch-intro">
- #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:hidden;background:#0a1927!important;color:#edf7ff;opacity:1;transition:opacity 1s ease}
+ #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:hidden;background:#0a1927!important;color:#edf7ff;opacity:1;transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  #krrIntro .intro-stage{position:relative;width:min(90vw,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
  #krrIntro .intro-hello{display:block;width:min(74vw,340px);height:auto;overflow:visible;opacity:1}
  #krrIntro .intro-hello text{font-family:"Brush Script MT","Segoe Script",cursive;font-size:104px;font-weight:500;font-style:italic;fill:transparent;stroke:#a9edff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:520;stroke-dashoffset:520;filter:drop-shadow(0 0 9px #5bdcff88)}
  #krrIntro .intro-greeting{width:100%;padding:0 12px;box-sizing:border-box;text-align:center;font:800 clamp(19px,5vw,28px)/1.28 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(20px);transform:translateY(7px);will-change:opacity,filter,transform}
- #krrIntro.is-android{transition:opacity 1s ease}
+ #krrIntro.is-android{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
  body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}
- #krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 2.35s cubic-bezier(.45,.04,.2,1) forwards}
- #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.5s cubic-bezier(.2,.65,.25,1) .25s forwards}
- #krrIntro.is-greeting-out .intro-hello text{fill:transparent;stroke-dashoffset:0;opacity:0;transition:opacity 1.05s ease,filter 1.05s ease}
- #krrIntro.is-greeting-out .intro-hello{filter:blur(13px);opacity:0;transition:opacity 1.05s ease,filter 1.05s ease}
- #krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(18px);transform:translateY(-3px) scale(1.015);transition:opacity 1.05s ease,filter 1.05s ease,transform 1.05s ease;animation:none!important}
+ #krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 3.15s cubic-bezier(.25,.1,.25,1) both}
+ #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 3.15s cubic-bezier(.25,.1,.25,1) both}
+ #krrIntro.is-greeting-out .intro-hello text{fill:transparent;stroke-dashoffset:0;opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
+ #krrIntro.is-greeting-out .intro-hello{filter:blur(13px);opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
+ #krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(18px);transform:translateY(-3px) scale(1.015);transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1);animation:none!important}
  #krrIntro.is-exiting{opacity:0;pointer-events:none}
  body.krr-intro-running .wrap{opacity:0;transform:translateY(7px) scale(.996)}
  body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity .48s ease,transform .48s cubic-bezier(.18,.72,.22,1)}
- @keyframes intro-hello-draw{0%{stroke-dashoffset:520;fill:transparent;opacity:.15}78%{stroke-dashoffset:0;fill:transparent;opacity:1}100%{stroke-dashoffset:0;fill:#eafaff;opacity:1}}
- @keyframes intro-phrase-emerge{0%{opacity:0;filter:blur(20px);transform:translateY(7px) scale(.985)}28%{opacity:.28;filter:blur(12px)}68%{opacity:.82;filter:blur(4px)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+ @keyframes intro-hello-draw{0%{stroke-dashoffset:520;fill:transparent;opacity:0}12%{opacity:.35}58%{stroke-dashoffset:218;fill:transparent;opacity:.9}88%{stroke-dashoffset:0;fill:transparent;opacity:1}100%{stroke-dashoffset:0;fill:#eafaff;opacity:1}}78%{stroke-dashoffset:0;fill:transparent;opacity:1}100%{stroke-dashoffset:0;fill:#eafaff;opacity:1}}
+ @keyframes intro-phrase-emerge{0%{opacity:0;filter:blur(22px);transform:translateY(9px) scale(.985)}18%{opacity:.12;filter:blur(18px);transform:translateY(7px) scale(.988)}48%{opacity:.48;filter:blur(10px);transform:translateY(4px) scale(.994)}78%{opacity:.86;filter:blur(3px);transform:translateY(1px) scale(.999)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}28%{opacity:.28;filter:blur(12px)}68%{opacity:.82;filter:blur(4px)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
  @media(prefers-reduced-motion:reduce){#krrIntro .intro-hello text{animation:none!important;stroke-dashoffset:0;fill:#eafaff}#krrIntro .intro-greeting{animation:none!important;opacity:1;filter:none;transform:none;-webkit-text-fill-color:#eaf7ff}#krrIntro.is-greeting-out .intro-hello,#krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:none;transition:opacity .25s ease}body.krr-intro-running .wrap{opacity:0!important;transform:none!important}}
 </style>
 
@@ -1682,8 +1682,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  splash.classList.remove('is-android');
  const begin=()=>{
   splash.classList.add('is-ready');
-  window.setTimeout(()=>splash.classList.add('is-greeting-out'),4200);
-  window.setTimeout(finish,5350);
+  window.setTimeout(()=>splash.classList.add('is-greeting-out'),4750);
+  window.setTimeout(finish,6250);
  };
  begin();
 })();

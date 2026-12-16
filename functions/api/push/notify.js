@@ -132,7 +132,7 @@ async function sendOne(record, change, env) {
 
   const dateLabel = typeof change.date === "string" ? change.date.split("-").reverse().join(".") : "";
   let title = "🔄 Графік оновлено";
-  let body = "Група " + record.group + ": змінилися години відключень. Перегляньте новий графік.";
+  let body = "Перегляньте новий графік.";
   if (kind === "tomorrow_schedule") {
     title = "📅 Графік на завтра доступний";
     body = "Перегляньте актуальний розклад.";

@@ -303,7 +303,7 @@ jobs:
           python scripts/persist_schedule_diff.py
           python scripts/detect_schedule_changes.py
           python scripts/schedule_commit_needed.py
-          if [ "\${{ steps.design_hash.outputs.changed }}" = "true" ]; then
+          if [ "${{ steps.design_hash.outputs.changed }}" = "true" ]; then
             for day in today tomorrow; do
               if python - "$day" <<'PY'
           import json, sys
@@ -313,7 +313,7 @@ jobs:
           raise SystemExit(0 if day_is_fully_published(schedule, sys.argv[1]) else 1)
           PY
               then
-                echo "\${day}_changed=true" >> "$GITHUB_OUTPUT"
+                echo "${day}_changed=true" >> "$GITHUB_OUTPUT"
                 echo "Design changed: $day schedule is complete and will be republished."
               else
                 echo "Design changed: $day schedule is not complete for all 18 groups; publication deferred."
@@ -321,14 +321,14 @@ jobs:
             done
           fi
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            if [ "\${{ inputs.send_day }}" = "today" ]; then
+            if [ "${{ inputs.send_day }}" = "today" ]; then
               echo "today_changed=true" >> "$GITHUB_OUTPUT"
               echo "tomorrow_changed=false" >> "$GITHUB_OUTPUT"
             else
               echo "today_changed=false" >> "$GITHUB_OUTPUT"
               echo "tomorrow_changed=true" >> "$GITHUB_OUTPUT"
             fi
-            echo "Manual Telegram publication requested for \${{ inputs.send_day }}."
+            echo "Manual Telegram publication requested for ${{ inputs.send_day }}."
           fi
 
       - name: Build group-specific app push payload

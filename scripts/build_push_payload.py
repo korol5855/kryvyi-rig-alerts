@@ -61,11 +61,26 @@ def _reminders_for_schedule(schedule: dict, now: datetime) -> list[dict]:
                 if previous_state is not None and state != previous_state and start > 0:
                     event_at = datetime.combine(event_date, datetime.min.time(), TZ) + timedelta(minutes=start)
                     minutes_until = (event_at - now).total_seconds() / 60
-                    if 25 <= minutes_until <= 35:
+                    if REMINDER_LEAD_MINUTES - REMINDER_WINDOW_MINUTES / 2 <= minutes_until <= REMINDER_LEAD_MINUTES + REMINDER_WINDOW_MINUTES / 2:
                         kind = "reminder_outage" if state == "off" else "reminder_power"
                         key = (kind, event_date.isoformat(), start)
                         grouped.setdefault(key, []).append(group)
                 previous_state = state
+
+        # Also handle a genuine state change exactly at midnight.
+        if {"today", "tomorrow"}.issubset(complete_days):
+            today_slots = (group_data.get("today") or {}).get("slots") or []
+            tomorrow_slots = (group_data.get("tomorrow") or {}).get("slots") or []
+            if today_slots and tomorrow_slots:
+                before = {"Definite": "off", "NotPlanned": "on"}.get(today_slots[-1].get("type"))
+                after = {"Definite": "off", "NotPlanned": "on"}.get(tomorrow_slots[0].get("type"))
+                event_date = (now + timedelta(days=1)).date()
+                event_at = datetime.combine(event_date, datetime.min.time(), TZ)
+                minutes_until = (event_at - now).total_seconds() / 60
+                if before is not None and after is not None and before != after and REMINDER_LEAD_MINUTES - REMINDER_WINDOW_MINUTES / 2 <= minutes_until <= REMINDER_LEAD_MINUTES + REMINDER_WINDOW_MINUTES / 2:
+                    kind = "reminder_outage" if after == "off" else "reminder_power"
+                    key = (kind, event_date.isoformat(), 0)
+                    grouped.setdefault(key, []).append(group)
 
     reminders = []
     for (kind, date_text, minute), groups in grouped.items():

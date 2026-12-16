@@ -271,7 +271,28 @@ canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('poin
 $('exportPng').addEventListener('click',()=>{draw();canvas.toBlob(b=>{if(!b){status('Не вдалося сформувати PNG.',true);return}download(b,'kryvyi-rig-alerts-custom.png');status('PNG успішно сформовано.')},'image/png')});
 function buildExportConfig(){readControls();return {version:5,settings:cfg,telegram:{chatId:$('telegramChatId').value.trim(),autoPublish:$('telegramAutoPublish').checked},groups,transforms,logoDataUrl,templateDataUrl,updatedAt:new Date().toISOString()}}
 function githubHeaders(token){return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}}
-async function githubRequest(url,options={}){const response=await fetch(url,options);const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.message||('GitHub API: HTTP '+response.status));return data}
+async function githubRequest(url,options={}){
+ let target=url,requestOptions=options;
+ if(typeof url==='string'&&url.startsWith('https://api.github.com/')){
+  const parsed=new URL(url);
+  const headers=options.headers||{};
+  const token=headers.Authorization||headers.authorization||'';
+  const method=(options.method||'GET').toUpperCase();
+  let body=null;
+  if(options.body){try{body=JSON.parse(options.body)}catch{throw new Error('Некоректний запит до GitHub.');}}
+  target='/api/github/request';
+  requestOptions={
+   method:'POST',
+   cache:'no-store',
+   headers:{'Content-Type':'application/json','Authorization':token},
+   body:JSON.stringify({path:parsed.pathname+parsed.search,method,body})
+  };
+ }
+ const response=await fetch(target,requestOptions);
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.message||('GitHub API: HTTP '+response.status));
+ return data
+}
 async function connectGithub(){if(githubToken)return;let clientId=localStorage.getItem(GITHUB_CLIENT_ID_KEY)||GITHUB_CLIENT_ID;if(!clientId)clientId=prompt('Введи Client ID GitHub OAuth App (Device Flow має бути увімкнений):')||'';if(!clientId.trim())return;clientId=clientId.trim();localStorage.setItem(GITHUB_CLIENT_ID_KEY,clientId);const device=await githubRequest('/api/github/device-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client_id:clientId,scope:'public_repo workflow'})});if(!device.device_code||!device.user_code||!device.verification_uri)throw new Error(device.error_description||'GitHub не повернув код авторизації. Перевір Client ID та Device Flow.');alert('Відкрий '+device.verification_uri+'\nВведи код: '+device.user_code+'\nПісля підтвердження натисни OK.');const interval=Math.max(5,Number(device.interval)||5)*1000,deadline=Date.now()+(Number(device.expires_in)||900)*1000;while(Date.now()<deadline){await new Promise(resolve=>setTimeout(resolve,interval));const result=await githubRequest('/api/github/device-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client_id:clientId,device_code:device.device_code})});if(result.access_token){githubToken=result.access_token;const user=await githubRequest('https://api.github.com/user',{headers:githubHeaders(githubToken)});status('GitHub підключено: @'+user.login+'. Токен зберігається лише в пам’яті вкладки.');return}if(result.error==='authorization_pending')continue;if(result.error==='slow_down'){await new Promise(resolve=>setTimeout(resolve,5000));continue}throw new Error(result.error_description||result.error||'GitHub авторизація не вдалася')}throw new Error('Час авторизації GitHub минув. Спробуй ще раз.')}
 async function saveExportConfigToGitHub(config,commitMessage){
  const url='https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/contents/'+GITHUB_CONFIG_PATH;

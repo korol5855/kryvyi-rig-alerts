@@ -55,6 +55,30 @@ class BuildPushPayloadTests(unittest.TestCase):
         }
         self.assertEqual(build_payload(schedule, schedule), {"changes": []})
 
+    def test_midnight_rollover_does_not_repeat_tomorrows_same_hours(self):
+        today = datetime.now(TZ).date()
+        yesterday = today - timedelta(days=1)
+        tomorrow = today + timedelta(days=1)
+        old = {
+            group: {
+                "today": entry(yesterday.isoformat(), "NotPlanned"),
+                "tomorrow": entry(today.isoformat(), "Definite")
+            }
+            for group in GROUPS
+        }
+        new = {
+            group: {
+                "today": entry(today.isoformat(), "Definite"),
+                "tomorrow": {
+                    "date": tomorrow.isoformat(),
+                    "status": "WaitingForSchedule",
+                    "slots": []
+                }
+            }
+            for group in GROUPS
+        }
+        self.assertEqual(build_payload(old, new), {"changes": []})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -885,6 +885,41 @@ body.tomorrow-static .dash-compare-card.on{
   box-shadow:0 0 7px rgba(52,227,164,.18),inset 0 0 0 1px rgba(52,227,164,.12);
 }
 </style>
+<style id="schedule-color-transitions">
+/* Color-only state transitions. Geometry, opacity and navigation remain untouched. */
+.led,
+.line.off,.line.on,.line.na,
+.dot,.indicator-legend i,
+.dash-state,.dash-caption,.dash-timer,
+.dash-progress i,
+.dash-segment,.dash-scale-segment,
+.dash-event,.dash-event b,
+.dash-minimal-state,.dash-minimal-event,.dash-minimal-event b,
+.dash-agenda-row,.dash-agenda-row time,.dash-agenda-row em,
+.dash-compare-card,.dash-compare-state,
+.twelve-current,.twelve-current strong,
+.twelve-interval-list span,
+.daily-interval,.daily-upcoming-event,
+.daily-group-period,.daily-group-period b,
+.daily-heat-cell,.daily-heat-group,
+.daily-group-number {
+  transition-property: color, background-color, border-color, box-shadow, fill, stroke;
+  transition-duration: 520ms;
+  transition-timing-function: cubic-bezier(.22,.7,.2,1);
+}
+@media(prefers-reduced-motion:reduce){
+  .led,.line.off,.line.on,.line.na,.dot,.indicator-legend i,
+  .dash-state,.dash-caption,.dash-timer,.dash-progress i,
+  .dash-segment,.dash-scale-segment,.dash-event,.dash-event b,
+  .dash-minimal-state,.dash-minimal-event,.dash-minimal-event b,
+  .dash-agenda-row,.dash-agenda-row time,.dash-agenda-row em,
+  .dash-compare-card,.dash-compare-state,.twelve-current,
+  .twelve-current strong,.twelve-interval-list span,
+  .daily-interval,.daily-upcoming-event,.daily-group-period,
+  .daily-group-period b,.daily-heat-cell,.daily-heat-group,
+  .daily-group-number{transition-duration:0ms}
+}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">

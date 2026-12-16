@@ -469,8 +469,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <style id="radial-clock-motion">
 /* Smooth hand movement without a pulsing or flickering dial */
 .dash-hand{transition:x1 .95s linear,y1 .95s linear,x2 .95s linear,y2 .95s linear}
-.dash-arc-current{animation:dial-active-enter .9s ease-out both}
-@keyframes dial-active-enter{from{opacity:.25;stroke-width:14}to{opacity:1}}
+.dash-arc-current{animation:none!important}
 @media(prefers-reduced-motion:reduce){.dash-hand{transition:none}.dash-arc-current{animation:none}}
 </style></head>
 <body><main class="wrap">

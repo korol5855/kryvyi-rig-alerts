@@ -458,14 +458,15 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .top .mark img{width:100%;height:100%;object-fit:contain}
 @media(max-width:680px){.top .mark{width:92px;height:92px;flex:0 0 92px}.top .mark img{width:100%;height:100%}}
 </style>
-<style id="radial-clock-polish">
-/* Clear next-change cue and restrained live emphasis on the active dial segment */
-.dash-info>.dash-caption{display:block;padding:9px 13px;border:1px solid color-mix(in srgb,var(--dash-state,var(--cyan)) 34%,#26384d);border-radius:11px;background:color-mix(in srgb,var(--dash-state,var(--cyan)) 8%,#0b1725);color:#e5f0fb;font-weight:700;letter-spacing:.01em}
-.dash-arc-current{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 3px currentColor);animation:dial-active-breathe 3.2s ease-in-out infinite}
-@keyframes dial-active-breathe{0%,100%{opacity:.88;filter:drop-shadow(0 0 2px #ffffff22)}50%{opacity:1;filter:drop-shadow(0 0 7px #ffffff66)}}
-@media(prefers-reduced-motion:reduce){.dash-arc-current{animation:none;filter:none}}
-</style>
-</head>
+
+<style id="radial-clock-motion">
+/* Smooth hand movement, a gentle activation fade and restrained active-sector glow */
+.dash-hand{transition:x1 .95s linear,y1 .95s linear,x2 .95s linear,y2 .95s linear}
+.dash-arc-current{animation:dial-active-enter .9s ease-out both,dial-active-breathe 3.8s ease-in-out .9s infinite;filter:drop-shadow(0 0 3px #ffffff30)}
+@keyframes dial-active-enter{from{opacity:.25;stroke-width:14}to{opacity:1}}
+@keyframes dial-active-breathe{0%,100%{filter:drop-shadow(0 0 2px #ffffff22)}50%{filter:drop-shadow(0 0 5px #ffffff55)}}
+@media(prefers-reduced-motion:reduce){.dash-hand{transition:none}.dash-arc-current{animation:none;filter:none}}
+</style></head>
 <body><main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
@@ -784,7 +785,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    '<circle cx="112" cy="112" r="'+baseR+'" fill="none" stroke="#26384d" stroke-width="14"/>'+arcs+
    '<circle cx="112" cy="112" r="65" fill="none" stroke="#26384d" stroke-width="1.5"/>'+
    ticks+labels+
-   '<line x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="#53d3ff" stroke-width="2.8" stroke-linecap="round"/>'+
+   '<line class="dash-hand" x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="#53d3ff" stroke-width="2.8" stroke-linecap="round"/>'+
    '</svg><div class="dash-dial-center">'+
    '<span class="dash-center-label">'+label+'</span>'+
    '<b class="dash-center-countdown '+state+'" id="dashCenterCountdown">'+countdown+'</b>'+
@@ -801,6 +802,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const center=$('dashCenterCountdown');if(center)center.textContent=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
    $('dashProgress').style.width=Math.min(100,Math.max(0,(sec/60-p.a)/Math.max(1,p.b-p.a)*100))+'%';
   }else{const center=$('dashCenterCountdown');if(center)center.textContent='--:--:--'}
+  const hand=document.querySelector('.dash-hand');
+  if(hand){const angle=sec/86400*Math.PI*2-Math.PI/2,active=e&&parts(e).some(x=>sec/60>=x.a&&sec/60<x.b),radius=active?105:98,inner=62;hand.setAttribute('x1',(112+inner*Math.cos(angle)).toFixed(2));hand.setAttribute('y1',(112+inner*Math.sin(angle)).toFixed(2));hand.setAttribute('x2',(112+radius*Math.cos(angle)).toFixed(2));hand.setAttribute('y2',(112+radius*Math.sin(angle)).toFixed(2));}
  }
  function render(){
   const hero=$('dashHero');if(!hero)return;
@@ -815,7 +818,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const e=selectedGroup?entryFor(selectedGroup):null,p=e?period(e,sec):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);
   if(!e){$('dashDial').innerHTML='';$('dashState').textContent='Оберіть свою групу';$('dashCaption').textContent='Натисніть на номер групи нижче';$('dashProgress').style.width='0';$('dashEvents').innerHTML=''}
   else{$('dashDial').innerHTML=dial(e,sec,selectedGroup);$('dashState').textContent=s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';
-   if(p&&(p.state==='off'||p.state==='on')){const nextAction=p.state==='off'?'увімкнення':'вимкнення';$('dashCaption').textContent='Наступна зміна о '+clockFormat(p.b)+' — '+nextAction+' · за графіком ДТЕК';$('dashProgress').style.width=Math.min(100,Math.max(0,(minute-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
+   if(p&&(p.state==='off'||p.state==='on')){const nextAction=p.state==='off'?'увімкнення':'вимкнення';$('dashCaption').textContent='Наступна зміна за графіком ДТЕК — '+nextAction+' о '+clockFormat(p.b)+' · група '+selectedGroup;$('dashProgress').style.width=Math.min(100,Math.max(0,(minute-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
    else{$('dashCaption').textContent='Немає підтвердженого інтервалу в графіку ДТЕК для групи '+selectedGroup;$('dashProgress').style.width='0'}
    const eventDayStart=dayKey==='today'?minute:0;
    const ordered=parts(e).sort((a,b)=>a.a-b.a);

@@ -126,19 +126,34 @@ async function sendOne(record, change, env) {
     endpoint.hostname.endsWith(".push.services.mozilla.com")
   );
   if (!allowedPushHost) throw new Error("Unsupported push service endpoint");
-  const marker = "sent:" + change.hash + ":" + record.id;
+  const kind = change.kind || "schedule_changed";
+  const marker = "sent:" + kind + ":" + change.hash + ":" + record.id;
   if (await env.PUSH_SUBSCRIPTIONS.get(marker)) return "already-sent";
 
-  const title = change.day === "tomorrow" ? "Новий графік на завтра" : "Графік на сьогодні оновлено";
-  const body = "Перевірте години відключень для групи " + record.group + ".";
+  const dateLabel = typeof change.date === "string" ? change.date.split("-").reverse().join(".") : "";
+  let title = "🔄 Графік вашої групи оновлено";
+  let body = "У графіку відключень з'явилися зміни. Перегляньте актуальний розклад.";
+  if (kind === "tomorrow_schedule") {
+    title = "📅 Опубліковано графік на завтра";
+    body = "Графік відключень для групи " + record.group + (dateLabel ? " на " + dateLabel : "") + " вже доступний. Перегляньте заплановані години.";
+  } else if (kind === "reminder_outage") {
+    title = "⚠️ Увага! Скоро вимкнення світла";
+    body = "Група " + record.group + ": через 30 хвилин заплановане відключення. Світло вимкнуть о " + change.time + ".";
+  } else if (kind === "reminder_power") {
+    title = "💡 Скоро буде світло!";
+    body = "Група " + record.group + ": через 30 хвилин заплановане відновлення електропостачання. Світло має з'явитися о " + change.time + ".";
+  } else if (change.day === "tomorrow") {
+    body = "Графік на завтра для групи " + record.group + " змінився. Перегляньте нові години відключень.";
+  }
   const payload = {
     title,
     body,
-    tag: "krr-schedule-" + change.day + "-" + change.hash.slice(0, 12),
+    tag: "krr-" + kind + "-" + change.hash.slice(0, 12) + "-" + record.id,
     url: "/",
     group: record.group,
     day: change.day,
-    date: change.date
+    date: change.date,
+    time: change.time
   };
 
   const encrypted = await encryptPayload(record.subscription, payload);
@@ -190,9 +205,11 @@ export async function onRequestPost({ request, env }) {
   try {
     const body = await request.json();
     const changes = Array.isArray(body.changes) ? body.changes : [];
-    if (!changes.length || changes.length > 2) {
-      return Response.json({ error: "invalid_changes" }, { status: 400 });
+    const reminders = Array.isArray(body.reminders) ? body.reminders : [];
+    if ((!changes.length && !reminders.length) || changes.length > 4 || reminders.length > 72) {
+      return Response.json({ error: "invalid_notifications" }, { status: 400 });
     }
+    const notifications = [...changes, ...reminders];
 
     const records = [];
     let cursor;
@@ -215,9 +232,13 @@ export async function onRequestPost({ request, env }) {
     } while (cursor);
 
     const results = { sent: 0, expired: 0, skipped: 0, failed: 0 };
-    for (const change of changes) {
-      if (!["today", "tomorrow"].includes(change.day) ||
-          typeof change.date !== "string" ||
+    for (const change of notifications) {
+      const kind = change.kind || "schedule_changed";
+      const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
+      const reminder = ["reminder_outage", "reminder_power"].includes(kind);
+      if ((!scheduleChange && !reminder) ||
+          (scheduleChange && (!["today", "tomorrow"].includes(change.day) || typeof change.date !== "string")) ||
+          (reminder && (typeof change.date !== "string" || typeof change.time !== "string" || !/^\\d{2}:\\d{2}$/.test(change.time))) ||
           typeof change.hash !== "string" || !/^[a-f0-9]{64}$/i.test(change.hash) ||
           !Array.isArray(change.groups)) continue;
 

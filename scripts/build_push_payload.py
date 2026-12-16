@@ -1,43 +1,112 @@
 #!/usr/bin/env python3
-"""Build push-notification payloads from validated semantic schedule changes."""
+"""Build group-targeted push notifications from schedule changes and upcoming transitions."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
-from detect_schedule_changes import GROUPS, day_changed, day_is_fully_published, day_states, publication_date, semantic_hash
+from detect_schedule_changes import (
+    GROUPS, PUBLISHED, day_changed, day_is_fully_published, day_states,
+    publication_date, semantic_hash,
+)
+
+TZ = ZoneInfo("Europe/Kyiv")
+REMINDER_WINDOW_MINUTES = 10
+REMINDER_LEAD_MINUTES = 30
 
 
-def build_payload(old_schedule: dict, new_schedule: dict) -> dict:
+def _is_published(entry: object) -> bool:
+    return isinstance(entry, dict) and entry.get("status") in PUBLISHED
+
+
+def _clock(minutes: int) -> str:
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
+def _reminders_for_schedule(schedule: dict, now: datetime) -> list[dict]:
+    """Return upcoming confirmed transitions in the 25–35 minute delivery window."""
+    grouped: dict[tuple[str, str, int, str], list[str]] = {}
+    for group in GROUPS:
+        group_data = schedule.get(group)
+        if not isinstance(group_data, dict):
+            continue
+        for day_key in ("today", "tomorrow"):
+            entry = group_data.get(day_key)
+            if not _is_published(entry) or not isinstance(entry.get("slots"), list):
+                continue
+            date_text = str(entry.get("date", ""))[:10]
+            try:
+                event_date = datetime.fromisoformat(date_text).date()
+            except ValueError:
+                continue
+            if event_date not in {now.date(), (now + timedelta(days=1)).date()}:
+                continue
+            previous_state = None
+            for slot in entry["slots"]:
+                if not isinstance(slot, dict):
+                    continue
+                try:
+                    start, end = int(slot["start"]), int(slot["end"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                state = {"Definite": "off", "NotPlanned": "on"}.get(slot.get("type"))
+                if state is None or start < 0 or end > 1440 or start >= end:
+                    previous_state = None
+                    continue
+                if previous_state is not None and state != previous_state and start > 0:
+                    event_at = datetime.combine(event_date, datetime.min.time(), TZ) + timedelta(minutes=start)
+                    minutes_until = (event_at - now).total_seconds() / 60
+                    if 25 <= minutes_until <= 35:
+                        kind = "reminder_outage" if state == "off" else "reminder_power"
+                        key = (kind, event_date.isoformat(), start, semantic_hash({group: group_data}, day_key))
+                        grouped.setdefault(key, []).append(group)
+                previous_state = state
+
+    reminders = []
+    for (kind, date_text, minute, schedule_hash), groups in grouped.items():
+        identity = f"{kind}|{date_text}|{minute}|{schedule_hash}"
+        reminders.append({
+            "kind": kind, "date": date_text, "time": _clock(minute), "minute": minute,
+            "groups": groups, "hash": hashlib.sha256(identity.encode("utf-8")).hexdigest(),
+        })
+    return reminders
+
+
+def build_payload(old_schedule: dict, new_schedule: dict, now: datetime | None = None) -> dict:
+    now = (now or datetime.now(TZ)).astimezone(TZ)
     changes = []
     for day_key in ("today", "tomorrow"):
         if not day_is_fully_published(new_schedule, day_key):
             continue
-        changed_groups = []
+        changed_groups = {"schedule_changed": [], "tomorrow_schedule": []}
         for group in GROUPS:
             old_group = old_schedule.get(group) or {}
             new_entry = (new_schedule.get(group) or {}).get(day_key)
             old_entry = old_group.get(day_key)
-            # At midnight, today's schedule may simply be yesterday's already
-            # announced "tomorrow" schedule. Do not send the same hours twice.
             rollover_entry = old_group.get("tomorrow") if day_key == "today" else None
             same_rollover = (
-                isinstance(rollover_entry, dict)
-                and isinstance(new_entry, dict)
+                isinstance(rollover_entry, dict) and isinstance(new_entry, dict)
                 and str(rollover_entry.get("date", ""))[:10] == str(new_entry.get("date", ""))[:10]
                 and day_states(rollover_entry) == day_states(new_entry)
             )
-            if not same_rollover and day_changed(old_entry, new_entry):
-                changed_groups.append(group)
-        if changed_groups:
-            changes.append({
-                "day": day_key,
-                "date": publication_date(new_schedule, day_key),
-                "groups": changed_groups,
-                "hash": semantic_hash(new_schedule, day_key)
-            })
-    return {"changes": changes}
+            if same_rollover:
+                continue
+            if day_key == "tomorrow" and not _is_published(old_entry):
+                changed_groups["tomorrow_schedule"].append(group)
+            elif day_changed(old_entry, new_entry):
+                changed_groups["schedule_changed"].append(group)
+        for kind, groups in changed_groups.items():
+            if groups:
+                changes.append({
+                    "kind": kind, "day": day_key,
+                    "date": publication_date(new_schedule, day_key),
+                    "groups": groups, "hash": semantic_hash(new_schedule, day_key),
+                })
+    return {"changes": changes, "reminders": _reminders_for_schedule(new_schedule, now)}
 
 
 def main() -> None:
@@ -45,11 +114,12 @@ def main() -> None:
     parser.add_argument("--old", default="old-schedule.json")
     parser.add_argument("--new", default="schedule.json")
     parser.add_argument("--output", default="push-payload.json")
+    parser.add_argument("--now", help="Test-only current time in ISO 8601 format")
     args = parser.parse_args()
-
     old_schedule = json.loads(Path(args.old).read_text(encoding="utf-8"))
     new_schedule = json.loads(Path(args.new).read_text(encoding="utf-8"))
-    payload = build_payload(old_schedule, new_schedule)
+    now = datetime.fromisoformat(args.now).astimezone(TZ) if args.now else None
+    payload = build_payload(old_schedule, new_schedule, now)
     Path(args.output).write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False))
 

@@ -3,7 +3,7 @@ import { isAdminRequest } from "../../_auth.js";
 const REPO_PATH = "/repos/korol5855/kryvyi-rig-alerts";
 
 function allowed(path, method) {
-  if (path === "/user" && method === "GET") return true;
+  if (path === REPO_PATH && method === "GET") return true;
   const contents = new URL("https://api.github.com" + path);
   if (
     contents.pathname === REPO_PATH + "/contents/export-settings.json" &&

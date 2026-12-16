@@ -1497,7 +1497,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  window.renderGroups=function(){originalRenderGroups();lastSig='';render()};
  document.addEventListener('click',ev=>{
   const viewButton=ev.target.closest('#dashViewButton');if(viewButton){const menu=$('dashViewMenu');menu.hidden=!menu.hidden;viewButton.setAttribute('aria-expanded',String(!menu.hidden));return}
-  const viewOption=ev.target.closest('[data-dash-view]');if(viewOption){viewMode=viewOption.dataset.dashView;try{localStorage.setItem('krr_alerts_view_mode_v1',viewMode)}catch(e){}$('dashViewMenu').hidden=true;$('dashViewButton').setAttribute('aria-expanded','false');applyView();return}
+  const viewOption=ev.target.closest('[data-dash-view]');if(viewOption){viewMode=viewOption.dataset.dashView;try{localStorage.setItem('krr_alerts_view_mode_v1',viewMode)}catch(e){}$('dashViewMenu').hidden=true;$('dashViewButton').setAttribute('aria-expanded','false');lastSig='';render();applyView();return}
   if(!ev.target.closest('.dash-view-tools')){const menu=$('dashViewMenu');if(menu){menu.hidden=true;$('dashViewButton').setAttribute('aria-expanded','false')}}
   const tab=ev.target.closest('[data-switch-group]');
   if(tab){activeGroup=tab.dataset.switchGroup;lastSig='';render();renderGroupSwitch();return}

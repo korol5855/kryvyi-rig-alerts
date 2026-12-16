@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const raw = await request.text();
-    if (raw.length > 300_000) {
+    if (raw.length > 8_000_000) {
       return Response.json({ message: "request_too_large" }, { status: 413 });
     }
     const input = JSON.parse(raw);

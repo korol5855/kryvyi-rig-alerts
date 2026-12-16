@@ -36,7 +36,7 @@ def main() -> int:
         return 1
 
     if not reminders:
-        print("No confirmed group transitions are 25–35 minutes away.")
+        print("No confirmed group transitions are 29–31 minutes away.")
         return 0
 
     body = json.dumps({"reminders": reminders}, ensure_ascii=False).encode("utf-8")

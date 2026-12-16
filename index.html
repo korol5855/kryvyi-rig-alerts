@@ -1445,15 +1445,15 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(groups.length<2)return '<div class="dash-compare-empty"><strong>Для порівняння потрібні дві групи</strong><span>Додайте другу групу в блоці вибору нижче.</span><button type="button" class="btn" id="compareAddSecond">Додати другу групу</button></div>';
   const minute=dayKey==='today'?sec/60:0;
   return '<div class="dash-compare-heading"><strong>Порівняння груп</strong><span>'+(dayKey==='today'?'Поточний стан і найближча зміна':'Перший стан доби та заплановані переходи')+'</span></div><div class="dash-compare-grid">'+groups.map(key=>{
-   const e=entryFor(key),slots=parts(e).sort((a,b)=>a.a-b.a),active=slots.find(x=>minute>=x.a&&minute<x.b),next=active?slots.find(x=>x.a>=active.b):slots.find(x=>x.a>minute),state=active?.type||'unknown',label=state==='on'?'СВІТЛО Є':state==='off'?'БЕЗ СВІТЛА':'НЕМАЄ ДАНИХ',nextLabel=next?(next.type==='off'?'Вимкнення':'Увімкнення'):'Зміна не визначена',nextTime=next?clockFormat(next.a):'—',remaining=dayKey==='today'&&next?Math.max(0,Math.round(next.a*60-sec)):null,countdown=remaining===null?'':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
+   const e=entryFor(key),slots=parts(e).sort((a,b)=>a.a-b.a),active=slots.find(x=>minute>=x.a&&minute<x.b),p=dayKey==='today'?period(e,sec,key):null,state=active?.type||'unknown',label=state==='on'?'СВІТЛО Є':state==='off'?'БЕЗ СВІТЛА':'НЕМАЄ ДАНИХ',nextLabel=p?(p.state==='off'?'Увімкнення':'Вимкнення'):'Зміна не визначена',nextTime=p?periodEndLabel(p.b):'—',remaining=p?Math.max(0,Math.round(p.b*60-sec)):null,countdown=remaining===null?'':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
    return '<article class="dash-compare-card '+state+'"><div class="dash-compare-card-top"><b>ГРУПА '+safeText(displayGroup(key))+'</b><i></i></div><strong class="dash-compare-state">'+label+'</strong><div class="dash-compare-next"><span>'+nextLabel+'</span><b>'+nextTime+'</b></div>'+(dayKey==='today'&&next?'<div class="dash-compare-countdown" data-compare-countdown="'+safeText(displayGroup(key))+'">'+countdown+'</div>':'')+'</article>';
   }).join('')+'</div>';
  }
  function tickCompare(sec){
   if(dayKey!=='today')return;
   [selectedGroup,selectedGroup2].filter(Boolean).forEach(key=>{
-   const e=entryFor(key),slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60,active=slots.find(x=>minute>=x.a&&minute<x.b),next=active?slots.find(x=>x.a>=active.b):slots.find(x=>x.a>minute),node=document.querySelector('[data-compare-countdown="'+key+'"]');
-   if(node&&next){const rem=Math.max(0,Math.round(next.a*60-sec));node.textContent=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':')}
+   const e=entryFor(key),p=period(e,sec,key),node=document.querySelector('[data-compare-countdown="'+key+'"]');
+   if(node&&p){const rem=Math.max(0,Math.round(p.b*60-sec));node.textContent=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':')}
   });
  }
  function render(){

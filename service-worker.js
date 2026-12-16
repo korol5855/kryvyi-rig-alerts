@@ -1,12 +1,14 @@
-const CACHE_NAME = "krr-alerts-app-shell-v2";
+const CACHE_NAME = "krr-alerts-app-shell-v3";
 const APP_URL = new URL("./", self.registration.scope).href;
 const LOGO_URL = new URL("./assets/logo.png", self.registration.scope).href;
 const ICON_URL = new URL("./assets/app-icon.svg", self.registration.scope).href;
+const PWA_ICON_192_URL = new URL("./assets/pwa-icon-192.png", self.registration.scope).href;
+const PWA_ICON_512_URL = new URL("./assets/pwa-icon-512.png", self.registration.scope).href;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll([APP_URL, LOGO_URL, ICON_URL]))
+      .then((cache) => cache.addAll([APP_URL, LOGO_URL, ICON_URL, PWA_ICON_192_URL, PWA_ICON_512_URL]))
       .then(() => self.skipWaiting())
   );
 });
@@ -22,15 +24,14 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-
 self.addEventListener("push", (event) => {
   let payload = {};
   try { payload = event.data ? event.data.json() : {}; } catch (error) {}
   const title = payload.title || "Кривий Ріг Alerts";
   const options = {
     body: payload.body || "Графік відключень оновлено.",
-    icon: "./assets/logo.png",
-    badge: "./assets/logo.png",
+    icon: "./assets/pwa-icon-192.png",
+    badge: "./assets/pwa-icon-192.png",
     tag: payload.tag || "krr-alerts-update",
     renotify: true,
     data: { url: payload.url || "./" }
@@ -81,7 +82,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.href === LOGO_URL || url.href === ICON_URL) {
+  if ([LOGO_URL, ICON_URL, PWA_ICON_192_URL, PWA_ICON_512_URL].includes(url.href)) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request))
     );

@@ -61,6 +61,7 @@ export async function onRequestPost({ request, env }) {
     const headers = {
       Accept: "application/vnd.github+json",
       Authorization: "Bearer " + token,
+      "User-Agent": "Kryvyi-Rih-Alerts-Admin",
       "X-GitHub-Api-Version": "2022-11-28"
     };
     let body;

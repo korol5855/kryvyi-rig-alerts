@@ -1354,7 +1354,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const a=Math.max(half,x.a,dayKey==='today'?minute:half),b=Math.min(halfEnd,x.b);if(b<=a)return;
    const color=x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd',p1=point(a,radius+10),p2=point(b,radius+10),large=b-a>360?1:0;
    const sector='M 150 150 L '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+' A '+(radius+10)+' '+(radius+10)+' 0 '+large+' 1 '+p2.x.toFixed(2)+' '+p2.y.toFixed(2)+' Z';
-   arcs+='<path d="'+sector+'" fill="'+color+'" fill-opacity="'+(x.type==='unknown'?.07:.19)+'"/>';
+   if(dayKey==='today'&&x.a<=minute&&minute<x.b)arcs+='<path d="'+sector+'" fill="'+color+'" fill-opacity="'+(x.type==='unknown'?.07:.19)+'"/>';
    const len=(b-a)/720*circ;
    arcs+='<circle cx="150" cy="150" r="'+radius+'" fill="none" stroke="'+color+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(circ-len)+'" stroke-dashoffset="'+(-((a-half)/720*circ))+'" transform="rotate(-90 150 150)" opacity=".48"/>';
   });

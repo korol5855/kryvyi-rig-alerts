@@ -23,6 +23,12 @@ def entry_time(group_data, entry):
 def merge_day(current, incoming, day_key):
     if not day_is_fully_published(incoming, day_key):
         return False, "incoming day is not complete for all 18 groups"
+    dtek_marker = Path("dtek-primary-days.txt")
+    if dtek_marker.is_file():
+        primary_days = {line.strip() for line in dtek_marker.read_text(encoding="utf-8").splitlines() if line.strip()}
+        if day_key in primary_days:
+            return False, "complete primary DTEK snapshot was accepted in this run"
+
     entries = [incoming[g][day_key] for g in GROUPS]
     dates = {str(entry.get("date", ""))[:10] for entry in entries}
     if len(dates) != 1:
@@ -42,9 +48,6 @@ def merge_day(current, incoming, day_key):
         if entry.get("status") in PROTECTED:
             return False, f"{group} has a protected emergency status"
         if entry.get("status") in {"ScheduleApplies", "NoOutages"}:
-            source = str(entry.get("source") or "").strip().lower()
-            if source.startswith("dtek"):
-                return False, f"{group} already has primary DTEK data; YASNO fallback cannot overwrite it"
             published.append((group, group_data, entry))
     if published:
         current_times = [entry_time(group_data, entry) for _, group_data, entry in published]

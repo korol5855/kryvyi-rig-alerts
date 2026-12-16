@@ -200,7 +200,7 @@ jobs:
           PY
           node --check /tmp/krr-inline.js
 
-      - name: Install optional DTEK fallback parser
+      - name: Install DTEK primary parser
         run: |
           set -uo pipefail
           if python -m pip install --disable-pip-version-check "git+https://github.com/fastiuk/ukraine-energy-monitor.git@v0.7.2"; then

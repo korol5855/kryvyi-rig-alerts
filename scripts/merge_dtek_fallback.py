@@ -58,25 +58,33 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
             published.append((group, group_data, entry))
 
     if not published:
-        return True, "no complete published YASNO schedule exists"
+        return True, "no complete published schedule exists"
 
-    timestamps = []
+    # DTEK is authoritative. It replaces a published YASNO/legacy snapshot even
+    # when the providers' timestamps are not directly comparable. Once DTEK data
+    # is present, only a newer complete DTEK snapshot may replace it.
+    existing_dtek_times = []
     for group, group_data, entry in published:
-        source_time = current_source_time(group_data, entry)
-        if source_time is None:
-            return False, f"{group} has published data but no comparable source timestamp"
-        timestamps.append(source_time)
+        source = str(entry.get("source") or "").strip().lower()
+        if source.startswith("dtek"):
+            source_time = current_source_time(group_data, entry)
+            if source_time is None:
+                return False, f"{group} has DTEK data but no comparable source timestamp"
+            existing_dtek_times.append(source_time)
 
-    newest_primary = max(timestamps)
-    if candidate_time <= newest_primary:
-        return False, (
-            f"DTEK timestamp {candidate_time.isoformat()} is not newer than "
-            f"YASNO {newest_primary.isoformat()}"
+    if existing_dtek_times:
+        newest_dtek = max(existing_dtek_times)
+        if candidate_time <= newest_dtek:
+            return False, (
+                f"DTEK candidate {candidate_time.isoformat()} is not newer than "
+                f"the current DTEK snapshot {newest_dtek.isoformat()}"
+            )
+        return True, (
+            f"new DTEK snapshot {candidate_time.isoformat()} supersedes "
+            f"the current DTEK snapshot {newest_dtek.isoformat()}"
         )
-    return True, (
-        f"DTEK {candidate_time.isoformat()} is newer than YASNO "
-        f"{newest_primary.isoformat()}"
-    )
+
+    return True, "DTEK primary snapshot replaces the existing fallback/legacy schedule"
 
 
 def day_is_complete(day_schedule):

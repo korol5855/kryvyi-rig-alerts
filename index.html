@@ -1839,8 +1839,10 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 </script>
 
 <style id="daily-intervals-view-style">
- .daily-view-tools{position:relative;display:flex;justify-content:flex-end;margin:-10px 0 20px auto;z-index:9}
- .daily-view-tools .dash-view-menu{right:0;left:auto}
+ .daily-view-tools{position:relative;display:flex;justify-content:flex-end;margin:-10px 0 20px auto;z-index:100}
+ .daily-view-tools .dash-view-menu{right:0;left:auto;z-index:101}
+ #dailySchedulePage{position:relative;overflow:visible}
+ #dailySchedulePage .dash-timeline-scroll{position:relative;z-index:0}
  body.krr-daily-intervals-view .dash-timeline{display:flex;flex-direction:column;gap:9px}
  body.krr-daily-intervals-view .daily-intervals-intro{display:flex;flex-direction:column;gap:4px;margin:2px 0 5px;color:#dceafa}
  body.krr-daily-intervals-view .daily-intervals-intro strong{font-size:14px;font-weight:800}

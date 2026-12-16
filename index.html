@@ -666,8 +666,8 @@ h1{margin:6px 0 3px!important}
 .dash-minimal-event b{font:700 17px "IBM Plex Mono",monospace;color:#ff8b98}
 .dash-minimal-event.on b{color:#59d9ad}
 /* Subtle state tint for upcoming power transitions, on both day tabs. */
-.dash-minimal-event.off{border-color:rgba(255,105,120,.28);background:linear-gradient(135deg,rgba(105,35,49,.24),rgba(12,29,45,.76));box-shadow:inset 0 0 14px rgba(255,82,99,.055),0 2px 10px rgba(255,82,99,.07)}
-.dash-minimal-event.on{border-color:rgba(75,220,168,.27);background:linear-gradient(135deg,rgba(25,91,69,.23),rgba(12,29,45,.76));box-shadow:inset 0 0 14px rgba(52,227,164,.05),0 2px 10px rgba(52,227,164,.065)}
+.dash-minimal-event.off{border-color:rgba(255,105,120,.58);background:rgba(105,35,49,.13);box-shadow:inset 0 0 0 1px rgba(255,82,99,.24)}
+.dash-minimal-event.on{border-color:rgba(75,220,168,.58);background:rgba(25,91,69,.13);box-shadow:inset 0 0 0 1px rgba(52,227,164,.22)}
 .dash-minimal-event.off,.dash-minimal-event.on{transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
 @media(max-width:420px){.dash-minimal-event{padding:8px}.dash-minimal-event b{font-size:15px}.dash-minimal-events{gap:6px}}
 
@@ -694,8 +694,9 @@ body.tomorrow-static .daily-upcoming-event.off,
 body.tomorrow-static .daily-group-period.off,
 body.tomorrow-static .daily-interval{transform:translateY(-2px);box-shadow:0 5px 13px #ff52632b,inset 0 1px #ffffff12}
 body.tomorrow-static .dash-compare-card.off{transform:translateY(-3px);box-shadow:0 7px 18px #ff52633d,inset 0 1px #ffffff18}
-body.tomorrow-static .dash-event.off,
-body.tomorrow-static .dash-minimal-event.off{transform:translateY(-2px);filter:brightness(1.13);box-shadow:0 4px 12px #ff526333}
+body.tomorrow-static .dash-event.off{transform:translateY(-2px);filter:brightness(1.13);box-shadow:0 4px 12px #ff526333}
+body.tomorrow-static .dash-minimal-event.off{transform:none;filter:none;box-shadow:inset 0 0 0 1px rgba(255,82,99,.28)}
+body.tomorrow-static .dash-minimal-event.on{transform:none;filter:none;box-shadow:inset 0 0 0 1px rgba(52,227,164,.26)}
 body.tomorrow-static .daily-heat-cell.off{filter:brightness(1.28);box-shadow:0 2px 7px #ff52635c;transform:scaleY(1.16)}
 body.tomorrow-static .twelve-interval-list span{transform:translateY(-2px);box-shadow:0 4px 10px #ff52633d}
 body.tomorrow-static .dash-segment.on,

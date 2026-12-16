@@ -484,6 +484,17 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  </div>
  <div class="group-picker-grid" id="groupPickerGrid" role="group" aria-label="Вибір групи відключень"></div>
 </section>
+<section class="dash-section push-settings-panel" aria-labelledby="pushSettingsTitle">
+ <div class="dash-section-head">
+  <div><h2 id="pushSettingsTitle">Сповіщення на телефон</h2><p>Отримуйте повідомлення, коли змінюється графік саме вашої групи.</p></div>
+ </div>
+ <div class="push-settings-row">
+  <span id="pushGroupLabel">Ваша група: не обрана</span>
+  <button class="btn" id="pushEnableButton" type="button">🔔 Увімкнути сповіщення</button>
+  <button class="btn" id="pushDisableButton" type="button" hidden>Вимкнути</button>
+ </div>
+ <p class="push-settings-status" id="pushSettingsStatus" aria-live="polite">Оберіть групу відключень і дозвольте сповіщення.</p>
+</section>
 <section class="dash-section dash-status-summary"><div class="dash-section-head"><div><h2>Хто зараз зі світлом</h2><p>Поточний стан усіх 18 груп за графіком</p></div><span class="dash-live"><i></i> ОНЛАЙН</span></div><div class="dash-status-grid"><article class="dash-status-card is-on"><h3>Світло є <b id="dashOnCount">0</b></h3><div id="dashOnGroups" class="dash-chips"></div></article><article class="dash-status-card is-off"><h3>Світла немає <b id="dashOffCount">0</b></h3><div id="dashOffGroups" class="dash-chips"></div></article></div></section><section class="dash-section dash-timeline-section"><div class="timeline-toolbar"><div><h2>Графік на добу</h2><p id="dashTimelineDate">Розклад за даними ДТЕК</p></div><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div></div><div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div><div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div></section><div class="sr-only" aria-hidden="true">
  <div id="scheduleHeading">Зведений розклад груп</div><div id="scheduleDate"></div><div id="lastUpdated"></div><div id="scheduleStatus"></div>
  <select id="groupSelect"><option value="">Моя група</option></select><button id="showAllGroups" type="button"></button><button id="refresh" type="button"></button><button id="viewToggle" type="button"></button><div id="groupGrid" class="grid compact"></div>
@@ -899,11 +910,133 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(select)select.value=key;
   if(typeof window.renderGroups==='function')window.renderGroups();
   renderGroupPicker();
+  if(window.krrPushGroupChanged)window.krrPushGroupChanged();
  });
  const previous=window.renderGroups;
  if(typeof previous==='function')window.renderGroups=function(){previous();renderGroupPicker()};
  renderGroupPicker();
  setInterval(renderGroupPicker,30000);
+})();
+</script>
+
+
+<script id="pwa-push-controller">
+(function(){
+ const status=document.getElementById("pushSettingsStatus");
+ const groupLabel=document.getElementById("pushGroupLabel");
+ const enableButton=document.getElementById("pushEnableButton");
+ const disableButton=document.getElementById("pushDisableButton");
+ const STORAGE_KEY="krr_alerts_push_subscription_id_v1";
+ let configPromise=null;
+
+ function setStatus(message,isError){
+  if(!status)return;
+  status.textContent=message;
+  status.classList.toggle("is-error",!!isError);
+ }
+ function getConfig(){
+  if(!configPromise){
+   configPromise=fetch("./api/push/config",{headers:{Accept:"application/json"},cache:"no-store"})
+    .then(response=>response.ok?response.json():Promise.reject(new Error("Сервер сповіщень ще не налаштований.")))
+    .catch(error=>({enabled:false,publicKey:"",error:error.message}));
+  }
+  return configPromise;
+ }
+ function decodeKey(value){
+  const normalized=value.replace(/-/g,"+").replace(/_/g,"/");
+  const padded=normalized+"=".repeat((4-normalized.length%4)%4);
+  const binary=atob(padded);
+  return Uint8Array.from(binary,char=>char.charCodeAt(0));
+ }
+ function updateButtons(){
+  const id=localStorage.getItem(STORAGE_KEY);
+  if(enableButton)enableButton.hidden=!!id;
+  if(disableButton)disableButton.hidden=!id;
+  if(groupLabel)groupLabel.textContent="Ваша група: "+(selectedGroup||"не обрана");
+ }
+ async function refreshPushGroup(){
+  updateButtons();
+  const id=localStorage.getItem(STORAGE_KEY);
+  if(!id||!selectedGroup||!("serviceWorker" in navigator)||!("PushManager" in window))return;
+  try{
+   const registration=await navigator.serviceWorker.ready;
+   const subscription=await registration.pushManager.getSubscription();
+   if(!subscription)return;
+   await fetch("./api/push/subscribe",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({id,group:selectedGroup,subscription:subscription.toJSON()})
+   });
+   setStatus("Сповіщення налаштовані для групи "+selectedGroup+".");
+  }catch(error){}
+ }
+ async function enablePush(){
+  if(!selectedGroup){setStatus("Спочатку оберіть свою групу відключень.",true);return}
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
+   setStatus("Цей браузер не підтримує push. На iPhone відкрийте встановлений додаток з початкового екрана.",true);return
+  }
+  if(!window.isSecureContext){setStatus("Для сповіщень потрібне захищене HTTPS-з'єднання.",true);return}
+  enableButton.disabled=true;
+  try{
+   let permission=Notification.permission;
+   if(permission!=="granted")permission=await Notification.requestPermission();
+   if(permission!=="granted"){setStatus("Дозвіл на сповіщення не надано.",true);return}
+   const config=await getConfig();
+   if(!config.enabled||!config.publicKey){setStatus("Сервер push-сповіщень ще не завершив налаштування.",true);return}
+   const registration=await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription){
+    subscription=await registration.pushManager.subscribe({
+     userVisibleOnly:true,
+     applicationServerKey:decodeKey(config.publicKey)
+    });
+   }
+   const oldId=localStorage.getItem(STORAGE_KEY)||"";
+   const response=await fetch("./api/push/subscribe",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({id:oldId,group:selectedGroup,subscription:subscription.toJSON()})
+   });
+   const result=await response.json();
+   if(!response.ok||!result.ok)throw new Error("Не вдалося зберегти підписку на сервері.");
+   localStorage.setItem(STORAGE_KEY,result.id);
+   updateButtons();
+   setStatus("Готово! Сповіщення надходитимуть для групи "+selectedGroup+".");
+  }catch(error){
+   setStatus(error.message||"Не вдалося ввімкнути сповіщення.",true);
+  }finally{
+   enableButton.disabled=false;
+  }
+ }
+ async function disablePush(){
+  disableButton.disabled=true;
+  try{
+   const id=localStorage.getItem(STORAGE_KEY);
+   if(id)await fetch("./api/push/subscribe",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+   if("serviceWorker" in navigator){
+    const registration=await navigator.serviceWorker.ready;
+    const subscription=await registration.pushManager.getSubscription();
+    if(subscription)await subscription.unsubscribe();
+   }
+   localStorage.removeItem(STORAGE_KEY);
+   updateButtons();
+   setStatus("Сповіщення вимкнено.");
+  }catch(error){
+   setStatus("Не вдалося повністю вимкнути сповіщення.",true);
+  }finally{
+   disableButton.disabled=false;
+  }
+ }
+ window.krrPushGroupChanged=refreshPushGroup;
+ if(enableButton)enableButton.addEventListener("click",enablePush);
+ if(disableButton)disableButton.addEventListener("click",disablePush);
+ updateButtons();
+ if(localStorage.getItem(STORAGE_KEY)){
+  setStatus("Сповіщення увімкнені. Активна група: "+(selectedGroup||"не обрана")+".");
+  refreshPushGroup();
+ }else{
+  getConfig().then(config=>{
+   if(!config.enabled)setStatus("Сповіщення скоро з'являться — завершуємо серверне налаштування.");
+  });
+ }
 })();
 </script>
 
@@ -916,4 +1049,17 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   });
 }
 </script>
+
+<style>
+.push-settings-panel{padding:17px 18px;border:1px solid #28445c;border-radius:17px;background:linear-gradient(145deg,#101f30,#0c1725);box-shadow:0 8px 24px #0002}
+.push-settings-panel h2{margin:0 0 4px;font-size:19px}
+.push-settings-panel p{margin:0;color:#91a4ba;font-size:13px}
+.push-settings-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.push-settings-row>span{color:#d8e7f5;font-size:13px;font-weight:700;margin-right:auto}
+.push-settings-row .btn{font-size:12px;padding:9px 12px}
+.push-settings-status{margin-top:11px!important;min-height:20px}
+.push-settings-status.is-error{color:#ff9da6!important}
+@media(max-width:600px){.push-settings-panel{padding:14px}.push-settings-row{align-items:stretch}.push-settings-row .btn{width:100%}}
+</style>
+
 </body></html>

@@ -238,7 +238,7 @@ export async function onRequestPost({ request, env }) {
       const reminder = ["reminder_outage", "reminder_power"].includes(kind);
       if ((!scheduleChange && !reminder) ||
           (scheduleChange && (!["today", "tomorrow"].includes(change.day) || typeof change.date !== "string")) ||
-          (reminder && (typeof change.date !== "string" || typeof change.time !== "string" || !/^\\d{2}:\\d{2}$/.test(change.time))) ||
+          (reminder && (typeof change.date !== "string" || typeof change.time !== "string" || !/^\d{2}:\d{2}$/.test(change.time))) ||
           typeof change.hash !== "string" || !/^[a-f0-9]{64}$/i.test(change.hash) ||
           !Array.isArray(change.groups)) continue;
 

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d16">
+<meta name="robots" content="noindex,nofollow">
+<title>Адміністрація — Кривий Ріг Alerts</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#101b2a;--line:#26384d;--cyan:#53d3ff;--text:#edf5ff;--muted:#91a4ba;--red:#ff8b98}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.card{width:min(100%,390px);padding:25px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#111e2e,#0d1521);box-shadow:0 20px 60px #0005}
+h1{font-size:23px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px;margin:0 0 22px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}input{width:100%;padding:13px;border:1px solid #344a61;border-radius:10px;background:#091321;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #53d3ff20}
+button,.link{display:block;width:100%;margin-top:13px;padding:12px;border:1px solid #287da0;border-radius:10px;background:#123044;color:#9be8ff;font:700 14px system-ui;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;color:var(--muted);font-size:13px}.status.error{color:var(--red)}.tools{display:none}.back{display:block;margin-top:18px;text-align:center;color:#8aa0b8;font-size:12px;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="card">
+ <section id="login">
+  <h1>Адміністрація</h1>
+  <p class="muted">Кривий Ріг Alerts · захищений доступ</p>
+  <form id="loginForm">
+   <label for="password">Пароль адміністратора</label>
+   <input id="password" type="password" autocomplete="current-password" required maxlength="256">
+   <button id="submit" type="submit">Увійти</button>
+  </form>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+ </section>
+ <section class="tools" id="tools">
+  <h1>Доступ підтверджено</h1>
+  <p class="muted">Адміністративна сесія активна.</p>
+  <a class="link" href="../export-studio.html">Відкрити Export Studio</a>
+  <button id="logout" type="button">Вийти з адміністрації</button>
+  <p class="status" id="toolStatus" role="status"></p>
+ </section>
+ <a class="back" href="../">← Повернутися до годинника</a>
+</main>
+<script>
+const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
+async function checkSession(){
+ try{const r=await fetch("../api/admin/session",{cache:"no-store"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block"}}
+ catch{}
+}
+document.getElementById("loginForm").addEventListener("submit",async event=>{
+ event.preventDefault();submit.disabled=true;statusEl.className="status";statusEl.textContent="Перевіряємо доступ…";
+ try{
+  const r=await fetch("../api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});
+  const d=await r.json();
+  if(!r.ok||!d.ok)throw new Error(r.status===503?"Адміністративний доступ ще не налаштовано на сервері.":r.status===401?"Неправильний пароль.":"Не вдалося виконати вхід.");
+  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";
+ }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
+ finally{submit.disabled=false}
+});
+document.getElementById("logout").addEventListener("click",async()=>{
+ await fetch("../api/admin/logout",{method:"POST"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
+});
+checkSession();
+</script>
+</body></html>

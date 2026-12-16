@@ -15,7 +15,7 @@ from detect_schedule_changes import (
 )
 
 TZ = ZoneInfo("Europe/Kyiv")
-REMINDER_WINDOW_MINUTES = 10
+REMINDER_WINDOW_MINUTES = 2
 REMINDER_LEAD_MINUTES = 30
 
 
@@ -28,7 +28,7 @@ def _clock(minutes: int) -> str:
 
 
 def _reminders_for_schedule(schedule: dict, now: datetime) -> list[dict]:
-    """Return upcoming confirmed transitions in the 25–35 minute delivery window."""
+    """Return upcoming confirmed transitions in the 29–31 minute delivery window."""
     grouped: dict[tuple[str, str, int], list[str]] = {}
     complete_days = {day_key for day_key in ("today", "tomorrow") if day_is_fully_published(schedule, day_key)}
     for group in GROUPS:

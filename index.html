@@ -4,6 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d16">
 <meta name="description" content="Кривий Ріг Alerts — графіки відключень ДТЕК Дніпровські електромережі">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./assets/logo.png" type="image/png">
+<link rel="apple-touch-icon" href="./assets/logo.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="КР Alerts">
 <title>Кривий Ріг Alerts — графіки світла</title>
 <style>
 :root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--line:#26384d;--cyan:#36c9f2;--text:#edf5ff;--muted:#91a4ba;--green:#47d69a;--red:#ef8585;--gold:#d7a64a}
@@ -898,5 +905,15 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  renderGroupPicker();
  setInterval(renderGroupPicker,30000);
 })();
+</script>
+
+<script>
+// Register the installable app shell. Live outage data remains network-only;
+// the page already keeps its last validated schedule in localStorage.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).catch(() => {});
+  });
+}
 </script>
 </body></html>

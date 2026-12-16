@@ -1,11 +1,12 @@
 const CACHE_NAME = "krr-alerts-app-shell-v1";
 const APP_URL = new URL("./", self.registration.scope).href;
 const LOGO_URL = new URL("./assets/logo.png", self.registration.scope).href;
+const ICON_URL = new URL("./assets/app-icon.svg", self.registration.scope).href;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll([APP_URL, LOGO_URL]))
+      .then((cache) => cache.addAll([APP_URL, LOGO_URL, ICON_URL]))
       .then(() => self.skipWaiting())
   );
 });
@@ -35,11 +36,11 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(APP_URL, copy)));
-          }
-          return response;
+          if (!response.ok) return response;
+          const copy = response.clone();
+          return caches.open(CACHE_NAME)
+            .then((cache) => cache.put(APP_URL, copy).catch(() => {}))
+            .then(() => response);
         })
         .catch(async () => {
           const cache = await caches.open(CACHE_NAME);
@@ -49,7 +50,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.href === LOGO_URL) {
+  if (url.href === LOGO_URL || url.href === ICON_URL) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request))
     );

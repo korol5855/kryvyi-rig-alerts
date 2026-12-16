@@ -1100,7 +1100,7 @@ function renderGroups(){
   if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">'+(entry.source==='probable'?'Прогнозний графік — може змінитися':'Попередній графік — очікує підтвердження')+'</div>';
   const indicator=currentIndicator(entry);
   const el=document.createElement('article');el.className='group'+(!selectedGroup?' group-selectable':'');if(!selectedGroup){el.dataset.groupKey=key;el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Вибрати групу '+displayGroup(key)+' як основну');}
-  el.innerHTML='<div class="ghead"><span class="gidentity">'+(indicator.cls?'<i class="led '+indicator.cls+'" role="img" aria-label="'+safeText(indicator.label)+'" title="'+safeText(indicator.label)+'"></i>':'')+'<span class="gnum">'+safeText(key)+'</span></span></div><div class="line off"><b>Без світла:</b> '+(offMarkup||safeText(offLine))+'</div>'+extra;
+  el.innerHTML='<div class="ghead"><span class="gidentity">'+(indicator.cls?'<i class="led '+indicator.cls+'" role="img" aria-label="'+safeText(indicator.label)+'" title="'+safeText(indicator.label)+'"></i>':'')+'<span class="gnum">'+safeText(displayGroup(key))+'</span></span></div><div class="line off"><b>Без світла:</b> '+(offMarkup||safeText(offLine))+'</div>'+extra;
   grid.appendChild(el);
   if(entry.updatedOn&&entry.updatedOn>newest)newest=entry.updatedOn;
  }
@@ -1264,7 +1264,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const remaining=active?Math.max(0,Math.round((active.b*60-sec))):null;
   const countdown=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(v=>String(v).padStart(2,'0')).join(':');
   const state=active?.type==='off'?'off':active?.type==='on'?'on':'unknown';
-  return '<svg viewBox="0 0 224 224" role="img" aria-label="24-годинний графік групи '+safeText(key)+'">'+
+  return '<svg viewBox="0 0 224 224" role="img" aria-label="24-годинний графік групи '+safeText(displayGroup(key))+'">'+
    '<circle cx="112" cy="112" r="'+baseR+'" fill="none" stroke="#26384d" stroke-width="14"/>'+arcs+
    '<circle cx="112" cy="112" r="65" fill="none" stroke="#26384d" stroke-width="1.5"/>'+
    ticks+labels+
@@ -1272,7 +1272,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    '</svg><div class="dash-dial-center">'+
    '<span class="dash-center-label">'+label+'</span>'+
    '<b class="dash-center-countdown '+state+'" id="dashCenterCountdown">'+countdown+'</b>'+
-   '<small>ГРУПА '+safeText(key)+'</small></div>';
+   '<small>ГРУПА '+safeText(displayGroup(key))+'</small></div>';
  }
  let lastSig='',lastSchedule=null;
  let viewMode=['timeline','agenda','live','twelve'].includes(localStorage.getItem('krr_alerts_view_mode_v1'))?localStorage.getItem('krr_alerts_view_mode_v1'):'clock';
@@ -1326,7 +1326,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(!intervals.length)return '<div class="daily-intervals-empty">'+(groupsWithData?'За графіком на цю добу відключень не передбачено.':'Очікуємо графік ДТЕК для відображення.')+'</div>';
   return '<div class="daily-intervals-intro"><strong>Проміжки без електроенергії</strong><span>Групи згруповані за однаковим часом відключення.</span></div>'+intervals.map(item=>{
    const current=dayKey==='today'&&currentMinute>=item.a&&currentMinute<item.b;
-   return '<article class="daily-interval '+(current?'is-current':'')+'"><div class="daily-interval-top"><strong>'+clockFormat(item.a)+'–'+clockFormat(item.b)+'</strong>'+(current?'<em>ЗАРАЗ</em>':'<small>БЕЗ СВІТЛА</small>')+'</div><div class="daily-interval-groups">'+item.groups.map(key=>'<button type="button" class="daily-interval-group" data-dash-group="'+key+'" aria-label="Обрати групу '+key+'">'+displayGroup(key)+'</button>').join('')+'</div></article>';
+   return '<article class="daily-interval '+(current?'is-current':'')+'"><div class="daily-interval-top"><strong>'+clockFormat(item.a)+'–'+clockFormat(item.b)+'</strong>'+(current?'<em>ЗАРАЗ</em>':'<small>БЕЗ СВІТЛА</small>')+'</div><div class="daily-interval-groups">'+item.groups.map(key=>'<button type="button" class="daily-interval-group" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>';
   }).join('');
  }
  function dailyUpcomingMarkup(keys){
@@ -1346,11 +1346,11 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   });
   const events=[...grouped.values()].sort((a,b)=>a.t-b.t||(a.type==='off'?-1:1));
   if(!events.length)return '<div class="daily-upcoming-empty">'+(groupsWithData?'На цю добу більше не заплановано змін стану електропостачання.':'Очікуємо графік ДТЕК для відображення.')+'</div>';
-  return '<div class="daily-upcoming-intro"><strong>'+(dayKey==='today'?'Найближчі зміни сьогодні':'Заплановані зміни завтра')+'</strong><span>Усі групи · події згруповані за однаковим часом.</span></div>'+events.map(item=>'<article class="daily-upcoming-event '+item.type+'"><div class="daily-upcoming-event-head"><strong>'+clockFormat(item.t)+'</strong><span>'+(item.type==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div><div class="daily-upcoming-groups">'+item.groups.map(key=>'<button type="button" class="daily-upcoming-group" data-dash-group="'+key+'" aria-label="Обрати групу '+key+'">'+displayGroup(key)+'</button>').join('')+'</div></article>').join('');
+  return '<div class="daily-upcoming-intro"><strong>'+(dayKey==='today'?'Найближчі зміни сьогодні':'Заплановані зміни завтра')+'</strong><span>Усі групи · події згруповані за однаковим часом.</span></div>'+events.map(item=>'<article class="daily-upcoming-event '+item.type+'"><div class="daily-upcoming-event-head"><strong>'+clockFormat(item.t)+'</strong><span>'+(item.type==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div><div class="daily-upcoming-groups">'+item.groups.map(key=>'<button type="button" class="daily-upcoming-group" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>').join('');
  }
  function dailyHeatmapMarkup(keys){
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
-  const groupHeaders=keys.map(key=>'<button type="button" class="daily-heat-group '+(key===activeGroup?'selected':'')+'" data-dash-group="'+key+'" aria-label="Обрати групу '+key+'">'+displayGroup(key)+'</button>').join('');
+  const groupHeaders=keys.map(key=>'<button type="button" class="daily-heat-group '+(key===activeGroup?'selected':'')+'" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('');
   const rows=Array.from({length:24},(_,h)=>{
    const cells=keys.map(key=>{
     const slots=parts(entryFor(key)),start=h*60,end=start+60,totals={on:0,off:0,unknown:0};
@@ -1373,7 +1373,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const label=type==='on'?'Світло є':type==='off'?'Без світла':'Немає даних';
     return '<span class="daily-group-period '+type+'"><b>'+clockFormat(slot.a)+'–'+clockFormat(slot.b)+'</b><small>'+label+'</small></span>';
    }).join(''):'<span class="daily-group-no-data">Немає даних</span>';
-   return '<article class="daily-group-row '+(key===activeGroup?'selected':'')+'"><button type="button" class="daily-group-number" data-dash-group="'+key+'" aria-label="Обрати групу '+key+'">'+key+'</button><div class="daily-group-periods">'+items+'</div></article>';
+   return '<article class="daily-group-row '+(key===activeGroup?'selected':'')+'"><button type="button" class="daily-group-number" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button><div class="daily-group-periods">'+items+'</div></article>';
   }).join('');
   return '<div class="daily-groups-intro"><strong>Повний розклад кожної групи</strong><span>Часові проміжки впорядковані від початку до кінця доби.</span></div><div class="daily-groups-list">'+rows+'</div>';
  }
@@ -1399,7 +1399,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(1440,x.b)-Math.max(0,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});
   const merged=[];slots.filter(x=>x.type==='off').forEach(x=>{const a=Math.max(half,x.a),b=Math.min(halfEnd,x.b);if(b<=a)return;const last=merged[merged.length-1];if(last&&last.b===a)last.b=b;else merged.push({a,b})});
   const intervals=merged.length?merged.map(x=>'<span>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</span>').join(''):'<em>Відключень у цьому 12-годинному періоді немає</em>',cycleLabel=half===0?'00:00–12:00':'12:00–00:00';
-  return '<div class="twelve-layout"><div class="twelve-dial-wrap"><div class="twelve-group-label">ГРУПА '+safeText(key)+'</div><div class="twelve-dial"><svg viewBox="0 0 300 300" role="img" aria-label="12-годинний циферблат групи '+safeText(key)+'"><circle cx="150" cy="150" r="101" fill="none" stroke="#26384d" stroke-width="17"/>'+arcs+'<circle cx="150" cy="150" r="78" fill="none" stroke="#26384d" stroke-width="1"/>'+ticks+labels+'<text x="150" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#e6eff9">12 / 24</text><line id="twelveHand" x1="'+handStart.x.toFixed(1)+'" y1="'+handStart.y.toFixed(1)+'" x2="'+handEnd.x.toFixed(1)+'" y2="'+handEnd.y.toFixed(1)+'" stroke="#f4c36a" stroke-width="2.8" stroke-linecap="round"/><circle cx="150" cy="150" r="5" fill="#f4c36a"/></svg></div></div><div class="twelve-info"><div class="twelve-current '+state+'"><span>ПОТОЧНИЙ СТАН</span><strong id="twelveStatus">'+status+'</strong></div><div class="twelve-countdown"><small id="twelveCountdownLabel">'+(state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни')+'</small><b id="twelveCountdown">'+count+'</b><em id="twelveNext">'+(active?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(active.b):'Час наступної зміни не визначено')+'</em></div><div class="twelve-totals"><div><span>Без світла · за добу</span><b>'+durationLabel(off)+'</b></div><div><span>Зі світлом · за добу</span><b>'+durationLabel(on)+'</b></div></div></div></div><div class="twelve-intervals"><div><strong>'+cycleLabel+' · відключення</strong><small>Проміжки цього 12-годинного циклу</small></div><div class="twelve-interval-list">'+intervals+'</div></div>';
+  return '<div class="twelve-layout"><div class="twelve-dial-wrap"><div class="twelve-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="twelve-dial"><svg viewBox="0 0 300 300" role="img" aria-label="12-годинний циферблат групи '+safeText(displayGroup(key))+'"><circle cx="150" cy="150" r="101" fill="none" stroke="#26384d" stroke-width="17"/>'+arcs+'<circle cx="150" cy="150" r="78" fill="none" stroke="#26384d" stroke-width="1"/>'+ticks+labels+'<text x="150" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#e6eff9">12 / 24</text><line id="twelveHand" x1="'+handStart.x.toFixed(1)+'" y1="'+handStart.y.toFixed(1)+'" x2="'+handEnd.x.toFixed(1)+'" y2="'+handEnd.y.toFixed(1)+'" stroke="#f4c36a" stroke-width="2.8" stroke-linecap="round"/><circle cx="150" cy="150" r="5" fill="#f4c36a"/></svg></div></div><div class="twelve-info"><div class="twelve-current '+state+'"><span>ПОТОЧНИЙ СТАН</span><strong id="twelveStatus">'+status+'</strong></div><div class="twelve-countdown"><small id="twelveCountdownLabel">'+(state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни')+'</small><b id="twelveCountdown">'+count+'</b><em id="twelveNext">'+(active?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(active.b):'Час наступної зміни не визначено')+'</em></div><div class="twelve-totals"><div><span>Без світла · за добу</span><b>'+durationLabel(off)+'</b></div><div><span>Зі світлом · за добу</span><b>'+durationLabel(on)+'</b></div></div></div></div><div class="twelve-intervals"><div><strong>'+cycleLabel+' · відключення</strong><small>Проміжки цього 12-годинного циклу</small></div><div class="twelve-interval-list">'+intervals+'</div></div>';
  }
  function tickTwelve(sec){
   if(dayKey!=='today')return;
@@ -1418,7 +1418,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const minute=dayKey==='today'?sec/60:0;
   return '<div class="dash-compare-heading"><strong>Порівняння груп</strong><span>'+(dayKey==='today'?'Поточний стан і найближча зміна':'Перший стан доби та заплановані переходи')+'</span></div><div class="dash-compare-grid">'+groups.map(key=>{
    const e=entryFor(key),slots=parts(e).sort((a,b)=>a.a-b.a),active=slots.find(x=>minute>=x.a&&minute<x.b),next=active?slots.find(x=>x.a>=active.b):slots.find(x=>x.a>minute),state=active?.type||'unknown',label=state==='on'?'СВІТЛО Є':state==='off'?'БЕЗ СВІТЛА':'НЕМАЄ ДАНИХ',nextLabel=next?(next.type==='off'?'Вимкнення':'Увімкнення'):'Зміна не визначена',nextTime=next?clockFormat(next.a):'—',remaining=dayKey==='today'&&next?Math.max(0,Math.round(next.a*60-sec)):null,countdown=remaining===null?'':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
-   return '<article class="dash-compare-card '+state+'"><div class="dash-compare-card-top"><b>ГРУПА '+safeText(key)+'</b><i></i></div><strong class="dash-compare-state">'+label+'</strong><div class="dash-compare-next"><span>'+nextLabel+'</span><b>'+nextTime+'</b></div>'+(dayKey==='today'&&next?'<div class="dash-compare-countdown" data-compare-countdown="'+safeText(key)+'">'+countdown+'</div>':'')+'</article>';
+   return '<article class="dash-compare-card '+state+'"><div class="dash-compare-card-top"><b>ГРУПА '+safeText(displayGroup(key))+'</b><i></i></div><strong class="dash-compare-state">'+label+'</strong><div class="dash-compare-next"><span>'+nextLabel+'</span><b>'+nextTime+'</b></div>'+(dayKey==='today'&&next?'<div class="dash-compare-countdown" data-compare-countdown="'+safeText(displayGroup(key))+'">'+countdown+'</div>':'')+'</article>';
   }).join('')+'</div>';
  }
  function tickCompare(sec){
@@ -1464,7 +1464,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const groups=[selectedGroup,selectedGroup2].filter(Boolean);
   box.hidden=groups.length<2;
   if(groups.length<2){box.innerHTML='';return}
-  box.innerHTML=groups.map(key=>'<button type="button" class="dash-group-tab" data-switch-group="'+key+'" aria-pressed="'+String(key===activeGroup)+'">'+key+'</button>').join('');
+  box.innerHTML=groups.map(key=>'<button type="button" class="dash-group-tab" data-switch-group="'+key+'" aria-pressed="'+String(key===activeGroup)+'">'+displayGroup(key)+'</button>').join('');
  }
  window.renderGroups=function(){originalRenderGroups();lastSig='';render()};
  document.addEventListener('click',ev=>{
@@ -1541,7 +1541,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
    const label=state==='on'?'Світло є':state==='off'?'Без світла':'Немає даних';
    const chosen=key===selectedGroup||key===selectedGroup2;
    const duplicate=(targetSlot==='primary'&&key===selectedGroup2)||(targetSlot==='secondary'&&key===selectedGroup);
-   return '<button class="group-choice" type="button" data-picker-group="'+safeText(key)+'" data-state="'+state+'" aria-pressed="'+String(chosen)+'" '+(duplicate?'disabled':'')+'><strong>'+safeText(key)+'</strong><small class="choice-current">'+label+(key===selectedGroup?' · основна':key===selectedGroup2?' · додаткова':'')+'</small></button>';
+   return '<button class="group-choice" type="button" data-picker-group="'+safeText(key)+'" data-state="'+state+'" aria-pressed="'+String(chosen)+'" '+(duplicate?'disabled':'')+'><strong>'+safeText(displayGroup(key))+'</strong><small class="choice-current">'+label+(key===selectedGroup?' · основна':key===selectedGroup2?' · додаткова':'')+'</small></button>';
   }).join('');
   dayKey=savedDay;
   renderControls();

@@ -33,7 +33,7 @@ body{font-family:Manrope,"Segoe UI",system-ui,sans-serif;background:radial-gradi
 .wrap{max-width:1080px;padding-top:18px}.top{padding-bottom:16px;border-bottom:1px solid #1f3047;margin-bottom:24px}.brand{letter-spacing:.06em}.brand small{letter-spacing:.14em}
 h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.045em;margin:22px 0 7px}.sub{color:var(--muted);margin-bottom:20px}
 .dash-hero{display:flex;align-items:center;gap:30px;padding:22px 28px;min-height:280px;overflow:hidden;position:relative;background:linear-gradient(125deg,#101f31,#0c1726 62%,#102638);border:1px solid #28425b;border-radius:22px;box-shadow:0 18px 50px #0004}
-.group-picker-kicker{position:absolute;top:12px;left:20px;z-index:2;color:#8fa8bf;font:700 10px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;pointer-events:none}.dash-dial{width:228px;height:228px;flex:0 0 228px;position:relative;margin:auto}.dash-dial svg{width:100%;height:100%;display:block}.dash-dial-center{position:absolute;inset:0;display:grid;align-content:center;text-align:center;pointer-events:none}.dash-clock{font-size:27px;font-weight:700}.dash-dial-center small{font-size:12px;color:var(--muted)}
+.dash-dial{width:228px;height:228px;flex:0 0 228px;position:relative;margin:auto}.dash-dial svg{width:100%;height:100%;display:block}.dash-dial-center{position:absolute;inset:0;display:grid;align-content:center;text-align:center;pointer-events:none}.dash-clock{font-size:27px;font-weight:700}.dash-dial-center small{font-size:12px;color:var(--muted)}
 .dash-info{flex:1;min-width:220px;position:relative;z-index:1}.dash-eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--muted);margin-bottom:10px}
 .dash-state{display:flex;align-items:center;gap:10px;font-size:clamp(25px,4vw,38px);font-weight:800;letter-spacing:-.04em;line-height:1.12}.dash-state:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--dash-state,var(--cyan));box-shadow:0 0 15px var(--dash-state,var(--cyan));flex:none}
 .dash-timer{font-size:clamp(34px,6vw,54px);font-weight:700;letter-spacing:-.05em;color:var(--dash-state,var(--cyan));margin:12px 0 2px}.dash-caption{font-size:13px;color:var(--muted);margin-bottom:14px}
@@ -47,7 +47,7 @@ h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.045em;margin:22px 0 7px}.sub{
 .dash-timeline-scroll{overflow-x:auto;overscroll-behavior-x:contain}.dash-timeline{min-width:690px;position:relative}.dash-hours,.dash-row{display:grid;grid-template-columns:55px minmax(0,1fr);gap:8px;align-items:center}.dash-hours{height:25px;color:var(--muted);font:11px "IBM Plex Mono",monospace}.dash-hour-track{position:relative;height:100%}.dash-hour-track span{position:absolute;top:0;transform:translateX(-50%)}.dash-row{height:29px}.dash-row-label{font:600 12px "IBM Plex Mono",monospace;color:#c9d8e8;background:#0f1b29;position:sticky;left:0;z-index:3}.dash-row.selected .dash-row-label{color:var(--cyan)}.dash-track{height:13px;position:relative;border-radius:4px;background:#172638;overflow:hidden}.dash-segment{position:absolute;top:0;bottom:0;border-radius:3px}.dash-segment.on{background:linear-gradient(90deg,#1d9b73,#34e3a4)}.dash-segment.off{background:repeating-linear-gradient(135deg,#ff5a6a 0 4px,#b93d4c 4px 8px)}.dash-segment.unknown{background:#64748b}.dash-segment.elapsed{background:#596574!important;box-shadow:inset 0 1px #ffffff18!important;opacity:.82}.dash-row.selected .dash-track{outline:1px solid var(--cyan);outline-offset:2px}.dash-now{position:absolute;top:24px;bottom:0;width:2px;background:var(--gold);z-index:4;pointer-events:none;box-shadow:0 0 7px #ffb54788}.dash-now span{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--gold);color:#251900;border-radius:4px;padding:1px 4px;font:10px "IBM Plex Mono",monospace}
 body>.wrap>.panel{background:#0d1724;border:1px solid #23384e;border-radius:16px}#groupGrid{display:none!important}.daytabs{margin:8px 0 12px}.tab{border-radius:10px;background:#101e2d}.tab.active{background:#12394e;color:#8fe4ff;border-color:#286989}.btn{border-radius:10px}.notice{border-radius:10px}.foot{line-height:1.8}
 @media(max-width:680px){.wrap{padding:12px 10px 36px}.dash-hero{padding:18px 15px;gap:12px;min-height:0}.dash-dial{width:178px;height:178px;flex-basis:178px}.dash-status-grid{grid-template-columns:1fr}.dash-section-head{align-items:flex-start;flex-direction:column;gap:8px}.dash-timeline-section{padding:13px 10px}.dash-timeline-legend{gap:8px}}
-@media(max-width:420px){.dash-hero{flex-direction:column;padding-top:42px}.group-picker-kicker{top:13px;left:16px}.dash-dial{width:190px;height:190px;flex-basis:190px}.dash-info{width:100%}.dash-state{font-size:27px}.dash-timer{font-size:39px}}
+@media(max-width:420px){.dash-hero{flex-direction:column}.dash-dial{width:190px;height:190px;flex-basis:190px}.dash-info{width:100%}.dash-state{font-size:27px}.dash-timer{font-size:39px}}
 @media(prefers-reduced-motion:reduce){.dash-progress i,.dash-chip{transition:none}}
 
 /* CLEAN PUBLIC-FACING UI */
@@ -582,7 +582,7 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
 <main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
-<div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="group-picker-kicker">МОЇ ГРУПИ</div><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
+<div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
 <section class="dash-section group-picker-section" aria-label="Налаштування моїх груп">
  <div class="group-picker-summary" id="groupPickerSummary" aria-live="polite"></div>
  <div class="group-choice-actions" id="groupChoiceActions">
@@ -1089,7 +1089,6 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 (function(){
  const grid=document.getElementById('groupPickerGrid');
  const summary=document.getElementById('groupPickerSummary');
- const hint=document.getElementById('groupPickerHint');
  const primaryBtn=document.getElementById('changePrimaryGroup');
  const secondaryBtn=document.getElementById('changeSecondaryGroup');
  const removeBtn=document.getElementById('removeSecondaryGroup');
@@ -1100,7 +1099,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   secondaryBtn.hidden=!selectedGroup;
   secondaryBtn.textContent=selectedGroup2?'Змінити другу групу':'Додати другу групу';
   removeBtn.hidden=!selectedGroup2;
-  if(hint)hint.textContent=selectedGroup2?'На головному екрані показуються обидві групи.':'Можна додати ще одну групу — максимум дві.';
+  summary.textContent=selectedGroup&&!selectedGroup2?'Можна додати ще одну групу — максимум дві.':'';
   grid.hidden=!targetSlot;
  }
  function renderGroupPicker(){

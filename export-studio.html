@@ -34,7 +34,7 @@ details.panel[open]>.panel-title{color:var(--text)}
 #scheduleSimulationStatus.error{color:var(--red);border-color:#75404a}
 </style></head>
 <body>
-<header><div class="brand">КРИВИЙ РІГ ALERTS <small>EXPORT STUDIO · PNG TEMPLATE EDITOR</small></div><div class="head-actions"><button id="reset">Скинути</button><button id="connectGithub">Підключити GitHub</button><button class="primary" id="saveConfig">Зберегти налаштування</button><button id="exportJson">Експорт JSON</button><button id="loadConfig">Імпорт JSON</button><button class="primary" id="exportPng">Експортувати PNG</button><input id="configFile" type="file" accept="application/json,.json" hidden></div></header>
+<header><div class="brand">КРИВИЙ РІГ ALERTS <small>EXPORT STUDIO · PNG TEMPLATE EDITOR</small></div><div class="head-actions"><button id="reset">Скинути</button><button id="connectGithub">Перевірити GitHub</button><button class="primary" id="saveConfig">Зберегти налаштування</button><button id="exportJson">Експорт JSON</button><button id="loadConfig">Імпорт JSON</button><button class="primary" id="exportPng">Експортувати PNG</button><input id="configFile" type="file" accept="application/json,.json" hidden></div></header>
 <main>
 <aside class="sidebar">
 <details class="panel" open><summary class="panel-title">Джерела та шаблон</summary>
@@ -42,7 +42,7 @@ details.panel[open]>.panel-title{color:var(--text)}
 <div class="field"><label>Логотип (накладання поверх шаблону)</label><input id="logoFile" type="file" accept="image/*"></div>
 <div class="two"><div class="field"><label>Ширина логотипа, %</label><input id="logoWidth" type="number" min="1" max="60" step="1"></div><div class="field"><label>Прозорість, %</label><input id="logoOpacity" type="number" min="0" max="100"></div></div>
 <div class="two"><div class="field"><label>Логотип X, %</label><input id="logoX" type="number" min="0" max="100"></div><div class="field"><label>Логотип Y, %</label><input id="logoY" type="number" min="0" max="100"></div></div>
-<div class="muted">Початковий фон: assets/schedule-template.png. Для збереження конфігурації в репозиторій підключи GitHub.</div></details>
+<div class="muted">Початковий фон: assets/schedule-template.png. Збереження та публікація працюють через захищений серверний доступ GitHub.</div></details>
 <details class="panel" open><summary class="panel-title">Дата та заголовок</summary>
 <div class="field"><label>Текст дати</label><input id="dateText" type="text"></div>
 <div class="two"><div class="field"><label>Розмір шрифту</label><input id="dateSize" type="number" min="10" max="180"></div><div class="field"><label>Колір</label><input id="dateColor" type="color"></div></div>
@@ -94,7 +94,7 @@ details.panel[open]>.panel-title{color:var(--text)}
 <div class="canvas-wrap" id="canvasWrap"><canvas id="preview" aria-label="Попередній перегляд PNG"></canvas></div><div class="status" id="status" role="status"></div>
 </section>
 </main>
-<div class="footer-note">Налаштування записуються в export-settings.json репозиторію GitHub. Токен доступу зберігається лише в пам’яті поточної вкладки.</div>
+<div class="footer-note">Налаштування записуються в export-settings.json репозиторію GitHub. Доступ GitHub зберігається лише на сервері у Cloudflare Secret.</div>
 <script>
 (()=>{
 'use strict';

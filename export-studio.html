@@ -303,7 +303,7 @@ async function saveExportConfigToGitHub(config,commitMessage){
    catch(error){if(!String(error.message).includes('Not Found'))throw error}
    const payload={message:commitMessage,content:encoded,branch:GITHUB_BRANCH};
    if(current?.sha)payload.sha=current.sha;
-   return await githubRequest(url,{method:'PUT',headers:githubHeaders(githubToken),body:JSON.stringify(payload)});
+   return await githubRequest(url,{method:'PUT',headers:githubHeaders(),body:JSON.stringify(payload)});
   }catch(error){
    lastError=error;
    if(!/does not match|sha|409|422|conflict/i.test(String(error.message||error))||attempt===5)throw error;

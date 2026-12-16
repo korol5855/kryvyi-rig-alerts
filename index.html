@@ -592,6 +592,15 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
  </div>
  <div class="group-picker-grid" id="groupPickerGrid" role="group" aria-label="Вибір групи відключень" hidden></div>
 </section>
+
+
+<section class="daily-entry-section" aria-label="Добовий графік">
+ <button class="daily-entry-button" id="openDailySchedule" type="button">
+  <span class="daily-entry-icon" aria-hidden="true">▥</span>
+  <span><strong>ПОКАЗАТИ ГРАФІК НА ДОБУ</strong><small>Усі 18 груп · сьогодні та завтра</small></span>
+  <span class="daily-entry-arrow" aria-hidden="true">›</span>
+ </button>
+</section>
 <section class="dash-section push-settings-panel" aria-labelledby="pushSettingsTitle">
  <div class="dash-section-head">
   <div><h2 id="pushSettingsTitle">Сповіщення на телефон</h2><p>Отримуйте повідомлення, коли змінюється графік саме вашої групи.</p></div>
@@ -603,14 +612,6 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
  </div>
  <p class="push-settings-status" id="pushSettingsStatus" aria-live="polite">Оберіть групу відключень і дозвольте сповіщення.</p>
 </section>
-<section class="dash-section dash-status-summary"><div class="dash-section-head"><div><h2>Хто зараз зі світлом</h2><p>Поточний стан усіх 18 груп за графіком</p></div><span class="dash-live"><i></i> ОНЛАЙН</span></div><div class="dash-status-grid"><article class="dash-status-card is-on"><h3>Світло є <b id="dashOnCount">0</b></h3><div id="dashOnGroups" class="dash-chips"></div></article><article class="dash-status-card is-off"><h3>Світла немає <b id="dashOffCount">0</b></h3><div id="dashOffGroups" class="dash-chips"></div></article></div></section>
-<section class="daily-entry-section" aria-label="Добовий графік">
- <button class="daily-entry-button" id="openDailySchedule" type="button">
-  <span class="daily-entry-icon" aria-hidden="true">▥</span>
-  <span><strong>ПОКАЗАТИ ГРАФІК НА ДОБУ</strong><small>Усі 18 груп · сьогодні та завтра</small></span>
-  <span class="daily-entry-arrow" aria-hidden="true">›</span>
- </button>
-</section>
 <section class="dash-section dash-timeline-section" id="dailySchedulePage" aria-label="Графік на добу">
  <div class="timeline-toolbar">
   <button class="daily-back-button" id="dailyScheduleBack" type="button"><span aria-hidden="true">‹</span> Назад</button>
@@ -619,7 +620,8 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
-</section><div class="sr-only" aria-hidden="true">
+</section>
+<section class="dash-section dash-status-summary"><div class="dash-section-head"><div><h2>Хто зараз зі світлом</h2><p>Поточний стан усіх 18 груп за графіком</p></div><span class="dash-live"><i></i> ОНЛАЙН</span></div><div class="dash-status-grid"><article class="dash-status-card is-on"><h3>Світло є <b id="dashOnCount">0</b></h3><div id="dashOnGroups" class="dash-chips"></div></article><article class="dash-status-card is-off"><h3>Світла немає <b id="dashOffCount">0</b></h3><div id="dashOffGroups" class="dash-chips"></div></article></div></section><div class="sr-only" aria-hidden="true">
  <div id="scheduleHeading">Зведений розклад груп</div><div id="scheduleDate"></div><div id="lastUpdated"></div><div id="scheduleStatus"></div>
  <select id="groupSelect"><option value="">Моя група</option></select><button id="showAllGroups" type="button"></button><button id="refresh" type="button"></button><button id="viewToggle" type="button"></button><div id="groupGrid" class="grid compact"></div>
 </div>
@@ -1004,6 +1006,15 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const hand=document.querySelector(suffix?'.dash-hand2':'.dash-hand');
   if(hand){const angle=sec/86400*Math.PI*2-Math.PI/2,active=e&&parts(e).some(x=>sec/60>=x.a&&sec/60<x.b),radius=active?105:98,inner=62;hand.setAttribute('x1',(112+inner*Math.cos(angle)).toFixed(2));hand.setAttribute('y1',(112+inner*Math.sin(angle)).toFixed(2));hand.setAttribute('x2',(112+radius*Math.cos(angle)).toFixed(2));hand.setAttribute('y2',(112+radius*Math.sin(angle)).toFixed(2));}
  }
+ function eventsMarkup(e,minute){
+  const eventDayStart=dayKey==='today'?minute:0;
+  const ordered=parts(e).sort((a,b)=>a.a-b.a),merged=[];
+  ordered.forEach(x=>{const last=merged[merged.length-1];if(last&&last.b===x.a&&last.type===x.type)last.b=x.b;else merged.push({...x})});
+  const ev=[];
+  for(let i=1;i<merged.length;i++){const prev=merged[i-1],next=merged[i];if(prev.b!==next.a||prev.type===next.type||!['off','on'].includes(next.type))continue;if(next.a>=eventDayStart&&next.a<1440)ev.push({t:next.a,k:next.type})}
+  const upcoming=ev.slice(0,3),eventTitle=dayKey==='today'?'Найближчі зміни сьогодні':'Часові зміни завтра',eventIntro=dayKey==='today'?'Це час, коли за графіком ДТЕК зміниться стан електропостачання для вашої групи.':'Це заплановані переходи між періодами зі світлом та без світла.';
+  return '<div class="dash-events-heading"><strong>'+eventTitle+'</strong><span>'+eventIntro+'</span></div>'+(upcoming.length?upcoming.map(x=>'<div class="dash-event '+x.k+'"><b>'+clockFormat(x.t)+'</b><span>'+(x.k==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div>').join(''):'<div class="dash-event empty">Більше змін за графіком на цю добу немає.</div>');
+ }
  function tick(sec){tickOne(selectedGroup,'',sec);tickOne(selectedGroup2,'2',sec)}
  function render(){
   const hero=$('dashHero');if(!hero)return;
@@ -1020,16 +1031,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   else{$('dashDial').innerHTML=dial(e,sec,selectedGroup);$('dashState').textContent=s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';
    if(p&&(p.state==='off'||p.state==='on')){const nextAction=p.state==='off'?'увімкнення':'вимкнення';$('dashCaption').textContent='Наступна зміна за графіком ДТЕК — '+nextAction+' о '+clockFormat(p.b)+' · група '+selectedGroup;$('dashProgress').style.width=Math.min(100,Math.max(0,(minute-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
    else{$('dashCaption').textContent='Немає підтвердженого інтервалу в графіку ДТЕК для групи '+selectedGroup;$('dashProgress').style.width='0'}
-   const eventDayStart=dayKey==='today'?minute:0;
-   const ordered=parts(e).sort((a,b)=>a.a-b.a);
-   const merged=[];
-   ordered.forEach(x=>{const last=merged[merged.length-1];if(last&&last.b===x.a&&last.type===x.type)last.b=x.b;else merged.push({...x})});
-   const ev=[];
-   for(let i=1;i<merged.length;i++){const prev=merged[i-1],next=merged[i];if(prev.b!==next.a||prev.type===next.type||!['off','on'].includes(next.type))continue;if(next.a>=eventDayStart&&next.a<1440)ev.push({t:next.a,k:next.type})}
-   const upcoming=ev.slice(0,3);
-   const eventTitle=dayKey==='today'?'Найближчі зміни сьогодні':'Часові зміни завтра';
-   const eventIntro=dayKey==='today'?'Це час, коли за графіком ДТЕК зміниться стан електропостачання для вашої групи.':'Це заплановані переходи між періодами зі світлом та без світла.';
-   $('dashEvents').innerHTML='<div class="dash-events-heading"><strong>'+eventTitle+'</strong><span>'+eventIntro+'</span></div>'+(upcoming.length?upcoming.map(x=>'<div class="dash-event '+x.k+'"><b>'+clockFormat(x.t)+'</b><span>'+(x.k==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div>').join(''):'<div class="dash-event empty">Більше змін за графіком на цю добу немає.</div>')}
+   $('dashEvents').innerHTML=eventsMarkup(e,minute);}
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
   let out='<div class="dash-hours"><div></div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
   keys.forEach(k=>{out+='<div class="dash-row '+(k===selectedGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+k+'">'+k+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
@@ -1049,7 +1051,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
   const e=entryFor(selectedGroup2),p=e?period(e,sec):null,st=currentIndicator(e||{}),color=st.cls==='on'?'var(--green)':st.cls==='off'?'var(--red)':'var(--cyan)';
   card.style.setProperty('--dash-state',color);
-  if(!e){$('dashDial2').innerHTML='';$('dashState2').textContent='СТАН НЕВІДОМИЙ';$('dashCaption2').textContent='Немає даних для групи '+selectedGroup2;$('dashProgress2').style.width='0';$('dashEvents2').innerHTML='';return}
+  if(!e){$('dashDial2').innerHTML='';$('dashState2').textContent='СТАН НЕВІДОМИЙ';$('dashCaption2').textContent='Немає даних для групи '+selectedGroup2;$('dashProgress2').style.width='0';$('dashEvents2').innerHTML=eventsMarkup(e,sec/60);return}
   $('dashDial2').innerHTML=dial(e,sec,selectedGroup2).replaceAll('dashCenterCountdown','dashCenterCountdown2').replaceAll('dash-hand','dash-hand2');
   $('dashState2').textContent=st.cls==='on'?'СВІТЛО Є':st.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';
   if(p&&(p.state==='off'||p.state==='on')){$('dashCaption2').textContent='Наступна зміна — '+(p.state==='off'?'увімкнення':'вимкнення')+' о '+clockFormat(p.b)+' · група '+selectedGroup2;$('dashProgress2').style.width=Math.min(100,Math.max(0,(sec/60-p.a)/Math.max(1,p.b-p.a)*100))+'%'}

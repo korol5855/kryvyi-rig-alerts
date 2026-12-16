@@ -556,6 +556,18 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
  body.krr-daily-view .dash-hour-track span{font-size:7px}
  body.krr-daily-view .dash-row-label{font-size:9px}
 }
+
+.dash-hero-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.dash-hero-pair.has-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash-hero-pair.has-two .dash-hero{padding:18px 16px;gap:12px;min-width:0}
+.dash-hero-pair.has-two .dash-dial{width:170px;height:170px;flex-basis:170px}
+.dash-hero-pair.has-two .dash-state{font-size:clamp(20px,2.6vw,29px)}
+.dash-hero-pair.has-two .dash-timer{font-size:clamp(28px,3.6vw,40px)}
+.group-choice-actions{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 12px}
+.group-choice-actions .btn{flex:1 1 145px;min-height:43px}
+.group-choice-actions .group-remove-btn{color:#ff9da6;border-color:#65313c}
+.group-picker-grid[hidden],.group-choice-actions [hidden]{display:none!important}
+@media(max-width:760px){.dash-hero-pair.has-two{grid-template-columns:minmax(0,1fr)}.dash-hero-pair.has-two .dash-hero{padding:18px 15px;gap:12px}.dash-hero-pair.has-two .dash-dial{width:178px;height:178px;flex-basis:178px}}
 </style>
 </head>
 <body class="krr-intro-running">
@@ -567,13 +579,18 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
 <main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
-<section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section>
+<div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
 <section class="dash-section group-picker-section" aria-labelledby="groupPickerTitle">
  <div class="dash-section-head group-picker-head">
-  <div><h2 id="groupPickerTitle">Оберіть свою групу</h2><p>👇 Натисніть на свою групу — наприклад, 1.1 або 2.1</p></div>
+  <div><h2 id="groupPickerTitle">Мої групи</h2><p id="groupPickerHint">Оберіть основну групу відключень.</p></div>
   <div class="group-picker-summary" id="groupPickerSummary" aria-live="polite">Завантаження статусів…</div>
  </div>
- <div class="group-picker-grid" id="groupPickerGrid" role="group" aria-label="Вибір групи відключень"></div>
+ <div class="group-choice-actions" id="groupChoiceActions">
+  <button class="btn" id="changePrimaryGroup" type="button">Оберіть основну групу</button>
+  <button class="btn" id="changeSecondaryGroup" type="button" hidden>Додати другу групу</button>
+  <button class="btn group-remove-btn" id="removeSecondaryGroup" type="button" hidden>Прибрати другу</button>
+ </div>
+ <div class="group-picker-grid" id="groupPickerGrid" role="group" aria-label="Вибір групи відключень" hidden></div>
 </section>
 <section class="dash-section push-settings-panel" aria-labelledby="pushSettingsTitle">
  <div class="dash-section-head">
@@ -643,6 +660,7 @@ let schedule=(()=>{try{const saved=localStorage.getItem(CACHE_KEY);if(saved){con
 let previousSchedule=(()=>{try{return stripWeeklyForecast(JSON.parse(localStorage.getItem('krr_alerts_previous_schedule_v1')||'{}'))}catch(e){return {}}})();
 let dayKey='today';
 let selectedGroup=(()=>{try{const saved=localStorage.getItem('krr_alerts_selected_group_v1')||'';return /^(?:[1-9]|1[0-8])\.1$/.test(saved)?saved:''}catch(e){return ''}})();
+let selectedGroup2=(()=>{try{const saved=localStorage.getItem('krr_alerts_selected_group2_v1')||'';return /^(?:[1-9]|1[0-8])\.1$/.test(saved)&&saved!==selectedGroup?saved:''}catch(e){return ''}})();
 const localDateKey=(date=new Date())=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
 let lastRenderedDate=localDateKey();
 const $=id=>document.getElementById(id);
@@ -838,8 +856,8 @@ document.addEventListener('keydown',event=>{
 });
 
 $('refresh').addEventListener('click',()=>{window.location.reload()});
-$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}renderGroups()});
-$('showAllGroups').addEventListener('click',()=>{selectedGroup='';try{localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}$('groupSelect').value='';renderGroups()});
+$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;if(selectedGroup===selectedGroup2)selectedGroup2='';try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1');if(selectedGroup2)localStorage.setItem('krr_alerts_selected_group2_v1',selectedGroup2);else localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}renderGroups()});
+$('showAllGroups').addEventListener('click',()=>{selectedGroup='';selectedGroup2='';try{localStorage.removeItem('krr_alerts_selected_group_v1');localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}$('groupSelect').value='';renderGroups()});
  $('viewToggle').addEventListener('click',()=>{const grid=$('groupGrid'),compact=grid.classList.toggle('compact'),button=$('viewToggle');button.setAttribute('aria-pressed',String(compact));button.title=compact?'Повернути групи у стовпчик':'Показати всі групи у трьох колонках';});
 if($('exportImage'))$('exportImage').addEventListener('click',exportScheduleImage);
 async function exportScheduleImage(){
@@ -974,17 +992,19 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  let lastSig='',lastSchedule=null;
  const pad2=v=>String(v).padStart(2,'0');
  // Per-second path: only the clock, countdown and progress bar change between minutes.
- function tick(sec){
-  if(!selectedGroup)return;
-  const e=entryFor(selectedGroup),p=e?period(e,sec):null;
+ function tickOne(key,suffix,sec){
+  if(!key)return;
+  const e=entryFor(key),p=e?period(e,sec):null;
+  const center=$('dashCenterCountdown'+suffix),progress=$('dashProgress'+suffix);
   if(p&&(p.state==='off'||p.state==='on')){
    const rem=Math.max(0,p.b*60-sec);
-   const center=$('dashCenterCountdown');if(center)center.textContent=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
-   $('dashProgress').style.width=Math.min(100,Math.max(0,(sec/60-p.a)/Math.max(1,p.b-p.a)*100))+'%';
-  }else{const center=$('dashCenterCountdown');if(center)center.textContent='--:--:--'}
-  const hand=document.querySelector('.dash-hand');
+   if(center)center.textContent=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
+   if(progress)progress.style.width=Math.min(100,Math.max(0,(sec/60-p.a)/Math.max(1,p.b-p.a)*100))+'%';
+  }else{if(center)center.textContent='--:--:--';if(progress)progress.style.width='0'}
+  const hand=document.querySelector(suffix?'.dash-hand2':'.dash-hand');
   if(hand){const angle=sec/86400*Math.PI*2-Math.PI/2,active=e&&parts(e).some(x=>sec/60>=x.a&&sec/60<x.b),radius=active?105:98,inner=62;hand.setAttribute('x1',(112+inner*Math.cos(angle)).toFixed(2));hand.setAttribute('y1',(112+inner*Math.sin(angle)).toFixed(2));hand.setAttribute('x2',(112+radius*Math.cos(angle)).toFixed(2));hand.setAttribute('y2',(112+radius*Math.sin(angle)).toFixed(2));}
  }
+ function tick(sec){tickOne(selectedGroup,'',sec);tickOne(selectedGroup2,'2',sec)}
  function render(){
   const hero=$('dashHero');if(!hero)return;
   const sec0=secondsNow(),sig=dayKey+'|'+selectedGroup+'|'+Math.floor(sec0/60);
@@ -1015,9 +1035,29 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   keys.forEach(k=>{out+='<div class="dash-row '+(k===selectedGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+k+'">'+k+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
   $('dashTimeline').innerHTML=keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
+  renderSecondary(sec);
+ }
+ function renderSecondary(sec){
+  const pair=$('dashHeroPair');if(!pair)return;
+  let card=$('dashHeroSecondary');
+  if(!selectedGroup2){if(card)card.remove();pair.classList.remove('has-two');return}
+  pair.classList.add('has-two');
+  if(!card){
+   card=document.createElement('section');card.className='dash-hero card';card.id='dashHeroSecondary';card.setAttribute('aria-live','polite');
+   card.innerHTML='<div class="dash-state" id="dashState2">Завантаження…</div><div class="dash-dial" id="dashDial2"></div><div class="dash-info"><div class="dash-caption" id="dashCaption2"></div><div class="dash-progress"><i id="dashProgress2"></i></div><div class="dash-events" id="dashEvents2"></div></div>';
+   pair.appendChild(card);
+  }
+  const e=entryFor(selectedGroup2),p=e?period(e,sec):null,st=currentIndicator(e||{}),color=st.cls==='on'?'var(--green)':st.cls==='off'?'var(--red)':'var(--cyan)';
+  card.style.setProperty('--dash-state',color);
+  if(!e){$('dashDial2').innerHTML='';$('dashState2').textContent='СТАН НЕВІДОМИЙ';$('dashCaption2').textContent='Немає даних для групи '+selectedGroup2;$('dashProgress2').style.width='0';$('dashEvents2').innerHTML='';return}
+  $('dashDial2').innerHTML=dial(e,sec,selectedGroup2).replaceAll('dashCenterCountdown','dashCenterCountdown2').replaceAll('dash-hand','dash-hand2');
+  $('dashState2').textContent=st.cls==='on'?'СВІТЛО Є':st.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';
+  if(p&&(p.state==='off'||p.state==='on')){$('dashCaption2').textContent='Наступна зміна — '+(p.state==='off'?'увімкнення':'вимкнення')+' о '+clockFormat(p.b)+' · група '+selectedGroup2;$('dashProgress2').style.width=Math.min(100,Math.max(0,(sec/60-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
+  else{$('dashCaption2').textContent='Немає підтвердженого інтервалу для групи '+selectedGroup2;$('dashProgress2').style.width='0'}
+  $('dashEvents2').innerHTML='';
  }
  window.renderGroups=function(){originalRenderGroups();lastSig='';render()};
- document.addEventListener('click',ev=>{const b=ev.target.closest('[data-dash-group]');if(!b)return;selectedGroup=b.dataset.dashGroup;try{localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup)}catch(e){}$('groupSelect').value=selectedGroup;renderGroups()});
+ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-dash-group]');if(!b)return;const key=b.dataset.dashGroup;if(key===selectedGroup2)return;selectedGroup=key;try{localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup)}catch(e){}$('groupSelect').value=selectedGroup;renderGroups();if(window.krrPushGroupChanged)window.krrPushGroupChanged()});
  renderGroups();setInterval(render,1000);
 })();
 </script>
@@ -1044,10 +1084,23 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 (function(){
  const grid=document.getElementById('groupPickerGrid');
  const summary=document.getElementById('groupPickerSummary');
- if(!grid||!summary)return;
+ const hint=document.getElementById('groupPickerHint');
+ const primaryBtn=document.getElementById('changePrimaryGroup');
+ const secondaryBtn=document.getElementById('changeSecondaryGroup');
+ const removeBtn=document.getElementById('removeSecondaryGroup');
+ if(!grid||!summary||!primaryBtn||!secondaryBtn||!removeBtn)return;
+ let targetSlot='';
+ function renderControls(){
+  primaryBtn.textContent=selectedGroup?'Змінити основну групу':'Оберіть основну групу';
+  secondaryBtn.hidden=!selectedGroup;
+  secondaryBtn.textContent=selectedGroup2?'Змінити другу групу':'Додати другу групу';
+  removeBtn.hidden=!selectedGroup2;
+  if(hint)hint.textContent=selectedGroup2?'На головному екрані показуються обидві групи.':'Можна додати ще одну групу — максимум дві.';
+  grid.hidden=!targetSlot;
+ }
  function renderGroupPicker(){
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
-  if(!keys.length){grid.innerHTML='<div class="notice">Очікуємо актуальні дані для 18 груп.</div>';summary.textContent='Оберіть одну з 18 груп нижче';return}
+  if(!keys.length){grid.innerHTML='<div class="notice">Очікуємо актуальні дані для 18 груп.</div>';summary.textContent='Очікуємо дані';return}
   const savedDay=dayKey;dayKey='today';
   let on=0,off=0;
   const buttons=keys.map(key=>{
@@ -1056,28 +1109,52 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const state=status.cls==='on'?'on':status.cls==='off'?'off':'unknown';
    if(state==='on')on++;if(state==='off')off++;
    const label=state==='on'?'Світло є':state==='off'?'Без світла':'Немає даних';
-   return '<button class="group-choice" type="button" data-picker-group="'+safeText(key)+'" data-state="'+state+'" aria-pressed="'+String(key===selectedGroup)+'"><strong>'+safeText(key)+'</strong><small class="choice-current">'+label+'</small></button>';
+   const chosen=key===selectedGroup||key===selectedGroup2;
+   return '<button class="group-choice" type="button" data-picker-group="'+safeText(key)+'" data-state="'+state+'" aria-pressed="'+String(chosen)+'" '+(chosen&&key!==(targetSlot==='primary'?selectedGroup: selectedGroup2)?'disabled':'')+'><strong>'+safeText(key)+'</strong><small class="choice-current">'+label+(key===selectedGroup?' · основна':key===selectedGroup2?' · друга':'')+'</small></button>';
   });
   dayKey=savedDay;
   grid.innerHTML=buttons.join('');
-  summary.textContent='Оберіть групу · 🟢 '+on+' зі світлом · 🔴 '+off+' без світла';
+  summary.textContent='🟢 '+on+' зі світлом · 🔴 '+off+' без світла';
+  renderControls();
  }
+ function openPicker(slot){
+  targetSlot=slot;
+  renderGroupPicker();
+  grid.hidden=false;
+  grid.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ primaryBtn.addEventListener('click',()=>openPicker('primary'));
+ secondaryBtn.addEventListener('click',()=>{if(!selectedGroup)return;openPicker('secondary')});
+ removeBtn.addEventListener('click',()=>{
+  selectedGroup2='';
+  try{localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}
+  targetSlot='';
+  renderControls();renderGroupPicker();
+  if(typeof window.renderGroups==='function')window.renderGroups();
+ });
  grid.addEventListener('click',event=>{
   const button=event.target.closest('[data-picker-group]');
-  if(!button)return;
+  if(!button||button.disabled||!targetSlot)return;
   const key=button.dataset.pickerGroup;
   if(!/^(?:[1-9]|1[0-8])\.1$/.test(key))return;
-  selectedGroup=key;
-  try{localStorage.setItem('krr_alerts_selected_group_v1',key)}catch(e){}
-  const select=document.getElementById('groupSelect');
-  if(select)select.value=key;
+  if(targetSlot==='primary'){
+   if(key===selectedGroup2){summary.textContent='Ця група вже вибрана як друга. Оберіть іншу.';return}
+   selectedGroup=key;
+   try{localStorage.setItem('krr_alerts_selected_group_v1',key)}catch(e){}
+  }else{
+   if(key===selectedGroup){summary.textContent='Ця група вже вибрана як основна. Оберіть іншу.';return}
+   selectedGroup2=key;
+   try{localStorage.setItem('krr_alerts_selected_group2_v1',key)}catch(e){}
+  }
+  targetSlot='';
+  const select=document.getElementById('groupSelect');if(select)select.value=selectedGroup;
+  renderControls();renderGroupPicker();
   if(typeof window.renderGroups==='function')window.renderGroups();
-  renderGroupPicker();
   if(window.krrPushGroupChanged)window.krrPushGroupChanged();
  });
  const previous=window.renderGroups;
  if(typeof previous==='function')window.renderGroups=function(){previous();renderGroupPicker()};
- renderGroupPicker();
+ renderControls();renderGroupPicker();
  setInterval(renderGroupPicker,30000);
 })();
 </script>

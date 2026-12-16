@@ -452,6 +452,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .dash-event.off{border-color:color-mix(in srgb,var(--red) 48%,#2a4058);background:color-mix(in srgb,var(--red) 8%,#0b1725)}
 .dash-event.on{border-color:color-mix(in srgb,var(--green) 48%,#2a4058);background:color-mix(in srgb,var(--green) 8%,#0b1725)}
 @media(max-width:420px){.dash-hero{gap:8px}.dash-dial{width:min(100%,350px)}.dash-events{gap:6px}.dash-event{padding:8px 3px}.dash-event b{font-size:16px}.dash-event span{font-size:9px}}
+</style><style id="larger-site-logo">
+/* Larger brand mark while preserving the existing header layout */
+.top .mark{width:100px;height:100px;flex:0 0 100px}
+.top .mark img{width:100%;height:100%;object-fit:contain}
+@media(max-width:680px){.top .mark{width:92px;height:92px;flex:0 0 92px}.top .mark img{width:100%;height:100%}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>

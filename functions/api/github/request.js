@@ -41,7 +41,7 @@ export async function onRequestPost({ request, env }) {
       githubApiTokenPresent: typeof env.GITHUB_API_TOKEN === "string" && env.GITHUB_API_TOKEN.length > 0,
       githubApiTokenLength: token.length,
       githubApiTokenLengthValid: token.length > 0 && token.length <= 500,
-      githubApiTokenHasLineBreaks: /[\\r\\n]/.test(typeof env.GITHUB_API_TOKEN === "string" ? env.GITHUB_API_TOKEN : "")
+      githubApiTokenHasLineBreaks: /[\r\n]/.test(token)
     };
     if (!tokenDiagnostics.githubApiTokenPresent || !tokenDiagnostics.githubApiTokenLengthValid || tokenDiagnostics.githubApiTokenHasLineBreaks) {
       return Response.json({

@@ -632,6 +632,45 @@ h1{margin:6px 0 3px!important}
 .secondary-action-button:hover{border-color:#53d3ff;background:#123047;color:#fff}
 .secondary-action-button span{font-size:17px;line-height:1}
 </style>
+<style id="three-page-dashboard-layout">
+body.krr-schedule-tab-view .wrap{max-width:1100px;padding-top:14px}
+body.krr-schedule-tab-view .wrap>*:not(.top):not(h1):not(.sub):not(#dailySchedulePage):not(.app-page-nav):not(#appInfo){display:none!important}
+body.krr-schedule-tab-view #dailySchedulePage{display:block!important;margin:0;padding:17px;background:linear-gradient(145deg,rgba(15,29,45,.94),rgba(8,18,30,.96));border:1px solid rgba(178,218,255,.18);border-radius:20px;box-shadow:0 16px 38px rgba(0,0,0,.3)}
+body.krr-schedule-tab-view .app-page-nav{display:flex!important}
+body.krr-schedule-tab-view .timeline-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin-bottom:18px}
+body.krr-schedule-tab-view .daily-page-title{grid-column:1;grid-row:1}
+body.krr-schedule-tab-view .timeline-toolbar .daytabs{grid-column:2;grid-row:1}
+body.krr-schedule-tab-view .dash-timeline-scroll{overflow:hidden!important}
+body.krr-schedule-tab-view .dash-timeline{min-width:0;width:100%}
+body.krr-schedule-tab-view .dash-row{height:clamp(29px,3.4vw,39px)}
+body.krr-schedule-tab-view .dash-track{height:17px}
+body.krr-schedule-tab-view .dash-segment.elapsed{opacity:.48;filter:saturate(.82)}
+body.krr-schedule-tab-view .dash-segment.elapsed.on{background:linear-gradient(180deg,#53efb5,#1ba879)!important}
+body.krr-schedule-tab-view .dash-segment.elapsed.off{background:repeating-linear-gradient(135deg,#ff7784 0 5px,#c84658 5px 9px)!important}
+body.krr-secondary-view #secondaryInfoPage{display:block!important}
+body.krr-secondary-view #secondaryInfoPage .push-settings-panel,body.krr-secondary-view #secondaryInfoPage .dtek-address-panel{display:block!important}
+@media(max-width:680px){
+ body.krr-schedule-tab-view .wrap{padding:9px}
+ body.krr-schedule-tab-view #dailySchedulePage{padding:12px 9px;border-radius:15px}
+ body.krr-schedule-tab-view .timeline-toolbar{grid-template-columns:1fr;gap:10px}
+ body.krr-schedule-tab-view .daily-page-title{grid-column:1;grid-row:1}
+ body.krr-schedule-tab-view .timeline-toolbar .daytabs{grid-column:1;grid-row:2;width:100%;display:grid;grid-template-columns:1fr 1fr}
+ body.krr-schedule-tab-view .timeline-toolbar .tab{min-height:44px}
+ body.krr-schedule-tab-view .dash-timeline-scroll{overflow:hidden!important;padding:6px 0}
+ body.krr-schedule-tab-view .dash-timeline{min-width:0}
+ body.krr-schedule-tab-view .dash-hours,body.krr-schedule-tab-view .dash-row{grid-template-columns:31px minmax(0,1fr);gap:5px}
+ body.krr-schedule-tab-view .dash-hour-track span{font-size:8px}
+ body.krr-schedule-tab-view .dash-row-label{font-size:10px}
+ body.krr-schedule-tab-view .dash-track{height:13px}
+ body.krr-schedule-tab-view .dash-row{height:clamp(27px,7.2vw,34px)}
+ body.krr-schedule-tab-view .dash-timeline-legend{width:100%;justify-content:space-around;font-size:10px}
+}
+@media(max-width:370px){
+ body.krr-schedule-tab-view .dash-hours,body.krr-schedule-tab-view .dash-row{grid-template-columns:27px minmax(0,1fr);gap:4px}
+ body.krr-schedule-tab-view .dash-hour-track span{font-size:7px}
+ body.krr-schedule-tab-view .dash-row-label{font-size:9px}
+}
+</style>
 <style id="two-page-dashboard-layout">
 #secondaryInfoPage{display:none}
 .app-page-nav{position:relative;left:auto;bottom:auto;transform:none;display:flex;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:24px auto 18px;padding:7px;border:1px solid rgba(110,155,190,.28);border-radius:14px;background:rgba(9,20,33,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px rgba(0,0,0,.32);z-index:2}
@@ -665,15 +704,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
  <div class="group-picker-grid" id="groupPickerGrid" role="group" aria-label="Вибір групи відключень" hidden></div>
 </section>
 
-<section id="secondaryInfoPage" aria-label="Додаткова інформація">
-<section class="daily-entry-section" aria-label="Добовий графік">
- <button class="daily-entry-button" id="openDailySchedule" type="button">
-  <span class="daily-entry-icon" aria-hidden="true">▥</span>
-  <span><strong>ПОКАЗАТИ ГРАФІК НА ДОБУ</strong><small>Усі 18 груп · сьогодні та завтра</small></span>
-  <span class="daily-entry-arrow" aria-hidden="true">›</span>
- </button>
-</section>
-
+<section id="secondaryInfoPage" aria-label="Налаштування">
 <section class="dash-section push-settings-panel" aria-labelledby="pushSettingsTitle">
  <div class="dash-section-head">
   <div><h2 id="pushSettingsTitle">Сповіщення на телефон</h2><p>Отримуйте повідомлення, коли змінюється графік саме вашої групи.</p></div>
@@ -691,10 +722,8 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
  <a class="secondary-action-button" href="/admin/"><span aria-hidden="true">⚙</span> Адміністрація</a>
 </div>
 </section>
-<nav class="app-page-nav" id="appPageNav" aria-label="Сторінки застосунку"><button type="button" data-app-page="main" aria-label="Сторінка 1 — головна" aria-current="page">1</button><button type="button" data-app-page="details" aria-label="Сторінка 2 — додаткова інформація">2</button></nav>
 <section class="dash-section dash-timeline-section" id="dailySchedulePage" aria-label="Графік на добу">
  <div class="timeline-toolbar">
-  <button class="daily-back-button" id="dailyScheduleBack" type="button"><span aria-hidden="true">‹</span> Назад</button>
   <div class="daily-page-title"><h2>Графік на добу</h2><p id="dashTimelineDate">Розклад за даними ДТЕК</p></div>
   <div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div>
  </div>
@@ -703,6 +732,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 
 <section class="dash-section dash-status-summary"><div class="dash-section-head"><div><h2>Хто зараз зі світлом</h2><p>Поточний стан усіх 18 груп за графіком</p><div class="all-groups-count" id="dailyAllGroupsCount">🟢 — зі світлом · 🔴 — без світла</div></div></div><div class="dash-status-grid"><article class="dash-status-card is-on"><h3>Світло є <b id="dashOnCount">0</b></h3><div id="dashOnGroups" class="dash-chips"></div></article><article class="dash-status-card is-off"><h3>Світла немає <b id="dashOffCount">0</b></h3><div id="dashOffGroups" class="dash-chips"></div></article></div></section>
 </section>
+<nav class="app-page-nav" id="appPageNav" aria-label="Основна навігація"><button type="button" data-app-page="main" aria-label="Сторінка 1 — Головна" aria-current="page">1</button><button type="button" data-app-page="schedule" aria-label="Сторінка 2 — Графік на добу">2</button><button type="button" data-app-page="settings" aria-label="Сторінка 3 — Налаштування">3</button></nav>
 <div class="sr-only" aria-hidden="true">
  <div id="scheduleHeading">Зведений розклад груп</div><div id="scheduleDate"></div><div id="lastUpdated"></div><div id="scheduleStatus"></div>
  <select id="groupSelect"><option value="">Моя група</option></select><button id="showAllGroups" type="button"></button><button id="refresh" type="button"></button><button id="viewToggle" type="button"></button><div id="groupGrid" class="grid compact"></div>
@@ -1173,7 +1203,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 
 
 <script id="app-page-navigation">
-(function(){const nav=document.getElementById("appPageNav");if(!nav)return;function setPage(page){document.body.classList.toggle("krr-secondary-view",page==="details");nav.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});window.scrollTo({top:0,behavior:"instant"});}nav.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage("main");})();
+(function(){const nav=document.getElementById("appPageNav");if(!nav)return;function setPage(page){document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");nav.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.scrollTo({top:0,behavior:"instant"});}nav.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage("main");})();
 </script>
 <script id="group-picker-controller">
 (function(){

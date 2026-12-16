@@ -2190,7 +2190,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   });
   observer.observe(document.body,{
     subtree:true,childList:true,attributes:true,
-    attributeFilter:['class','style','hidden','data-state','aria-selected','aria-checked']
+    attributeFilter:['class','style','hidden','data-state','data-view-mode','data-day','aria-selected','aria-checked']
   });
 })();
 </script>

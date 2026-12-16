@@ -237,6 +237,7 @@ def main():
         return
 
     changed = 0
+    applied_days = []
     for date_text, (day_schedule, source_name) in fallback.items():
         day_key = "today" if date_text == datetime.now(TZ).date().isoformat() else "tomorrow"
         replace, reason = should_replace_day(schedule, day_key, date_text, day_schedule.updated_at)
@@ -250,6 +251,13 @@ def main():
             group_data[day_key] = day_entry(day_schedule, group, source_label)
             group_data["updatedOn"] = day_schedule.updated_at.isoformat()
             changed += 1
+        applied_days.append(day_key)
+
+    marker = Path("dtek-primary-days.txt")
+    if applied_days:
+        marker.write_text("\\n".join(applied_days) + "\\n", encoding="utf-8")
+    else:
+        marker.unlink(missing_ok=True)
 
     if changed:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:

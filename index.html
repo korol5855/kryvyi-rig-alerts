@@ -1386,12 +1386,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     slots.forEach(slot=>{const overlap=Math.max(0,Math.min(end,slot.b)-Math.max(start,slot.a));if(overlap)totals[slot.type]+=overlap});
     const known=totals.on+totals.off,klass=known===0?'unknown':totals.on>0&&totals.off>0?'mixed':totals.off>0?'off':totals.on>0?'on':'unknown';
     const label=klass==='on'?'Світло є':klass==='off'?'Без світла':klass==='mixed'?'Змішаний період':'Немає даних';
-    const currentClass=h===currentHour?' current-hour':'';
+    const currentClass=key===activeGroup&&h===currentHour?' selected-col':'';
     return '<span class="daily-heat-cell '+klass+currentClass+'" title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');
    return '<div class="daily-heat-hour-row"><span class="daily-heat-hour-label">'+String(h).padStart(2,'0')+':00</span>'+cells+'</div>';
   }).join('');
-  return '<div class="daily-heat-intro"><strong>Стан електропостачання протягом доби</strong><span>Час — зверху вниз, групи — у колонках. Контуром позначена поточна година для кожної групи.</span></div><div class="daily-heat-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="mixed"></i>Змішаний період</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-heat-grid-vertical" style="--heat-groups:'+keys.length+'"><div class="daily-heat-head"><span class="daily-heat-corner">ЧАС</span>'+groupHeaders+'</div>'+rows+'</div>';
+  return '<div class="daily-heat-intro"><strong>Стан електропостачання протягом доби</strong><span>Час — зверху вниз, групи — у колонках. Блакитним контуром позначено поточну годину вибраної групи.</span></div><div class="daily-heat-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="mixed"></i>Змішаний період</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-heat-grid-vertical" style="--heat-groups:'+keys.length+'"><div class="daily-heat-head"><span class="daily-heat-corner">ЧАС</span>'+groupHeaders+'</div>'+rows+'</div>';
  }
  function dailyGroupsMarkup(keys){
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
@@ -1914,7 +1914,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   body.krr-daily-heatmap-view .daily-heat-cell.on{background:linear-gradient(180deg,#38c998,#218565)}
   body.krr-daily-heatmap-view .daily-heat-cell.off{background:linear-gradient(180deg,#e66b79,#ad3e50)}
   body.krr-daily-heatmap-view .daily-heat-cell.mixed{background:linear-gradient(90deg,#2fbd8b 50%,#d95768 50%)}
-  body.krr-daily-heatmap-view .daily-heat-cell.current-hour{position:relative;z-index:1;outline:2px solid #ffd166;outline-offset:1px;box-shadow:0 0 7px #ffd16688, inset 0 0 0 1px #fff8}
+  body.krr-daily-heatmap-view .daily-heat-cell.selected-col{position:relative;z-index:1;box-shadow:inset 0 0 0 2px #8beaff,0 0 7px #36c9f266}
 </style>
 <script id="daily-intervals-view-controller">
 (function(){

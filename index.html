@@ -1247,20 +1247,19 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   return '<div class="daily-upcoming-intro"><strong>'+(dayKey==='today'?'Найближчі зміни сьогодні':'Заплановані зміни завтра')+'</strong><span>Усі групи · події згруповані за однаковим часом.</span></div>'+events.map(item=>'<article class="daily-upcoming-event '+item.type+'"><div class="daily-upcoming-event-head"><strong>'+clockFormat(item.t)+'</strong><span>'+(item.type==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div><div class="daily-upcoming-groups">'+item.groups.map(key=>'<button type="button" class="daily-upcoming-group" data-dash-group="'+key+'" aria-label="Обрати групу '+key+'">'+key+'</button>').join('')+'</div></article>').join('');
  }
  function dailyHeatmapMarkup(keys){
-  const hours=Array.from({length:24},(_,h)=>'<span>'+String(h).padStart(2,'0')+'</span>').join('');
-  const rows=keys.map(key=>{
-   const slots=parts(entryFor(key));
-   const cells=Array.from({length:24},(_,h)=>{
-    const start=h*60,end=start+60,totals={on:0,off:0,unknown:0};
+  if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
+  const groupHeaders=keys.map(key=>'<button type="button" class="daily-heat-group '+(key===activeGroup?'selected':'')+'" data-dash-group="'+key+'" aria-label="Обрати групу '+key+'">'+key+'</button>').join('');
+  const rows=Array.from({length:24},(_,h)=>{
+   const cells=keys.map(key=>{
+    const slots=parts(entryFor(key)),start=h*60,end=start+60,totals={on:0,off:0,unknown:0};
     slots.forEach(slot=>{const overlap=Math.max(0,Math.min(end,slot.b)-Math.max(start,slot.a));if(overlap)totals[slot.type]+=overlap});
     const known=totals.on+totals.off,klass=known===0?'unknown':totals.on>0&&totals.off>0?'mixed':totals.off>0?'off':totals.on>0?'on':'unknown';
     const label=klass==='on'?'Світло є':klass==='off'?'Без світла':klass==='mixed'?'Змішаний період':'Немає даних';
-    return '<span class="daily-heat-cell '+klass+'" title="'+key+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+'"></span>';
+    return '<span class="daily-heat-cell '+klass+(key===activeGroup?' selected-col':'')+'" title="'+key+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+'"></span>';
    }).join('');
-   return '<div class="daily-heat-row '+(key===activeGroup?'selected':'')+'"><button type="button" data-dash-group="'+key+'" aria-label="Обрати групу '+key+'">'+key+'</button><div class="daily-heat-cells">'+cells+'</div></div>';
+   return '<div class="daily-heat-hour-row"><span class="daily-heat-hour-label">'+String(h).padStart(2,'0')+':00</span>'+cells+'</div>';
   }).join('');
-  if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
-  return '<div class="daily-heat-intro"><strong>Стан електропостачання протягом доби</strong><span>Кожна клітинка — одна година. Натисніть на групу, щоб відкрити її детальний розклад.</span></div><div class="daily-heat-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="mixed"></i>Змішаний період</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-heat-grid"><div class="daily-heat-hours"><span></span><div>'+hours+'</div></div>'+rows+'</div>';
+  return '<div class="daily-heat-intro"><strong>Стан електропостачання протягом доби</strong><span>Час — зверху вниз, групи — у колонках. Натисніть на номер групи, щоб відкрити її детальний розклад.</span></div><div class="daily-heat-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="mixed"></i>Змішаний період</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-heat-grid-vertical" style="--heat-groups:'+keys.length+'"><div class="daily-heat-head"><span class="daily-heat-corner">ЧАС</span>'+groupHeaders+'</div>'+rows+'</div>';
  }
  function dailyGroupsMarkup(keys){
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
@@ -1717,9 +1716,23 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  body.krr-daily-groups-view .daily-group-period.on small{color:#79e1b8}
  body.krr-daily-groups-view .daily-group-no-data{font-size:11px;color:#8fa7bd;padding:6px}
 
-  /* Heatmap: allow horizontal scrolling on narrow screens without affecting other views. */
-  body.krr-daily-heatmap-view .dash-timeline-scroll{overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-  body.krr-daily-heatmap-view .dash-timeline{width:100%;min-width:760px}
+  /* Vertical heatmap: all 18 groups stay visible; hours run top to bottom. */
+  body.krr-daily-heatmap-view .dash-timeline-scroll{overflow-x:hidden!important;overflow-y:visible!important;touch-action:pan-y}
+  body.krr-daily-heatmap-view .dash-timeline{width:100%;min-width:0}
+  body.krr-daily-heatmap-view .daily-heat-grid-vertical{display:flex;flex-direction:column;gap:3px;width:100%;min-width:0;--heat-label-width:37px}
+  body.krr-daily-heatmap-view .daily-heat-head,
+  body.krr-daily-heatmap-view .daily-heat-hour-row{display:grid;grid-template-columns:var(--heat-label-width) repeat(var(--heat-groups),minmax(0,1fr));gap:2px;align-items:center}
+  body.krr-daily-heatmap-view .daily-heat-head{margin-bottom:3px}
+  body.krr-daily-heatmap-view .daily-heat-corner{font:700 8px "IBM Plex Mono",monospace;color:#8fa7bd;text-align:left}
+  body.krr-daily-heatmap-view .daily-heat-group{min-width:0;padding:5px 0;border:1px solid #34516d;border-radius:4px;background:#142b40;color:#dceafa;font:800 clamp(6px,1.8vw,9px) "IBM Plex Mono",monospace;letter-spacing:-.45px;white-space:nowrap;cursor:pointer}
+  body.krr-daily-heatmap-view .daily-heat-group.selected{border-color:#36c9f2;background:#15506b;color:#b7f2ff}
+  body.krr-daily-heatmap-view .daily-heat-hour-label{color:#9fb3c9;font:700 9px "IBM Plex Mono",monospace;white-space:nowrap}
+  body.krr-daily-heatmap-view .daily-heat-hour-row{min-height:19px}
+  body.krr-daily-heatmap-view .daily-heat-cell{display:block;width:100%;height:16px;min-width:0;border-radius:3px;background:#64748b}
+  body.krr-daily-heatmap-view .daily-heat-cell.on{background:linear-gradient(180deg,#38c998,#218565)}
+  body.krr-daily-heatmap-view .daily-heat-cell.off{background:linear-gradient(180deg,#e66b79,#ad3e50)}
+  body.krr-daily-heatmap-view .daily-heat-cell.mixed{background:linear-gradient(90deg,#2fbd8b 50%,#d95768 50%)}
+  body.krr-daily-heatmap-view .daily-heat-cell.selected-col{box-shadow:inset 0 0 0 1px #8beaff}
 </style>
 <script id="daily-intervals-view-controller">
 (function(){

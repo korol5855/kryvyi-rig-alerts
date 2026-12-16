@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare every complete DTEK source with YASNO and use the freshest confirmed schedule."""
+"""Fetch and select complete primary DTEK schedules for today and tomorrow."""
 import asyncio
 import json
 from datetime import date, datetime, time, timedelta
@@ -133,8 +133,8 @@ def day_entry(day_schedule, group, source_name):
 
 
 async def fetch_fallback():
-    """Fetch all configured DTEK sources; select the newest complete snapshot per day."""
-    # The optional DTEK parser is isolated from the primary YASNO API.
+    """Fetch configured DTEK sources; select the newest complete snapshot per day."""
+    # The optional DTEK parser is isolated so its failure can trigger the YASNO fallback.
     # Missing/broken parser dependencies must never block a valid primary schedule.
     from ua_outages import Fetcher, now_kyiv, operator
     from ua_outages.http import new_session
@@ -200,7 +200,7 @@ async def fetch_fallback():
         ]
 
     async with new_session() as session:
-        # The first provider is YASNO. Query every DTEK alternative for both calendar
+        # The first provider is the DTEK official page. Query every DTEK alternative for both calendar
         # days concurrently. Passing tomorrow's date explicitly is essential for parsers
         # whose default fetch window contains only the current day.
         results = await asyncio.gather(
@@ -255,7 +255,7 @@ def main():
 
     marker = Path("dtek-primary-days.txt")
     if applied_days:
-        marker.write_text("\\n".join(applied_days) + "\\n", encoding="utf-8")
+        marker.write_text("\n".join(applied_days) + "\n", encoding="utf-8")
     else:
         marker.unlink(missing_ok=True)
 

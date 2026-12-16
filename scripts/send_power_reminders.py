@@ -107,6 +107,11 @@ def transition_label(transition):
     return "відключення" if transition == "off" else "включення"
 
 
+def is_quiet_hours(now):
+    """Return whether Telegram notifications should be silent in Kyiv time."""
+    return now.hour >= 22 or now.hour < 7
+
+
 def build_messages(events, now, sent, schedule=None):
     """Build Telegram reminders with shutdown queues and grouped restoration times."""
     schedule = schedule or {}
@@ -175,6 +180,7 @@ def send(token, chat, message):
             "text": message,
             "parse_mode": "HTML",
             "disable_web_page_preview": "true",
+            "disable_notification": "true" if is_quiet_hours(datetime.now(TZ)) else "false",
         }
     ).encode()
     request = urllib.request.Request(

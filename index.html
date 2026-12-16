@@ -528,8 +528,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-greeting{position:absolute;z-index:1;width:100%;padding:0 12px;text-align:center;font:800 clamp(20px,5.2vw,29px)/1.25 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(9px);transform:translateY(5px) scale(.99);will-change:opacity,filter,transform;animation:intro-greeting-reveal .9s cubic-bezier(.22,.61,.36,1) 0s forwards,intro-greeting-dissolve .32s cubic-bezier(.4,0,.2,1) 2.18s forwards}
  #krrIntro.is-android{transition:opacity .32s ease-out}
  #krrIntro.is-android .intro-stage:before{animation:none!important;opacity:0!important}
- #krrIntro.is-android .intro-greeting{opacity:0;filter:none;transform:none;will-change:opacity;animation:android-greeting-fade .45s ease-out .05s forwards!important}
- @keyframes android-greeting-fade{from{opacity:0}to{opacity:1}}
+ #krrIntro.is-android .intro-greeting{opacity:1!important;filter:none!important;transform:none!important;will-change:auto;background:none!important;-webkit-text-fill-color:#eaf7ff!important;color:#eaf7ff!important;text-shadow:none!important;animation:none!important}
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
  body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .32s ease-out!important}
 

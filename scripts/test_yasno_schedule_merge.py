@@ -44,6 +44,16 @@ class YasnoMergeTests(unittest.TestCase):
         changed, _ = merge_day(current, incoming, "tomorrow")
         self.assertFalse(changed)
 
+
+    def test_yasno_fallback_cannot_overwrite_primary_dtek(self):
+        current, incoming = make_day("2026-12-10T19:00:00+02:00"), make_day("2026-12-10T20:00:00+02:00")
+        for group in GROUPS:
+            current[group]["today"]["source"] = "dtek-official"
+        changed, reason = merge_day(current, incoming, "today")
+        self.assertFalse(changed)
+        self.assertIn("primary DTEK", reason)
+        self.assertEqual(current["1.1"]["today"]["source"], "dtek-official")
+
     def test_partial_incoming_day_is_rejected(self):
         current, incoming = make_day(), make_day()
         incoming["18.1"]["tomorrow"] = {"date": TOMORROW, "status": "WaitingForSchedule", "slots": []}

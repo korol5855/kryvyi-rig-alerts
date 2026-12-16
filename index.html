@@ -526,7 +526,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-stage{position:relative;width:min(84vw,360px);height:min(84vw,360px);display:grid;place-items:center}
  #krrIntro .intro-stage:before{content:"";position:absolute;width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#55dcff20 0%,#55dcff09 42%,transparent 72%);filter:blur(8px);animation:intro-aura 1.6s ease-out both}
  #krrIntro .intro-greeting{position:absolute;z-index:1;width:100%;padding:0 12px;text-align:center;font:800 clamp(20px,5.2vw,29px)/1.25 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(9px);transform:translateY(5px) scale(.99);will-change:opacity,filter,transform;animation:intro-greeting-reveal .42s cubic-bezier(.16,1,.3,1) 0s forwards,intro-greeting-dissolve .32s cubic-bezier(.4,0,.2,1) 2.18s forwards}
- #krrIntro.is-ios .intro-greeting{animation:intro-greeting-reveal .42s cubic-bezier(.16,1,.3,1) 0s forwards,intro-greeting-dissolve .32s cubic-bezier(.4,0,.2,1) 4.18s forwards!important}
+ #krrIntro.is-ios:not(.is-ready) .intro-greeting{opacity:0;animation:none!important}
+ #krrIntro.is-ios.is-ready .intro-greeting{animation:intro-greeting-reveal .42s cubic-bezier(.16,1,.3,1) 0s forwards!important}
+ #krrIntro.is-ios.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(6px);transform:translateY(-3px) scale(1.012);transition:opacity .32s cubic-bezier(.4,0,.2,1),filter .32s ease,transform .32s ease;animation:none!important}
  #krrIntro.is-exiting{opacity:0;pointer-events:none}
  body.krr-intro-running .wrap{opacity:0;transform:translateY(7px) scale(.996)}
  body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity .48s ease,transform .48s cubic-bezier(.18,.72,.22,1)}
@@ -1666,15 +1668,30 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  if(!splash)return;
  const body=document.body;
  const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const duration=isIOS?4500:2500;
- if(isIOS)splash.classList.add('is-ios');
  const finish=()=>{
   splash.classList.add('is-exiting');
   body.classList.remove('krr-intro-running');
   body.classList.add('krr-intro-finished');
   window.setTimeout(()=>splash.remove(),1100);
  };
- window.setTimeout(finish,duration);
+ if(!isIOS){
+  window.setTimeout(finish,2500);
+  return;
+ }
+ splash.classList.add('is-ios');
+ const begin=()=>{
+  splash.classList.add('is-ready');
+  window.setTimeout(()=>splash.classList.add('is-greeting-out'),4100);
+  window.setTimeout(finish,4500);
+ };
+ const fontsReady=document.fonts&&document.fonts.ready;
+ if(fontsReady&&typeof fontsReady.then==='function'){
+  Promise.race([fontsReady,new Promise(resolve=>window.setTimeout(resolve,700))]).then(()=>{
+   window.requestAnimationFrame(()=>window.requestAnimationFrame(begin));
+  });
+ }else{
+  window.requestAnimationFrame(()=>window.requestAnimationFrame(begin));
+ }
 })();
 </script>
 

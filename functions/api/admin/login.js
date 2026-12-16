@@ -2,7 +2,7 @@ import { createAdminCookie, constantTimeEqual } from "../../_auth.js";
 
 export async function onRequestPost({ request, env }) {
   if (!env.ADMIN_PASSWORD || !env.ADMIN_SESSION_SECRET || env.ADMIN_SESSION_SECRET.length < 32) {
-    return Response.json({ error: "admin_auth_not_configured" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return Response.json({ error: "admin_auth_not_configured", diagnostics: { adminPasswordPresent: Boolean(env.ADMIN_PASSWORD), sessionSecretPresent: Boolean(env.ADMIN_SESSION_SECRET), sessionSecretLengthValid: typeof env.ADMIN_SESSION_SECRET === "string" && env.ADMIN_SESSION_SECRET.length >= 32 } }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
   const origin = request.headers.get("Origin");
   if (origin) {

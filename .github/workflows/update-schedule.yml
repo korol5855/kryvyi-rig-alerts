@@ -305,6 +305,7 @@ jobs:
           python scripts/schedule_commit_needed.py
       - name: Build group-specific app push payload
         id: push_payload
+        continue-on-error: true
         run: |
           set -euo pipefail
           python scripts/build_push_payload.py --old old-schedule.json --new schedule.json --output push-payload.json

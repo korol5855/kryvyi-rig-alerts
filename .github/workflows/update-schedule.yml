@@ -204,9 +204,9 @@ jobs:
         run: |
           set -uo pipefail
           if python -m pip install --disable-pip-version-check "git+https://github.com/fastiuk/ukraine-energy-monitor.git@v0.7.2"; then
-            echo "Optional DTEK fallback parser installed."
+            echo "DTEK primary parser installed."
           else
-            echo "::warning::Optional DTEK fallback parser could not be installed; primary YASNO processing will continue."
+            echo "::warning::DTEK primary parser could not be installed; YASNO fallback will continue."
           fi
 
       - name: Test multi-source schedule selection

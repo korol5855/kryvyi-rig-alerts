@@ -2182,7 +2182,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
       if(record.type==='childList'){
         record.addedNodes.forEach(node=>{if(node instanceof Element)queue(node,true);});
       }else if(record.type==='attributes'){
-        queue(record.target,true);
+        queue(record.target,false);
       }
     });
   });

@@ -57,7 +57,7 @@ class YasnoMergeTests(unittest.TestCase):
         from pathlib import Path
         marker = Path("dtek-primary-days.txt")
         try:
-            marker.write_text("today\\n", encoding="utf-8")
+            marker.write_text("today" + chr(10), encoding="utf-8")
             current, incoming = make_day(), make_day("2026-12-10T20:00:00+02:00")
             changed, reason = merge_day(current, incoming, "today")
             self.assertFalse(changed)

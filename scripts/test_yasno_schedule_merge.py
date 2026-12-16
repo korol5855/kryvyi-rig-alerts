@@ -45,14 +45,25 @@ class YasnoMergeTests(unittest.TestCase):
         self.assertFalse(changed)
 
 
-    def test_yasno_fallback_cannot_overwrite_primary_dtek(self):
+    def test_newer_yasno_can_fallback_when_no_dtek_snapshot_arrived_this_run(self):
         current, incoming = make_day("2026-12-10T19:00:00+02:00"), make_day("2026-12-10T20:00:00+02:00")
         for group in GROUPS:
             current[group]["today"]["source"] = "dtek-official"
-        changed, reason = merge_day(current, incoming, "today")
-        self.assertFalse(changed)
-        self.assertIn("primary DTEK", reason)
+        changed, _ = merge_day(current, incoming, "today")
+        self.assertTrue(changed)
         self.assertEqual(current["1.1"]["today"]["source"], "dtek-official")
+
+    def test_yasno_is_skipped_when_dtek_primary_marker_exists(self):
+        from pathlib import Path
+        marker = Path("dtek-primary-days.txt")
+        try:
+            marker.write_text("today\\n", encoding="utf-8")
+            current, incoming = make_day(), make_day("2026-12-10T20:00:00+02:00")
+            changed, reason = merge_day(current, incoming, "today")
+            self.assertFalse(changed)
+            self.assertIn("primary DTEK", reason)
+        finally:
+            marker.unlink(missing_ok=True)
 
     def test_partial_incoming_day_is_rejected(self):
         current, incoming = make_day(), make_day()

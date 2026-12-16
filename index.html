@@ -1326,6 +1326,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function minimalEventsMarkup(e,minute){
   const timeline=parts(e).sort((a,b)=>a.a-b.a).map(x=>({...x}));
+  if(!timeline.length&&e?.status==='NoOutages')timeline.push({a:0,b:1440,type:'on'});
   if(dayKey==='today'&&activeGroup){
    const tomorrowDate=new Date();tomorrowDate.setDate(tomorrowDate.getDate()+1);
    const expected=localDateKey(tomorrowDate),tomorrowEntry=entryForExpectedDate(activeGroup,'tomorrow',expected);

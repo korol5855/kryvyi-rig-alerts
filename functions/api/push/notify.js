@@ -118,6 +118,14 @@ function constantTimeEqual(left, right) {
 }
 
 async function sendOne(record, change, env) {
+  const endpoint = new URL(record.subscription.endpoint);
+  const allowedPushHost = endpoint.protocol === "https:" && (
+    endpoint.hostname === "fcm.googleapis.com" ||
+    endpoint.hostname === "web.push.apple.com" ||
+    endpoint.hostname === "updates.push.services.mozilla.com" ||
+    endpoint.hostname.endsWith(".push.services.mozilla.com")
+  );
+  if (!allowedPushHost) throw new Error("Unsupported push service endpoint");
   const marker = "sent:" + change.hash + ":" + record.id;
   if (await env.PUSH_SUBSCRIPTIONS.get(marker)) return "already-sent";
 

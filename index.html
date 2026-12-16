@@ -602,6 +602,14 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
 @media(max-width:760px){.dash-hero-pair.has-two{grid-template-columns:minmax(0,1fr)}.dash-hero-pair.has-two .dash-hero{padding:18px 15px;gap:12px}.dash-hero-pair.has-two .dash-dial{width:178px;height:178px;flex-basis:178px}}
 </style>
 
+<style id="support-header-button">
+.top{gap:13px}
+.support-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin-left:auto;min-height:42px;padding:10px 15px;border:1px solid rgba(83,211,255,.48);border-radius:11px;background:linear-gradient(135deg,#12364a,#102638);color:#8fe4ff;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 5px 18px rgba(25,111,145,.16);transition:background .18s,border-color .18s,transform .18s}
+.support-link:hover{background:linear-gradient(135deg,#17465d,#123349);border-color:#65dcff;transform:translateY(-1px)}
+.support-link:focus-visible{outline:2px solid #65dcff;outline-offset:3px}
+@media(max-width:600px){.top{gap:8px}.support-link{min-height:38px;padding:8px 10px;font-size:11px;letter-spacing:-.02em}.brand{min-width:0;flex:1 1 auto}.brand small{overflow-wrap:anywhere}}
+@media(max-width:370px){.top .mark{width:76px;height:76px;flex-basis:76px}.support-link{padding:7px 8px;font-size:10px}}
+</style>
 <style id="compact-brand-to-schedule-spacing">
 /* Bring the page title and schedule closer to the existing logo/header. */
 .wrap{padding-top:5px!important}
@@ -717,7 +725,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
  </div>
 </div>
 <main class="wrap">
-<header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
+<header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 <div class="dash-group-switch" id="dashGroupSwitch" hidden aria-label="Перемикання між вибраними групами"></div><div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-view-tools"><button type="button" class="dash-view-button" id="dashViewButton" aria-expanded="false">Вигляд</button><div class="dash-view-menu" id="dashViewMenu" hidden><button type="button" data-dash-view="clock">Циферблат</button><button type="button" data-dash-view="timeline">Шкала часу</button><button type="button" data-dash-view="agenda">Вертикальний розклад</button><button type="button" data-dash-view="minimal">Мінімалістичний</button><button type="button" data-dash-view="compare">Порівняння двох груп</button></div></div><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-alt-view" id="dashAltView" hidden><div class="dash-alt-countdown"><span id="dashAltLabel">До наступної зміни</span><b id="dashAltCountdown">--:--:--</b><small id="dashAltNext">Група не обрана</small></div><div class="dash-scale"><div class="dash-scale-hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="dash-scale-track" id="dashScaleTrack"></div></div></div><div class="dash-agenda-view" id="dashAgendaView" hidden></div><div class="dash-compare-view" id="dashCompareView" hidden></div><div class="dash-minimal-view" id="dashMinimalView" hidden><div class="dash-minimal-group" id="dashMinimalGroup">ГРУПА —</div><div class="dash-minimal-state" id="dashMinimalState">ОБЕРІТЬ ГРУПУ</div><div class="dash-minimal-label" id="dashMinimalLabel">До наступної зміни</div><div class="dash-minimal-countdown" id="dashMinimalCountdown">--:--:--</div><div class="dash-minimal-next" id="dashMinimalNext">Оберіть групу, щоб побачити наступну зміну</div><div class="dash-minimal-events" id="dashMinimalEvents"></div></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
 <section class="dash-section group-picker-section" aria-label="Налаштування моїх груп">

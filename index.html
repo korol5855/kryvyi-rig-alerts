@@ -684,6 +684,26 @@ body.krr-secondary-view .app-page-nav{display:flex!important}
 body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!important}
 @media(max-width:600px){.app-page-nav{margin:22px auto 16px}}
 </style>
+<style id="daily-graphs-layout-fix">
+/* Page 2: keep the 24-hour timeline readable on narrow screens.
+   Cards use their own responsive grid and must not inherit timeline scrolling. */
+body.krr-schedule-tab-view:not(.krr-daily-cards-view) .dash-timeline-scroll{
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ -webkit-overflow-scrolling:touch;
+}
+body.krr-schedule-tab-view:not(.krr-daily-cards-view) .dash-timeline{
+ min-width:760px!important;
+ width:760px!important;
+}
+body.krr-schedule-tab-view.krr-daily-cards-view .dash-timeline-scroll{
+ overflow:visible!important;
+}
+body.krr-schedule-tab-view.krr-daily-cards-view .dash-timeline{
+ min-width:0!important;
+ width:100%!important;
+}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">

@@ -1443,6 +1443,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   const key=card.dataset.groupKey;
   if(!/^(?:[1-9]|1[0-8])\.1$/.test(key))return;
   selectedGroup=key;activeGroup=key;
+  if(section)section.hidden=false;
   try{localStorage.setItem('krr_alerts_selected_group_v1',key)}catch(e){}
   renderGroups();renderControls();renderGroupPicker();
   if(window.krrPushGroupChanged)window.krrPushGroupChanged();

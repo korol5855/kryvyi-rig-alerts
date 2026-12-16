@@ -29,12 +29,13 @@ def _clock(minutes: int) -> str:
 
 def _reminders_for_schedule(schedule: dict, now: datetime) -> list[dict]:
     """Return upcoming confirmed transitions in the 25–35 minute delivery window."""
-    grouped: dict[tuple[str, str, int, str], list[str]] = {}
+    grouped: dict[tuple[str, str, int], list[str]] = {}
+    complete_days = {day_key for day_key in ("today", "tomorrow") if day_is_fully_published(schedule, day_key)}
     for group in GROUPS:
         group_data = schedule.get(group)
         if not isinstance(group_data, dict):
             continue
-        for day_key in ("today", "tomorrow"):
+        for day_key in complete_days:
             entry = group_data.get(day_key)
             if not _is_published(entry) or not isinstance(entry.get("slots"), list):
                 continue
@@ -62,13 +63,13 @@ def _reminders_for_schedule(schedule: dict, now: datetime) -> list[dict]:
                     minutes_until = (event_at - now).total_seconds() / 60
                     if 25 <= minutes_until <= 35:
                         kind = "reminder_outage" if state == "off" else "reminder_power"
-                        key = (kind, event_date.isoformat(), start, semantic_hash({group: group_data}, day_key))
+                        key = (kind, event_date.isoformat(), start)
                         grouped.setdefault(key, []).append(group)
                 previous_state = state
 
     reminders = []
-    for (kind, date_text, minute, schedule_hash), groups in grouped.items():
-        identity = f"{kind}|{date_text}|{minute}|{schedule_hash}"
+    for (kind, date_text, minute), groups in grouped.items():
+        identity = f"{kind}|{date_text}|{minute}"
         reminders.append({
             "kind": kind, "date": date_text, "time": _clock(minute), "minute": minute,
             "groups": groups, "hash": hashlib.sha256(identity.encode("utf-8")).hexdigest(),

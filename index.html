@@ -1149,7 +1149,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function tick(sec){tickOne(activeGroup,'',sec)}
  function dailyIntervalsMarkup(keys){
-  const grouped=new Map();let groupsWithData=0;
+  const grouped=new Map();let groupsWithData=0;const currentMinute=secondsNow()/60;
   keys.forEach(key=>{
    const slots=parts(entryFor(key)).sort((a,b)=>a.a-b.a);if(slots.length)groupsWithData++;
    const merged=[];
@@ -1166,7 +1166,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const intervals=[...grouped.values()].sort((a,b)=>a.a-b.a||a.b-b.b);
   if(!intervals.length)return '<div class="daily-intervals-empty">'+(groupsWithData?'За графіком на цю добу відключень не передбачено.':'Очікуємо графік ДТЕК для відображення.')+'</div>';
   return '<div class="daily-intervals-intro"><strong>Проміжки без електроенергії</strong><span>Групи згруповані за однаковим часом відключення.</span></div>'+intervals.map(item=>{
-   const current=dayKey==='today'&&minute>=item.a&&minute<item.b;
+   const current=dayKey==='today'&&currentMinute>=item.a&&currentMinute<item.b;
    return '<article class="daily-interval '+(current?'is-current':'')+'"><div class="daily-interval-top"><strong>'+clockFormat(item.a)+'–'+clockFormat(item.b)+'</strong>'+(current?'<em>ЗАРАЗ</em>':'<small>БЕЗ СВІТЛА</small>')+'</div><div class="daily-interval-groups">'+item.groups.map(key=>'<button type="button" class="daily-interval-group" data-dash-group="'+key+'" aria-label="Обрати групу '+key+'">'+key+'</button>').join('')+'</div></article>';
   }).join('');
  }
@@ -1521,7 +1521,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  body.krr-daily-intervals-view .daily-intervals-intro strong{font-size:14px;font-weight:800}
  body.krr-daily-intervals-view .daily-intervals-intro span{font-size:11px;color:#8fa7bd}
  body.krr-daily-intervals-view .daily-interval{padding:12px 13px;border:1px solid #29435c;border-radius:13px;background:linear-gradient(145deg,#102237,#0b1726);box-shadow:inset 0 1px #ffffff08}
- body.krr-daily-interval-view .daily-interval{border-color:#29435c}
  body.krr-daily-intervals-view .daily-interval.is-current{border-color:#e45d6c;background:linear-gradient(145deg,#2a1b29,#171a29);box-shadow:0 0 0 1px #e45d6c33}
  body.krr-daily-intervals-view .daily-interval-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
  body.krr-daily-intervals-view .daily-interval-top strong{font:800 17px/1.2 "IBM Plex Mono",monospace;color:#f1f6fc;letter-spacing:.02em}
@@ -1553,10 +1552,11 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  try{if(localStorage.getItem(key)==='intervals')initial='intervals'}catch(e){}
  document.body.classList.toggle('krr-daily-intervals-view',initial==='intervals');
  buttons.forEach(button=>button.setAttribute('aria-checked',String(button.dataset.dailyView===initial)));
+ if(typeof window.renderGroups==='function')window.renderGroups();
  if(trigger&&menu)trigger.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden))});
  buttons.forEach(button=>button.addEventListener('click',()=>apply(button.dataset.dailyView)));
  document.addEventListener('click',event=>{if(!root.contains(event.target)){if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false')}});
 })();
 </script>
 
-</body></html></body></html>
+</body></html>

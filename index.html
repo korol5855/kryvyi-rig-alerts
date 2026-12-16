@@ -1227,7 +1227,35 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function secondsNow(){const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()}
  function entryFor(key){const d=new Date();if(dayKey==='tomorrow')d.setDate(d.getDate()+1);const expected=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return entryForExpectedDate(key,dayKey,expected)}
  function parts(e){return(Array.isArray(e&&e.slots)?e.slots:[]).filter(s=>Number.isFinite(Number(s.start))&&Number.isFinite(Number(s.end))&&Number(s.end)>Number(s.start)).map(s=>({a:Number(s.start),b:Number(s.end),type:s.type==='Definite'?'off':s.type==='NotPlanned'?'on':'unknown'}))}
- function period(e,sec){if(dayKey!=='today'||!e.date||String(e.date).slice(0,10)!==localDateKey())return null;const m=sec/60,p=parts(e).sort((a,b)=>a.a-b.a),cur=p.find(x=>m>=x.a&&m<x.b);if(cur)return{state:cur.type,a:cur.a,b:cur.b};if(p.some(x=>x.type==='unknown'))return null;const prev=[...p].reverse().find(x=>x.b<=m),next=p.find(x=>x.a>m);return{state:'on',a:prev?prev.b:0,b:next?next.a:1440}}
+ function period(e,sec,key){
+  if(dayKey!=='today'||!e.date||String(e.date).slice(0,10)!==localDateKey())return null;
+  const m=sec/60,p=parts(e).sort((a,b)=>a.a-b.a),cur=p.find(x=>m>=x.a&&m<x.b);
+  let result;
+  if(cur)result={state:cur.type,a:cur.a,b:cur.b};
+  else{
+   if(p.some(x=>x.type==='unknown'))return null;
+   const prev=[...p].reverse().find(x=>x.b<=m),next=p.find(x=>x.a>m);
+   result={state:'on',a:prev?prev.b:0,b:next?next.a:1440};
+  }
+  // If today's current interval reaches midnight, continue it through
+  // tomorrow's published schedule before declaring the next transition.
+  if(result.b===1440&&key){
+   const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+   const expected=localDateKey(tomorrow);
+   const nextEntry=entryForExpectedDate(key,'tomorrow',expected);
+   let nextParts=parts(nextEntry).sort((a,b)=>a.a-b.a);
+   if(nextEntry.status==='NoOutages')nextParts=[{a:0,b:1440,type:'on'}];
+   let cursor=0;
+   for(const slot of nextParts){
+    if(slot.a>cursor)break;
+    if(slot.b<=cursor)continue;
+    if(slot.a<=cursor&&slot.type===result.state){cursor=slot.b;result.b=1440+cursor;}
+    else break;
+   }
+  }
+  return result;
+ }
+ const periodEndLabel=m=>m>=1440?'завтра о '+clockFormat(m-1440):clockFormat(m);
  function dial(e,sec,key){
   const baseR=79,C=2*Math.PI*baseR,minute=sec/60;
   const schedule=parts(e),active=dayKey==='today'?schedule.find(p=>minute>=p.a&&minute<p.b):null;
@@ -1283,13 +1311,13 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  // Per-second path: only the clock, countdown and progress bar change between minutes.
  function tickOne(key,suffix,sec){
   if(!key)return;
-  const e=entryFor(key),p=e?period(e,sec):null,liveStatus=currentIndicator(e||{}).cls;
+  const e=entryFor(key),p=e?period(e,sec,key):null,liveStatus=currentIndicator(e||{}).cls;
   const liveCenter=$('dashLiveCountdown'),center=$('dashCenterCountdown'+suffix),progress=$('dashProgress'+suffix),altCenter=$('dashAltCountdown'),altLabel=$('dashAltLabel'),altNext=$('dashAltNext'),agendaCenter=$('dashAgendaCountdown'),agendaLabel=$('dashAgendaLabel'),agendaNext=$('dashAgendaNext'),minimalCenter=$('dashMinimalCountdown'),minimalLabel=$('dashMinimalLabel'),minimalNext=$('dashMinimalNext'),scaleNow=$('dashScaleNow');
   if(p&&(p.state==='off'||p.state==='on')){
    const rem=Math.max(0,p.b*60-sec),count=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
    if(center)center.textContent=count;if(liveCenter&&dayKey==='today')liveCenter.textContent=(liveStatus==='on'||liveStatus==='off')?count:'--:--:--';if(altCenter)altCenter.textContent=count;if(agendaCenter)agendaCenter.textContent=count;if(minimalCenter)minimalCenter.textContent=count;
    if(altLabel)altLabel.textContent=p.state==='off'?'До увімкнення':'До вимкнення';
-   if(altNext)altNext.textContent=(p.state==='off'?'Світло увімкнуть о ':'Світло вимкнуть о ')+clockFormat(p.b)+' · група '+displayGroup(key);if(agendaLabel)agendaLabel.textContent=p.state==='off'?'До увімкнення':'До вимкнення';if(agendaNext)agendaNext.textContent=(p.state==='off'?'Світло увімкнуть о ':'Світло вимкнуть о ')+clockFormat(p.b)+' · група '+displayGroup(key);if(minimalLabel)minimalLabel.textContent=p.state==='off'?'ДО УВІМКНЕННЯ':'ДО ВИМКНЕННЯ';if(minimalNext)minimalNext.textContent=(p.state==='off'?'Світло увімкнуть о ':'Світло вимкнуть о ')+clockFormat(p.b);
+   if(altNext)altNext.textContent=(p.state==='off'?'Світло увімкнуть о ':'Світло вимкнуть о ')+periodEndLabel(p.b)+' · група '+displayGroup(key);if(agendaLabel)agendaLabel.textContent=p.state==='off'?'До увімкнення':'До вимкнення';if(agendaNext)agendaNext.textContent=(p.state==='off'?'Світло увімкнуть о ':'Світло вимкнуть о ')+clockFormat(p.b)+' · група '+displayGroup(key);if(minimalLabel)minimalLabel.textContent=p.state==='off'?'ДО УВІМКНЕННЯ':'ДО ВИМКНЕННЯ';if(minimalNext)minimalNext.textContent=(p.state==='off'?'Світло увімкнуть о ':'Світло вимкнуть о ')+clockFormat(p.b);
    if(progress)progress.style.width=Math.min(100,Math.max(0,(sec/60-p.a)/Math.max(1,p.b-p.a)*100))+'%';
   }else{if(center)center.textContent='--:--:--';if(liveCenter)liveCenter.textContent='--:--:--';if(altCenter)altCenter.textContent='--:--:--';if(agendaCenter)agendaCenter.textContent='--:--:--';if(minimalCenter)minimalCenter.textContent='--:--:--';if(minimalLabel)minimalLabel.textContent='НАСТУПНА ЗМІНА НЕ ВИЗНАЧЕНА';if(minimalNext)minimalNext.textContent='Немає підтвердженого інтервалу за графіком ДТЕК · група '+displayGroup(key);if(agendaLabel)agendaLabel.textContent='До наступної зміни';if(agendaNext)agendaNext.textContent='Немає підтвердженого інтервалу · група '+key;if(altLabel)altLabel.textContent='До наступної зміни';if(altNext)altNext.textContent='Немає підтвердженого інтервалу · група '+key;if(progress)progress.style.width='0'}
   if(scaleNow&&dayKey==='today')scaleNow.style.left=(sec/86400*100)+'%';
@@ -1406,11 +1434,11 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const e=activeGroup?entryFor(activeGroup):null;if(!e)return;
   const minute=sec/60,half=minute>=720?720:0,angle=((minute-half)/720)*Math.PI*2-Math.PI/2;
   const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle);hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1))}
-  const p=period(e,sec),state=p?.state||'unknown',rem=p?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
+  const p=period(e,sec,activeGroup),state=p?.state||'unknown',rem=p?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
   if(status){status.textContent=state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';if(card)card.className='twelve-current '+state}
   if(timer)timer.textContent=rem===null?'--:--:--':[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
   if(label)label.textContent=state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни';
-  if(next)next.textContent=p?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(p.b):'Час наступної зміни не визначено';
+  if(next)next.textContent=p?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+periodEndLabel(p.b):'Час наступної зміни не визначено';
  }
  function compareMarkup(sec){
   const groups=[selectedGroup,selectedGroup2].filter(Boolean);
@@ -1441,7 +1469,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(viewMode==='compare')$('dashCompareView').innerHTML=compareMarkup(sec);if(viewMode==='twelve')$('dashTwelveView').innerHTML=e?twelveMarkup(e,sec,activeGroup):'<div class="dash-compare-empty"><strong>Оберіть свою групу</strong><span>Циферблат покаже графік і статистику для вибраної групи.</span></div>';
   if(!e){$('dashLiveView').innerHTML='<div class="dash-live-empty"><strong>Оберіть свою групу</strong><span>Після вибору покажемо поточний стан і час до наступної зміни.</span></div>';$('dashDial').innerHTML='';$('dashScaleTrack').innerHTML='';$('dashAgendaView').innerHTML='<div class="dash-agenda-empty">Оберіть групу, щоб побачити розклад.</div>';$('dashAltCountdown').textContent='--:--:--';$('dashAltLabel').textContent='До наступної зміни';$('dashAltNext').textContent='Оберіть групу';$('dashState').textContent='Оберіть свою групу';$('dashCaption').textContent='Натисніть на номер групи нижче';$('dashMinimalGroup').textContent='ГРУПА —';$('dashMinimalState').textContent='ОБЕРІТЬ ГРУПУ';$('dashMinimalLabel').textContent='До наступної зміни';$('dashMinimalCountdown').textContent='--:--:--';$('dashMinimalNext').textContent='Оберіть групу';$('dashMinimalEvents').innerHTML='';$('dashProgress').style.width='0';$('dashEvents').innerHTML=''}
   else{$('dashDial').innerHTML=dial(e,sec,activeGroup);$('dashScaleTrack').innerHTML=scaleMarkup(e,sec);$('dashAgendaView').innerHTML=agendaMarkup(e,sec);$('dashState').textContent=dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';$('dashMinimalGroup').textContent='ГРУПА '+displayGroup(activeGroup);$('dashMinimalState').textContent=s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'БЕЗ СВІТЛА':'СТАН НЕВІДОМИЙ';$('dashMinimalEvents').innerHTML=minimalEventsMarkup(e,minute);
-   if(p&&(p.state==='off'||p.state==='on')){const nextAction=p.state==='off'?'увімкнення':'вимкнення';$('dashCaption').textContent='Наступна зміна за графіком ДТЕК — '+nextAction+' о '+clockFormat(p.b)+' · група '+displayGroup(activeGroup);$('dashProgress').style.width=Math.min(100,Math.max(0,(minute-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
+   if(p&&(p.state==='off'||p.state==='on')){const nextAction=p.state==='off'?'увімкнення':'вимкнення';$('dashCaption').textContent='Наступна зміна за графіком ДТЕК — '+nextAction+' о '+periodEndLabel(p.b)+' · група '+displayGroup(activeGroup);$('dashProgress').style.width=Math.min(100,Math.max(0,(minute-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
    else{$('dashCaption').textContent='Немає підтвердженого інтервалу в графіку ДТЕК для групи '+activeGroup;$('dashProgress').style.width='0'}
    $('dashEvents').innerHTML=eventsMarkup(e,minute);
    if(dayKey==='today'){

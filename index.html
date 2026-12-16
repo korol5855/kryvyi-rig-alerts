@@ -1683,7 +1683,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  function openPicker(slot){
   targetSlot=slot;showAllGroupsMode=false;
   renderGroupPicker();grid.hidden=false;
-  grid.scrollIntoView({behavior:'smooth',block:'nearest'});
+  grid.scrollIntoView({behavior:'instant',block:'nearest'});
  }
  primaryBtn.addEventListener('click',()=>openPicker('primary'));
  secondaryBtn.addEventListener('click',()=>{if(selectedGroup)openPicker('secondary')});
@@ -1719,7 +1719,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  if(typeof previous==='function')window.renderGroups=function(){previous();section.hidden=false;renderGroupPicker()};
  section.hidden=false;
  renderControls();renderGroupPicker();
- setInterval(renderGroupPicker,30000);
+ // Picker refreshes on open and after actual schedule/group changes.
 })();
 </script>
 
@@ -1910,23 +1910,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 <script id="krr-launch-controller">
 (function(){
  const splash=document.getElementById('krrIntro');
- if(!splash)return;
- const body=document.body;
- const finish=()=>{
-  splash.classList.add('is-exiting');
-  body.classList.remove('krr-intro-running');
-  body.classList.add('krr-intro-finished');
-  window.setTimeout(()=>splash.remove(),1100);
- };
- /* One identical greeting sequence on iOS and Android: no logo on the intro. */
- splash.classList.add('is-ios');
- splash.classList.remove('is-android');
- const begin=()=>{
-  splash.classList.add('is-ready');
-  window.setTimeout(()=>splash.classList.add('is-greeting-out'),3000);
-  window.setTimeout(finish,3900);
- };
- begin();
+ document.body.classList.remove('krr-intro-running','krr-intro-finished');
+ if(splash)splash.remove();
 })();
 </script>
 
@@ -2055,4 +2040,16 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 })();
 </script>
 
+<style id="krr-instant-ui">
+/* Instant interface: no motion, no animated decoration, no delayed screen reveal. */
+*,*::before,*::after{
+ animation:none!important;
+ transition:none!important;
+ scroll-behavior:auto!important;
+}
+html{scroll-behavior:auto!important}
+#krrIntro{display:none!important}
+body.krr-intro-running .wrap,
+body.krr-intro-finished .wrap{opacity:1!important;transform:none!important}
+</style>
 </body></html>

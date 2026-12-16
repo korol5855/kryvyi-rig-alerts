@@ -475,11 +475,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 <style id="krr-launch-intro">
 #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:#0a1927;color:#edf7ff;opacity:1;transition:opacity 1.05s cubic-bezier(.22,.7,.2,1)}
 #krrIntro .intro-stage{position:relative;width:min(84vw,360px);height:min(84vw,360px);display:grid;place-items:center}
-#krrIntro .intro-greeting{position:absolute;z-index:1;width:100%;padding:0 12px;text-align:center;font:800 clamp(20px,5.2vw,29px)/1.25 Manrope,system-ui,sans-serif;letter-spacing:.015em;text-shadow:0 4px 30px #000b;opacity:0;filter:blur(9px);transform:scale(.975);will-change:opacity,filter,transform;animation:intro-greeting-reveal 1.9s cubic-bezier(.16,1,.3,1) 0s forwards,intro-greeting-dissolve 1.25s cubic-bezier(.4,0,.2,1) 2.55s forwards}
+#krrIntro .intro-greeting{position:absolute;z-index:1;width:100%;padding:0 12px;text-align:center;font:800 clamp(20px,5.2vw,29px)/1.25 Manrope,system-ui,sans-serif;letter-spacing:.015em;text-shadow:0 4px 30px #000b;opacity:0;filter:blur(12px);transform:scale(.985);will-change:opacity,filter,transform;animation:intro-greeting-reveal 2.2s cubic-bezier(.4,0,.2,1) 0s forwards,intro-greeting-dissolve 1.25s cubic-bezier(.4,0,.2,1) 2.55s forwards}
 #krrIntro.is-exiting{opacity:0;pointer-events:none}
 body.krr-intro-running .wrap{opacity:0;transform:translateY(12px) scale(.992)}
 body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.18,.72,.22,1)}
-@keyframes intro-greeting-reveal{0%{opacity:0;filter:blur(9px);transform:scale(.975)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
+@keyframes intro-greeting-reveal{0%{opacity:0;filter:blur(12px);transform:scale(.985)}100%{opacity:1;filter:blur(0);transform:scale(1)}}
 @keyframes intro-greeting-dissolve{0%{opacity:1;filter:blur(0);transform:scale(1)}100%{opacity:0;filter:blur(8px);transform:scale(1.015)}}
 @media(prefers-reduced-motion:reduce){#krrIntro{display:none!important}body.krr-intro-running .wrap{opacity:1!important;transform:none!important}}
 </style>

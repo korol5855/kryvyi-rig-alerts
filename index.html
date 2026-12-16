@@ -2085,7 +2085,13 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
       return (m[1].includes('%')?parseFloat(m[1])/100:parseFloat(m[1]))>0.025;
     };
     if(alpha(s.backgroundColor))return true;
-    if([s.borderTopColor,s.borderRightColor,s.borderBottomColor,s.borderLeftColor,s.outlineColor].some(alpha))return true;
+    if(
+      (s.borderTopStyle!=='none'&&parseFloat(s.borderTopWidth)>0&&alpha(s.borderTopColor))||
+      (s.borderRightStyle!=='none'&&parseFloat(s.borderRightWidth)>0&&alpha(s.borderRightColor))||
+      (s.borderBottomStyle!=='none'&&parseFloat(s.borderBottomWidth)>0&&alpha(s.borderBottomColor))||
+      (s.borderLeftStyle!=='none'&&parseFloat(s.borderLeftWidth)>0&&alpha(s.borderLeftColor))||
+      (s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0&&alpha(s.outlineColor))
+    )return true;
     const parent=el.parentElement;
     if(parent&&getComputedStyle(parent).color!==s.color)return true;
     return el.namespaceURI==='http://www.w3.org/2000/svg';
@@ -2100,7 +2106,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     return node;
   }
   function reveal(el,force){
-    if(!(el instanceof Element)||!root.contains(el)&&el!==root)return;
+    if(!(el instanceof Element)||!root.contains(el)&&el!==root&&el.id!=='krrIntro')return;
     if(reduced)return;
     const sig=signature(el);
     if(!force&&lastSignature.get(el)===sig)return;

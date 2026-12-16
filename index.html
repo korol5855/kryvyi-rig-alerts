@@ -1204,7 +1204,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    try{localStorage.setItem('krr_alerts_selected_group_v1',key)}catch(e){}
   }else{
    if(key===selectedGroup){summary.textContent='Ця група вже вибрана як основна. Оберіть іншу.';return}
-   selectedGroup2=key;
+   selectedGroup2=key;activeGroup=key;
    try{localStorage.setItem('krr_alerts_selected_group2_v1',key)}catch(e){}
   }
   targetSlot='';

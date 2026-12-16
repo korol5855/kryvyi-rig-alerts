@@ -92,6 +92,25 @@ body>.wrap>.panel{background:#0d1724;border:1px solid #23384e;border-radius:16px
 
 </style>
 <style>.export-studio-link{position:fixed;right:16px;bottom:16px;z-index:20;padding:11px 15px;border:1px solid #287da0;border-radius:12px;background:#102638;color:#7ccfec;text-decoration:none;font:700 13px system-ui;box-shadow:0 8px 28px #0008}.export-studio-link:hover{border-color:#55dcff;color:#fff}@media(max-width:600px){.export-studio-link{right:10px;bottom:10px;padding:9px 11px;font-size:12px}}
+/* ABOUT / INFORMATION PAGE */
+.info-page{display:none;max-width:850px;margin:0 auto;padding:18px;background:linear-gradient(145deg,#101d2d,#0b1522);border:1px solid #263c53;border-radius:20px;box-shadow:0 16px 38px #0004}
+.info-toolbar{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.info-toolbar h2{margin:0 0 3px;font-size:21px}.info-toolbar p{margin:0;color:var(--muted);font-size:12px}
+.info-card{display:flex;gap:13px;padding:15px 0;border-top:1px solid #22364b}
+.info-card-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #2b506a;border-radius:11px;background:#102638;color:#72d9ff;font-size:21px}
+.info-card h3{margin:0 0 5px;font-size:14px;color:#eaf5ff}.info-card p,.info-warning p{margin:0;color:#aebfd1;font-size:13px;line-height:1.6}
+.info-card a,.info-telegram a{display:inline-block;margin-top:8px;color:#7ddcff;text-decoration:none;font-size:13px;font-weight:700}
+.info-legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:9px 0}
+.info-legend span{display:flex;align-items:center;gap:7px;color:#c6d6e5;font-size:12px}
+.info-dot{width:10px;height:10px;border-radius:3px;display:inline-block}.info-dot.is-on{background:#34e3a4}.info-dot.is-off{background:#ff5a6a}.info-dot.is-unknown{background:#64748b}
+.info-warning{margin-top:12px;padding:13px 14px;border:1px solid #67502c;border-radius:12px;background:#211d15}.info-warning strong{display:block;margin-bottom:4px;color:#ffd18a;font-size:13px}
+.info-telegram{display:flex;flex-wrap:wrap;gap:10px 22px;padding:14px 0;border-bottom:1px solid #22364b}
+.info-telegram a{margin:0}
+.info-disclaimer{margin:14px 0 0;color:#748ba2;text-align:center;font-size:11px}
+body.krr-info-view .wrap{max-width:1100px;padding-top:14px}
+body.krr-info-view .wrap>*:not(#infoPage){display:none!important}
+body.krr-info-view #infoPage{display:block!important}
+@media(max-width:600px){body.krr-info-view .wrap{padding:9px}body.krr-info-view #infoPage{padding:14px 12px;border-radius:15px}.info-toolbar{gap:10px}.info-toolbar h2{font-size:18px}.info-card{gap:10px;padding:13px 0}.info-card-icon{flex-basis:34px;width:34px;height:34px}}
 /* MOBILE POWER MONITOR LAYOUT */
 @media(max-width:760px){
  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -588,7 +607,31 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
  <select id="groupSelect"><option value="">Моя група</option></select><button id="showAllGroups" type="button"></button><button id="refresh" type="button"></button><button id="viewToggle" type="button"></button><div id="groupGrid" class="grid compact"></div>
 </div>
 
-<div class="panel dtek-address-panel"><div class="dtek-address-copy"><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener" style="color:#7ccfec">Перевірити свою адресу на сайті ДТЕК ↗</a><div class="status" style="font-size:11px;margin-top:8px">Адреси на цьому сайті не збираються й не обробляються.</div></div><div class="bottom-actions"><a class="info-page-link" href="#appInfo">ⓘ Інформація</a><a class="export-studio-link" href="/admin/">⚙ Адміністрація</a></div></div>
+<div class="panel dtek-address-panel"><div class="dtek-address-copy"><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener" style="color:#7ccfec">Перевірити свою адресу на сайті ДТЕК ↗</a><div class="status" style="font-size:11px;margin-top:8px">Адреси на цьому сайті не збираються й не обробляються.</div></div><div class="bottom-actions"><button class="info-page-link" id="openInfoPage" type="button">ⓘ Інформація</button><a class="export-studio-link" href="/admin/">⚙ Адміністрація</a></div></div>
+<section id="infoPage" class="info-page" aria-label="Інформація про сервіс">
+ <div class="info-toolbar">
+  <button class="daily-back-button" id="infoPageBack" type="button"><span aria-hidden="true">‹</span> Назад</button>
+  <div class="daily-page-title"><h2>Про Кривий Ріг Alerts</h2><p>Інформація про сервіс і графіки</p></div>
+ </div>
+ <article class="info-card">
+  <div class="info-card-icon">⌁</div><div><h3>Що це за сервіс</h3><p>Кривий Ріг Alerts — незалежний інформаційний сервіс для мешканців Кривого Рогу. Тут зібрані графіки відключень і поточний стан груп в одному місці.</p></div>
+ </article>
+ <article class="info-card">
+  <div class="info-card-icon">↻</div><div><h3>Оновлення даних</h3><p>Сервіс автоматично перевіряє наявність оновлень приблизно кожні 5 хвилин. Нові дані з’являються після їх отримання та обробки; якщо джерело не опублікувало змін, попередній графік може залишатися на екрані.</p></div>
+ </article>
+ <article class="info-card">
+  <div class="info-card-icon">▤</div><div><h3>Джерело графіків</h3><p>Графіки відображають опубліковані дані ДТЕК Дніпровські електромережі. Перевірити свою адресу та офіційну інформацію можна безпосередньо на сайті ДТЕК.</p><a href="https://www.dtek-dnem.com.ua/ua/shutdowns" target="_blank" rel="noopener">Відкрити сайт ДТЕК ↗</a></div>
+ </article>
+ <article class="info-card">
+  <div class="info-card-icon">◉</div><div><h3>Позначення на добовому графіку</h3>
+   <div class="info-legend"><span><i class="info-dot is-on"></i>Світло є</span><span><i class="info-dot is-off"></i>Без світла</span><span><i class="info-dot is-unknown"></i>Немає підтверджених даних</span></div>
+   <p>Приглушені відрізки показують час, який уже минув. Це не змінює тип періоду — колір і далі позначає стан за графіком.</p>
+  </div>
+ </article>
+ <article class="info-warning"><strong>Важливо</strong><p>Графік може змінюватися протягом дня. Аварійні та екстрені відключення можуть не збігатися з плановим графіком. Для критично важливої інформації перевіряйте повідомлення ДТЕК.</p></article>
+ <div class="info-telegram"><a href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram-канал ↗</a><a href="https://t.me/krrig_alerts_chat" target="_blank" rel="noopener">Чат спільноти ↗</a></div>
+ <p class="info-disclaimer">Кривий Ріг Alerts — неофіційний інформаційний ресурс. Не є сайтом або представництвом ДТЕК.</p>
+</section>
 <footer class="foot" id="appInfo">Кривий Ріг Alerts · Неофіційний інформаційний ресурс. Не є сайтом або представництвом ДТЕК.<br>Графік може змінюватися через нові команди та аварійні відключення.</footer>
 </main>
 <script>
@@ -779,7 +822,20 @@ function setDailyView(open){
 }
 if(dailyOpen)dailyOpen.addEventListener('click',()=>setDailyView(true));
 if(dailyBack)dailyBack.addEventListener('click',()=>setDailyView(false));
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.classList.contains('krr-daily-view'))setDailyView(false)});
+const infoOpen=document.getElementById('openInfoPage');
+const infoBack=document.getElementById('infoPageBack');
+function setInfoView(open){
+ document.body.classList.toggle('krr-info-view',open);
+ if(open)window.scrollTo({top:0,behavior:'instant'});
+ else window.scrollTo({top:0,behavior:'instant'});
+}
+if(infoOpen)infoOpen.addEventListener('click',()=>setInfoView(true));
+if(infoBack)infoBack.addEventListener('click',()=>setInfoView(false));
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ if(document.body.classList.contains('krr-daily-view'))setDailyView(false);
+ if(document.body.classList.contains('krr-info-view'))setInfoView(false);
+});
 
 $('refresh').addEventListener('click',()=>{window.location.reload()});
 $('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}renderGroups()});

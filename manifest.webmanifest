@@ -7,23 +7,21 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone"
-  ],
+  "display_override": ["standalone"],
   "background_color": "#0a1927",
   "theme_color": "#0a1927",
   "icons": [
     {
-      "src": "./assets/app-icon.svg",
+      "src": "./assets/pwa-icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/app-icon.svg",
+      "src": "./assets/pwa-icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ],
   "prefer_related_applications": false

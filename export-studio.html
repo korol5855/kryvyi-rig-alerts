@@ -393,17 +393,19 @@ async function publishLatestSchedule(){
  if(button.disabled)return;
  button.disabled=true;
  const originalLabel=button.textContent;
- button.textContent='Оновлення та відправлення…';
+ button.textContent='Перевірка GitHub…';
  try{
   if(scheduleSimulation)throw new Error('Спочатку натисни «Показати реальний графік», щоб не відправити тестові зміни.');
-  if(!githubToken)await connectGithub();
+  if(!githubToken){button.textContent='Підключення GitHub…';await connectGithub();}
   if(!githubToken)throw new Error('Підключення GitHub скасовано.');
   const chatId=$('telegramChatId').value.trim();
   if(!chatId)throw new Error('Вкажи ID Telegram-групи та збережи налаштування.');
   const config=buildExportConfig();
   if(!config.telegram.chatId)throw new Error('Не вказано Telegram-групу.');
+  button.textContent='Збереження налаштувань у GitHub…';
   await saveExportConfigToGitHub(config,'chore: save Export Studio settings before manual Telegram publication');
   const day=$('simulationDay').value==='tomorrow'?'tomorrow':'today';
+  button.textContent='Запуск GitHub Actions…';
   await githubRequest('https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/actions/workflows/update-schedule.yml/dispatches',{
    method:'POST',headers:githubHeaders(githubToken),body:JSON.stringify({ref:GITHUB_BRANCH,inputs:{send_day:day}})
   });

@@ -37,10 +37,20 @@ export async function onRequestPost({ request, env }) {
     const method = typeof input.method === "string" ? input.method.toUpperCase() : "GET";
     const token = typeof env.GITHUB_API_TOKEN === "string" ? env.GITHUB_API_TOKEN.trim() : "";
 
-    if (!token || token.length > 500 || /[\r\n]/.test(token)) {
-      return Response.json({ message: "github_server_token_not_configured" }, {
+    const tokenDiagnostics = {
+      githubApiTokenPresent: typeof env.GITHUB_API_TOKEN === "string" && env.GITHUB_API_TOKEN.length > 0,
+      githubApiTokenLength: token.length,
+      githubApiTokenLengthValid: token.length > 0 && token.length <= 500,
+      githubApiTokenHasLineBreaks: /[\\r\\n]/.test(typeof env.GITHUB_API_TOKEN === "string" ? env.GITHUB_API_TOKEN : "")
+    };
+    if (!tokenDiagnostics.githubApiTokenPresent || !tokenDiagnostics.githubApiTokenLengthValid || tokenDiagnostics.githubApiTokenHasLineBreaks) {
+      return Response.json({
+        message: "github_server_token_not_configured",
+        diagnostics: tokenDiagnostics,
+        hint: "Cloudflare Pages Function не отримує коректний GITHUB_API_TOKEN. Перевір саме Pages-проєкт, а не окремий Worker."
+      }, {
         status: 503,
-        headers: { "Cache-Control": "no-store" }
+        headers: { "Cache-Control": "no-store", "Pragma": "no-cache" }
       });
     }
 

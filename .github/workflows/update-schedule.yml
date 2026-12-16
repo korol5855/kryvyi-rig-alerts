@@ -216,13 +216,15 @@ jobs:
           cd scripts
           python -m unittest -v test_schedule_source_selection.py test_yasno_schedule_merge.py
 
-      - name: Try DTEK official page and independent mirror
+      - name: Fetch primary DTEK schedule
+        id: dtek_primary
         run: |
           set -uo pipefail
+          rm -f dtek-primary-days.txt
           if python scripts/merge_dtek_fallback.py; then
-            echo "Optional DTEK fallback check completed."
+            echo "Primary DTEK check completed."
           else
-            echo "::warning::Optional DTEK fallback failed; keeping the already validated primary schedule."
+            echo "::warning::Primary DTEK source failed; YASNO fallback will be used where needed."
           fi
 
       - name: Fetch YASNO schedule as fallback

@@ -22,7 +22,7 @@ function getKyivSchedule(scheduledTime) {
 
   const hour = Number(parts.find((part) => part.type === "hour")?.value);
   const minute = Number(parts.find((part) => part.type === "minute")?.value);
-  const intervalMinutes = 3;
+  const intervalMinutes = 1;
 
   return { hour, minute, intervalMinutes };
 }

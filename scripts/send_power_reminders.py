@@ -15,8 +15,6 @@ TZ = ZoneInfo("Europe/Kyiv")
 GROUPS = [f"{number}.1" for number in range(1, 19)]
 DAY_KEYS = ("today", "tomorrow")
 VALID_STATUSES = {"ScheduleApplies", "NoOutages", "EmergencyShutdowns"}
-# Actions cron is not exact. The widened window catches delayed invocations; each
-# event is still sent once and the actual remaining time is shown in the message.
 LEAD_WINDOW_MINUTES = 20
 
 
@@ -110,7 +108,7 @@ def transition_label(transition):
 
 
 def build_messages(events, now, sent, schedule=None):
-    """Build one reminder per event time; same-time groups are combined."""
+    """Build compact reminders with active groups and their next transitions."""
     schedule = schedule or {}
     pending = []
 
@@ -127,51 +125,62 @@ def build_messages(events, now, sent, schedule=None):
         if identity in sent:
             continue
 
+        event_groups = [(group, "off") for group in off]
+        event_groups.extend((group, "on") for group in on)
+        left = max(1, round((at - now).total_seconds() / 60))
+
         sections = []
-        event_groups = []
         if off:
             sections.append(
-                "🔴 <b>ВІДКЛЮЧЕННЯ ЕЛЕКТРОЕНЕРГІЇ</b>\n"
-                "<b>Групи:</b>\n"
-                + "\n".join("• " + group for group in off)
+                "🔴 <b>ВІДКЛЮЧЕННЯ ЕЛЕКТРОЕНЕРГІЇ</b>: "
+                + ", ".join(off)
             )
-            event_groups.extend((group, "off") for group in off)
         if on:
             sections.append(
-                "🟢 <b>ВІДНОВЛЕННЯ ЕЛЕКТРОПОСТАЧАННЯ</b>\n"
-                "<b>Групи:</b>\n"
-                + "\n".join("• " + group for group in on)
+                "🟢 <b>ВІДНОВЛЕННЯ ЕЛЕКТРОПОСТАЧАННЯ</b>: "
+                + ", ".join(on)
             )
-            event_groups.extend((group, "on") for group in on)
 
-        left = max(1, round((at - now).total_seconds() / 60))
         next_by_transition = defaultdict(list)
-        for group, current_transition in event_groups:
+        for group, _current_transition in event_groups:
             following = next_transition(schedule, group, at)
             if following is None:
                 continue
             next_at, next_kind = following
             next_by_transition[(next_at, next_kind)].append(group)
 
-        next_lines = []
+        next_events = []
         for (next_at, next_kind), groups in sorted(next_by_transition.items()):
-            label = "🟢" if next_kind == "on" else "🔴"
-            next_lines.append(
-                f"{label} <b>Наступне {transition_label(next_kind)} "
-                f"({', '.join(sorted_groups(groups))}):</b> {next_at:%H:%M}"
+            next_events.append((next_at, next_kind, sorted_groups(groups)))
+
+        message_lines = [
+            f"🕒 <b>Оновлення о {at:%H:%M} (через {left} хв)</b>",
+            "",
+        ]
+
+        if off:
+            message_lines.append("<b>Активні групи:</b> " + ", ".join(off))
+        elif on:
+            message_lines.append("<b>Групи з відновленням:</b> " + ", ".join(on))
+
+        for index, (next_at, next_kind, groups) in enumerate(next_events):
+            if index == 0:
+                prefix = "⏱️ <b>Найближче</b>"
+            else:
+                prefix = "🕰️ <b>Наступне</b>"
+
+            icon = "🔴" if next_kind == "off" else "🟢"
+            label = transition_label(next_kind)
+            group_label = "група" if len(groups) == 1 else "групи"
+            message_lines.extend(
+                [
+                    "",
+                    f"{prefix} {icon} <b>{label} ({next_at:%H:%M}):</b>",
+                    f"└─ {group_label} {', '.join(groups)}",
+                ]
             )
 
-        heading = "⚡ <b>ЗМІНИ В ЕЛЕКТРОПОСТАЧАННІ</b>\n\n" if off and on else ""
-        message = (
-            heading
-            + "\n\n".join(sections)
-            + f"\n\n🕒 <b>Час:</b> {at:%H:%M}"
-            + f"\n⏳ <b>До зміни:</b> близько {left} хв"
-        )
-        if next_lines:
-            message += "\n\n" + "\n".join(next_lines)
-
-        pending.append((identity, message))
+        pending.append((identity, "\n".join(message_lines)))
 
     return pending
 
@@ -226,7 +235,6 @@ def main():
             sent.add(identity)
             print(f"Sent {identity}; message_id={message_id}")
     finally:
-        # Persist only events successfully delivered, including on partial failure.
         save_state(sent)
 
     return 0

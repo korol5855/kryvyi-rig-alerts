@@ -746,7 +746,7 @@ body.krr-secondary-view #secondaryInfoPage .push-settings-panel,body.krr-seconda
 </style>
 <style id="two-page-dashboard-layout">
 #secondaryInfoPage{display:none}
-.app-page-nav{position:relative;left:auto;bottom:auto;transform:none;display:flex;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:24px auto 18px;padding:7px;border:1px solid rgba(110,155,190,.28);border-radius:14px;background:rgba(9,20,33,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px rgba(0,0,0,.32);z-index:2}
+.app-page-nav{position:relative;z-index:200;isolation:isolate;left:auto;bottom:auto;transform:none;display:flex;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:24px auto 18px;padding:7px;border:1px solid rgba(110,155,190,.28);border-radius:14px;background:rgba(9,20,33,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px rgba(0,0,0,.32);z-index:2}
 .app-page-nav button{width:38px;height:38px;border:1px solid rgba(145,180,210,.25);border-radius:10px;background:rgba(25,43,62,.9);color:#b9cadd;font:800 15px/1 "IBM Plex Mono",monospace;cursor:pointer}
 .app-page-nav button[aria-current="page"]{border-color:#53d3ff;background:rgba(24,91,121,.48);color:#a8eaff;box-shadow:0 0 0 2px rgba(83,211,255,.12)}
 body.krr-secondary-view .wrap>*:not(.top):not(h1):not(.sub):not(#secondaryInfoPage):not(.app-page-nav):not(#appInfo){display:none!important}
@@ -1380,21 +1380,31 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function dailyUpcomingMarkup(keys){
   const grouped=new Map();let groupsWithData=0;const currentMinute=secondsNow()/60;
   keys.forEach(key=>{
-   const ordered=parts(entryFor(key)).sort((a,b)=>a.a-b.a),merged=[];
-   if(ordered.length)groupsWithData++;
-   ordered.forEach(slot=>{const last=merged[merged.length-1];if(last&&last.b===slot.a&&last.type===slot.type)last.b=slot.b;else merged.push({...slot})});
+   const todayEntry=entryForExpectedDate(key,'today',localDateKey()),ordered=parts(todayEntry).sort((a,b)=>a.a-b.a);
+   const timeline=ordered.map(slot=>({...slot}));
+   if(todayEntry.status==='NoOutages'&&!timeline.length)timeline.push({a:0,b:1440,type:'on'});
+   if(dayKey==='today'){
+    const tomorrowDate=new Date();tomorrowDate.setDate(tomorrowDate.getDate()+1);
+    const tomorrowEntry=entryForExpectedDate(key,'tomorrow',localDateKey(tomorrowDate));
+    let nextDay=parts(tomorrowEntry).sort((a,b)=>a.a-b.a);
+    if(tomorrowEntry.status==='NoOutages'&&!nextDay.length)nextDay=[{a:0,b:1440,type:'on'}];
+    nextDay.forEach(slot=>timeline.push({a:slot.a+1440,b:slot.b+1440,type:slot.type}));
+   }
+   const merged=[];
+   if(timeline.length)groupsWithData++;
+   timeline.forEach(slot=>{const last=merged[merged.length-1];if(last&&last.b===slot.a&&last.type===slot.type)last.b=slot.b;else merged.push({...slot})});
    for(let i=1;i<merged.length;i++){
     const prev=merged[i-1],next=merged[i];
     if(prev.b!==next.a||prev.type===next.type||!['off','on'].includes(next.type))continue;
-    if(next.a<(dayKey==='today'?currentMinute:0)||next.a>=1440)continue;
+    if(next.a<(dayKey==='today'?currentMinute:1440)||next.a>=(dayKey==='today'?2880:2880))continue;
     const id=next.a+'|'+next.type;
     if(!grouped.has(id))grouped.set(id,{t:next.a,type:next.type,groups:[]});
     grouped.get(id).groups.push(key);
    }
   });
   const events=[...grouped.values()].sort((a,b)=>a.t-b.t||(a.type==='off'?-1:1));
-  if(!events.length)return '<div class="daily-upcoming-empty">'+(groupsWithData?'На цю добу більше не заплановано змін стану електропостачання.':'Очікуємо графік ДТЕК для відображення.')+'</div>';
-  return '<div class="daily-upcoming-intro"><strong>'+(dayKey==='today'?'Найближчі зміни сьогодні':'Заплановані зміни завтра')+'</strong><span>Усі групи · події згруповані за однаковим часом.</span></div>'+events.map(item=>'<article class="daily-upcoming-event '+item.type+'"><div class="daily-upcoming-event-head"><strong>'+clockFormat(item.t)+'</strong><span>'+(item.type==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div><div class="daily-upcoming-groups">'+item.groups.map(key=>'<button type="button" class="daily-upcoming-group" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>').join('');
+  if(!events.length)return '<div class="daily-upcoming-empty">'+(groupsWithData?(dayKey==='today'?'На сьогодні та завтра більше не заплановано змін стану електропостачання.':'На цю добу більше не заплановано змін стану електропостачання.'):'Очікуємо графік ДТЕК для відображення.')+'</div>';
+  return '<div class="daily-upcoming-intro"><strong>'+(dayKey==='today'?'Найближчі зміни сьогодні та завтра':'Заплановані зміни завтра')+'</strong><span>Усі групи · події згруповані за однаковим часом.</span></div>'+events.map(item=>'<article class="daily-upcoming-event '+item.type+'"><div class="daily-upcoming-event-head"><strong>'+(item.t>=1440?'Завтра · '+clockFormat(item.t-1440):clockFormat(item.t))+'</strong><span>'+(item.type==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div><div class="daily-upcoming-groups">'+item.groups.map(key=>'<button type="button" class="daily-upcoming-group" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>').join('');
  }
  function dailyHeatmapMarkup(keys){
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';

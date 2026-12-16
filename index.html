@@ -585,6 +585,15 @@ h1{margin:6px 0 3px!important}
 .sub{margin:0 0 8px!important}
 @media(max-width:600px){.wrap{padding:5px 10px 36px!important}.top{padding-bottom:7px!important;margin-bottom:2px!important}h1{margin:5px 0 3px!important}.sub{margin:0 0 7px!important}}
 </style>
+
+<style id="single-dial-group-switch">
+.dash-hero-pair{display:block!important}
+#dashHeroSecondary{display:none!important}
+.dash-group-switch{display:flex;justify-content:center;gap:9px;margin:0 0 12px}
+.dash-group-switch[hidden]{display:none!important}
+.dash-group-tab{min-width:62px;min-height:42px;padding:7px 13px;border:1px solid rgba(160,195,225,.25);border-radius:11px;background:rgba(18,34,52,.78);color:#c9d8e8;font:800 16px/1 "IBM Plex Mono",monospace;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+.dash-group-tab[aria-pressed=true]{border-color:#53d3ff;background:rgba(24,91,121,.48);color:#a8eaff;box-shadow:0 0 0 2px rgba(83,211,255,.13),inset 0 1px 0 rgba(255,255,255,.12)}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
@@ -595,7 +604,7 @@ h1{margin:6px 0 3px!important}
 <main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
-<div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
+<div class="dash-group-switch" id="dashGroupSwitch" hidden aria-label="Перемикання між вибраними групами"></div><div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
 <section class="dash-section group-picker-section" aria-label="Налаштування моїх груп">
  <div class="group-picker-summary" id="groupPickerSummary" aria-live="polite"></div>
  <div class="group-choice-actions" id="groupChoiceActions">
@@ -678,6 +687,7 @@ let previousSchedule=(()=>{try{return stripWeeklyForecast(JSON.parse(localStorag
 let dayKey='today';
 let selectedGroup=(()=>{try{const saved=localStorage.getItem('krr_alerts_selected_group_v1')||'';return /^(?:[1-9]|1[0-8])\.1$/.test(saved)?saved:''}catch(e){return ''}})();
 let selectedGroup2=(()=>{try{const saved=localStorage.getItem('krr_alerts_selected_group2_v1')||'';return /^(?:[1-9]|1[0-8])\.1$/.test(saved)&&saved!==selectedGroup?saved:''}catch(e){return ''}})();
+ let activeGroup=selectedGroup;
 const localDateKey=(date=new Date())=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
 let lastRenderedDate=localDateKey();
 const $=id=>document.getElementById(id);
@@ -1030,52 +1040,47 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const upcoming=ev.slice(0,3),eventTitle=dayKey==='today'?'Найближчі зміни сьогодні':'Часові зміни завтра',eventIntro=dayKey==='today'?'Це час, коли за графіком ДТЕК зміниться стан електропостачання для вашої групи.':'Це заплановані переходи між періодами зі світлом та без світла.';
   return '<div class="dash-events-heading"><strong>'+eventTitle+'</strong><span>'+eventIntro+'</span></div>'+(upcoming.length?upcoming.map(x=>'<div class="dash-event '+x.k+'"><b>'+clockFormat(x.t)+'</b><span>'+(x.k==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div>').join(''):'<div class="dash-event empty">Більше змін за графіком на цю добу немає.</div>');
  }
- function tick(sec){tickOne(selectedGroup,'',sec);tickOne(selectedGroup2,'2',sec)}
+ function tick(sec){tickOne(activeGroup,'',sec)}
  function render(){
   const hero=$('dashHero');if(!hero)return;
-  const sec0=secondsNow(),sig=dayKey+'|'+selectedGroup+'|'+Math.floor(sec0/60);
+  const sec0=secondsNow(),sig=dayKey+'|'+activeGroup+'|'+Math.floor(sec0/60);
   if(sig===lastSig&&schedule===lastSchedule){tick(sec0);return}
   lastSig=sig;lastSchedule=schedule;
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
   keys.forEach(k=>{const s=currentIndicator(entryFor(k));if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
   $('dashOnCount').textContent=on.length;$('dashOffCount').textContent=off.length;
    const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.textContent='🟢 '+on.length+' зі світлом · 🔴 '+off.length+' без світла';
-  function chip(k){const p=period(entryFor(k),sec),left=p?clockFormat(p.b):'—';return '<button type="button" class="dash-chip" data-dash-group="'+k+'" aria-pressed="'+(k===selectedGroup)+'"><strong>'+k+'</strong><small>'+(p?(p.state==='off'?'до увімк. ':'до вимк. ')+left:'Стан невідомий')+'</small></button>'}
+  function chip(k){const p=period(entryFor(k),sec),left=p?clockFormat(p.b):'—';return '<button type="button" class="dash-chip" data-dash-group="'+k+'" aria-pressed="'+(k===activeGroup)+'"><strong>'+k+'</strong><small>'+(p?(p.state==='off'?'до увімк. ':'до вимк. ')+left:'Стан невідомий')+'</small></button>'}
   $('dashOnGroups').innerHTML=on.map(chip).join('')||'<span class="hint">Немає груп</span>';$('dashOffGroups').innerHTML=off.map(chip).join('')||'<span class="hint">Немає груп</span>';
-  const e=selectedGroup?entryFor(selectedGroup):null,p=e?period(e,sec):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);
+  const e=activeGroup?entryFor(activeGroup):null,p=e?period(e,sec):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);
   if(!e){$('dashDial').innerHTML='';$('dashState').textContent='Оберіть свою групу';$('dashCaption').textContent='Натисніть на номер групи нижче';$('dashProgress').style.width='0';$('dashEvents').innerHTML=''}
-  else{$('dashDial').innerHTML=dial(e,sec,selectedGroup);$('dashState').textContent=s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';
-   if(p&&(p.state==='off'||p.state==='on')){const nextAction=p.state==='off'?'увімкнення':'вимкнення';$('dashCaption').textContent='Наступна зміна за графіком ДТЕК — '+nextAction+' о '+clockFormat(p.b)+' · група '+selectedGroup;$('dashProgress').style.width=Math.min(100,Math.max(0,(minute-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
-   else{$('dashCaption').textContent='Немає підтвердженого інтервалу в графіку ДТЕК для групи '+selectedGroup;$('dashProgress').style.width='0'}
+  else{$('dashDial').innerHTML=dial(e,sec,activeGroup);$('dashState').textContent=s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';
+   if(p&&(p.state==='off'||p.state==='on')){const nextAction=p.state==='off'?'увімкнення':'вимкнення';$('dashCaption').textContent='Наступна зміна за графіком ДТЕК — '+nextAction+' о '+clockFormat(p.b)+' · група '+activeGroup;$('dashProgress').style.width=Math.min(100,Math.max(0,(minute-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
+   else{$('dashCaption').textContent='Немає підтвердженого інтервалу в графіку ДТЕК для групи '+activeGroup;$('dashProgress').style.width='0'}
    $('dashEvents').innerHTML=eventsMarkup(e,minute);}
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
   let out='<div class="dash-hours"><div></div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
-  keys.forEach(k=>{out+='<div class="dash-row '+(k===selectedGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+k+'">'+k+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
+  keys.forEach(k=>{out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+k+'">'+k+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
   $('dashTimeline').innerHTML=keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
-  renderSecondary(sec);
+  renderGroupSwitch();
  }
- function renderSecondary(sec){
-  const pair=$('dashHeroPair');if(!pair)return;
-  let card=$('dashHeroSecondary');
-  if(!selectedGroup2){if(card)card.remove();pair.classList.remove('has-two');return}
-  pair.classList.add('has-two');
-  if(!card){
-   card=document.createElement('section');card.className='dash-hero card';card.id='dashHeroSecondary';card.setAttribute('aria-live','polite');
-   card.innerHTML='<div class="dash-state" id="dashState2">Завантаження…</div><div class="dash-dial" id="dashDial2"></div><div class="dash-info"><div class="dash-caption" id="dashCaption2"></div><div class="dash-progress"><i id="dashProgress2"></i></div><div class="dash-events" id="dashEvents2"></div></div>';
-   pair.appendChild(card);
-  }
-  const e=entryFor(selectedGroup2),p=e?period(e,sec):null,st=currentIndicator(e||{}),color=st.cls==='on'?'var(--green)':st.cls==='off'?'var(--red)':'var(--cyan)';
-  card.style.setProperty('--dash-state',color);
-  if(!e){$('dashDial2').innerHTML='';$('dashState2').textContent='СТАН НЕВІДОМИЙ';$('dashCaption2').textContent='Немає даних для групи '+selectedGroup2;$('dashProgress2').style.width='0';$('dashEvents2').innerHTML=eventsMarkup(e,sec/60);return}
-  $('dashDial2').innerHTML=dial(e,sec,selectedGroup2).replaceAll('dashCenterCountdown','dashCenterCountdown2').replaceAll('dash-hand','dash-hand2');
-  $('dashState2').textContent=st.cls==='on'?'СВІТЛО Є':st.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';
-  if(p&&(p.state==='off'||p.state==='on')){$('dashCaption2').textContent='Наступна зміна — '+(p.state==='off'?'увімкнення':'вимкнення')+' о '+clockFormat(p.b)+' · група '+selectedGroup2;$('dashProgress2').style.width=Math.min(100,Math.max(0,(sec/60-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
-  else{$('dashCaption2').textContent='Немає підтвердженого інтервалу для групи '+selectedGroup2;$('dashProgress2').style.width='0'}
-  $('dashEvents2').innerHTML=eventsMarkup(e,sec/60);
+ function renderGroupSwitch(){
+  const box=$('dashGroupSwitch');if(!box)return;
+  const groups=[selectedGroup,selectedGroup2].filter(Boolean);
+  box.hidden=groups.length<2;
+  if(groups.length<2){box.innerHTML='';return}
+  box.innerHTML=groups.map(key=>'<button type="button" class="dash-group-tab" data-switch-group="'+key+'" aria-pressed="'+String(key===activeGroup)+'">'+key+'</button>').join('');
  }
  window.renderGroups=function(){originalRenderGroups();lastSig='';render()};
- document.addEventListener('click',ev=>{const b=ev.target.closest('[data-dash-group]');if(!b)return;const key=b.dataset.dashGroup;if(key===selectedGroup2)return;selectedGroup=key;try{localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup)}catch(e){}$('groupSelect').value=selectedGroup;renderGroups();if(window.krrPushGroupChanged)window.krrPushGroupChanged()});
+ document.addEventListener('click',ev=>{
+  const tab=ev.target.closest('[data-switch-group]');
+  if(tab){activeGroup=tab.dataset.switchGroup;lastSig='';render();renderGroupSwitch();return}
+  const b=ev.target.closest('[data-dash-group]');if(!b)return;
+  const key=b.dataset.dashGroup;
+  if(key!==selectedGroup&&key!==selectedGroup2)return;
+  activeGroup=key;lastSig='';render();renderGroupSwitch();
+ });
  renderGroups();setInterval(render,1000);
 })();
 </script>
@@ -1140,7 +1145,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  primaryBtn.addEventListener('click',()=>openPicker('primary'));
  secondaryBtn.addEventListener('click',()=>{if(!selectedGroup)return;openPicker('secondary')});
  removeBtn.addEventListener('click',()=>{
-  selectedGroup2='';
+  selectedGroup2='';if(activeGroup!==selectedGroup)activeGroup=selectedGroup;
   try{localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}
   targetSlot='';
   renderControls();renderGroupPicker();
@@ -1153,7 +1158,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(!/^(?:[1-9]|1[0-8])\.1$/.test(key))return;
   if(targetSlot==='primary'){
    if(key===selectedGroup2){summary.textContent='Ця група вже вибрана як друга. Оберіть іншу.';return}
-   selectedGroup=key;
+   selectedGroup=key;activeGroup=key;
    try{localStorage.setItem('krr_alerts_selected_group_v1',key)}catch(e){}
   }else{
    if(key===selectedGroup){summary.textContent='Ця група вже вибрана як основна. Оберіть іншу.';return}

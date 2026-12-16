@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime
 
-from send_power_reminders import TZ, build_messages, collect_events
+from send_power_reminders import TZ, build_messages, collect_events, is_quiet_hours
 
 
 def entry(day, slots, status="ScheduleApplies"):
@@ -24,6 +24,14 @@ def schedule_with(group, today=None, tomorrow=None):
 class ReminderTests(unittest.TestCase):
     def now(self, hour, minute, day=11):
         return datetime(2026, 12, day, hour, minute, tzinfo=TZ)
+
+    def test_quiet_hours_use_kyiv_time_and_respect_boundaries(self):
+        self.assertTrue(is_quiet_hours(self.now(22, 0)))
+        self.assertTrue(is_quiet_hours(self.now(23, 59)))
+        self.assertTrue(is_quiet_hours(self.now(0, 0)))
+        self.assertTrue(is_quiet_hours(self.now(6, 59)))
+        self.assertFalse(is_quiet_hours(self.now(7, 0)))
+        self.assertFalse(is_quiet_hours(self.now(21, 59)))
 
     def test_reminder_uses_requested_compact_format_and_groups_next_restorations(self):
         schedule = {}

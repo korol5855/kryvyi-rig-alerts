@@ -2062,74 +2062,62 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   'use strict';
   if(!Element.prototype.animate||!window.MutationObserver)return;
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration=480;
+  const duration=520;
   const lastSignature=new WeakMap();
   const running=new WeakMap();
   const root=document.querySelector('.wrap');
-  if(!root||reduced)return;
+  if(!root)return;
 
-  const colorProps=[
-    ['color','color'],
-    ['backgroundColor','backgroundColor'],
-    ['borderTopColor','borderTopColor'],
-    ['borderRightColor','borderRightColor'],
-    ['borderBottomColor','borderBottomColor'],
-    ['borderLeftColor','borderLeftColor'],
-    ['outlineColor','outlineColor'],
-    ['textDecorationColor','textDecorationColor'],
-    ['textEmphasisColor','textEmphasisColor'],
-    ['columnRuleColor','columnRuleColor'],
-    ['caretColor','caretColor'],
-    ['fill','fill'],
-    ['stroke','stroke']
-  ];
-  const stringProps=['backgroundImage','boxShadow','textShadow'];
-
-  function muteColor(value){
-    if(!value||value==='none'||value==='transparent')return value;
-    return 'color-mix(in srgb, '+value+' 18%, #808080)';
-  }
-  function mutePaintString(value){
-    if(!value||value==='none')return value;
-    return value.replace(/rgba?\([^)]*\)|hsla?\([^)]*\)|#[0-9a-f]{3,8}\b/gi,token=>muteColor(token));
-  }
-  function visibleColor(value){
-    if(!value||value==='none'||value==='transparent')return false;
-    if(value==='currentColor')return true;
-    return !/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0(?:\.0+)?\s*\)$/i.test(value);
-  }
   function signature(el){
     const s=getComputedStyle(el);
-    return colorProps.map(p=>s[p[0]]).concat(stringProps.map(p=>s[p])).join('|');
+    return [
+      s.color,s.backgroundColor,s.backgroundImage,
+      s.borderTopColor,s.borderRightColor,s.borderBottomColor,s.borderLeftColor,
+      s.outlineColor,s.textDecorationColor,s.fill,s.stroke,s.filter
+    ].join('|');
   }
-  function animateElement(el,force){
-    if(!(el instanceof Element)||(!root.contains(el)&&el!==root&&el.id!=='krrIntro'))return;
-    const cs=getComputedStyle(el);
+  function hasPaint(el){
+    const s=getComputedStyle(el);
+    if(s.backgroundImage!=='none')return true;
+    const alpha=value=>{
+      const m=value.match(/rgba?\([^)]*[,/]\s*([\d.]+%?)\s*\)$/i);
+      if(!m)return value!=='transparent';
+      return (m[1].includes('%')?parseFloat(m[1])/100:parseFloat(m[1]))>0.025;
+    };
+    if(alpha(s.backgroundColor))return true;
+    if(
+      (s.borderTopStyle!=='none'&&parseFloat(s.borderTopWidth)>0&&alpha(s.borderTopColor))||
+      (s.borderRightStyle!=='none'&&parseFloat(s.borderRightWidth)>0&&alpha(s.borderRightColor))||
+      (s.borderBottomStyle!=='none'&&parseFloat(s.borderBottomWidth)>0&&alpha(s.borderBottomColor))||
+      (s.borderLeftStyle!=='none'&&parseFloat(s.borderLeftWidth)>0&&alpha(s.borderLeftColor))||
+      (s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0&&alpha(s.outlineColor))
+    )return true;
+    const parent=el.parentElement;
+    if(parent&&getComputedStyle(parent).color!==s.color)return true;
+    return el.namespaceURI==='http://www.w3.org/2000/svg';
+  }
+  function paintRoot(node){
+    if(!(node instanceof Element))return root;
+    let el=node;
+    while(el&&el!==root){
+      if(hasPaint(el))return el;
+      el=el.parentElement;
+    }
+    return node;
+  }
+  function reveal(el,force){
+    if(!(el instanceof Element)||!root.contains(el)&&el!==root&&el.id!=='krrIntro')return;
+    if(reduced)return;
     const sig=signature(el);
     if(!force&&lastSignature.get(el)===sig)return;
     lastSignature.set(el,sig);
     const active=running.get(el);
     if(active&&active.playState!=='finished'&&active.playState!=='idle')return;
-
-    const from={},to={};
-    colorProps.forEach(([cssProp,jsProp])=>{
-      const value=cs[jsProp];
-      if(!visibleColor(value))return;
-      if(cssProp==='color'&&el.parentElement&&getComputedStyle(el.parentElement).color===value)return;
-      if((cssProp==='fill'||cssProp==='stroke')&&value==='none')return;
-      from[cssProp]=muteColor(value);
-      to[cssProp]=value;
-    });
-    stringProps.forEach(prop=>{
-      const value=cs[prop];
-      if(value&&value!=='none'&&value!=='normal'){
-        from[prop]=mutePaintString(value);
-        to[prop]=value;
-      }
-    });
-    if(!Object.keys(to).length)return;
+    const base=getComputedStyle(el).filter;
+    const from=(base&&base!=='none'?base+' ':'')+'saturate(.08)';
+    const to=(base&&base!=='none'?base+' ':'')+'saturate(1)';
     try{
-      const animation=el.animate([from,to],{
+      const animation=el.animate([{filter:from},{filter:to}],{
         duration,
         easing:'cubic-bezier(.22,.7,.2,1)',
         fill:'none'
@@ -2139,52 +2127,66 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
       animation.oncancel=()=>{if(running.get(el)===animation)running.delete(el);};
     }catch(e){}
   }
-  function scan(node,force){
+  function revealSubtree(node){
     if(!(node instanceof Element))return;
-    animateElement(node,force);
-    node.querySelectorAll('*').forEach(el=>animateElement(el,force));
+    const candidates=[node,...node.querySelectorAll('*')];
+    const selected=[];
+    for(const el of candidates){
+      if(!hasPaint(el))continue;
+      if(selected.some(parent=>parent.contains(el)))continue;
+      selected.push(el);
+    }
+    if(!selected.length)reveal(paintRoot(node),true);
+    else selected.forEach(el=>reveal(el,true));
   }
   function initial(){
-    scan(root,true);
+    reveal(root,true);
     const intro=document.getElementById('krrIntro');
-    if(intro)scan(intro,true);
+    if(intro)reveal(intro,true);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initial,{once:true});
   else initial();
 
   let queued=false;
-  const pending=[];
-  function queue(node,force){
+  const changes=[];
+  function queue(node,kind){
     if(!(node instanceof Element))return;
-    pending.push({node,force});
+    changes.push({node,kind});
     if(queued)return;
     queued=true;
     requestAnimationFrame(()=>{
       queued=false;
-      const batch=pending.splice(0);
-      const targets=[];
-      batch.forEach(item=>{
-        const target=item.node===document.body?root:item.node;
-        if(!targets.some(x=>x.node===target)){
-          targets.push({node:target,force:item.force});
+      const roots=[];
+      for(const item of changes.splice(0)){
+        if(item.node===document.body){
+          roots.push({node:root,force:true,subtree:false});
+          const intro=document.getElementById('krrIntro');
+          if(intro)roots.push({node:intro,force:true,subtree:false});
+        }else if(item.kind==='added'){
+          roots.push({node:item.node,force:true,subtree:true});
         }else{
-          const existing=targets.find(x=>x.node===target);
-          existing.force=existing.force||item.force;
+          roots.push({node:paintRoot(item.node),force:false,subtree:false});
         }
-      });
-      targets.forEach(item=>scan(item.node,item.force));
-      const intro=document.getElementById('krrIntro');
-      if(batch.some(x=>x.node===document.body)&&intro)scan(intro,true);
+      }
+      const unique=[];
+      for(const item of roots){
+        const existing=unique.find(x=>x.node===item.node);
+        if(existing){existing.force=existing.force||item.force;existing.subtree=existing.subtree||item.subtree;continue;}
+        if(unique.some(x=>x.node.contains(item.node)))continue;
+        for(let i=unique.length-1;i>=0;i--)if(item.node.contains(unique[i].node))unique.splice(i,1);
+        unique.push(item);
+      }
+      unique.forEach(item=>item.subtree?revealSubtree(item.node):reveal(item.node,item.force));
     });
   }
   const observer=new MutationObserver(records=>{
-    records.forEach(record=>{
+    for(const record of records){
       if(record.type==='childList'){
-        record.addedNodes.forEach(node=>{if(node instanceof Element)queue(node,true);});
+        record.addedNodes.forEach(node=>queue(node,'added'));
       }else if(record.type==='attributes'){
-        queue(record.target,false);
+        queue(record.target,record.target===document.body?'body':'attribute');
       }
-    });
+    }
   });
   observer.observe(document.body,{
     subtree:true,childList:true,attributes:true,

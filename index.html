@@ -1274,7 +1274,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const currentColor=p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8';
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
    if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,.48);
-   if(p.b>split){const raised=dayKey==='tomorrow'&&p.type==='off';addArc(split,p.b,current?currentColor:baseColor,raised?88:baseR,raised||current?17:14,current);}
+   if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
   }
   let ticks='',labels='';
   for(let h=0;h<24;h++){

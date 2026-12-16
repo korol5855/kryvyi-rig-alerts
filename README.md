@@ -2,7 +2,7 @@
 
 Неофіційний інформаційний сервіс для перегляду графіків відключень електроенергії ДТЕК Дніпровські електромережі у Дніпропетровській області. Сервіс показує розклад для 18 груп і публікує оновлення у Telegram.
 
-- **Сайт:** https://kryvyi-rig-alerts.pages.dev/
+- **Сайт:** https://svitlo.krrigalerts.pp.ua/
 - **Telegram:** https://t.me/krrig_alerts
 - **Джерело для перевірки адреси:** https://www.dtek-dnem.com.ua/ua/shutdowns
 

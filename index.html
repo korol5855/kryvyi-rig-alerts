@@ -885,41 +885,7 @@ body.tomorrow-static .dash-compare-card.on{
   box-shadow:0 0 7px rgba(52,227,164,.18),inset 0 0 0 1px rgba(52,227,164,.12);
 }
 </style>
-<style id="schedule-color-transitions">
-/* Color-only state transitions. Geometry, opacity and navigation remain untouched. */
-.led,
-.line.off,.line.on,.line.na,
-.dot,.indicator-legend i,
-.dash-state,.dash-caption,.dash-timer,
-.dash-progress i,
-.dash-segment,.dash-scale-segment,
-.dash-event,.dash-event b,
-.dash-minimal-state,.dash-minimal-event,.dash-minimal-event b,
-.dash-agenda-row,.dash-agenda-row time,.dash-agenda-row em,
-.dash-compare-card,.dash-compare-state,
-.twelve-current,.twelve-current strong,
-.twelve-interval-list span,
-.daily-interval,.daily-upcoming-event,
-.daily-group-period,.daily-group-period b,
-.daily-heat-cell,.daily-heat-group,
-.daily-group-number {
-  transition-property: color, background-color, border-color, box-shadow, fill, stroke;
-  transition-duration: 520ms;
-  transition-timing-function: cubic-bezier(.22,.7,.2,1);
-}
-@media(prefers-reduced-motion:reduce){
-  .led,.line.off,.line.on,.line.na,.dot,.indicator-legend i,
-  .dash-state,.dash-caption,.dash-timer,.dash-progress i,
-  .dash-segment,.dash-scale-segment,.dash-event,.dash-event b,
-  .dash-minimal-state,.dash-minimal-event,.dash-minimal-event b,
-  .dash-agenda-row,.dash-agenda-row time,.dash-agenda-row em,
-  .dash-compare-card,.dash-compare-state,.twelve-current,
-  .twelve-current strong,.twelve-interval-list span,
-  .daily-interval,.daily-upcoming-event,.daily-group-period,
-  .daily-group-period b,.daily-heat-cell,.daily-heat-group,
-  .daily-group-number{transition-duration:0ms}
-}
-</style>
+
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
@@ -2087,6 +2053,97 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  if(trigger&&menu)trigger.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden))});
  buttons.forEach(button=>button.addEventListener('click',()=>apply(button.dataset.dailyView)));
  document.addEventListener('click',event=>{if(!root.contains(event.target)){if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false')}});
+})();
+</script>
+
+
+<script id="site-color-reveal-engine">
+(function(){
+  'use strict';
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(!Element.prototype.animate||!window.MutationObserver)return;
+
+  const duration=520;
+  const lastTargets=new WeakMap();
+  const activeAnimations=new WeakMap();
+  const colorProps=['color','background-color','border-top-color','border-right-color','border-bottom-color','border-left-color','outline-color','text-decoration-color'];
+  const svgProps=['fill','stroke'];
+  const skipSelector='button,a,input,select,textarea,option,[role="button"],[role="tab"],[role="menuitem"],[contenteditable="true"],.tab,.nav-item,.group-choice,[data-no-color-reveal]';
+  const parseColor=value=>{
+    const m=String(value).match(/rgba?\(\s*([\d.]+)[, ]+\s*([\d.]+)[, ]+\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i);
+    if(!m)return null;
+    const a=m[4]===undefined?1:(m[4].includes('%')?parseFloat(m[4])/100:parseFloat(m[4]));
+    const r=+m[1],g=+m[2],b=+m[3],max=Math.max(r,g,b),min=Math.min(r,g,b);
+    const l=(max+min)/510, sat=max===0?0:(max-min)/max;
+    return {a,l,sat};
+  };
+  const isVisibleColor=value=>{
+    const c=parseColor(value);
+    if(!c||c.a<0.08)return false;
+    return c.sat>=0.22||c.l>=0.78;
+  };
+  const mutedFrom=value=>'color-mix(in srgb, '+value+' 24%, transparent)';
+  const isSvg=el=>el.namespaceURI==='http://www.w3.org/2000/svg';
+  const animateElement=el=>{
+    if(!(el instanceof Element)||el.closest(skipSelector))return;
+    const style=getComputedStyle(el);
+    const props=isSvg(el)?colorProps.concat(svgProps):colorProps;
+    let remembered=lastTargets.get(el);
+    if(!remembered){remembered=new Map();lastTargets.set(el,remembered);}
+    let animations=activeAnimations.get(el);
+    if(!animations){animations=new Map();activeAnimations.set(el,animations);}
+    for(const prop of props){
+      const target=style.getPropertyValue(prop).trim();
+      if(!target||!isVisibleColor(target))continue;
+      if(remembered.get(prop)===target)continue;
+      remembered.set(prop,target);
+      const from=mutedFrom(target);
+      const previous=animations.get(prop);
+      if(previous)previous.cancel();
+      try{
+        const animation=el.animate([{[prop]:from},{[prop]:target}],{
+          duration,
+          easing:'cubic-bezier(.22,.7,.2,1)',
+          fill:'none'
+        });
+        animations.set(prop,animation);
+        animation.onfinish=()=>{if(animations.get(prop)===animation)animations.delete(prop);};
+      }catch(e){}
+    }
+  };
+  const scan=(node,deep)=>{
+    if(!(node instanceof Element))return;
+    animateElement(node);
+    if(deep)node.querySelectorAll('*').forEach(animateElement);
+  };
+  const initial=()=>document.querySelectorAll('body *').forEach(animateElement);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initial,{once:true});
+  else initial();
+
+  let queued=false;
+  const pending=new Map();
+  const schedule=()=>{
+    if(queued)return;
+    queued=true;
+    requestAnimationFrame(()=>{
+      queued=false;
+      for(const [node,deep] of pending)scan(node,deep);
+      pending.clear();
+    });
+  };
+  const observer=new MutationObserver(records=>{
+    for(const record of records){
+      if(record.type==='childList'){
+        record.addedNodes.forEach(node=>{if(node instanceof Element)pending.set(node,true);});
+      }else if(record.type==='attributes'){
+        const node=record.target;
+        const deep=node===document.body||record.attributeName==='class'||record.attributeName==='data-state';
+        pending.set(node,deep);
+      }
+    }
+    schedule();
+  });
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','data-state','aria-selected','aria-checked']});
 })();
 </script>
 

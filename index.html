@@ -843,7 +843,49 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 .twelve-interval-list span{padding:7px 10px;border:1px solid #6a3542;border-radius:8px;background:#291923;color:#ff9aa5;font:750 12px "IBM Plex Mono",monospace}
 .twelve-interval-list em{font-size:11px;font-style:normal;color:#8fa5ba}
 @media(max-width:600px){#dashHero[data-view-mode="twelve"]{padding:60px 10px 14px!important}.twelve-layout{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:9px;align-items:center}.twelve-dial-wrap{width:100%;max-width:275px}.twelve-group-label{font-size:14px;margin-bottom:6px}.twelve-info{display:flex;flex-direction:column;gap:7px}.twelve-current,.twelve-countdown{padding:9px 8px}.twelve-current strong{font-size:15px}.twelve-current span,.twelve-countdown small{font-size:8px}.twelve-countdown b{font-size:21px}.twelve-countdown em{font-size:9px}.twelve-totals{grid-template-columns:1fr;gap:6px}.twelve-totals>div{padding:7px}.twelve-totals span{font-size:8px}.twelve-totals b{font-size:13px}.twelve-intervals{margin-top:10px;padding:10px}.twelve-interval-list span{font-size:10px;padding:6px 7px}}
-</style></head>
+</style>
+<style id="consistent-soft-state-glow">
+/* Consistent restrained red/green edge glow on status-bearing cards and schedule items. */
+.dash-minimal-event.off,.dash-event.off,.dash-agenda-row.off,
+.daily-upcoming-event.off,.daily-group-period.off,.dash-compare-card.off,
+.dash-segment.off,.dash-scale-segment.off,.daily-heat-cell.off,
+.twelve-interval-list span:not(.on){
+  box-shadow:0 0 7px rgba(255,82,99,.20),inset 0 0 0 1px rgba(255,82,99,.13);
+}
+.dash-minimal-event.on,.dash-event.on,.dash-agenda-row.on,
+.daily-upcoming-event.on,.daily-group-period.on,.dash-compare-card.on,
+.dash-segment.on,.dash-scale-segment.on,.daily-heat-cell.on{
+  box-shadow:0 0 7px rgba(52,227,164,.18),inset 0 0 0 1px rgba(52,227,164,.12);
+}
+/* Tomorrow mode keeps the same soft glow instead of lifting cards or adding a broad shadow. */
+body.tomorrow-static .dash-agenda-row.off,
+body.tomorrow-static .daily-upcoming-event.off,
+body.tomorrow-static .daily-group-period.off,
+body.tomorrow-static .daily-interval,
+body.tomorrow-static .dash-compare-card.off,
+body.tomorrow-static .dash-event.off,
+body.tomorrow-static .dash-minimal-event.off,
+body.tomorrow-static .dash-minimal-event.on{
+  transform:none;filter:none;
+}
+body.tomorrow-static .dash-minimal-event.off,
+body.tomorrow-static .dash-event.off,
+body.tomorrow-static .dash-agenda-row.off,
+body.tomorrow-static .daily-upcoming-event.off,
+body.tomorrow-static .daily-group-period.off,
+body.tomorrow-static .dash-compare-card.off{
+  box-shadow:0 0 7px rgba(255,82,99,.20),inset 0 0 0 1px rgba(255,82,99,.13);
+}
+body.tomorrow-static .dash-minimal-event.on,
+body.tomorrow-static .dash-event.on,
+body.tomorrow-static .dash-agenda-row.on,
+body.tomorrow-static .daily-upcoming-event.on,
+body.tomorrow-static .daily-group-period.on,
+body.tomorrow-static .dash-compare-card.on{
+  box-shadow:0 0 7px rgba(52,227,164,.18),inset 0 0 0 1px rgba(52,227,164,.12);
+}
+</style>
+</head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
  <div class="intro-stage">

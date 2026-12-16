@@ -460,12 +460,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 </style>
 
 <style id="radial-clock-motion">
-/* Smooth hand movement, a gentle activation fade and restrained active-sector glow */
+/* Smooth hand movement without a pulsing or flickering dial */
 .dash-hand{transition:x1 .95s linear,y1 .95s linear,x2 .95s linear,y2 .95s linear}
-.dash-arc-current{animation:dial-active-enter .9s ease-out both,dial-active-breathe 3.8s ease-in-out .9s infinite;filter:drop-shadow(0 0 3px #ffffff30)}
+.dash-arc-current{animation:dial-active-enter .9s ease-out both}
 @keyframes dial-active-enter{from{opacity:.25;stroke-width:14}to{opacity:1}}
-@keyframes dial-active-breathe{0%,100%{filter:drop-shadow(0 0 2px #ffffff22)}50%{filter:drop-shadow(0 0 5px #ffffff55)}}
-@media(prefers-reduced-motion:reduce){.dash-hand{transition:none}.dash-arc-current{animation:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.dash-hand{transition:none}.dash-arc-current{animation:none}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>

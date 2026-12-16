@@ -625,7 +625,20 @@ h1{margin:6px 0 3px!important}
 .dash-agenda-row em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.04em;color:#91e7c5}.dash-agenda-row.current.off em{color:#ff9ba7}
 .dash-agenda-empty{padding:18px;text-align:center;color:#9fb2c8;font-size:12px}
 @media(max-width:680px){.dash-agenda-row{grid-template-columns:83px 1fr auto;gap:7px;padding:9px}.dash-agenda-row time{font-size:12px}.dash-agenda-row span{font-size:11px}.dash-agenda-row small{font-size:9px}.dash-hero{padding-top:60px!important}.dash-alt-view{padding-left:0;padding-right:0}.dash-scale-track{height:26px}.dash-alt-countdown{margin-bottom:23px}}
-</style></head>
+</style>
+<style id="two-page-dashboard-layout">
+#secondaryInfoPage{display:contents}
+.app-page-nav{display:flex;justify-content:center;gap:8px;margin:18px auto 8px;padding:7px;width:max-content;border:1px solid rgba(110,155,190,.2);border-radius:14px;background:rgba(9,20,33,.82)}
+.app-page-nav button{width:38px;height:38px;border:1px solid rgba(145,180,210,.25);border-radius:10px;background:rgba(25,43,62,.9);color:#b9cadd;font:800 15px/1 "IBM Plex Mono",monospace;cursor:pointer}
+.app-page-nav button[aria-current="page"]{border-color:#53d3ff;background:rgba(24,91,121,.48);color:#a8eaff;box-shadow:0 0 0 2px rgba(83,211,255,.12)}
+body.krr-secondary-view .wrap>*:not(.top):not(h1):not(.sub):not(#secondaryInfoPage):not(.app-page-nav):not(#appInfo){display:none!important}
+body.krr-secondary-view #secondaryInfoPage{display:block!important}
+body.krr-secondary-view #secondaryInfoPage .group-picker-section,body.krr-secondary-view #secondaryInfoPage .daily-entry-section,body.krr-secondary-view #secondaryInfoPage .push-settings-panel,body.krr-secondary-view #secondaryInfoPage .dtek-address-panel{display:block!important}
+body.krr-secondary-view .app-page-nav{display:flex!important}
+body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!important}
+@media(max-width:600px){.app-page-nav{position:sticky;bottom:8px;z-index:20;margin:14px auto 8px;box-shadow:0 6px 22px rgba(0,0,0,.35)}}
+</style>
+</head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
  <div class="intro-stage">
@@ -636,6 +649,7 @@ h1{margin:6px 0 3px!important}
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 <div class="dash-group-switch" id="dashGroupSwitch" hidden aria-label="Перемикання між вибраними групами"></div><div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-view-tools"><button type="button" class="dash-view-button" id="dashViewButton" aria-expanded="false">Вигляд</button><div class="dash-view-menu" id="dashViewMenu" hidden><button type="button" data-dash-view="clock">Циферблат</button><button type="button" data-dash-view="timeline">Шкала часу</button><button type="button" data-dash-view="agenda">Вертикальний розклад</button><button type="button" data-dash-view="minimal">Мінімалістичний</button></div></div><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-alt-view" id="dashAltView" hidden><div class="dash-alt-countdown"><span id="dashAltLabel">До наступної зміни</span><b id="dashAltCountdown">--:--:--</b><small id="dashAltNext">Група не обрана</small></div><div class="dash-scale"><div class="dash-scale-hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="dash-scale-track" id="dashScaleTrack"></div></div></div><div class="dash-agenda-view" id="dashAgendaView" hidden></div><div class="dash-minimal-view" id="dashMinimalView" hidden><div class="dash-minimal-group" id="dashMinimalGroup">ГРУПА —</div><div class="dash-minimal-state" id="dashMinimalState">ОБЕРІТЬ ГРУПУ</div><div class="dash-minimal-label" id="dashMinimalLabel">До наступної зміни</div><div class="dash-minimal-countdown" id="dashMinimalCountdown">--:--:--</div><div class="dash-minimal-next" id="dashMinimalNext">Оберіть групу, щоб побачити наступну зміну</div><div class="dash-minimal-events" id="dashMinimalEvents"></div></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
+<section id="secondaryInfoPage" aria-label="Додаткова інформація">
 <section class="dash-section group-picker-section" aria-label="Налаштування моїх груп">
  <div class="group-picker-summary" id="groupPickerSummary" aria-live="polite"></div>
  <div class="group-choice-actions" id="groupChoiceActions">
@@ -646,7 +660,6 @@ h1{margin:6px 0 3px!important}
  <div class="group-picker-grid" id="groupPickerGrid" role="group" aria-label="Вибір групи відключень" hidden></div>
 </section>
 
-
 <section class="daily-entry-section" aria-label="Добовий графік">
  <button class="daily-entry-button" id="openDailySchedule" type="button">
   <span class="daily-entry-icon" aria-hidden="true">▥</span>
@@ -654,6 +667,7 @@ h1{margin:6px 0 3px!important}
   <span class="daily-entry-arrow" aria-hidden="true">›</span>
  </button>
 </section>
+
 <section class="dash-section push-settings-panel" aria-labelledby="pushSettingsTitle">
  <div class="dash-section-head">
   <div><h2 id="pushSettingsTitle">Сповіщення на телефон</h2><p>Отримуйте повідомлення, коли змінюється графік саме вашої групи.</p></div>
@@ -665,6 +679,10 @@ h1{margin:6px 0 3px!important}
  </div>
  <p class="push-settings-status" id="pushSettingsStatus" aria-live="polite">Оберіть групу відключень і дозвольте сповіщення.</p>
 </section>
+
+<div class="panel dtek-address-panel"><div class="bottom-actions"><button class="info-page-link" id="openInfoPage" type="button">ⓘ Інформація</button><a class="export-studio-link" href="/admin/">⚙ Адміністрація</a></div></div>
+</section>
+<nav class="app-page-nav" id="appPageNav" aria-label="Сторінки застосунку"><button type="button" data-app-page="main" aria-label="Сторінка 1 — головна" aria-current="page">1</button><button type="button" data-app-page="details" aria-label="Сторінка 2 — додаткова інформація">2</button></nav>
 <section class="dash-section dash-timeline-section" id="dailySchedulePage" aria-label="Графік на добу">
  <div class="timeline-toolbar">
   <button class="daily-back-button" id="dailyScheduleBack" type="button"><span aria-hidden="true">‹</span> Назад</button>
@@ -681,7 +699,6 @@ h1{margin:6px 0 3px!important}
  <select id="groupSelect"><option value="">Моя група</option></select><button id="showAllGroups" type="button"></button><button id="refresh" type="button"></button><button id="viewToggle" type="button"></button><div id="groupGrid" class="grid compact"></div>
 </div>
 
-<div class="panel dtek-address-panel"><div class="bottom-actions"><button class="info-page-link" id="openInfoPage" type="button">ⓘ Інформація</button><a class="export-studio-link" href="/admin/">⚙ Адміністрація</a></div></div>
 <section id="infoPage" class="info-page" aria-label="Інформація про сервіс">
  <div class="info-toolbar">
   <button class="daily-back-button" id="infoPageBack" type="button"><span aria-hidden="true">‹</span> Назад</button>
@@ -1145,6 +1162,10 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 })();
 </script>
 
+
+<script id="app-page-navigation">
+(function(){const nav=document.getElementById("appPageNav");if(!nav)return;function setPage(page){document.body.classList.toggle("krr-secondary-view",page==="details");nav.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});window.scrollTo({top:0,behavior:"instant"});}nav.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage("main");})();
+</script>
 <script id="group-picker-controller">
 (function(){
  const grid=document.getElementById('groupPickerGrid');

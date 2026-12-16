@@ -1,8 +1,7 @@
 import unittest
 from datetime import datetime
-from zoneinfo import ZoneInfo
 
-from send_power_reminders import TZ, build_messages, collect_events
+from send_power_reminders import TZ, build_messages, collect_events, is_quiet_hours
 
 
 def entry(day, slots, status="ScheduleApplies"):
@@ -26,6 +25,38 @@ class ReminderTests(unittest.TestCase):
     def now(self, hour, minute, day=11):
         return datetime(2026, 12, day, hour, minute, tzinfo=TZ)
 
+    def test_quiet_hours_use_kyiv_time_and_respect_boundaries(self):
+        self.assertTrue(is_quiet_hours(self.now(22, 0)))
+        self.assertTrue(is_quiet_hours(self.now(23, 59)))
+        self.assertTrue(is_quiet_hours(self.now(0, 0)))
+        self.assertTrue(is_quiet_hours(self.now(6, 59)))
+        self.assertFalse(is_quiet_hours(self.now(7, 0)))
+        self.assertFalse(is_quiet_hours(self.now(21, 59)))
+
+    def test_reminder_uses_requested_compact_format_and_groups_next_restorations(self):
+        schedule = {}
+        groups = ["5.1", "6.1", "7.1", "8.1", "15.1", "16.1"]
+        for group in groups:
+            restore_minute = 810 if group == "8.1" else 990
+            schedule.update(schedule_with(
+                group,
+                today=entry("2026-12-11", [
+                    (0, 600, "NotPlanned"),
+                    (600, restore_minute, "Definite"),
+                    (restore_minute, 1440, "NotPlanned"),
+                ]),
+            ))
+
+        now = self.now(9, 42)
+        messages = build_messages(collect_events(schedule, now), now, set(), schedule)
+        self.assertEqual(len(messages), 1)
+        message = messages[0][1]
+        self.assertIn("🔴 О 10:00 вимикають світло (через ~18 хв)", message)
+        self.assertIn("Черги: 5.1, 6.1, 7.1, 8.1, 15.1, 16.1", message)
+        self.assertIn("🟢 Коли увімкнуть:", message)
+        self.assertIn("• о 13:30 — черга 8.1", message)
+        self.assertIn("• о 16:30 — черги 5.1, 6.1, 7.1, 15.1, 16.1", message)
+
     def test_late_run_catches_transition_and_includes_next_state_change(self):
         schedule = schedule_with(
             "1.1",
@@ -36,13 +67,15 @@ class ReminderTests(unittest.TestCase):
                 (990, 1440, "Definite"),
             ]),
         )
-        events = collect_events(schedule, self.now(16, 25))
-        messages = build_messages(events, self.now(16, 25), set(), schedule)
+        messages = build_messages(
+            collect_events(schedule, self.now(16, 25)),
+            self.now(16, 25),
+            set(),
+            schedule,
+        )
         self.assertEqual(len(messages), 1)
-        self.assertIn("ВІДКЛЮЧЕННЯ ЕЛЕКТРОЕНЕРГІЇ", messages[0][1])
-        self.assertIn("Час:</b> 16:30", messages[0][1])
-        self.assertIn("Наступне включення", messages[0][1])
-        self.assertIn("16:30", messages[0][1])
+        self.assertIn("🔴 О 16:30 вимикають світло", messages[0][1])
+        self.assertIn("🔴 Коли вимкнуть:", messages[0][1])
         self.assertIn("23:00", messages[0][1])
 
     def test_groups_with_same_transition_are_combined(self):
@@ -54,11 +87,14 @@ class ReminderTests(unittest.TestCase):
                 (0, 600, "NotPlanned"), (600, 1440, "Definite")
             ])),
         }
-        events = collect_events(schedule, self.now(9, 45))
-        messages = build_messages(events, self.now(9, 45), set(), schedule)
+        messages = build_messages(
+            collect_events(schedule, self.now(9, 45)),
+            self.now(9, 45),
+            set(),
+            schedule,
+        )
         self.assertEqual(len(messages), 1)
-        self.assertIn("• 1.1", messages[0][1])
-        self.assertIn("• 2.1", messages[0][1])
+        self.assertIn("Черги: 1.1, 2.1", messages[0][1])
 
     def test_different_transition_times_produce_separate_messages(self):
         schedule = {
@@ -69,8 +105,12 @@ class ReminderTests(unittest.TestCase):
                 (0, 615, "NotPlanned"), (615, 1440, "Definite")
             ])),
         }
-        events = collect_events(schedule, self.now(9, 45))
-        messages = build_messages(events, self.now(9, 45), set(), schedule)
+        messages = build_messages(
+            collect_events(schedule, self.now(9, 45)),
+            self.now(9, 45),
+            set(),
+            schedule,
+        )
         self.assertEqual(len(messages), 2)
         self.assertIn("10:00", messages[0][1])
         self.assertIn("10:15", messages[1][1])
@@ -84,12 +124,16 @@ class ReminderTests(unittest.TestCase):
                 (780, 1440, "Definite"),
             ]),
         )
-        events = collect_events(schedule, self.now(9, 45))
-        messages = build_messages(events, self.now(9, 45), set(), schedule)
+        messages = build_messages(
+            collect_events(schedule, self.now(9, 45)),
+            self.now(9, 45),
+            set(),
+            schedule,
+        )
         self.assertEqual(len(messages), 1)
-        self.assertIn("ВІДНОВЛЕННЯ ЕЛЕКТРОПОСТАЧАННЯ", messages[0][1])
-        self.assertIn("Наступне відключення", messages[0][1])
-        self.assertIn("13:00", messages[0][1])
+        self.assertIn("🟢 О 10:00 вмикають світло", messages[0][1])
+        self.assertIn("🔴 Коли вимкнуть:", messages[0][1])
+        self.assertIn("• о 13:00 — черга 3.1", messages[0][1])
 
     def test_midnight_transition_is_found_and_next_transition_is_displayed(self):
         schedule = schedule_with(
@@ -104,8 +148,8 @@ class ReminderTests(unittest.TestCase):
         now = self.now(23, 45)
         messages = build_messages(collect_events(schedule, now), now, set(), schedule)
         self.assertEqual(len(messages), 1)
-        self.assertIn("Наступне включення", messages[0][1])
-        self.assertIn("02:00", messages[0][1])
+        self.assertIn("🟢 Коли увімкнуть:", messages[0][1])
+        self.assertIn("• о 02:00 — черга 4.1", messages[0][1])
 
     def test_outside_window_past_and_duplicate_are_ignored(self):
         schedule = schedule_with(
@@ -119,7 +163,10 @@ class ReminderTests(unittest.TestCase):
         now = self.now(17, 46)
         pending = build_messages(collect_events(schedule, now), now, set(), schedule)
         self.assertEqual(len(pending), 1)
-        self.assertEqual(build_messages(collect_events(schedule, now), now, {pending[0][0]}, schedule), [])
+        self.assertEqual(
+            build_messages(collect_events(schedule, now), now, {pending[0][0]}, schedule),
+            [],
+        )
 
     def test_no_transition_for_unknown_status(self):
         schedule = schedule_with(

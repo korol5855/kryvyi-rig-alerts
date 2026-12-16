@@ -1,0 +1,49 @@
+const GROUP_RE = /^(?:[1-9]|1[0-8])\.1$/;
+
+export async function onRequestPost({ request, env }) {
+  if (!env.PUSH_SUBSCRIPTIONS) {
+    return Response.json({ error: "push_storage_not_configured" }, { status: 503 });
+  }
+  try {
+    const body = await request.json();
+    const group = typeof body.group === "string" ? body.group : "";
+    const subscription = body.subscription;
+    if (!GROUP_RE.test(group) || !subscription || typeof subscription.endpoint !== "string" ||
+        !subscription.endpoint.startsWith("https://") || !subscription.keys ||
+        typeof subscription.keys.p256dh !== "string" || typeof subscription.keys.auth !== "string") {
+      return Response.json({ error: "invalid_subscription" }, { status: 400 });
+    }
+
+    let id = typeof body.id === "string" && /^[a-f0-9-]{36}$/i.test(body.id) ? body.id : "";
+    if (id) {
+      const existing = await env.PUSH_SUBSCRIPTIONS.get("sub:" + id);
+      if (!existing) id = "";
+    }
+    if (!id) id = crypto.randomUUID();
+
+    await env.PUSH_SUBSCRIPTIONS.put("sub:" + id, JSON.stringify({
+      id,
+      group,
+      subscription,
+      createdAt: new Date().toISOString()
+    }));
+    return Response.json({ ok: true, id }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    return Response.json({ error: "subscription_failed" }, { status: 500 });
+  }
+}
+
+export async function onRequestDelete({ request, env }) {
+  if (!env.PUSH_SUBSCRIPTIONS) {
+    return Response.json({ error: "push_storage_not_configured" }, { status: 503 });
+  }
+  try {
+    const body = await request.json();
+    const id = typeof body.id === "string" && /^[a-f0-9-]{36}$/i.test(body.id) ? body.id : "";
+    if (!id) return Response.json({ error: "invalid_subscription_id" }, { status: 400 });
+    await env.PUSH_SUBSCRIPTIONS.delete("sub:" + id);
+    return Response.json({ ok: true });
+  } catch (error) {
+    return Response.json({ error: "unsubscribe_failed" }, { status: 500 });
+  }
+}

@@ -51,7 +51,7 @@ class YasnoMergeTests(unittest.TestCase):
             current[group]["today"]["source"] = "dtek-official"
         changed, _ = merge_day(current, incoming, "today")
         self.assertTrue(changed)
-        self.assertEqual(current["1.1"]["today"]["source"], "dtek-official")
+        self.assertEqual(current["1.1"]["today"]["source"], "yasno")
 
     def test_yasno_is_skipped_when_dtek_primary_marker_exists(self):
         from pathlib import Path

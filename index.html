@@ -759,10 +759,13 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
   let ticks='',labels='';
   for(let h=0;h<24;h++){
-   const angle=h/24*Math.PI*2-Math.PI/2,major=h%3===0;
-   const p1=polar(major?94:96,angle),p2=polar(major?100:99,angle),pt=polar(108,angle);
-   ticks+='<line x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+(major?'#b7c7d8':'#61758c')+'" stroke-width="'+(major?'1.7':'1')+'" stroke-linecap="round"/>';
-   labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+3.2).toFixed(2)+'" text-anchor="middle" font-size="8.5" font-weight="'+(major?'700':'500')+'" fill="'+(major?'#dce8f4':'var(--muted)')+'">'+String(h).padStart(2,'0')+'</text>';
+   const angle=h/24*Math.PI*2-Math.PI/2;
+   // Enlarge only the hour labels belonging to the currently active interval.
+   // The end boundary is included so the label remains prominent at the exact switch.
+   const inActive=!!active&&h*60>=active.a&&h*60<=active.b;
+   const p1=polar(inActive?93:96,angle),p2=polar(inActive?101:99,angle),pt=polar(inActive?112:107,angle);
+   ticks+='<line x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+(inActive?'#dce8f4':'#61758c')+'" stroke-width="'+(inActive?'1.9':'1')+'" stroke-linecap="round"/>';
+   labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+3.2).toFixed(2)+'" text-anchor="middle" font-size="'+(inActive?'11.5':'7.2')+'" font-weight="'+(inActive?'800':'500')+'" fill="'+(inActive?'#f2f7ff':'#8495a9')+'">'+String(h).padStart(2,'0')+'</text>';
   }
   const angle=sec/86400*Math.PI*2-Math.PI/2,inner=polar(62,angle),outer=polar(active?105:98,angle);
   const label=active?(active.type==='off'?'До увімкнення':'До вимкнення'):'До наступної зміни';

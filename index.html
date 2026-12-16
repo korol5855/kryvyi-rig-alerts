@@ -860,7 +860,7 @@ document.addEventListener('keydown',event=>{
 });
 
 $('refresh').addEventListener('click',()=>{window.location.reload()});
-$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;if(selectedGroup===selectedGroup2)selectedGroup2='';try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1');if(selectedGroup2)localStorage.setItem('krr_alerts_selected_group2_v1',selectedGroup2);else localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}renderGroups()});
+$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;if(selectedGroup===selectedGroup2)selectedGroup2='';try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1');if(selectedGroup2)localStorage.setItem('krr_alerts_selected_group2_v1',selectedGroup2);else localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}renderGroups();if(window.krrPushGroupChanged)window.krrPushGroupChanged()});
 $('showAllGroups').addEventListener('click',()=>{selectedGroup='';selectedGroup2='';try{localStorage.removeItem('krr_alerts_selected_group_v1');localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}$('groupSelect').value='';renderGroups()});
  $('viewToggle').addEventListener('click',()=>{const grid=$('groupGrid'),compact=grid.classList.toggle('compact'),button=$('viewToggle');button.setAttribute('aria-pressed',String(compact));button.title=compact?'Повернути групи у стовпчик':'Показати всі групи у трьох колонках';});
 if($('exportImage'))$('exportImage').addEventListener('click',exportScheduleImage);
@@ -1167,7 +1167,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  const groupLabel=document.getElementById("pushGroupLabel");
  const enableButton=document.getElementById("pushEnableButton");
  const disableButton=document.getElementById("pushDisableButton");
- const STORAGE_KEY="krr_alerts_push_subscription_id_v1";
+ const STORAGE_KEY="krr_alerts_push_subscription_ids_v2";
+ const LEGACY_KEY="krr_alerts_push_subscription_id_v1";
  let configPromise=null;
 
  function setStatus(message,isError){
@@ -1183,36 +1184,79 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
   return configPromise;
  }
+ function readIds(){
+  try{
+   const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
+   return value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+  }catch(error){return{}}
+ }
+ function writeIds(ids){
+  try{
+   if(Object.keys(ids).length)localStorage.setItem(STORAGE_KEY,JSON.stringify(ids));
+   else localStorage.removeItem(STORAGE_KEY);
+  }catch(error){}
+ }
+ function activeGroups(){return [...new Set([selectedGroup,selectedGroup2].filter(Boolean))]}
+ function groupSummary(groups){
+  return groups.length>1?"Ваші групи: "+groups.join(", "):"Ваша група: "+(groups[0]||"не обрана");
+ }
+ function updateButtons(){
+  const groups=activeGroups(),ids=readIds();
+  const configured=groups.filter(group=>!!ids[group]);
+  if(enableButton)enableButton.hidden=!groups.length||configured.length===groups.length;
+  if(disableButton)disableButton.hidden=!configured.length;
+  if(groupLabel)groupLabel.textContent=groupSummary(groups);
+ }
  function decodeKey(value){
   const normalized=value.replace(/-/g,"+").replace(/_/g,"/");
   const padded=normalized+"=".repeat((4-normalized.length%4)%4);
   const binary=atob(padded);
   return Uint8Array.from(binary,char=>char.charCodeAt(0));
  }
- function updateButtons(){
-  const id=localStorage.getItem(STORAGE_KEY);
-  if(enableButton)enableButton.hidden=!!id;
-  if(disableButton)disableButton.hidden=!id;
-  if(groupLabel)groupLabel.textContent="Ваша група: "+(selectedGroup||"не обрана");
+ async function saveGroupSubscription(group,subscription,ids){
+  const response=await fetch("./api/push/subscribe",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({id:ids[group]||"",group,subscription:subscription.toJSON()})
+  });
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error("Не вдалося налаштувати сповіщення для групи "+group+".");
+  ids[group]=result.id;
+ }
+ async function deleteGroupSubscription(id){
+  if(id)await fetch("./api/push/subscribe",{
+   method:"DELETE",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({id})
+  });
  }
  async function refreshPushGroup(){
-  updateButtons();
-  const id=localStorage.getItem(STORAGE_KEY);
-  if(!id||!selectedGroup||!("serviceWorker" in navigator)||!("PushManager" in window))return;
+  let ids=readIds();
+  const legacy=localStorage.getItem(LEGACY_KEY)||"";
+  if(legacy&&selectedGroup&&!ids[selectedGroup]){ids[selectedGroup]=legacy;localStorage.removeItem(LEGACY_KEY);writeIds(ids)}
+  const groups=activeGroups();
+  if(!groups.length){updateButtons();return}
+  if(!Object.keys(ids).length){updateButtons();return}
   try{
+   if(!("serviceWorker" in navigator)||!("PushManager" in window))return;
    const registration=await navigator.serviceWorker.ready;
    const subscription=await registration.pushManager.getSubscription();
-   if(!subscription)return;
-   const response=await fetch("./api/push/subscribe",{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({id,group:selectedGroup,subscription:subscription.toJSON()})
-   });
-   if(!response.ok)throw new Error("Не вдалося оновити групу для сповіщень.");
-   setStatus("Сповіщення налаштовані для групи "+selectedGroup+".");
-  }catch(error){}
+   if(!subscription){setStatus("Підписку браузера не знайдено. Увімкніть сповіщення знову.",true);return}
+   let changed=false;
+   for(const group of Object.keys(ids)){
+    if(!groups.includes(group)){await deleteGroupSubscription(ids[group]);delete ids[group];changed=true}
+   }
+   for(const group of groups){
+    if(!ids[group])continue;
+    await saveGroupSubscription(group,subscription,ids);
+   }
+   if(changed)writeIds(ids);
+   updateButtons();
+   const configured=groups.filter(group=>ids[group]);
+   if(configured.length)setStatus("Сповіщення налаштовані для груп: "+configured.join(", ")+".");
+  }catch(error){setStatus(error.message||"Не вдалося оновити налаштування сповіщень.",true)}
  }
  async function enablePush(){
-  if(!selectedGroup){setStatus("Спочатку оберіть свою групу відключень.",true);return}
+  const groups=activeGroups();
+  if(!groups.length){setStatus("Спочатку оберіть свою групу відключень.",true);return}
   if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
    setStatus("Цей браузер не підтримує push. На iPhone відкрийте встановлений додаток з початкового екрана.",true);return
   }
@@ -1226,53 +1270,47 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    if(!config.enabled||!config.publicKey){setStatus("Сервер push-сповіщень ще не завершив налаштування.",true);return}
    const registration=await navigator.serviceWorker.ready;
    let subscription=await registration.pushManager.getSubscription();
-   if(!subscription){
-    subscription=await registration.pushManager.subscribe({
-     userVisibleOnly:true,
-     applicationServerKey:decodeKey(config.publicKey)
-    });
-   }
-   const oldId=localStorage.getItem(STORAGE_KEY)||"";
-   const response=await fetch("./api/push/subscribe",{
-    method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({id:oldId,group:selectedGroup,subscription:subscription.toJSON()})
+   if(!subscription)subscription=await registration.pushManager.subscribe({
+    userVisibleOnly:true,applicationServerKey:decodeKey(config.publicKey)
    });
-   const result=await response.json();
-   if(!response.ok||!result.ok)throw new Error("Не вдалося зберегти підписку на сервері.");
-   localStorage.setItem(STORAGE_KEY,result.id);
+   const ids=readIds();
+   const legacy=localStorage.getItem(LEGACY_KEY)||"";
+   if(legacy&&selectedGroup&&!ids[selectedGroup]){ids[selectedGroup]=legacy;localStorage.removeItem(LEGACY_KEY)}
+   for(const group of groups)await saveGroupSubscription(group,subscription,ids);
+   writeIds(ids);
    updateButtons();
-   setStatus("Готово! Сповіщення надходитимуть для групи "+selectedGroup+".");
+   setStatus("Сповіщення налаштовані для груп: "+groups.join(", ")+".");
   }catch(error){
+   updateButtons();
    setStatus(error.message||"Не вдалося ввімкнути сповіщення.",true);
-  }finally{
-   enableButton.disabled=false;
-  }
+  }finally{enableButton.disabled=false}
  }
  async function disablePush(){
   disableButton.disabled=true;
   try{
-   const id=localStorage.getItem(STORAGE_KEY);
-   if(id)await fetch("./api/push/subscribe",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+   const ids=readIds();
+   for(const id of Object.values(ids))await deleteGroupSubscription(id);
+   const legacy=localStorage.getItem(LEGACY_KEY)||"";
+   if(legacy)await deleteGroupSubscription(legacy);
    if("serviceWorker" in navigator){
     const registration=await navigator.serviceWorker.ready;
     const subscription=await registration.pushManager.getSubscription();
     if(subscription)await subscription.unsubscribe();
    }
    localStorage.removeItem(STORAGE_KEY);
+   localStorage.removeItem(LEGACY_KEY);
    updateButtons();
-   setStatus("Сповіщення вимкнено.");
-  }catch(error){
-   setStatus("Не вдалося повністю вимкнути сповіщення.",true);
-  }finally{
-   disableButton.disabled=false;
-  }
+   setStatus("Сповіщення вимкнено для всіх вибраних груп.");
+  }catch(error){setStatus("Не вдалося повністю вимкнути сповіщення.",true)}
+  finally{disableButton.disabled=false}
  }
  window.krrPushGroupChanged=refreshPushGroup;
  if(enableButton)enableButton.addEventListener("click",enablePush);
  if(disableButton)disableButton.addEventListener("click",disablePush);
  updateButtons();
- if(localStorage.getItem(STORAGE_KEY)){
-  setStatus("Сповіщення увімкнені. Активна група: "+(selectedGroup||"не обрана")+".");
+ const ids=readIds(),legacy=localStorage.getItem(LEGACY_KEY)||"";
+ if(Object.keys(ids).length||legacy){
+  setStatus("Оновлюємо налаштування для вибраних груп…");
   refreshPushGroup();
  }else{
   getConfig().then(config=>{

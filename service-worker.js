@@ -1,10 +1,11 @@
 const CACHE_NAME = "krr-alerts-app-shell-v1";
-const APP_SHELL = ["./", "./assets/logo.png"];
+const APP_URL = new URL("./", self.registration.scope).href;
+const LOGO_URL = new URL("./assets/logo.png", self.registration.scope).href;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll([APP_URL, LOGO_URL]))
       .then(() => self.skipWaiting())
   );
 });
@@ -27,7 +28,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache schedules or other JSON: outage information must be live.
+  // Live schedule JSON is deliberately never cached by the service worker.
   if (url.pathname.endsWith(".json") || url.pathname.includes("/api/")) return;
 
   if (request.mode === "navigate") {
@@ -36,19 +37,19 @@ self.addEventListener("fetch", (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./", copy));
+            event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(APP_URL, copy)));
           }
           return response;
         })
         .catch(async () => {
           const cache = await caches.open(CACHE_NAME);
-          return (await cache.match("./")) || Response.error();
+          return (await cache.match(APP_URL)) || Response.error();
         })
     );
     return;
   }
 
-  if (url.pathname.endsWith("/assets/logo.png")) {
+  if (url.href === LOGO_URL) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request))
     );

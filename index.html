@@ -742,6 +742,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 #dashHero[data-view-mode="live"]{display:block;padding:62px 22px 22px!important}
 #dashHero[data-view-mode="live"]>.dash-state,#dashHero[data-view-mode="live"]>.dash-dial,#dashHero[data-view-mode="live"]>.dash-alt-view,#dashHero[data-view-mode="live"]>.dash-agenda-view,#dashHero[data-view-mode="live"]>.dash-compare-view,#dashHero[data-view-mode="live"]>.dash-minimal-view,#dashHero[data-view-mode="live"]>.dash-info{display:none!important}
 @media(max-width:520px){#dashHero[data-view-mode="live"]{padding:60px 13px 15px!important}.dash-live-hero{padding:20px 14px 16px}.dash-live-events{gap:6px}.dash-live-events .dash-minimal-event{padding:8px}.dash-live-events .dash-minimal-event b{font-size:15px}}
+.group-selectable{cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}.group-selectable:hover,.group-selectable:focus-visible{border-color:#36c9f2;background:rgba(20,48,67,.96);outline:2px solid #36c9f255;outline-offset:2px}.group-selectable:active{transform:scale(.985)}
 </style></head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
@@ -752,7 +753,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 <main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
-<div class="dash-group-switch" id="dashGroupSwitch" hidden aria-label="Перемикання між вибраними групами"></div><div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-view-tools"><button type="button" class="dash-view-button" id="dashViewButton" aria-expanded="false">Вигляд</button><div class="dash-view-menu" id="dashViewMenu" hidden><button type="button" data-dash-view="clock">Циферблат</button><button type="button" data-dash-view="timeline">Шкала часу</button><button type="button" data-dash-view="agenda">Вертикальний розклад</button><button type="button" data-dash-view="compare">Порівняння двох груп</button><button type="button" data-dash-view="live">Живий статус</button></div></div><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-alt-view" id="dashAltView" hidden><div class="dash-alt-countdown"><span id="dashAltLabel">До наступної зміни</span><b id="dashAltCountdown">--:--:--</b><small id="dashAltNext">Група не обрана</small></div><div class="dash-scale"><div class="dash-scale-hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="dash-scale-track" id="dashScaleTrack"></div></div></div><div class="dash-agenda-view" id="dashAgendaView" hidden></div><div class="dash-compare-view" id="dashCompareView" hidden></div><div class="dash-live-view" id="dashLiveView" hidden></div><div class="dash-minimal-view" id="dashMinimalView" hidden><div class="dash-minimal-group" id="dashMinimalGroup">ГРУПА —</div><div class="dash-minimal-state" id="dashMinimalState">ОБЕРІТЬ ГРУПУ</div><div class="dash-minimal-label" id="dashMinimalLabel">До наступної зміни</div><div class="dash-minimal-countdown" id="dashMinimalCountdown">--:--:--</div><div class="dash-minimal-next" id="dashMinimalNext">Оберіть групу, щоб побачити наступну зміну</div><div class="dash-minimal-events" id="dashMinimalEvents"></div></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
+<div class="dash-group-switch" id="dashGroupSwitch" hidden aria-label="Перемикання між вибраними групами"></div><div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-view-tools"><button type="button" class="dash-view-button" id="dashViewButton" aria-expanded="false">Вигляд</button><div class="dash-view-menu" id="dashViewMenu" hidden><button type="button" data-dash-view="clock">Циферблат</button><button type="button" data-dash-view="timeline">Шкала часу</button><button type="button" data-dash-view="agenda">Вертикальний розклад</button><button type="button" data-dash-view="compare">Порівняння двох груп</button><button type="button" data-dash-view="live">Живий статус</button></div></div><div class="dash-state" id="dashState">Огляд усіх 18 груп</div><div class="dash-dial" id="dashDial"></div><div class="dash-alt-view" id="dashAltView" hidden><div class="dash-alt-countdown"><span id="dashAltLabel">До наступної зміни</span><b id="dashAltCountdown">--:--:--</b><small id="dashAltNext">Група не обрана</small></div><div class="dash-scale"><div class="dash-scale-hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="dash-scale-track" id="dashScaleTrack"></div></div></div><div class="dash-agenda-view" id="dashAgendaView" hidden></div><div class="dash-compare-view" id="dashCompareView" hidden></div><div class="dash-live-view" id="dashLiveView" hidden></div><div class="dash-minimal-view" id="dashMinimalView" hidden><div class="dash-minimal-group" id="dashMinimalGroup">ГРУПА —</div><div class="dash-minimal-state" id="dashMinimalState">ОБЕРІТЬ ГРУПУ</div><div class="dash-minimal-label" id="dashMinimalLabel">До наступної зміни</div><div class="dash-minimal-countdown" id="dashMinimalCountdown">--:--:--</div><div class="dash-minimal-next" id="dashMinimalNext">Оберіть групу, щоб побачити наступну зміну</div><div class="dash-minimal-events" id="dashMinimalEvents"></div></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу в загальному списку нижче, щоб відкрити персональний огляд</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
 <section class="dash-section group-picker-section" aria-label="Налаштування моїх груп">
  <div class="group-picker-summary" id="groupPickerSummary" aria-live="polite"></div>
  <div class="group-choice-actions" id="groupChoiceActions">
@@ -997,7 +998,7 @@ function renderGroups(){
   if(changeItems)offMarkup=changeItems.map(item=>'<span class="change-time '+(item.strike?'old-time':item.color==='#ff6b6b'?'new-time':'unchanged-time')+'">'+safeText(item.text)+'</span>').join('');
   if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">'+(entry.source==='probable'?'Прогнозний графік — може змінитися':'Попередній графік — очікує підтвердження')+'</div>';
   const indicator=currentIndicator(entry);
-  const el=document.createElement('article');el.className='group';
+  const el=document.createElement('article');el.className='group'+(!selectedGroup?' group-selectable':'');if(!selectedGroup){el.dataset.groupKey=key;el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Вибрати групу '+key+' як основну');}
   el.innerHTML='<div class="ghead"><span class="gidentity">'+(indicator.cls?'<i class="led '+indicator.cls+'" role="img" aria-label="'+safeText(indicator.label)+'" title="'+safeText(indicator.label)+'"></i>':'')+'<span class="gnum">'+safeText(key)+'</span></span></div><div class="line off"><b>Без світла:</b> '+(offMarkup||safeText(offLine))+'</div>'+extra;
   grid.appendChild(el);
   if(entry.updatedOn&&entry.updatedOn>newest)newest=entry.updatedOn;
@@ -1435,8 +1436,23 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   if(typeof window.renderGroups==='function')window.renderGroups();
   if(window.krrPushGroupChanged)window.krrPushGroupChanged();
  });
+ const mainGrid=document.getElementById('groupGrid');
+ function choosePrimaryFromOverview(event){
+  const card=event.target.closest('[data-group-key]');
+  if(!card||selectedGroup)return;
+  const key=card.dataset.groupKey;
+  if(!/^(?:[1-9]|1[0-8])\.1$/.test(key))return;
+  selectedGroup=key;activeGroup=key;
+  if(section)section.hidden=false;
+  try{localStorage.setItem('krr_alerts_selected_group_v1',key)}catch(e){}
+  renderGroups();renderControls();renderGroupPicker();
+  if(window.krrPushGroupChanged)window.krrPushGroupChanged();
+ }
+ if(mainGrid){mainGrid.addEventListener('click',choosePrimaryFromOverview);mainGrid.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.closest('[data-group-key]')){event.preventDefault();choosePrimaryFromOverview(event)}})}
+ const section=grid.closest('.group-picker-section');
  const previous=window.renderGroups;
- if(typeof previous==='function')window.renderGroups=function(){previous();renderGroupPicker()};
+ if(typeof previous==='function')window.renderGroups=function(){previous();if(section)section.hidden=!selectedGroup;renderGroupPicker()};
+ if(section)section.hidden=!selectedGroup;
  renderControls();renderGroupPicker();
  setInterval(renderGroupPicker,30000);
 })();

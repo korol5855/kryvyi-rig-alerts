@@ -1415,12 +1415,24 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   let arcs='';
   const point=(m,r)=>{const a=((m-half)/720)*Math.PI*2-Math.PI/2;return {x:150+r*Math.cos(a),y:150+r*Math.sin(a)}};
   slots.forEach(x=>{
-   const a=Math.max(half,x.a,dayKey==='today'?minute:half),b=Math.min(halfEnd,x.b);if(b<=a)return;
-   const color=x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd',p1=point(a,radius+10),p2=point(b,radius+10),large=b-a>360?1:0;
-   const sector='M 150 150 L '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+' A '+(radius+10)+' '+(radius+10)+' 0 '+large+' 1 '+p2.x.toFixed(2)+' '+p2.y.toFixed(2)+' Z';
-   if(dayKey==='today'&&x.a<=minute&&minute<x.b)arcs+='<path d="'+sector+'" fill="'+color+'" fill-opacity="'+(x.type==='unknown'?.07:.19)+'"/>';
-    const ringRadius=dayKey==='tomorrow'&&x.type==='off'?111:radius,ringCirc=2*Math.PI*ringRadius,len=(b-a)/720*ringCirc;
-    arcs+='<circle cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+color+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity=".62"/>';
+   const start=Math.max(half,x.a),end=Math.min(halfEnd,x.b);if(end<=start)return;
+   const color=x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd';
+   const ringRadius=dayKey==='tomorrow'&&x.type==='off'?111:radius,ringCirc=2*Math.PI*ringRadius;
+   const drawPart=(a,b,opacity)=>{
+    if(b<=a)return;
+    const len=(b-a)/720*ringCirc;
+    arcs+='<circle cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+color+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>';
+   };
+   const split=dayKey==='today'?Math.max(start,Math.min(end,minute)):start;
+   if(split>start)drawPart(start,split,'.30');
+   if(end>split){
+    drawPart(split,end,'.62');
+    if(dayKey==='today'&&x.a<=minute&&minute<x.b){
+     const p1=point(split,radius+10),p2=point(end,radius+10),large=end-split>360?1:0;
+     const sector='M 150 150 L '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+' A '+(radius+10)+' '+(radius+10)+' 0 '+large+' 1 '+p2.x.toFixed(2)+' '+p2.y.toFixed(2)+' Z';
+     arcs+='<path d="'+sector+'" fill="'+color+'" fill-opacity="'+(x.type==='unknown'?.07:.19)+'"/>';
+    }
+   }
   });
   let labels='',ticks='';
   for(let h=1;h<=11;h++){const a=h/12*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a);labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#a9bbce">'+String(h).padStart(2,'0')+'</text>';ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="#71839a" stroke-width="1"/>'}

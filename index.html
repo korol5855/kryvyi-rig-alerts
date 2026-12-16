@@ -1246,8 +1246,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    }
    for(const group of groups){
     await saveGroupSubscription(group,subscription,ids);
+    writeIds(ids);
    }
-   if(changed)writeIds(ids);
+   writeIds(ids);
    updateButtons();
    const configured=groups.filter(group=>ids[group]);
    if(configured.length)setStatus("Сповіщення налаштовані для груп: "+configured.join(", ")+".");

@@ -523,27 +523,22 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 </style>
 <style id="krr-launch-intro">
  #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:hidden;background:#0a1927!important;color:#edf7ff;opacity:1;transition:opacity .32s ease-out}
- #krrIntro .intro-stage{position:relative;width:min(84vw,360px,52vh);height:min(84vw,360px,52vh);display:grid;place-items:center}
- #krrIntro .intro-stage:before{content:"";position:absolute;width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#55dcff20 0%,#55dcff09 42%,transparent 72%);filter:blur(8px);animation:intro-aura 1.6s ease-out both}
- #krrIntro .intro-greeting{position:absolute;z-index:1;width:100%;padding:0 12px;text-align:center;font:800 clamp(20px,5.2vw,29px)/1.25 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(9px);transform:translateY(5px) scale(.99);will-change:opacity,filter,transform;animation:intro-greeting-reveal .9s cubic-bezier(.22,.61,.36,1) 0s forwards,intro-greeting-dissolve .32s cubic-bezier(.4,0,.2,1) 2.18s forwards}
+ #krrIntro .intro-stage{position:relative;width:min(90vw,560px);display:grid;place-items:center}
+ #krrIntro .intro-greeting-svg{display:block;width:100%;height:auto;overflow:visible}
+ #krrIntro .intro-greeting-svg text{font-family:Manrope,system-ui,sans-serif;font-weight:750;text-anchor:middle;paint-order:stroke fill;fill:transparent;stroke:#bceeff;stroke-width:1.25px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;filter:drop-shadow(0 0 5px #55dcff55);animation:intro-write 1.35s cubic-bezier(.45,.05,.25,1) forwards,intro-ink .38s ease-out 1.18s forwards}
  #krrIntro.is-android{transition:opacity .32s ease-out}
- #krrIntro.is-android .intro-stage:before{animation:none!important;opacity:0!important}
- /* Android keeps the same fog-reveal greeting as iOS; only the page transition stays simplified. */
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
  body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .32s ease-out!important}
-
- #krrIntro.is-ios:not(.is-ready) .intro-greeting{opacity:0;animation:none!important}
- #krrIntro.is-ios.is-ready .intro-greeting{animation:intro-greeting-reveal .9s cubic-bezier(.22,.61,.36,1) 0s forwards!important}
- #krrIntro.is-ios.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(12px);transform:translateY(-2px) scale(1.008);transition:opacity .82s cubic-bezier(.22,.61,.36,1),filter .82s cubic-bezier(.22,.61,.36,1),transform .82s cubic-bezier(.22,.61,.36,1);animation:none!important}
+ #krrIntro.is-ios:not(.is-ready) .intro-greeting-svg text{animation:none!important;stroke-dashoffset:1200;fill:transparent}
+ #krrIntro.is-ios.is-ready .intro-greeting-svg text{animation:intro-write 1.35s cubic-bezier(.45,.05,.25,1) forwards,intro-ink .38s ease-out 1.18s forwards!important}
+ #krrIntro.is-ios.is-greeting-out .intro-greeting-svg{opacity:0;filter:blur(12px);transform:translateY(-2px) scale(1.008);transition:opacity .82s cubic-bezier(.22,.61,.36,1),filter .82s cubic-bezier(.22,.61,.36,1),transform .82s cubic-bezier(.22,.61,.36,1)}
  #krrIntro.is-exiting{opacity:0;pointer-events:none}
  body.krr-intro-running .wrap{opacity:0;transform:translateY(7px) scale(.996)}
  body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity .48s ease,transform .48s cubic-bezier(.18,.72,.22,1)}
- @keyframes intro-greeting-reveal{0%{opacity:0;filter:blur(13px);transform:translateY(8px) scale(.985)}45%{opacity:.42;filter:blur(7px)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
- @keyframes intro-greeting-dissolve{0%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}100%{opacity:0;filter:blur(6px);transform:translateY(-3px) scale(1.012)}}
- @keyframes intro-aura{0%{opacity:0;transform:scale(.88)}35%{opacity:1}100%{opacity:.72;transform:scale(1.08)}}
+ @keyframes intro-write{to{stroke-dashoffset:0}}
+ @keyframes intro-ink{to{fill:#eaf7ff;stroke:transparent;filter:drop-shadow(0 0 9px #55dcff55)}}
 @media(prefers-reduced-motion:reduce){
- #krrIntro .intro-greeting{animation:intro-greeting-reveal .9s cubic-bezier(.22,.61,.36,1) 0s forwards,intro-greeting-dissolve .32s cubic-bezier(.4,0,.2,1) 2.18s forwards!important}
- #krrIntro .intro-stage:before{animation:intro-aura 1.6s ease-out both!important}
+ #krrIntro .intro-greeting-svg text{animation:none!important;stroke:none;fill:#eaf7ff}
  body.krr-intro-running .wrap{opacity:0!important;transform:translateY(7px) scale(.996)!important}
 }
 </style>
@@ -775,7 +770,10 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
  <div class="intro-stage">
-  <div class="intro-greeting">Вас вітає<br>Кривий Ріг Alerts</div>
+  <svg class="intro-greeting-svg" viewBox="0 0 600 150" role="img" aria-label="Вас вітає Кривий Ріг Alerts">
+   <text x="300" y="62" font-size="35">Вас вітає</text>
+   <text x="300" y="112" font-size="39">Кривий Ріг Alerts</text>
+  </svg>
  </div>
 </div>
 <main class="wrap">

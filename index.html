@@ -1106,7 +1106,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function renderGroupPicker(){
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
-  if(!keys.length){grid.innerHTML='<div class="notice">Очікуємо актуальні дані для 18 груп.</div>';summary.textContent='Очікуємо дані';return}
+  if(!keys.length){grid.innerHTML='<div class="notice">Очікуємо актуальні дані для 18 груп.</div>';return}
   const savedDay=dayKey;dayKey='today';
   let on=0,off=0;
   const buttons=keys.map(key=>{

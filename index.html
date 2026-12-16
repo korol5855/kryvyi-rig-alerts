@@ -1910,8 +1910,23 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 <script id="krr-launch-controller">
 (function(){
  const splash=document.getElementById('krrIntro');
- document.body.classList.remove('krr-intro-running','krr-intro-finished');
- if(splash)splash.remove();
+ if(!splash)return;
+ const body=document.body;
+ const finish=()=>{
+  splash.classList.add('is-exiting');
+  body.classList.remove('krr-intro-running');
+  body.classList.add('krr-intro-finished');
+  window.setTimeout(()=>splash.remove(),1100);
+ };
+ /* One identical greeting sequence on iOS and Android: no logo on the intro. */
+ splash.classList.add('is-ios');
+ splash.classList.remove('is-android');
+ const begin=()=>{
+  splash.classList.add('is-ready');
+  window.setTimeout(()=>splash.classList.add('is-greeting-out'),3000);
+  window.setTimeout(finish,3900);
+ };
+ begin();
 })();
 </script>
 
@@ -2041,15 +2056,25 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 </script>
 
 <style id="krr-instant-ui">
-/* Instant interface: no motion, no animated decoration, no delayed screen reveal. */
+/* Keep the app immediate and static; the intentional welcome sequence is exempt. */
 *,*::before,*::after{
  animation:none!important;
  transition:none!important;
  scroll-behavior:auto!important;
 }
 html{scroll-behavior:auto!important}
-#krrIntro{display:none!important}
-body.krr-intro-running .wrap,
-body.krr-intro-finished .wrap{opacity:1!important;transform:none!important}
+/* Preserve the original app-entry greeting and its original timing. */
+#krrIntro,
+#krrIntro *{
+ animation-duration:initial;
+}
+#krrIntro{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)!important}
+#krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 2.25s cubic-bezier(.42,0,.22,1) both!important}
+#krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both!important}
+#krrIntro.is-greeting-out .intro-hello text{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)!important}
+#krrIntro.is-greeting-out .intro-hello{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}
+#krrIntro.is-greeting-out .intro-greeting{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}
+body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
+body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}
 </style>
 </body></html>

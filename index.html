@@ -481,29 +481,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 #krrIntro .intro-emblem img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 22px #38caff66)}
 #krrIntro .intro-ring{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;transform:rotate(-90deg)}
 #krrIntro .intro-ring circle{fill:none;stroke:#53d3ff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:930;stroke-dashoffset:930;filter:drop-shadow(0 0 10px #39cfff);animation:intro-ring-trace 2s cubic-bezier(.25,.65,.2,1) 1.65s forwards}
-#krrIntro .intro-clock{position:absolute;z-index:4;display:grid;place-items:center;gap:5px;width:100%;opacity:0;transform:scale(.72);filter:blur(8px);animation:intro-clock-form 1.45s cubic-bezier(.18,.72,.22,1) 3.55s forwards}
-#krrIntro .intro-clock-face{width:116px;height:116px;border:1px solid #73dfff99;border-radius:50%;background:radial-gradient(circle,#0d2434ee 0,#08131feF 72%);box-shadow:0 0 34px #24bce955,inset 0 0 24px #1a9bc522;display:grid;place-items:center;position:relative;transform:scale(.35);opacity:0;animation:intro-face-form 1.1s cubic-bezier(.18,.72,.22,1) 3.7s forwards}
-#krrIntro .intro-clock-face:before,#krrIntro .intro-clock-face:after{content:"";position:absolute;left:50%;bottom:50%;width:2px;border-radius:3px;transform-origin:50% 100%;background:#d9f7ff;clip-path:inset(100% 0 0 0);animation:intro-hand-draw .8s ease-out 4.35s forwards}
-#krrIntro .intro-clock-face:before{height:30px;transform:translateX(-50%) rotate(var(--hour-angle,0deg))}
-#krrIntro .intro-clock-face:after{height:42px;width:1px;background:#53d3ff;animation-delay:4.5s}
-#krrIntro .intro-clock-face i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 9px #53d3ff;opacity:0;animation:intro-dot-in .35s ease 4.45s forwards}
-#krrIntro .intro-time{font:700 18px/1.2 "IBM Plex Mono",monospace;letter-spacing:.08em;color:#eaf8ff;text-shadow:0 0 12px #53d3ff55;opacity:0;transform:translateY(8px);animation:intro-time-in .65s ease-out 4.5s forwards}
-#krrIntro .intro-caption{font:700 9px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.22em;color:#80b8d0;opacity:0;animation:intro-caption-in .55s ease-out 4.75s forwards}
 #krrIntro.is-exiting{opacity:0;pointer-events:none}
-#krrIntro.is-exiting .intro-clock{animation:intro-clock-to-app 1.05s cubic-bezier(.18,.72,.22,1) forwards}
 body.krr-intro-running .wrap{opacity:0;transform:translateY(12px) scale(.992)}
 body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.18,.72,.22,1)}
 @keyframes intro-greeting-reveal{0%{opacity:0;filter:blur(12px);clip-path:inset(48% 48% 48% 48%);transform:scale(.94)}65%{opacity:1;filter:blur(0);clip-path:inset(0 0 0 0)}100%{opacity:1;filter:blur(0);clip-path:inset(0 0 0 0);transform:scale(1)}}
 @keyframes intro-greeting-dissolve{to{opacity:0;filter:blur(14px);transform:scale(1.06);letter-spacing:.08em}}
 @keyframes intro-ring-trace{0%{stroke-dashoffset:930;opacity:0}12%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
 @keyframes intro-emblem-form{0%{opacity:0;transform:scale(.72);clip-path:circle(0 at 50% 50%);filter:blur(8px)}55%{opacity:1;filter:blur(0);clip-path:circle(38% at 50% 50%)}100%{opacity:1;transform:scale(1);clip-path:circle(50% at 50% 50%);filter:blur(0)}}
-@keyframes intro-clock-form{0%{opacity:0;transform:scale(.72);filter:blur(8px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
-@keyframes intro-face-form{0%{opacity:0;transform:scale(.35);box-shadow:0 0 0 #24bce900}100%{opacity:1;transform:scale(1);box-shadow:0 0 34px #24bce955,inset 0 0 24px #1a9bc522}}
-@keyframes intro-hand-draw{to{clip-path:inset(0 0 0 0)}}
-@keyframes intro-dot-in{to{opacity:1}}
-@keyframes intro-time-in{to{opacity:1;transform:translateY(0)}}
-@keyframes intro-caption-in{to{opacity:1}}
-@keyframes intro-clock-to-app{to{transform:scale(2.1);opacity:0;filter:blur(12px)}}
 @media(prefers-reduced-motion:reduce){#krrIntro{display:none!important}body.krr-intro-running .wrap{opacity:1!important;transform:none!important}}
 </style>
 </head>
@@ -513,11 +497,6 @@ body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transit
   <div class="intro-greeting">Вас вітає<br>Кривий Ріг Alerts</div>
   <div class="intro-emblem"><img src="assets/logo.png" alt=""></div>
   <svg class="intro-ring" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="147"/></svg>
-  <div class="intro-clock">
-   <div class="intro-clock-face"><i></i></div>
-   <div class="intro-time" id="krrIntroTime">--:--:--</div>
-   <div class="intro-caption">КРИВИЙ РІГ ALERTS</div>
-  </div>
  </div>
 </div>
 <main class="wrap">
@@ -1124,32 +1103,16 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  const splash=document.getElementById('krrIntro');
  if(!splash)return;
  const body=document.body;
- const time=document.getElementById('krrIntroTime');
- const face=splash.querySelector('.intro-clock-face');
- const format=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
- function updateClock(){
-  const now=new Date();
-  if(time)time.textContent=format.format(now);
-  if(face){
-   const h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',hour:'2-digit',hourCycle:'h23'}).format(now));
-   const m=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',minute:'2-digit'}).format(now));
-   const sec=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',second:'2-digit'}).format(now));
-   face.style.setProperty('--hour-angle',(h%12*30+m*.5)+'deg');
-   face.style.setProperty('--minute-angle',(m*6+sec*.1)+'deg');
-  }
- }
- updateClock();
- const timer=setInterval(updateClock,1000);
  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  body.classList.remove('krr-intro-running');body.classList.add('krr-intro-finished');splash.remove();clearInterval(timer);return;
+  body.classList.remove('krr-intro-running');body.classList.add('krr-intro-finished');splash.remove();return;
  }
  const finish=()=>{
   splash.classList.add('is-exiting');
   body.classList.remove('krr-intro-running');
   body.classList.add('krr-intro-finished');
-  setTimeout(()=>{splash.remove();clearInterval(timer)},750);
+  window.setTimeout(()=>splash.remove(),1100);
  };
- window.setTimeout(finish,5650);
+ window.setTimeout(finish,4200);
 })();
 </script>
 </body></html>

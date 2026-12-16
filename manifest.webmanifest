@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Кривий Ріг Alerts",
+  "short_name": "КР Alerts",
+  "description": "Графіки відключень електроенергії для Кривого Рогу",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
+  "icons": [
+    {
+      "src": "./assets/logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

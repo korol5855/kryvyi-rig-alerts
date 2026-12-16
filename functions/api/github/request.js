@@ -37,7 +37,7 @@ export async function onRequestPost({ request, env }) {
     const method = typeof input.method === "string" ? input.method.toUpperCase() : "GET";
     const token = typeof env.GITHUB_API_TOKEN === "string" ? env.GITHUB_API_TOKEN.trim() : "";
 
-    if (!token || token.length > 500 || /[\\r\\n]/.test(token)) {
+    if (!token || token.length > 500 || /[\r\n]/.test(token)) {
       return Response.json({ message: "github_server_token_not_configured" }, {
         status: 503,
         headers: { "Cache-Control": "no-store" }

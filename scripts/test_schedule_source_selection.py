@@ -31,13 +31,17 @@ class MultiSourceSelectionTests(unittest.TestCase):
         replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
         self.assertTrue(replace)
 
-    def test_older_dtek_does_not_replace_yasno(self):
+    def test_older_dtek_does_not_replace_current_dtek(self):
         schedule = sample_schedule()
+        for group in GROUPS:
+            schedule[group]["tomorrow"]["source"] = "dtek-official"
         replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T09:59:00+02:00")
         self.assertFalse(replace)
 
-    def test_equal_timestamp_does_not_replace(self):
+    def test_equal_timestamp_does_not_replace_current_dtek(self):
         schedule = sample_schedule()
+        for group in GROUPS:
+            schedule[group]["tomorrow"]["source"] = "dtek-official"
         replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:00:00+02:00")
         self.assertFalse(replace)
 
@@ -53,13 +57,17 @@ class MultiSourceSelectionTests(unittest.TestCase):
         replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T11:00:00+02:00")
         self.assertFalse(replace)
 
-    def test_missing_yasno_timestamp_does_not_allow_blind_override(self):
+    def test_missing_current_dtek_timestamp_does_not_allow_blind_override(self):
         schedule = sample_schedule(timestamp=None)
+        for group in GROUPS:
+            schedule[group]["tomorrow"]["source"] = "dtek-official"
         replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T11:00:00+02:00")
         self.assertFalse(replace)
 
-    def test_candidate_must_be_newer_than_every_published_group(self):
+    def test_candidate_must_be_newer_than_every_published_dtek_group(self):
         schedule = sample_schedule()
+        for group in GROUPS:
+            schedule[group]["tomorrow"]["source"] = "dtek-official"
         schedule["18.1"]["updatedOn"] = "2026-12-07T10:06:00+02:00"
         replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
         self.assertFalse(replace)

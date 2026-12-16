@@ -303,6 +303,34 @@ jobs:
           python scripts/persist_schedule_diff.py
           python scripts/detect_schedule_changes.py
           python scripts/schedule_commit_needed.py
+          if [ "\${{ steps.design_hash.outputs.changed }}" = "true" ]; then
+            for day in today tomorrow; do
+              if python - "$day" <<'PY'
+          import json, sys
+          from pathlib import Path
+          from scripts.detect_schedule_changes import day_is_fully_published
+          schedule = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
+          raise SystemExit(0 if day_is_fully_published(schedule, sys.argv[1]) else 1)
+          PY
+              then
+                echo "\${day}_changed=true" >> "$GITHUB_OUTPUT"
+                echo "Design changed: $day schedule is complete and will be republished."
+              else
+                echo "Design changed: $day schedule is not complete for all 18 groups; publication deferred."
+              fi
+            done
+          fi
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "\${{ inputs.send_day }}" = "today" ]; then
+              echo "today_changed=true" >> "$GITHUB_OUTPUT"
+              echo "tomorrow_changed=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "today_changed=false" >> "$GITHUB_OUTPUT"
+              echo "tomorrow_changed=true" >> "$GITHUB_OUTPUT"
+            fi
+            echo "Manual Telegram publication requested for \${{ inputs.send_day }}."
+          fi
+
       - name: Build group-specific app push payload
         id: push_payload
         continue-on-error: true
@@ -320,33 +348,7 @@ jobs:
           else
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
           fi
-          if [ "${{ steps.design_hash.outputs.changed }}" = "true" ]; then
-            for day in today tomorrow; do
-              if python - "$day" <<'PY'
-          import json, sys
-          from pathlib import Path
-          from scripts.detect_schedule_changes import day_is_fully_published
-          schedule = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
-          raise SystemExit(0 if day_is_fully_published(schedule, sys.argv[1]) else 1)
-          PY
-              then
-                echo "${day}_changed=true" >> "$GITHUB_OUTPUT"
-                echo "Design changed: $day schedule is complete and will be republished."
-              else
-                echo "Design changed: $day schedule is not complete for all 18 groups; publication deferred."
-              fi
-            done
-          fi
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.send_day }}" = "today" ]; then
-              echo "today_changed=true" >> "$GITHUB_OUTPUT"
-              echo "tomorrow_changed=false" >> "$GITHUB_OUTPUT"
-            else
-              echo "today_changed=false" >> "$GITHUB_OUTPUT"
-              echo "tomorrow_changed=true" >> "$GITHUB_OUTPUT"
-            fi
-            echo "Manual Telegram publication requested for ${{ inputs.send_day }}."
-          fi
+
       - name: Validate manual publication target
         if: github.event_name == 'workflow_dispatch'
         run: |

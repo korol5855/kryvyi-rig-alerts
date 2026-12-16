@@ -735,6 +735,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on">🟢 — зі світлом</span><span class="daily-count-off">🔴 — без світла</span></div>
+ <div class="daily-view-switch" role="group" aria-label="Вигляд добового графіка"><button type="button" data-daily-view="timeline" aria-pressed="true">Шкала</button><button type="button" data-daily-view="cards" aria-pressed="false">Картки</button></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 <nav class="app-page-nav" id="appPageNav" aria-label="Основна навігація"><button type="button" data-app-page="main" aria-label="Сторінка 1 — Головна" aria-current="page">1</button><button type="button" data-app-page="schedule" aria-label="Сторінка 2 — Графік на добу">2</button><button type="button" data-app-page="settings" aria-label="Сторінка 3 — Налаштування">3</button></nav>
@@ -1488,4 +1489,38 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  window.setTimeout(finish,2120);
 })();
 </script>
+
+<style id="daily-cards-view-style">
+.daily-view-switch{display:flex;justify-content:flex-end;gap:5px;margin:0 0 10px}
+.daily-view-switch button{border:1px solid #29445d;background:#0d1a29;color:#91a4ba;border-radius:8px;padding:6px 12px;font:700 11px Manrope,system-ui;cursor:pointer}
+.daily-view-switch button[aria-pressed="true"]{color:#8fe4ff;border-color:#287da0;background:#123247}
+body.krr-daily-cards-view .dash-timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:stretch}
+body.krr-daily-cards-view .dash-hours{grid-column:1/-1;grid-template-columns:1fr;height:22px;margin-bottom:1px}
+body.krr-daily-cards-view .dash-hours>div:first-child{display:none}
+body.krr-daily-cards-view .dash-row{height:auto;min-height:60px;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:9px;padding:10px;border:1px solid #263e54;border-radius:11px;background:linear-gradient(145deg,#102033,#0b1725)}
+body.krr-daily-cards-view .dash-row-label{position:static;width:100%;background:none;font:800 15px Manrope,system-ui;text-align:left;padding:0}
+body.krr-daily-cards-view .dash-track{width:100%;height:12px}
+body.krr-daily-cards-view .dash-now{display:none}
+@media(max-width:600px){body.krr-daily-cards-view .dash-timeline{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}body.krr-daily-cards-view .dash-row{min-height:55px;padding:9px 8px}}
+@media(max-width:360px){body.krr-daily-cards-view .dash-timeline{grid-template-columns:1fr}}
+</style>
+<script id="daily-cards-view-controller">
+(function(){
+ const root=document.getElementById('dailySchedulePage');
+ if(!root)return;
+ const buttons=[...root.querySelectorAll('[data-daily-view]')];
+ const key='krr_daily_schedule_view_v1';
+ function apply(mode){
+  const cards=mode==='cards';
+  document.body.classList.toggle('krr-daily-cards-view',cards);
+  buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.dailyView===mode)));
+  try{localStorage.setItem(key,mode)}catch(e){}
+ }
+ let initial='timeline';
+ try{if(localStorage.getItem(key)==='cards')initial='cards'}catch(e){}
+ apply(initial);
+ buttons.forEach(button=>button.addEventListener('click',()=>apply(button.dataset.dailyView)));
+})();
+</script>
+
 </body></html>

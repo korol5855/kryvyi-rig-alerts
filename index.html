@@ -531,10 +531,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
  body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}
  #krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 2.25s cubic-bezier(.42,0,.22,1) both}
- #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.35s cubic-bezier(.22,.61,.36,1) .12s both}
+ #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both}
  #krrIntro.is-greeting-out .intro-hello text{fill:transparent;stroke-dashoffset:0;opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
- #krrIntro.is-greeting-out .intro-hello{filter:blur(13px);opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
- #krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(18px);transform:translateY(-3px) scale(1.015);transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1);animation:none!important}
+ #krrIntro.is-greeting-out .intro-hello{filter:blur(13px);opacity:0;transform:translateY(-3px) scale(1.015);transform-origin:center;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)}
+ #krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(13px);transform:translateY(-3px) scale(1.015);transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1);animation:none!important}
  #krrIntro.is-exiting{opacity:0;pointer-events:none}
  body.krr-intro-running .wrap{opacity:0;transform:translateY(7px) scale(.996)}
  body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity .48s ease,transform .48s cubic-bezier(.18,.72,.22,1)}

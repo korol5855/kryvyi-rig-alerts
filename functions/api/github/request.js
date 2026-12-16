@@ -35,11 +35,15 @@ export async function onRequestPost({ request, env }) {
     const input = JSON.parse(raw);
     const path = typeof input.path === "string" ? input.path : "";
     const method = typeof input.method === "string" ? input.method.toUpperCase() : "GET";
-    const token = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") || "";
+    const token = typeof env.GITHUB_API_TOKEN === "string" ? env.GITHUB_API_TOKEN.trim() : "";
 
-    if (!token || token.length > 500 || /[\r\n]/.test(token)) {
-      return Response.json({ message: "github_token_required" }, { status: 401 });
+    if (!token || token.length > 500 || /[\\r\\n]/.test(token)) {
+      return Response.json({ message: "github_server_token_not_configured" }, {
+        status: 503,
+        headers: { "Cache-Control": "no-store" }
+      });
     }
+
     if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\") || !allowed(path, method)) {
       return Response.json({ message: "github_endpoint_not_allowed" }, { status: 403 });
     }

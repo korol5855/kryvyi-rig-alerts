@@ -216,7 +216,16 @@ jobs:
           cd scripts
           python -m unittest -v test_schedule_source_selection.py test_yasno_schedule_merge.py
 
-      - name: Fetch DTEK Dnipro schedule from YASNO
+      - name: Try DTEK official page and independent mirror
+        run: |
+          set -uo pipefail
+          if python scripts/merge_dtek_fallback.py; then
+            echo "Optional DTEK fallback check completed."
+          else
+            echo "::warning::Optional DTEK fallback failed; keeping the already validated primary schedule."
+          fi
+
+      - name: Fetch YASNO schedule as fallback
         run: |
           set -uo pipefail
           if curl --fail --silent --show-error --location --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 60 \
@@ -229,24 +238,16 @@ jobs:
             elif python scripts/validate_schedule.py --file schedule-primary.json.tmp --mode incoming; then
               mv schedule-primary.json.tmp schedule-primary.json
               python scripts/merge_yasno_schedule.py --incoming schedule-primary.json --target schedule.json
-              echo "YASNO response merged day-by-day; missing/incomplete days were preserved."
+              echo "YASNO fallback merged only where primary DTEK data is unavailable."
             else
-              echo "::warning::YASNO response failed schema validation; retaining last trusted schedule."
+              echo "::warning::YASNO fallback response failed schema validation; retaining the primary DTEK or last trusted schedule."
             fi
           else
             status=$?
-            echo "::warning::YASNO request failed (curl exit $status); retaining last trusted data and trying DTEK fallback."
+            echo "::warning::YASNO fallback request failed (curl exit $status); retaining the last trusted schedule."
           fi
           rm -f schedule-primary.json.tmp
 
-      - name: Try DTEK official page and independent mirror
-        run: |
-          set -uo pipefail
-          if python scripts/merge_dtek_fallback.py; then
-            echo "Optional DTEK fallback check completed."
-          else
-            echo "::warning::Optional DTEK fallback failed; keeping the already validated primary schedule."
-          fi
 
       - name: Validate final schedule and refresh trusted backup
         run: |

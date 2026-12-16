@@ -58,6 +58,7 @@ def merge_day(current, incoming, day_key):
             return False, "incoming snapshot is not newer than current published data"
     for group in GROUPS:
         current.setdefault(group, {})[day_key] = dict(incoming[group][day_key])
+        current[group][day_key]["source"] = "yasno"
         current[group][day_key]["sourceUpdatedOn"] = candidate_time.isoformat()
     return True, "accepted complete snapshot for " + next(iter(dates))
 

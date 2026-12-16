@@ -1673,20 +1673,15 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  const splash=document.getElementById('krrIntro');
  if(!splash)return;
  const body=document.body;
- const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const isAndroid=/Android/i.test(navigator.userAgent);
  const finish=()=>{
   splash.classList.add('is-exiting');
   body.classList.remove('krr-intro-running');
   body.classList.add('krr-intro-finished');
   window.setTimeout(()=>splash.remove(),1100);
  };
- if(!isIOS){
-  if(isAndroid)splash.classList.add('is-android');
-  window.setTimeout(finish,2500);
-  return;
- }
+ /* One identical greeting sequence on iOS and Android: no logo on the intro. */
  splash.classList.add('is-ios');
+ splash.classList.remove('is-android');
  const begin=()=>{
   splash.classList.add('is-ready');
   window.setTimeout(()=>splash.classList.add('is-greeting-out'),1800);

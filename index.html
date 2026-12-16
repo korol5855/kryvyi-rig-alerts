@@ -256,6 +256,7 @@ body.krr-info-view #infoPage{display:block!important}
 
 </style>
 <style id="mobile-first-redesign">
+.all-groups-count{margin-top:7px;color:#c8d8e8;font:600 12px/1.4 'IBM Plex Mono',monospace;letter-spacing:.01em}
 .dash-status-summary{display:none!important}
 .dash-hero{border-color:color-mix(in srgb,var(--dash-state,var(--cyan)) 38%,var(--line));box-shadow:0 16px 42px color-mix(in srgb,var(--dash-state,var(--cyan)) 12%,transparent);transition:border-color .28s ease,box-shadow .28s ease,background .28s ease}
 .dash-state,.dash-timer,.dash-caption{transition:color .28s ease}
@@ -623,7 +624,7 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 
-<section class="dash-section dash-status-summary"><div class="dash-section-head"><div><h2>Хто зараз зі світлом</h2><p>Поточний стан усіх 18 груп за графіком</p></div><span class="dash-live"><i></i> ОНЛАЙН</span></div><div class="dash-status-grid"><article class="dash-status-card is-on"><h3>Світло є <b id="dashOnCount">0</b></h3><div id="dashOnGroups" class="dash-chips"></div></article><article class="dash-status-card is-off"><h3>Світла немає <b id="dashOffCount">0</b></h3><div id="dashOffGroups" class="dash-chips"></div></article></div></section>
+<section class="dash-section dash-status-summary"><div class="dash-section-head"><div><h2>Хто зараз зі світлом</h2><p>Поточний стан усіх 18 груп за графіком</p><div class="all-groups-count" id="dailyAllGroupsCount">🟢 — зі світлом · 🔴 — без світла</div></div><span class="dash-live"><i></i> ОНЛАЙН</span></div><div class="dash-status-grid"><article class="dash-status-card is-on"><h3>Світло є <b id="dashOnCount">0</b></h3><div id="dashOnGroups" class="dash-chips"></div></article><article class="dash-status-card is-off"><h3>Світла немає <b id="dashOffCount">0</b></h3><div id="dashOffGroups" class="dash-chips"></div></article></div></section>
 </section>
 <div class="sr-only" aria-hidden="true">
  <div id="scheduleHeading">Зведений розклад груп</div><div id="scheduleDate"></div><div id="lastUpdated"></div><div id="scheduleStatus"></div>
@@ -1028,6 +1029,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
   keys.forEach(k=>{const s=currentIndicator(entryFor(k));if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
   $('dashOnCount').textContent=on.length;$('dashOffCount').textContent=off.length;
+   const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.textContent='🟢 '+on.length+' зі світлом · 🔴 '+off.length+' без світла';
   function chip(k){const p=period(entryFor(k),sec),left=p?clockFormat(p.b):'—';return '<button type="button" class="dash-chip" data-dash-group="'+k+'" aria-pressed="'+(k===selectedGroup)+'"><strong>'+k+'</strong><small>'+(p?(p.state==='off'?'до увімк. ':'до вимк. ')+left:'Стан невідомий')+'</small></button>'}
   $('dashOnGroups').innerHTML=on.map(chip).join('')||'<span class="hint">Немає груп</span>';$('dashOffGroups').innerHTML=off.map(chip).join('')||'<span class="hint">Немає груп</span>';
   const e=selectedGroup?entryFor(selectedGroup):null,p=e?period(e,sec):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);

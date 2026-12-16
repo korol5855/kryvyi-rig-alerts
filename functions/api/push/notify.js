@@ -129,8 +129,8 @@ async function sendOne(record, change, env) {
   const marker = "sent:" + change.hash + ":" + record.id;
   if (await env.PUSH_SUBSCRIPTIONS.get(marker)) return "already-sent";
 
-  const title = change.day === "tomorrow" ? "Новий графік на завтра" : "Оновлення графіка на сьогодні";
-  const body = "Є зміни у вашій групі " + record.group + ". Перегляньте оновлений графік.";
+  const title = change.day === "tomorrow" ? "Новий графік на завтра" : "Графік на сьогодні оновлено";
+  const body = "Перевірте години відключень для групи " + record.group + ".";
   const payload = {
     title,
     body,

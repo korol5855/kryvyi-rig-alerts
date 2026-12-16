@@ -26,6 +26,8 @@ on:
       - "scripts/write_publication_marker.py"
       - "scripts/schedule_commit_needed.py"
       - "scripts/test_schedule_commit_needed.py"
+      - "scripts/build_push_payload.py"
+      - "scripts/test_build_push_payload.py"
       - "assets/schedule-template.png"
       - "export-settings.json"
   repository_dispatch:
@@ -183,7 +185,7 @@ jobs:
         run: |
           set -euo pipefail
           cd scripts
-          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_publication.py test_schedule_commit_needed.py
+          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_publication.py test_schedule_commit_needed.py test_build_push_payload.py
       - name: Check Python and website JavaScript syntax
         if: github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
         run: |
@@ -328,6 +330,25 @@ jobs:
             fi
             echo "Manual Telegram publication requested for ${{ inputs.send_day }}."
           fi
+
+      - name: Build group-specific app push payload
+        id: push_payload
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python scripts/build_push_payload.py --old old-schedule.json --new schedule.json --output push-payload.json
+          if python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("push-payload.json").read_text(encoding="utf-8"))
+          raise SystemExit(0 if data.get("changes") else 1)
+          PY
+          then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Validate manual publication target
         if: github.event_name == 'workflow_dispatch'
         run: |
@@ -421,6 +442,23 @@ jobs:
           git commit -m "chore: refresh validated outage schedule"
           git pull --rebase --autostash origin main
           git push
+
+      - name: Send native app push notifications
+        if: steps.push_payload.outputs.has_changes == 'true'
+        continue-on-error: true
+        env:
+          PUSH_NOTIFY_SECRET: ${{ secrets.PUSH_NOTIFY_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PUSH_NOTIFY_SECRET" ]; then
+            echo "::warning::PUSH_NOTIFY_SECRET is not configured; app notifications are skipped."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 25 \
+            -X POST "https://kryvyi-rig-alerts.pages.dev/api/push/notify" \
+            -H "Authorization: Bearer $PUSH_NOTIFY_SECRET" \
+            -H "Content-Type: application/json" \
+            --data-binary @push-payload.json
 
       - name: Mark Export Studio design as published
         if: always() && steps.design_hash.outputs.changed == 'true' && (steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true') && (steps.change.outputs.today_changed != 'true' || (steps.today_png.outcome == 'success' && steps.send_today.outcome == 'success')) && (steps.change.outputs.tomorrow_changed != 'true' || (steps.tomorrow_png.outcome == 'success' && steps.send_tomorrow.outcome == 'success'))

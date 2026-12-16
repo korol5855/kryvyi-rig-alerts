@@ -1,4 +1,4 @@
-const CACHE_NAME = "krr-alerts-app-shell-v1";
+const CACHE_NAME = "krr-alerts-app-shell-v2";
 const APP_URL = new URL("./", self.registration.scope).href;
 const LOGO_URL = new URL("./assets/logo.png", self.registration.scope).href;
 const ICON_URL = new URL("./assets/app-icon.svg", self.registration.scope).href;
@@ -19,6 +19,37 @@ self.addEventListener("activate", (event) => {
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
+  );
+});
+
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (error) {}
+  const title = payload.title || "Кривий Ріг Alerts";
+  const options = {
+    body: payload.body || "Графік відключень оновлено.",
+    icon: "./assets/logo.png",
+    badge: "./assets/logo.png",
+    tag: payload.tag || "krr-alerts-update",
+    renotify: true,
+    data: { url: payload.url || "./" }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "./", self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      for (const client of windows) {
+        if (client.url.startsWith(self.registration.scope) && "focus" in client) {
+          return client.navigate(target).then(() => client.focus());
+        }
+      }
+      return self.clients.openWindow(target);
+    })
   );
 });
 

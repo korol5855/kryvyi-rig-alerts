@@ -1388,25 +1388,13 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  if(!grid||!summary||!primaryBtn||!secondaryBtn||!removeBtn)return;
  let targetSlot=showAllGroupsMode?'primary':'';
  function renderControls(){
-  primaryBtn.textContent=selectedGroup?'Змінити основну групу':'Оберіть основну групу';
-  secondaryBtn.hidden=!selectedGroup;
-  secondaryBtn.textContent=selectedGroup2?'Змінити другу групу':'Додати другу групу';
-  removeBtn.hidden=!selectedGroup2;
-  summary.textContent=selectedGroup&&!selectedGroup2?'Можна додати ще одну групу — максимум дві.':'';
-  grid.hidden=!(showAllGroupsMode||targetSlot);
-  primaryBtn.hidden=showAllGroupsMode;
- }
- function renderGroupPicker(){
-  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
-  if(!keys.length){grid.innerHTML='<div class="notice">Очікуємо актуальні дані для 18 груп.</div>';return}
-  const savedDay=dayKey;dayKey='today';
-  const buttons=keys.map(key=>{
-   const entry=entryForExpectedDate(key,'today',localDateKey());
-   const status=currentIndicator(entry);
-   const state=status.cls==='on'?'on':status.cls==='off'?'off':'unknown';
-   const label=state==='on'?'Світло є':state==='off'?'Без світла':'Немає даних';
-   const chosen=key===selectedGroup||key===selectedGroup2;
-   return '<button class="group-choice" type="button" data-picker-group="'+safeText(key)+'" data-state="'+state+'" aria-pressed="'+String(chosen)+'" '+(chosen&&key!==(targetSlot==='primary'?selectedGroup: selectedGroup2)?'disabled':'')+'><strong>'+safeText(key)+'</strong><small class="choice-current">'+label+(key===selectedGroup?' · основна':key===selectedGroup2?' · друга':'')+'</small></button>';
+   primaryBtn.textContent='Змінити основну групу';
+   primaryBtn.hidden=!selectedGroup;
+   secondaryBtn.hidden=!selectedGroup;
+   secondaryBtn.textContent=selectedGroup2?'Змінити додаткову групу':'Додати додаткову групу';
+   removeBtn.hidden=!selectedGroup2;
+   summary.textContent=selectedGroup?(selectedGroup2?'Основна: '+selectedGroup+' · Додаткова: '+selectedGroup2:'Основна група: '+selectedGroup+'. Можна додати ще одну.'):'Оберіть основну групу зі списку 18 груп.';
+   grid.hidden=!(showAllGroupsMode||targetSlot);
   });
   dayKey=savedDay;
   grid.innerHTML=buttons.join('');

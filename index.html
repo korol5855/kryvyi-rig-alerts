@@ -958,8 +958,14 @@ const infoOpen=document.getElementById('openInfoPage');
 const infoBack=document.getElementById('infoPageBack');
 function setInfoView(open){
  document.body.classList.toggle('krr-info-view',open);
- if(open)window.scrollTo({top:0,behavior:'instant'});
- else window.scrollTo({top:0,behavior:'instant'});
+ if(open){
+  document.body.classList.remove('krr-secondary-view','krr-schedule-tab-view');
+ }else{
+  document.body.classList.add('krr-secondary-view');
+  const settingsTab=document.querySelector('[data-app-page="settings"]');
+  if(settingsTab){document.querySelectorAll('[data-app-page]').forEach(button=>button.removeAttribute('aria-current'));settingsTab.setAttribute('aria-current','page');}
+ }
+ window.scrollTo({top:0,behavior:'instant'});
 }
 if(infoOpen)infoOpen.addEventListener('click',()=>setInfoView(true));
 if(infoBack)infoBack.addEventListener('click',()=>setInfoView(false));

@@ -2137,7 +2137,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
         record.addedNodes.forEach(node=>{if(node instanceof Element)pending.set(node,true);});
       }else if(record.type==='attributes'){
         const node=record.target;
-        const deep=node===document.body||record.attributeName==='class'||record.attributeName==='data-state';
+        const deep=node===document.body||record.attributeName==='class'||record.attributeName==='style'||record.attributeName==='data-state';
         pending.set(node,deep);
       }
     }

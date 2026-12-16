@@ -2080,7 +2080,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   const isVisibleColor=value=>{
     const c=parseColor(value);
     if(!c||c.a<0.08)return false;
-    return c.sat>=0.22||c.l>=0.78;
+    return (c.sat>=0.32&&c.l>=0.24&&c.l<=0.84)||c.l>=0.94;
   };
   const mutedFrom=value=>'color-mix(in srgb, '+value+' 24%, transparent)';
   const isSvg=el=>el.namespaceURI==='http://www.w3.org/2000/svg';

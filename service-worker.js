@@ -8,7 +8,16 @@ const PWA_ICON_512_URL = new URL("./assets/pwa-icon-512.png", self.registration.
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll([APP_URL, LOGO_URL, ICON_URL, PWA_ICON_192_URL, PWA_ICON_512_URL]))
+      // The app shell is required; optional images must not block SW installation.
+      .then(async (cache) => {
+        await cache.add(APP_URL);
+        await Promise.allSettled([
+          LOGO_URL,
+          ICON_URL,
+          PWA_ICON_192_URL,
+          PWA_ICON_512_URL
+        ].map((url) => cache.add(url)));
+      })
       .then(() => self.skipWaiting())
   );
 });

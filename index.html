@@ -684,26 +684,7 @@ body.krr-secondary-view .app-page-nav{display:flex!important}
 body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!important}
 @media(max-width:600px){.app-page-nav{margin:22px auto 16px}}
 </style>
-<style id="daily-graphs-layout-fix">
-/* Page 2: keep the 24-hour timeline readable on narrow screens.
-   Cards use their own responsive grid and must not inherit timeline scrolling. */
-body.krr-schedule-tab-view:not(.krr-daily-cards-view) .dash-timeline-scroll{
- overflow-x:auto!important;
- overflow-y:hidden!important;
- -webkit-overflow-scrolling:touch;
-}
-body.krr-schedule-tab-view:not(.krr-daily-cards-view) .dash-timeline{
- min-width:760px!important;
- width:760px!important;
-}
-body.krr-schedule-tab-view.krr-daily-cards-view .dash-timeline-scroll{
- overflow:visible!important;
-}
-body.krr-schedule-tab-view.krr-daily-cards-view .dash-timeline{
- min-width:0!important;
- width:100%!important;
-}
-</style>
+
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
@@ -755,7 +736,7 @@ body.krr-schedule-tab-view.krr-daily-cards-view .dash-timeline{
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on">🟢 — зі світлом</span><span class="daily-count-off">🔴 — без світла</span></div>
- <div class="dash-view-tools daily-view-tools"><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="cards" role="menuitemradio" aria-checked="false">Картки</button></div></div>
+ <div class="dash-view-tools daily-view-tools"><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 <nav class="app-page-nav" id="appPageNav" aria-label="Основна навігація"><button type="button" data-app-page="main" aria-label="Сторінка 1 — Головна" aria-current="page">1</button><button type="button" data-app-page="schedule" aria-label="Сторінка 2 — Графік на добу">2</button><button type="button" data-app-page="settings" aria-label="Сторінка 3 — Налаштування">3</button></nav>
@@ -1167,6 +1148,28 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   return '<div class="dash-events-heading"><strong>'+eventTitle+'</strong><span>'+eventIntro+'</span></div>'+(upcoming.length?upcoming.map(x=>'<div class="dash-event '+x.k+'"><b>'+clockFormat(x.t)+'</b><span>'+(x.k==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div>').join(''):'<div class="dash-event empty">Більше змін за графіком на цю добу немає.</div>');
  }
  function tick(sec){tickOne(activeGroup,'',sec)}
+ function dailyIntervalsMarkup(keys){
+  const grouped=new Map();let groupsWithData=0;const currentMinute=secondsNow()/60;
+  keys.forEach(key=>{
+   const slots=parts(entryFor(key)).sort((a,b)=>a.a-b.a);if(slots.length)groupsWithData++;
+   const merged=[];
+   slots.filter(slot=>slot.type==='off').forEach(slot=>{
+    const last=merged[merged.length-1];
+    if(last&&last.b===slot.a)last.b=slot.b;else merged.push({a:slot.a,b:slot.b});
+   });
+   merged.forEach(slot=>{
+    const id=slot.a+'|'+slot.b;
+    if(!grouped.has(id))grouped.set(id,{a:slot.a,b:slot.b,groups:[]});
+    grouped.get(id).groups.push(key);
+   });
+  });
+  const intervals=[...grouped.values()].sort((a,b)=>a.a-b.a||a.b-b.b);
+  if(!intervals.length)return '<div class="daily-intervals-empty">'+(groupsWithData?'За графіком на цю добу відключень не передбачено.':'Очікуємо графік ДТЕК для відображення.')+'</div>';
+  return '<div class="daily-intervals-intro"><strong>Проміжки без електроенергії</strong><span>Групи згруповані за однаковим часом відключення.</span></div>'+intervals.map(item=>{
+   const current=dayKey==='today'&&currentMinute>=item.a&&currentMinute<item.b;
+   return '<article class="daily-interval '+(current?'is-current':'')+'"><div class="daily-interval-top"><strong>'+clockFormat(item.a)+'–'+clockFormat(item.b)+'</strong>'+(current?'<em>ЗАРАЗ</em>':'<small>БЕЗ СВІТЛА</small>')+'</div><div class="daily-interval-groups">'+item.groups.map(key=>'<button type="button" class="daily-interval-group" data-dash-group="'+key+'" aria-label="Обрати групу '+key+'">'+key+'</button>').join('')+'</div></article>';
+  }).join('');
+ }
  function render(){
   const hero=$('dashHero');if(!hero)return;
   const sec0=secondsNow(),sig=dayKey+'|'+activeGroup+'|'+Math.floor(sec0/60);
@@ -1183,9 +1186,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    $('dashEvents').innerHTML=eventsMarkup(e,minute);}
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
   let out='<div class="dash-hours"><div></div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
-  keys.forEach(k=>{const entry=entryFor(k),slots=parts(entry).sort((a,b)=>a.a-b.a),outages=slots.filter(x=>x.type==='off').map(x=>clockFormat(x.a)+'–'+clockFormat(x.b)).join(' · ');out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+k+'">'+k+'</button><div class="dash-track">';slots.forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div><div class="daily-card-details">'+(outages|| (slots.length?'Відключень немає':'Немає даних'))+'</div></div>'});
+  keys.forEach(k=>{out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+k+'">'+k+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
-  $('dashTimeline').innerHTML=keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
+  $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
   renderGroupSwitch();
  }
  function renderGroupSwitch(){
@@ -1510,21 +1513,26 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 })();
 </script>
 
-<style id="daily-cards-view-style">
-.daily-view-tools{position:relative;display:flex;justify-content:flex-end;margin:0 0 10px auto;z-index:9}
-.daily-view-tools .dash-view-menu{right:0;left:auto}
-body.krr-daily-cards-view .dash-timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:stretch}
-body.krr-daily-cards-view .dash-hours{grid-column:1/-1;grid-template-columns:1fr;height:0;overflow:hidden;margin:0}
-body.krr-daily-cards-view .dash-hours>div:first-child{display:none}
-body.krr-daily-cards-view .dash-row{height:auto;min-height:76px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:10px;border:1px solid #263e54;border-radius:11px;background:linear-gradient(145deg,#102033,#0b1725)}
-body.krr-daily-cards-view .dash-row-label{position:static;width:100%;background:none;font:800 16px Manrope,system-ui;text-align:left;padding:0}
-body.krr-daily-cards-view .dash-track{width:100%;height:12px;flex:none}
-body.krr-daily-cards-view .daily-card-details{margin-top:0;font:650 11px/1.3 "IBM Plex Mono",monospace;color:#ff8994;overflow-wrap:anywhere}
-body.krr-daily-cards-view .dash-now{display:none}
-@media(max-width:600px){body.krr-daily-cards-view .dash-timeline{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}body.krr-daily-cards-view .dash-row{min-height:100px;padding:9px 8px}body.krr-daily-cards-view .daily-card-details{font-size:10px}}
-@media(max-width:360px){body.krr-daily-cards-view .dash-timeline{grid-template-columns:1fr}}
+<style id="daily-intervals-view-style">
+ .daily-view-tools{position:relative;display:flex;justify-content:flex-end;margin:0 0 10px auto;z-index:9}
+ .daily-view-tools .dash-view-menu{right:0;left:auto}
+ body.krr-daily-intervals-view .dash-timeline{display:flex;flex-direction:column;gap:9px}
+ body.krr-daily-intervals-view .daily-intervals-intro{display:flex;flex-direction:column;gap:4px;margin:2px 0 5px;color:#dceafa}
+ body.krr-daily-intervals-view .daily-intervals-intro strong{font-size:14px;font-weight:800}
+ body.krr-daily-intervals-view .daily-intervals-intro span{font-size:11px;color:#8fa7bd}
+ body.krr-daily-intervals-view .daily-interval{padding:12px 13px;border:1px solid #29435c;border-radius:13px;background:linear-gradient(145deg,#102237,#0b1726);box-shadow:inset 0 1px #ffffff08}
+ body.krr-daily-intervals-view .daily-interval.is-current{border-color:#e45d6c;background:linear-gradient(145deg,#2a1b29,#171a29);box-shadow:0 0 0 1px #e45d6c33}
+ body.krr-daily-intervals-view .daily-interval-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+ body.krr-daily-intervals-view .daily-interval-top strong{font:800 17px/1.2 "IBM Plex Mono",monospace;color:#f1f6fc;letter-spacing:.02em}
+ body.krr-daily-intervals-view .daily-interval-top small{margin-left:auto;color:#ff8793;font-size:9px;font-weight:800;letter-spacing:.08em}
+ body.krr-daily-intervals-view .daily-interval-top em{margin-left:auto;padding:4px 7px;border-radius:6px;background:#a92e43;color:#fff;font-size:9px;font-style:normal;font-weight:900}
+ body.krr-daily-intervals-view .daily-interval-groups{display:flex;flex-wrap:wrap;gap:6px}
+ body.krr-daily-intervals-view .daily-interval-group{min-width:43px;padding:6px 8px;border:1px solid #34516d;border-radius:8px;background:#142b40;color:#dceafa;font:750 12px "IBM Plex Mono",monospace;cursor:pointer}
+ body.krr-daily-intervals-view .daily-interval-group:active{transform:scale(.97);border-color:var(--cyan)}
+ body.krr-daily-intervals-view .daily-intervals-empty{padding:18px 14px;border:1px solid #29435c;border-radius:12px;background:#102033;color:#a9bed2;text-align:center;font-size:13px}
+ @media(max-width:600px){body.krr-daily-intervals-view .daily-interval{padding:11px}body.krr-daily-intervals-view .daily-interval-top strong{font-size:16px}}
 </style>
-<script id="daily-cards-view-controller">
+<script id="daily-intervals-view-controller">
 (function(){
  const root=document.getElementById('dailySchedulePage');
  if(!root)return;
@@ -1533,15 +1541,18 @@ body.krr-daily-cards-view .dash-now{display:none}
  const menu=document.getElementById('dailyViewMenu');
  const key='krr_daily_schedule_view_v1';
  function apply(mode){
-  document.body.classList.toggle('krr-daily-cards-view',mode==='cards');
+  document.body.classList.toggle('krr-daily-intervals-view',mode==='intervals');
   buttons.forEach(button=>button.setAttribute('aria-checked',String(button.dataset.dailyView===mode)));
   if(menu)menu.hidden=true;
   if(trigger)trigger.setAttribute('aria-expanded','false');
   try{localStorage.setItem(key,mode)}catch(e){}
+  if(typeof window.renderGroups==='function')window.renderGroups();
  }
  let initial='timeline';
- try{if(localStorage.getItem(key)==='cards')initial='cards'}catch(e){}
- apply(initial);
+ try{if(localStorage.getItem(key)==='intervals')initial='intervals'}catch(e){}
+ document.body.classList.toggle('krr-daily-intervals-view',initial==='intervals');
+ buttons.forEach(button=>button.setAttribute('aria-checked',String(button.dataset.dailyView===initial)));
+ if(typeof window.renderGroups==='function')window.renderGroups();
  if(trigger&&menu)trigger.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden))});
  buttons.forEach(button=>button.addEventListener('click',()=>apply(button.dataset.dailyView)));
  document.addEventListener('click',event=>{if(!root.contains(event.target)){if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false')}});

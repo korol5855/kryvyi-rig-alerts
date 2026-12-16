@@ -1400,7 +1400,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   grid.hidden=!(showAllGroupsMode||targetSlot);
  }
  function renderGroupPicker(){
-  const keys=Object.keys(schedule||{}).filter(k=>/^\\d+\\.\\d+$/.test(k))
+  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k))
    .sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
   if(!keys.length){
    grid.innerHTML='<div class="notice">Очікуємо актуальні дані для 18 груп.</div>';
@@ -1438,7 +1438,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   const button=event.target.closest('[data-picker-group]');
   if(!button||button.disabled||!targetSlot)return;
   const key=button.dataset.pickerGroup;
-  if(!/^(?:[1-9]|1[0-8])\\.1$/.test(key))return;
+  if(!/^(?:[1-9]|1[0-8])\.1$/.test(key))return;
   if(targetSlot==='primary'){
    if(key===selectedGroup2){summary.textContent='Ця група вже вибрана як додаткова. Оберіть іншу.';return}
    selectedGroup=key;activeGroup=key;

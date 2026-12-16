@@ -9,7 +9,6 @@ from zoneinfo import ZoneInfo
 from build_push_payload import build_payload
 from detect_schedule_changes import GROUPS
 
-
 TZ = ZoneInfo("Europe/Kyiv")
 
 
@@ -17,43 +16,109 @@ def entry(day, kind):
     return {
         "date": day,
         "status": "ScheduleApplies",
-        "slots": [{"start": 0, "end": 1440, "type": kind}]
+        "slots": [{"start": 0, "end": 1440, "type": kind}],
     }
+
+
+def complete_schedule(today, tomorrow, today_slots=None):
+    result = {}
+    for group in GROUPS:
+        result[group] = {
+            "today": {
+                "date": today.isoformat(),
+                "status": "ScheduleApplies",
+                "slots": today_slots or [{"start": 0, "end": 1440, "type": "NotPlanned"}],
+            },
+            "tomorrow": entry(tomorrow.isoformat(), "NotPlanned"),
+        }
+    return result
 
 
 class BuildPushPayloadTests(unittest.TestCase):
     def test_only_groups_with_real_changes_are_included(self):
         today = datetime.now(TZ).date()
         tomorrow = today + timedelta(days=1)
-        old = {}
-        new = {}
-        for group in GROUPS:
-            old[group] = {
+        old = {
+            group: {
                 "today": entry(today.isoformat(), "NotPlanned"),
-                "tomorrow": entry(tomorrow.isoformat(), "NotPlanned")
+                "tomorrow": entry(tomorrow.isoformat(), "NotPlanned"),
             }
-            new[group] = {
+            for group in GROUPS
+        }
+        new = {
+            group: {
                 "today": entry(today.isoformat(), "Definite" if group == "1.1" else "NotPlanned"),
-                "tomorrow": entry(tomorrow.isoformat(), "NotPlanned")
+                "tomorrow": entry(tomorrow.isoformat(), "NotPlanned"),
             }
-
+            for group in GROUPS
+        }
         payload = build_payload(old, new)
         self.assertEqual(len(payload["changes"]), 1)
+        self.assertEqual(payload["changes"][0]["kind"], "schedule_changed")
         self.assertEqual(payload["changes"][0]["day"], "today")
         self.assertEqual(payload["changes"][0]["groups"], ["1.1"])
         self.assertEqual(len(payload["changes"][0]["hash"]), 64)
 
-    def test_unchanged_schedule_does_not_create_notifications(self):
+    def test_first_confirmed_tomorrow_schedule_has_its_own_type(self):
         today = datetime.now(TZ).date()
         tomorrow = today + timedelta(days=1)
-        schedule = {
-            group: {
-                "today": entry(today.isoformat(), "NotPlanned"),
-                "tomorrow": entry(tomorrow.isoformat(), "NotPlanned")
-            }
+        old = {
+            group: {"today": entry(today.isoformat(), "NotPlanned")}
             for group in GROUPS
         }
-        self.assertEqual(build_payload(schedule, schedule), {"changes": []})
+        new = complete_schedule(today, tomorrow)
+        payload = build_payload(old, new)
+        tomorrow_changes = [item for item in payload["changes"] if item["day"] == "tomorrow"]
+        self.assertEqual(len(tomorrow_changes), 1)
+        self.assertEqual(tomorrow_changes[0]["kind"], "tomorrow_schedule")
+        self.assertEqual(tomorrow_changes[0]["groups"], list(GROUPS))
+
+    def test_unchanged_schedule_does_not_create_change_notifications(self):
+        today = datetime.now(TZ).date()
+        tomorrow = today + timedelta(days=1)
+        schedule = complete_schedule(today, tomorrow)
+        payload = build_payload(schedule, schedule)
+        self.assertEqual(payload["changes"], [])
+        self.assertEqual(payload["reminders"], [])
+
+    def test_reminder_for_power_off_30_minutes_ahead(self):
+        today = datetime.now(TZ).date()
+        tomorrow = today + timedelta(days=1)
+        now = datetime.combine(today, datetime.min.time(), TZ) + timedelta(minutes=30)
+        slots = [
+            {"start": 0, "end": 60, "type": "NotPlanned"},
+            {"start": 60, "end": 1440, "type": "Definite"},
+        ]
+        schedule = complete_schedule(today, tomorrow, slots)
+        payload = build_payload(schedule, schedule, now)
+        reminders = payload["reminders"]
+        self.assertEqual(len(reminders), 1)
+        self.assertEqual(reminders[0]["kind"], "reminder_outage")
+        self.assertEqual(reminders[0]["time"], "01:00")
+        self.assertEqual(reminders[0]["groups"], list(GROUPS))
+
+    def test_reminder_for_power_return_30_minutes_ahead(self):
+        today = datetime.now(TZ).date()
+        tomorrow = today + timedelta(days=1)
+        now = datetime.combine(today, datetime.min.time(), TZ) + timedelta(minutes=30)
+        slots = [
+            {"start": 0, "end": 60, "type": "Definite"},
+            {"start": 60, "end": 1440, "type": "NotPlanned"},
+        ]
+        schedule = complete_schedule(today, tomorrow, slots)
+        payload = build_payload(schedule, schedule, now)
+        self.assertEqual(payload["reminders"][0]["kind"], "reminder_power")
+
+    def test_no_reminder_outside_delivery_window(self):
+        today = datetime.now(TZ).date()
+        tomorrow = today + timedelta(days=1)
+        now = datetime.combine(today, datetime.min.time(), TZ) + timedelta(minutes=20)
+        slots = [
+            {"start": 0, "end": 60, "type": "NotPlanned"},
+            {"start": 60, "end": 1440, "type": "Definite"},
+        ]
+        schedule = complete_schedule(today, tomorrow, slots)
+        self.assertEqual(build_payload(schedule, schedule, now)["reminders"], [])
 
     def test_midnight_rollover_does_not_repeat_tomorrows_same_hours(self):
         today = datetime.now(TZ).date()
@@ -62,7 +127,7 @@ class BuildPushPayloadTests(unittest.TestCase):
         old = {
             group: {
                 "today": entry(yesterday.isoformat(), "NotPlanned"),
-                "tomorrow": entry(today.isoformat(), "Definite")
+                "tomorrow": entry(today.isoformat(), "Definite"),
             }
             for group in GROUPS
         }
@@ -72,12 +137,12 @@ class BuildPushPayloadTests(unittest.TestCase):
                 "tomorrow": {
                     "date": tomorrow.isoformat(),
                     "status": "WaitingForSchedule",
-                    "slots": []
-                }
+                    "slots": [],
+                },
             }
             for group in GROUPS
         }
-        self.assertEqual(build_payload(old, new), {"changes": []})
+        self.assertEqual(build_payload(old, new)["changes"], [])
 
 
 if __name__ == "__main__":

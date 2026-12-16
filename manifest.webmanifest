@@ -8,20 +8,14 @@
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone"],
-  "background_color": "#0a1927",
+  "background_color": "#081a2d",
   "theme_color": "#0a1927",
   "icons": [
     {
-      "src": "./assets/pwa-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
+      "src": "./assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "src": "./assets/pwa-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
     }
   ],
   "prefer_related_applications": false

@@ -1342,7 +1342,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }).join('');
   return '<div class="daily-groups-intro"><strong>Повний розклад кожної групи</strong><span>Часові проміжки впорядковані від початку до кінця доби.</span></div><div class="daily-groups-list">'+rows+'</div>';
  }
- function durationLabel(minutes){const h=Math.floor(minutes/60),m=Math.round(minutes%60);return h+' год'+(h%10===1&&h%100!==11?'':'')+(h%10===1&&h%100!==11?'':'')+(m?' '+m+' хв':'');}
+ function durationLabel(minutes){const h=Math.floor(minutes/60),m=Math.round(minutes%60),n=h%10,word=n===1&&h%100!==11?'година':n>=2&&n<=4&&(h%100<12||h%100>14)?'години':'годин';return h+' '+word+(m?' '+m+' хв':'');}
  function twelveMarkup(e,sec,key){
   const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60,elapsed=dayKey==='today'?Math.max(0,Math.min(1440,minute)):0;
   const active=slots.find(x=>minute>=x.a&&minute<x.b),state=active?.type||'unknown';
@@ -1362,13 +1362,14 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+(inside?'#f4f8ff':'#71839a')+'" stroke-width="'+(inside?'2':'1')+'"/>';
   }
   const handAngle=sec/86400*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),status=state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
-  const remaining=active?Math.max(0,Math.round(active.b*60-sec)):null,count=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
+  const remaining=active?Math.max(0,Math.round(active.b*60-(dayKey==='today'?sec:0))):null,count=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
   let off=0,on=0;slots.forEach(x=>{if(x.type==='off')off+=x.b-x.a;else if(x.type==='on')on+=x.b-x.a});
   const merged=[];slots.filter(x=>x.type==='off').forEach(x=>{const last=merged[merged.length-1];if(last&&last.b===x.a)last.b=x.b;else merged.push({a:x.a,b:x.b})});
   const intervals=merged.length?merged.map(x=>'<span>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</span>').join(''):'<em>Відключень за графіком немає</em>';
   return '<div class="twelve-layout"><div class="twelve-dial-wrap"><div class="twelve-dial"><svg viewBox="0 0 300 300" role="img" aria-label="24-годинний циферблат групи '+safeText(key)+'"><circle cx="150" cy="150" r="101" fill="none" stroke="#26384d" stroke-width="17"/>'+arcs+'<circle cx="150" cy="150" r="78" fill="none" stroke="#26384d" stroke-width="1"/>'+ticks+labels+'<line id="twelveHand" x1="'+handStart.x.toFixed(1)+'" y1="'+handStart.y.toFixed(1)+'" x2="'+handEnd.x.toFixed(1)+'" y2="'+handEnd.y.toFixed(1)+'" stroke="#f4c36a" stroke-width="2.8" stroke-linecap="round"/><circle cx="150" cy="150" r="5" fill="#f4c36a"/></svg><div class="twelve-center"><small>ГРУПА '+safeText(key)+'</small><b id="twelveClockNow">'+clockFormat(Math.floor(minute))+'</b><span>ПОТОЧНИЙ ЧАС</span></div></div><div class="twelve-boundary">24 · 00</div></div><div class="twelve-info"><div class="twelve-current '+state+'"><span>ПОТОЧНИЙ СТАН</span><strong id="twelveStatus">'+status+'</strong></div><div class="twelve-countdown"><small id="twelveCountdownLabel">'+(state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни')+'</small><b id="twelveCountdown">'+count+'</b><em id="twelveNext">'+(active?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(active.b):'Час наступної зміни не визначено')+'</em></div><div class="twelve-totals"><div><span>Без світла сьогодні</span><b>'+durationLabel(off)+'</b></div><div><span>Зі світлом сьогодні</span><b>'+durationLabel(on)+'</b></div></div></div></div><div class="twelve-intervals"><div><strong>Сьогодні · відключення</strong><small>Усі проміжки за графіком</small></div><div class="twelve-interval-list">'+intervals+'</div></div>';
  }
  function tickTwelve(sec){
+  if(dayKey!=='today')return;
   const e=activeGroup?entryFor(activeGroup):null;if(!e)return;
   const node=$('twelveClockNow');if(node)node.textContent=clockFormat(Math.floor(sec/60));
   const hand=$('twelveHand');if(hand){const a=sec/86400*Math.PI*2-Math.PI/2,x1=150+42*Math.cos(a),y1=150+42*Math.sin(a),x2=150+112*Math.cos(a),y2=150+112*Math.sin(a);hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1))}

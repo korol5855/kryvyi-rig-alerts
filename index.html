@@ -530,8 +530,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro.is-android{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
  body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}
- #krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 3.35s cubic-bezier(.42,0,.22,1) both}
- #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 3.5s cubic-bezier(.22,.61,.36,1) .12s both}
+ #krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 2.25s cubic-bezier(.42,0,.22,1) both}
+ #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.35s cubic-bezier(.22,.61,.36,1) .12s both}
  #krrIntro.is-greeting-out .intro-hello text{fill:transparent;stroke-dashoffset:0;opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
  #krrIntro.is-greeting-out .intro-hello{filter:blur(13px);opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
  #krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(18px);transform:translateY(-3px) scale(1.015);transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1);animation:none!important}
@@ -1682,8 +1682,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  splash.classList.remove('is-android');
  const begin=()=>{
   splash.classList.add('is-ready');
-  window.setTimeout(()=>splash.classList.add('is-greeting-out'),5100);
-  window.setTimeout(finish,6600);
+  window.setTimeout(()=>splash.classList.add('is-greeting-out'),3500);
+  window.setTimeout(finish,4450);
  };
  begin();
 })();

@@ -316,6 +316,7 @@ body>.wrap>.panel{background:#0d1724;border:1px solid #23384e;border-radius:16px
 </style>
 
 <style id="dial-center-spacing">.dash-dial-center{transform:translateY(-9px)}
+.dash-hero .dash-state{color:var(--dash-state)}
 .dash-dial-center .dash-center-label{margin-bottom:2px}
 </style>
 <style id="liquid-glass-refresh">
@@ -747,7 +748,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const len=Math.max(0,(p.b-p.a)/1440*C);
    if(!len)continue;
    const current=active===p,r=current?88:baseR,w=current?17:14;
-   const color=current?(p.type==='off'?'#ff8791':p.type==='on'?'#72f2c5':'#aab8c8'):(p.type==='off'?'var(--red)':p.type==='on'?'var(--green)':'#64748b');
+   const color=current?(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
    const circumference=2*Math.PI*r,arcLen=(p.b-p.a)/1440*circumference;
    arcs+='<circle cx="112" cy="112" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-p.a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
   }

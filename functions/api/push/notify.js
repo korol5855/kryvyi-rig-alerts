@@ -101,7 +101,7 @@ async function createVapidToken(endpoint, env) {
   const claims = bytesToB64url(encoder.encode(JSON.stringify({
     aud: audience,
     exp: Math.floor(Date.now() / 1000) + 12 * 60 * 60,
-    sub: "mailto:alerts@kryvyi-rig-alerts.pages.dev"
+    sub: "https://svitlo.krrigalerts.pp.ua"
   })));
   const unsigned = header + "." + claims;
   const signature = new Uint8Array(await crypto.subtle.sign(

@@ -1262,18 +1262,18 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const polar=(r,a)=>({x:112+r*Math.cos(a),y:112+r*Math.sin(a)});
   let arcs='';
   const showElapsed=dayKey==='today',elapsedMinute=showElapsed?Math.max(0,Math.min(1440,minute)):0;
-  function addArc(a,b,color,r,w,current){
+  function addArc(a,b,color,r,w,current,opacity=1){
    const arcLen=Math.max(0,(b-a)/1440*(2*Math.PI*r));
    if(!arcLen)return;
    const circumference=2*Math.PI*r;
-   arcs+='<circle class="'+(current?'dash-arc-current':'dash-arc')+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
+   arcs+='<circle class="'+(current?'dash-arc-current':'dash-arc')+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+color+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
   }
   for(const p of schedule){
    const current=active===p;
    const baseColor=p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b';
    const currentColor=p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8';
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
-   if(showElapsed&&split>p.a)addArc(p.a,split,'#596574',baseR,14,false);
+   if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,.48);
    if(p.b>split){const raised=dayKey==='tomorrow'&&p.type==='off';addArc(split,p.b,current?currentColor:baseColor,raised?88:current?88:baseR,raised||current?17:14,current);}
   }
   let ticks='',labels='';
@@ -1285,7 +1285,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const elapsedHour=showElapsed&&h*60<elapsedMinute;
    const p1=polar(inActive?93:96,angle),p2=polar(inActive?99:99,angle),pt=polar(inActive?106:105,angle);
    ticks+='<line x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+(inActive?'#dce8f4':'#61758c')+'" stroke-width="'+(inActive?'1.7':'1')+'" stroke-linecap="round"/>';
-   labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+2.8).toFixed(2)+'" text-anchor="middle" font-size="'+(inActive?'8.8':'6.5')+'" font-weight="'+(inActive?'800':'500')+'" fill="'+(elapsedHour?'#596574':inActive?'#f2f7ff':'#8495a9')+'">'+String(h).padStart(2,'0')+'</text>';
+   labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+2.8).toFixed(2)+'" text-anchor="middle" font-size="'+(inActive?'8.8':'6.5')+'" font-weight="'+(inActive?'800':'500')+'" fill="'+(inActive?'#f2f7ff':'#8495a9')+'" fill-opacity="'+(elapsedHour&&!inActive?'.48':'1')+'">'+String(h).padStart(2,'0')+'</text>';
   }
   const angle=sec/86400*Math.PI*2-Math.PI/2,inner=polar(62,angle),outer=polar(active?105:98,angle);
   const label=active?(active.type==='off'?'До увімкнення':'До вимкнення'):'До наступної зміни';

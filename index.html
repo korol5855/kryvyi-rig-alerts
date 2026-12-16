@@ -534,7 +534,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 
  #krrIntro.is-ios:not(.is-ready) .intro-greeting{opacity:0;animation:none!important}
  #krrIntro.is-ios.is-ready .intro-greeting{animation:intro-greeting-reveal .9s cubic-bezier(.22,.61,.36,1) 0s forwards!important}
- #krrIntro.is-ios.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(6px);transform:translateY(-3px) scale(1.012);transition:opacity .32s cubic-bezier(.4,0,.2,1),filter .32s ease,transform .32s ease;animation:none!important}
+ #krrIntro.is-ios.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(12px);transform:translateY(-2px) scale(1.008);transition:opacity .82s cubic-bezier(.22,.61,.36,1),filter .82s cubic-bezier(.22,.61,.36,1),transform .82s cubic-bezier(.22,.61,.36,1);animation:none!important}
  #krrIntro.is-exiting{opacity:0;pointer-events:none}
  body.krr-intro-running .wrap{opacity:0;transform:translateY(7px) scale(.996)}
  body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity .48s ease,transform .48s cubic-bezier(.18,.72,.22,1)}
@@ -1684,8 +1684,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  splash.classList.remove('is-android');
  const begin=()=>{
   splash.classList.add('is-ready');
-  window.setTimeout(()=>splash.classList.add('is-greeting-out'),1800);
-  window.setTimeout(finish,2200);
+  window.setTimeout(()=>splash.classList.add('is-greeting-out'),1950);
+  window.setTimeout(finish,2850);
  };
  begin();
 })();

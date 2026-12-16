@@ -626,6 +626,12 @@ h1{margin:6px 0 3px!important}
 .dash-agenda-empty{padding:18px;text-align:center;color:#9fb2c8;font-size:12px}
 @media(max-width:680px){.dash-agenda-row{grid-template-columns:83px 1fr auto;gap:7px;padding:9px}.dash-agenda-row time{font-size:12px}.dash-agenda-row span{font-size:11px}.dash-agenda-row small{font-size:9px}.dash-hero{padding-top:60px!important}.dash-alt-view{padding-left:0;padding-right:0}.dash-scale-track{height:26px}.dash-alt-countdown{margin-bottom:23px}}
 </style>
+<style id="secondary-action-buttons">
+.secondary-actions{display:grid;grid-template-columns:1fr;gap:9px;margin:18px 0 4px}
+.secondary-action-button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;padding:11px 15px;border:1px solid #29465e;border-radius:12px;background:linear-gradient(135deg,#11263a,#0d1b2a);color:#bfeaff;text-decoration:none;font:750 13px/1.3 Manrope,system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 16px #0002}
+.secondary-action-button:hover{border-color:#53d3ff;background:#123047;color:#fff}
+.secondary-action-button span{font-size:17px;line-height:1}
+</style>
 <style id="two-page-dashboard-layout">
 #secondaryInfoPage{display:none}
 .app-page-nav{position:relative;left:auto;bottom:auto;transform:none;display:flex;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:24px auto 18px;padding:7px;border:1px solid rgba(110,155,190,.28);border-radius:14px;background:rgba(9,20,33,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px rgba(0,0,0,.32);z-index:2}
@@ -680,7 +686,10 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
  <p class="push-settings-status" id="pushSettingsStatus" aria-live="polite">Оберіть групу відключень і дозвольте сповіщення.</p>
 </section>
 
-<div class="panel dtek-address-panel"><div class="bottom-actions"><button class="info-page-link" id="openInfoPage" type="button">ⓘ Інформація</button><a class="export-studio-link" href="/admin/">⚙ Адміністрація</a></div></div>
+<div class="secondary-actions" aria-label="Додаткові розділи">
+ <button class="secondary-action-button" id="openInfoPage" type="button"><span aria-hidden="true">ⓘ</span> Інформація</button>
+ <a class="secondary-action-button" href="/admin/"><span aria-hidden="true">⚙</span> Адміністрація</a>
+</div>
 </section>
 <nav class="app-page-nav" id="appPageNav" aria-label="Сторінки застосунку"><button type="button" data-app-page="main" aria-label="Сторінка 1 — головна" aria-current="page">1</button><button type="button" data-app-page="details" aria-label="Сторінка 2 — додаткова інформація">2</button></nav>
 <section class="dash-section dash-timeline-section" id="dailySchedulePage" aria-label="Графік на добу">

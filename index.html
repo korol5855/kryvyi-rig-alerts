@@ -1245,7 +1245,6 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     if(!groups.includes(group)){await deleteGroupSubscription(ids[group]);delete ids[group];changed=true}
    }
    for(const group of groups){
-    if(!ids[group])continue;
     await saveGroupSubscription(group,subscription,ids);
    }
    if(changed)writeIds(ids);

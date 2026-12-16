@@ -108,7 +108,7 @@ def transition_label(transition):
 
 
 def build_messages(events, now, sent, schedule=None):
-    """Build compact reminders with active groups and their next transitions."""
+    """Build Telegram reminders with shutdown queues and grouped restoration times."""
     schedule = schedule or {}
     pending = []
 
@@ -125,65 +125,48 @@ def build_messages(events, now, sent, schedule=None):
         if identity in sent:
             continue
 
-        event_groups = [(group, "off") for group in off]
-        event_groups.extend((group, "on") for group in on)
+        event_groups = off + on
         left = max(1, round((at - now).total_seconds() / 60))
 
-        sections = []
-        if off:
-            sections.append(
-                "🔴 <b>ВІДКЛЮЧЕННЯ ЕЛЕКТРОЕНЕРГІЇ</b>: "
-                + ", ".join(off)
-            )
-        if on:
-            sections.append(
-                "🟢 <b>ВІДНОВЛЕННЯ ЕЛЕКТРОПОСТАЧАННЯ</b>: "
-                + ", ".join(on)
-            )
+        if off and not on:
+            heading = f"🔴 О {at:%H:%M} вимикають світло (через ~{left} хв)"
+            queues = off
+        elif on and not off:
+            heading = f"🟢 О {at:%H:%M} вмикають світло (через ~{left} хв)"
+            queues = on
+        else:
+            heading = f"⚡ О {at:%H:%M} змінюється графік (через ~{left} хв)"
+            queues = sorted_groups(event_groups)
+
+        message_lines = [heading, "Черги: " + ", ".join(queues)]
 
         next_by_transition = defaultdict(list)
-        for group, _current_transition in event_groups:
+        for group in event_groups:
             following = next_transition(schedule, group, at)
             if following is None:
                 continue
             next_at, next_kind = following
             next_by_transition[(next_at, next_kind)].append(group)
 
-        next_events = []
-        for (next_at, next_kind), groups in sorted(next_by_transition.items()):
-            next_events.append((next_at, next_kind, sorted_groups(groups)))
-
-        message_lines = [
-            f"🕒 <b>Оновлення о {at:%H:%M} (через {left} хв)</b>",
-            "",
+        next_events = [
+            (next_at, kind, sorted_groups(groups))
+            for (next_at, kind), groups in sorted(next_by_transition.items())
         ]
 
-        if off:
-            message_lines.append("<b>Активні групи:</b> " + ", ".join(off))
-        elif on:
-            message_lines.append("<b>Групи з відновленням:</b> " + ", ".join(on))
-
-        for index, (next_at, next_kind, groups) in enumerate(next_events):
-            if index == 0:
-                prefix = "⏱️ <b>Найближче</b>"
-            else:
-                prefix = "🕰️ <b>Наступне</b>"
-
-            icon = "🔴" if next_kind == "off" else "🟢"
-            label = transition_label(next_kind)
-            group_label = "група" if len(groups) == 1 else "групи"
-            message_lines.extend(
-                [
-                    "",
-                    f"{prefix} {icon} <b>{label} ({next_at:%H:%M}):</b>",
-                    f"└─ {group_label} {', '.join(groups)}",
-                ]
-            )
+        if next_events:
+            message_lines.extend(["", "🟢 Коли увімкнуть:" if any(
+                kind == "on" for _, kind, _ in next_events
+            ) else "🔴 Коли вимкнуть:"])
+            for next_at, next_kind, groups in next_events:
+                icon = "🟢" if next_kind == "on" else "🔴"
+                queue_word = "черга" if len(groups) == 1 else "черги"
+                message_lines.append(
+                    f"• о {next_at:%H:%M} — {queue_word} {', '.join(groups)}"
+                )
 
         pending.append((identity, "\n".join(message_lines)))
 
     return pending
-
 
 def send(token, chat, message):
     body = urllib.parse.urlencode(

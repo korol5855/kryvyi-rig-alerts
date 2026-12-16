@@ -707,7 +707,34 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function entryFor(key){const d=new Date();if(dayKey==='tomorrow')d.setDate(d.getDate()+1);const expected=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return entryForExpectedDate(key,dayKey,expected)}
  function parts(e){return(Array.isArray(e&&e.slots)?e.slots:[]).filter(s=>Number.isFinite(Number(s.start))&&Number.isFinite(Number(s.end))&&Number(s.end)>Number(s.start)).map(s=>({a:Number(s.start),b:Number(s.end),type:s.type==='Definite'?'off':s.type==='NotPlanned'?'on':'unknown'}))}
  function period(e,sec){if(dayKey!=='today'||!e.date||String(e.date).slice(0,10)!==localDateKey())return null;const m=sec/60,p=parts(e).sort((a,b)=>a.a-b.a),cur=p.find(x=>m>=x.a&&m<x.b);if(cur)return{state:cur.type,a:cur.a,b:cur.b};if(p.some(x=>x.type==='unknown'))return null;const prev=[...p].reverse().find(x=>x.b<=m),next=p.find(x=>x.a>m);return{state:'on',a:prev?prev.b:0,b:next?next.a:1440}}
- function dial(e,sec,key){const R=88,C=2*Math.PI*R;let arcs='';for(const p of parts(e)){const len=(p.b-p.a)/1440*C;arcs+='<circle cx="112" cy="112" r="'+R+'" fill="none" stroke="'+(p.type==='off'?'var(--red)':p.type==='on'?'var(--green)':'#64748b')+'" stroke-width="15" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-p.a/1440*C)+'" transform="rotate(-90 112 112)"/>'}let ticks='';for(let h=0;h<24;h+=3){const a=(h/24*360-90)*Math.PI/180;ticks+='<text x="'+(112+105*Math.cos(a))+'" y="'+(112+105*Math.sin(a)+4)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+h+'</text>'}return '<svg viewBox="0 0 224 224" role="img" aria-label="Добовий графік групи '+safeText(key)+'"><circle cx="112" cy="112" r="'+R+'" fill="none" stroke="#26384d" stroke-width="15"/>'+arcs+ticks+'<g transform="rotate('+(sec/86400*360)+' 112 112)"><line x1="112" y1="112" x2="112" y2="15" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"/><circle cx="112" cy="20" r="5" fill="var(--gold)"/></g></svg><div class="dash-dial-center"><b class="dash-clock" id="dashClock">--:--:--</b><small>ГРУПА '+safeText(key)+'</small></div>'}
+ function dial(e,sec,key){
+  const R=82,C=2*Math.PI*R;
+  const polar=(r,a)=>({x:112+r*Math.cos(a),y:112+r*Math.sin(a)});
+  let arcs='';
+  for(const p of parts(e)){
+   const len=Math.max(0,(p.b-p.a)/1440*C);
+   if(!len)continue;
+   const color=p.type==='off'?'var(--red)':p.type==='on'?'var(--green)':'#64748b';
+   arcs+='<circle cx="112" cy="112" r="'+R+'" fill="none" stroke="'+color+'" stroke-width="15" stroke-linecap="butt" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-p.a/1440*C)+'" transform="rotate(-90 112 112)"/>';
+  }
+  let ticks='',labels='';
+  for(let h=0;h<24;h+=2){
+   const a=h/24*Math.PI*2-Math.PI/2,major=h%6===0;
+   const p1=polar(major?94:96,a),p2=polar(major?101:99,a),pt=polar(111,a);
+   ticks+='<line x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+(major?'#b7c7d8':'#61758c')+'" stroke-width="'+(major?'1.8':'1.2')+'" stroke-linecap="round"/>';
+   labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+3.5).toFixed(2)+'" text-anchor="middle" font-size="10" font-weight="'+(major?'700':'500')+'" fill="'+(major?'#dce8f4':'var(--muted)')+'">'+String(h).padStart(2,'0')+'</text>';
+  }
+  const angle=sec/86400*Math.PI*2-Math.PI/2,inner=polar(69,angle),outer=polar(99,angle),dot=polar(99,angle);
+  return '<svg viewBox="0 0 224 224" role="img" aria-label="24-годинний графік групи '+safeText(key)+'">'+
+   '<circle cx="112" cy="112" r="'+R+'" fill="none" stroke="#26384d" stroke-width="15"/>'+
+   arcs+
+   '<circle cx="112" cy="112" r="68" fill="none" stroke="#26384d" stroke-width="1.5"/>'+
+   ticks+labels+
+   '<line x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="#53d3ff" stroke-width="2.8" stroke-linecap="round"/>'+
+   '<circle cx="'+dot.x.toFixed(2)+'" cy="'+dot.y.toFixed(2)+'" r="5.5" fill="#53d3ff" stroke="#0b1725" stroke-width="2"/>'+
+   '<circle cx="112" cy="112" r="3" fill="#53d3ff"/>'+
+   '</svg><div class="dash-dial-center"><b class="dash-clock" id="dashClock">--:--:--</b><small>ГРУПА '+safeText(key)+'</small></div>';
+ }
  let lastSig='',lastSchedule=null;
  const pad2=v=>String(v).padStart(2,'0');
  // Per-second path: only the clock, countdown and progress bar change between minutes.

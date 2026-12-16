@@ -1108,19 +1108,16 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));
   if(!keys.length){grid.innerHTML='<div class="notice">Очікуємо актуальні дані для 18 груп.</div>';summary.textContent='Очікуємо дані';return}
   const savedDay=dayKey;dayKey='today';
-  let on=0,off=0;
   const buttons=keys.map(key=>{
    const entry=entryForExpectedDate(key,'today',localDateKey());
    const status=currentIndicator(entry);
    const state=status.cls==='on'?'on':status.cls==='off'?'off':'unknown';
-   if(state==='on')on++;if(state==='off')off++;
    const label=state==='on'?'Світло є':state==='off'?'Без світла':'Немає даних';
    const chosen=key===selectedGroup||key===selectedGroup2;
    return '<button class="group-choice" type="button" data-picker-group="'+safeText(key)+'" data-state="'+state+'" aria-pressed="'+String(chosen)+'" '+(chosen&&key!==(targetSlot==='primary'?selectedGroup: selectedGroup2)?'disabled':'')+'><strong>'+safeText(key)+'</strong><small class="choice-current">'+label+(key===selectedGroup?' · основна':key===selectedGroup2?' · друга':'')+'</small></button>';
   });
   dayKey=savedDay;
   grid.innerHTML=buttons.join('');
-  summary.textContent='🟢 '+on+' зі світлом · 🔴 '+off+' без світла';
   renderControls();
  }
  function openPicker(slot){

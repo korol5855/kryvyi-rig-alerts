@@ -288,7 +288,14 @@ async function githubRequest(url,options={}){
  }
  const response=await fetch(target,requestOptions);
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.message||('GitHub API: HTTP '+response.status));
+ if(!response.ok){
+  if(data.message==='github_server_token_not_configured'&&data.diagnostics){
+   const d=data.diagnostics;
+   const details='GITHUB_API_TOKEN у Pages Function: '+(d.githubApiTokenPresent?'отримано':'НЕ отримано')+'; довжина: '+d.githubApiTokenLength+'; допустима довжина: '+(d.githubApiTokenLengthValid?'так':'ні')+'; перенос рядка: '+(d.githubApiTokenHasLineBreaks?'є':'немає')+'.';
+   throw new Error(details+' '+(data.hint||'Перевір секрет у Cloudflare Pages. Значення токена не відображається.'));
+  }
+  throw new Error(data.message||('GitHub API: HTTP '+response.status));
+ }
  return data
 }
 async function connectGithub(){if(githubReady)return;const repo=await githubRequest('https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO,{headers:githubHeaders(),cache:'no-store'});if(!repo?.full_name)throw new Error('Сервер не підтвердив доступ до репозиторію GitHub.');githubReady=true;status('Серверний доступ до репозиторію '+repo.full_name+' активний. Повторна авторизація не потрібна.');}

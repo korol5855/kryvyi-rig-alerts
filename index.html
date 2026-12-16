@@ -1324,7 +1324,26 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const hand=document.querySelector(suffix?'.dash-hand2':'.dash-hand');
   if(hand){const angle=sec/86400*Math.PI*2-Math.PI/2,active=e&&parts(e).some(x=>sec/60>=x.a&&sec/60<x.b),radius=active?105:98,inner=62;hand.setAttribute('x1',(112+inner*Math.cos(angle)).toFixed(2));hand.setAttribute('y1',(112+inner*Math.sin(angle)).toFixed(2));hand.setAttribute('x2',(112+radius*Math.cos(angle)).toFixed(2));hand.setAttribute('y2',(112+radius*Math.sin(angle)).toFixed(2));}
  }
- function minimalEventsMarkup(e,minute){const ordered=parts(e).sort((a,b)=>a.a-b.a),merged=[];ordered.forEach(x=>{const last=merged[merged.length-1];if(last&&last.b===x.a&&last.type===x.type)last.b=x.b;else merged.push({...x})});const found={off:null,on:null};for(let i=1;i<merged.length;i++){const prev=merged[i-1],next=merged[i];if(prev.b!==next.a||prev.type===next.type||!['off','on'].includes(next.type)||next.a<(dayKey==='today'?minute:0)||next.a>=1440)continue;if(found[next.type]===null)found[next.type]=next.a}return '<div class="dash-minimal-event off"><span>Наступне відключення</span><b>'+(found.off===null?'—':clockFormat(found.off))+'</b></div><div class="dash-minimal-event on"><span>Наступне увімкнення</span><b>'+(found.on===null?'—':clockFormat(found.on))+'</b></div>';}
+ function minimalEventsMarkup(e,minute){
+  const timeline=parts(e).sort((a,b)=>a.a-b.a).map(x=>({...x}));
+  if(dayKey==='today'&&activeGroup){
+   const tomorrowDate=new Date();tomorrowDate.setDate(tomorrowDate.getDate()+1);
+   const expected=localDateKey(tomorrowDate),tomorrowEntry=entryForExpectedDate(activeGroup,'tomorrow',expected);
+   let tomorrowParts=parts(tomorrowEntry).sort((a,b)=>a.a-b.a);
+   if(tomorrowEntry.status==='NoOutages')tomorrowParts=[{a:0,b:1440,type:'on'}];
+   tomorrowParts.forEach(x=>timeline.push({a:x.a+1440,b:x.b+1440,type:x.type}));
+  }
+  const merged=[];
+  timeline.forEach(x=>{const last=merged[merged.length-1];if(last&&last.b===x.a&&last.type===x.type)last.b=x.b;else merged.push({...x})});
+  const found={off:null,on:null},start=dayKey==='today'?minute:0;
+  for(let i=1;i<merged.length;i++){
+   const prev=merged[i-1],next=merged[i];
+   if(prev.b!==next.a||prev.type===next.type||!['off','on'].includes(next.type)||next.a<start)continue;
+   if(found[next.type]===null)found[next.type]=next.a;
+  }
+  const label=t=>t===null?'—':t>=1440?'завтра '+clockFormat(t-1440):clockFormat(t);
+  return '<div class="dash-minimal-event off"><span>Наступне відключення</span><b>'+label(found.off)+'</b></div><div class="dash-minimal-event on"><span>Наступне увімкнення</span><b>'+label(found.on)+'</b></div>';
+ }
  function eventsMarkup(e,minute){
   const eventDayStart=dayKey==='today'?minute:0;
   const ordered=parts(e).sort((a,b)=>a.a-b.a),merged=[];

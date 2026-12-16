@@ -1682,8 +1682,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  splash.classList.remove('is-android');
  const begin=()=>{
   splash.classList.add('is-ready');
-  window.setTimeout(()=>splash.classList.add('is-greeting-out'),3500);
-  window.setTimeout(finish,4450);
+  window.setTimeout(()=>splash.classList.add('is-greeting-out'),3000);
+  window.setTimeout(finish,3900);
  };
  begin();
 })();

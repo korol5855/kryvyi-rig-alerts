@@ -8,8 +8,15 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json();
     const group = typeof body.group === "string" ? body.group : "";
     const subscription = body.subscription;
-    if (!GROUP_RE.test(group) || !subscription || typeof subscription.endpoint !== "string" ||
-        !subscription.endpoint.startsWith("https://") || !subscription.keys ||
+    const endpoint = typeof subscription?.endpoint === "string" ? new URL(subscription.endpoint) : null;
+    const allowedPushHost = endpoint && (
+      endpoint.hostname === "fcm.googleapis.com" ||
+      endpoint.hostname === "web.push.apple.com" ||
+      endpoint.hostname === "updates.push.services.mozilla.com" ||
+      endpoint.hostname.endsWith(".push.services.mozilla.com")
+    );
+    if (!GROUP_RE.test(group) || !endpoint || endpoint.protocol !== "https:" ||
+        endpoint.href.length > 2048 || !allowedPushHost || !subscription.keys ||
         typeof subscription.keys.p256dh !== "string" || typeof subscription.keys.auth !== "string") {
       return Response.json({ error: "invalid_subscription" }, { status: 400 });
     }

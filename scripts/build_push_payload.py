@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from detect_schedule_changes import GROUPS, day_changed, day_is_fully_published, publication_date, semantic_hash
+from detect_schedule_changes import GROUPS, day_changed, day_is_fully_published, day_states, publication_date, semantic_hash
 
 
 def build_payload(old_schedule: dict, new_schedule: dict) -> dict:
@@ -16,9 +16,19 @@ def build_payload(old_schedule: dict, new_schedule: dict) -> dict:
             continue
         changed_groups = []
         for group in GROUPS:
-            old_entry = (old_schedule.get(group) or {}).get(day_key)
+            old_group = old_schedule.get(group) or {}
             new_entry = (new_schedule.get(group) or {}).get(day_key)
-            if day_changed(old_entry, new_entry):
+            old_entry = old_group.get(day_key)
+            # At midnight, today's schedule may simply be yesterday's already
+            # announced "tomorrow" schedule. Do not send the same hours twice.
+            rollover_entry = old_group.get("tomorrow") if day_key == "today" else None
+            same_rollover = (
+                isinstance(rollover_entry, dict)
+                and isinstance(new_entry, dict)
+                and str(rollover_entry.get("date", ""))[:10] == str(new_entry.get("date", ""))[:10]
+                and day_states(rollover_entry) == day_states(new_entry)
+            )
+            if not same_rollover and day_changed(old_entry, new_entry):
                 changed_groups.append(group)
         if changed_groups:
             changes.append({

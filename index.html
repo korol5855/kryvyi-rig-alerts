@@ -1681,8 +1681,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  splash.classList.add('is-ios');
  const begin=()=>{
   splash.classList.add('is-ready');
-  window.setTimeout(()=>splash.classList.add('is-greeting-out'),4100);
-  window.setTimeout(finish,4500);
+  window.setTimeout(()=>splash.classList.add('is-greeting-out'),2100);
+  window.setTimeout(finish,2500);
  };
  const fontsReady=document.fonts&&document.fonts.ready;
  if(fontsReady&&typeof fontsReady.then==='function'){

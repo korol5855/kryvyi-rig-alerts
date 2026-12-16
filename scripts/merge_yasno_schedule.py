@@ -42,6 +42,9 @@ def merge_day(current, incoming, day_key):
         if entry.get("status") in PROTECTED:
             return False, f"{group} has a protected emergency status"
         if entry.get("status") in {"ScheduleApplies", "NoOutages"}:
+            source = str(entry.get("source") or "").strip().lower()
+            if source.startswith("dtek"):
+                return False, f"{group} already has primary DTEK data; YASNO fallback cannot overwrite it"
             published.append((group, group_data, entry))
     if published:
         current_times = [entry_time(group_data, entry) for _, group_data, entry in published]

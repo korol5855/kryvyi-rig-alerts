@@ -471,8 +471,52 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .dash-hand{transition:x1 .95s linear,y1 .95s linear,x2 .95s linear,y2 .95s linear}
 .dash-arc-current{animation:none!important}
 @media(prefers-reduced-motion:reduce){.dash-hand{transition:none}.dash-arc-current{animation:none}}
-</style></head>
-<body><main class="wrap">
+</style>
+<style id="krr-launch-intro">
+#krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#12334a 0,#091522 42%,#060b13 100%);color:#edf7ff;opacity:1;transition:opacity .65s ease}
+#krrIntro .intro-stage{position:relative;width:min(82vw,340px);height:min(82vw,340px);display:grid;place-items:center}
+#krrIntro .intro-greeting{position:absolute;z-index:1;width:100%;padding:0 12px;text-align:center;font:800 clamp(20px,5.2vw,29px)/1.25 Manrope,system-ui,sans-serif;letter-spacing:-.035em;text-shadow:0 4px 24px #0009;opacity:0;transform:scale(.72);animation:intro-greeting-in .72s cubic-bezier(.2,.8,.2,1) .12s forwards,intro-greeting-out .42s ease 1.35s forwards}
+#krrIntro .intro-emblem{position:absolute;z-index:2;width:min(48vw,184px);height:min(48vw,184px);display:grid;place-items:center;opacity:0;transform:scale(.42);clip-path:circle(0 at 50% 50%);animation:intro-emblem-in .9s cubic-bezier(.16,.82,.24,1) .95s forwards}
+#krrIntro .intro-emblem img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #38caff55)}
+#krrIntro .intro-ring{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;transform:rotate(-90deg)}
+#krrIntro .intro-ring circle{fill:none;stroke:#53d3ff;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:930;stroke-dashoffset:930;filter:drop-shadow(0 0 8px #39cfff);animation:intro-ring-draw 1.1s cubic-bezier(.2,.75,.2,1) .9s forwards}
+#krrIntro .intro-clock{position:absolute;z-index:4;display:grid;place-items:center;gap:3px;width:100%;opacity:0;transform:scale(.45);animation:intro-clock-in .65s cubic-bezier(.16,.82,.24,1) 2s forwards}
+#krrIntro .intro-clock-face{width:116px;height:116px;border:1px solid #73dfff99;border-radius:50%;background:radial-gradient(circle,#0d2434ee 0,#08131feF 72%);box-shadow:0 0 30px #24bce944,inset 0 0 24px #1a9bc522;display:grid;place-items:center;position:relative}
+#krrIntro .intro-clock-face:before,#krrIntro .intro-clock-face:after{content:"";position:absolute;left:50%;bottom:50%;width:2px;border-radius:3px;transform-origin:50% 100%;background:#d9f7ff}
+#krrIntro .intro-clock-face:before{height:30px;transform:translateX(-50%) rotate(var(--hour-angle,0deg))}
+#krrIntro .intro-clock-face:after{height:42px;width:1px;background:#53d3ff;transform:translateX(-50%) rotate(var(--minute-angle,0deg))}
+#krrIntro .intro-clock-face i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 9px #53d3ff}
+#krrIntro .intro-time{font:700 18px/1.2 "IBM Plex Mono",monospace;letter-spacing:.08em;color:#eaf8ff;text-shadow:0 0 12px #53d3ff55}
+#krrIntro .intro-caption{font:700 9px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.22em;color:#80b8d0}
+#krrIntro.is-exiting{opacity:0;pointer-events:none}
+#krrIntro.is-exiting .intro-emblem,#krrIntro.is-exiting .intro-ring{animation:intro-expand-out .7s cubic-bezier(.2,.7,.2,1) forwards}
+#krrIntro.is-exiting .intro-clock{animation:intro-clock-expand .7s cubic-bezier(.2,.7,.2,1) forwards}
+body.krr-intro-running .wrap{opacity:0}
+body.krr-intro-finished .wrap{opacity:1;transition:opacity .6s ease}
+@keyframes intro-greeting-in{to{opacity:1;transform:scale(1)}}
+@keyframes intro-greeting-out{to{opacity:0;transform:scale(1.12);filter:blur(5px)}}
+@keyframes intro-emblem-in{0%{opacity:0;transform:scale(.42);clip-path:circle(0 at 50% 50%)}65%{opacity:1;clip-path:circle(50% at 50% 50%)}100%{opacity:1;transform:scale(1);clip-path:circle(50% at 50% 50%)}}
+@keyframes intro-ring-draw{to{stroke-dashoffset:0}}
+@keyframes intro-clock-in{to{opacity:1;transform:scale(1)}}
+@keyframes intro-expand-out{to{transform:scale(7);opacity:0}}
+@keyframes intro-clock-expand{to{transform:scale(2.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){#krrIntro{display:none!important}body.krr-intro-running .wrap{opacity:1!important}}
+</style>
+</head>
+<body class="krr-intro-running">
+<div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
+ <div class="intro-stage">
+  <div class="intro-greeting">Вас вітає<br>Кривий Ріг Alerts</div>
+  <div class="intro-emblem"><img src="assets/logo.png" alt=""></div>
+  <svg class="intro-ring" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="147"/></svg>
+  <div class="intro-clock">
+   <div class="intro-clock-face"><i></i></div>
+   <div class="intro-time" id="krrIntroTime">--:--:--</div>
+   <div class="intro-caption">КРИВИЙ РІГ ALERTS</div>
+  </div>
+ </div>
+</div>
+<main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 <section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-state" id="dashState">Оберіть свою групу</div><div class="dash-dial" id="dashDial"></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу, щоб побачити прогноз за графіком ДТЕК</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section>
@@ -1070,4 +1114,38 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 @media(max-width:600px){.push-settings-panel{padding:14px}.push-settings-row{align-items:stretch}.push-settings-row .btn{width:100%}}
 </style>
 
+
+<script id="krr-launch-controller">
+(function(){
+ const splash=document.getElementById('krrIntro');
+ if(!splash)return;
+ const body=document.body;
+ const time=document.getElementById('krrIntroTime');
+ const face=splash.querySelector('.intro-clock-face');
+ const format=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ function updateClock(){
+  const now=new Date();
+  if(time)time.textContent=format.format(now);
+  if(face){
+   const h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',hour:'2-digit',hourCycle:'h23'}).format(now));
+   const m=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',minute:'2-digit'}).format(now));
+   const sec=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',second:'2-digit'}).format(now));
+   face.style.setProperty('--hour-angle',(h%12*30+m*.5)+'deg');
+   face.style.setProperty('--minute-angle',(m*6+sec*.1)+'deg');
+  }
+ }
+ updateClock();
+ const timer=setInterval(updateClock,1000);
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  body.classList.remove('krr-intro-running');body.classList.add('krr-intro-finished');splash.remove();clearInterval(timer);return;
+ }
+ const finish=()=>{
+  splash.classList.add('is-exiting');
+  body.classList.remove('krr-intro-running');
+  body.classList.add('krr-intro-finished');
+  setTimeout(()=>{splash.remove();clearInterval(timer)},750);
+ };
+ window.setTimeout(finish,3150);
+})();
+</script>
 </body></html>

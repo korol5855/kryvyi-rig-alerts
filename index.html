@@ -761,10 +761,6 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 <main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
-<div class="group-mode-switch" id="groupModeSwitch" aria-label="Режим перегляду груп">
- <button type="button" id="showMyGroupView">Моя група ▾</button>
- <button type="button" id="showAllGroupsView" aria-pressed="true">Усі групи</button>
-</div>
 <section class="dash-section group-picker-section" aria-label="Усі 18 груп">
  <div class="group-picker-summary" id="groupPickerSummary" aria-live="polite">Оберіть свою групу або перегляньте стан усіх 18 груп.</div>
  <div class="group-choice-actions" id="groupChoiceActions">
@@ -1467,34 +1463,10 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  }
  if(mainGrid){mainGrid.addEventListener('click',choosePrimaryFromOverview);mainGrid.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.closest('[data-group-key]')){event.preventDefault();choosePrimaryFromOverview(event)}})}
  const section=grid.closest('.group-picker-section');
- const allViewBtn=document.getElementById('showAllGroupsView');
- const myViewBtn=document.getElementById('showMyGroupView');
- function syncModeButtons(){
-  if(allViewBtn)allViewBtn.setAttribute('aria-pressed',String(showAllGroupsMode));
-  if(myViewBtn)myViewBtn.setAttribute('aria-pressed',String(!showAllGroupsMode));
- }
- function showAllGroups(){
-  showAllGroupsMode=true;targetSlot='primary';
-  if(section)section.hidden=false;
-  renderControls();renderGroupPicker();
-  if(typeof window.renderGroups==='function')window.renderGroups();
-  syncModeButtons();
- }
- function showMyGroup(){
-  if(!selectedGroup){showAllGroups();return}
-  showAllGroupsMode=false;targetSlot='';activeGroup=selectedGroup;
-  if(section)section.hidden=true;
-  renderControls();
-  if(typeof window.renderGroups==='function')window.renderGroups();
-  syncModeButtons();
- }
- if(allViewBtn)allViewBtn.addEventListener('click',showAllGroups);
- if(myViewBtn)myViewBtn.addEventListener('click',showMyGroup);
  const previous=window.renderGroups;
- if(typeof previous==='function')window.renderGroups=function(){previous();if(section)section.hidden=!selectedGroup;renderGroupPicker()};
- if(section)section.hidden=!showAllGroupsMode;
+ if(typeof previous==='function')window.renderGroups=function(){previous();if(section)section.hidden=false;renderGroupPicker()};
+ if(section)section.hidden=false;
  renderControls();renderGroupPicker();
- syncModeButtons();
  setInterval(renderGroupPicker,30000);
 })();
 </script>

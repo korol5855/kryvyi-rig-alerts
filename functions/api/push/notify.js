@@ -131,19 +131,17 @@ async function sendOne(record, change, env) {
   if (await env.PUSH_SUBSCRIPTIONS.get(marker)) return "already-sent";
 
   const dateLabel = typeof change.date === "string" ? change.date.split("-").reverse().join(".") : "";
-  let title = "🔄 Графік вашої групи оновлено";
-  let body = "У графіку відключень з'явилися зміни. Перегляньте актуальний розклад.";
+  let title = "🔄 Графік оновлено";
+  let body = "Група " + record.group + ": змінилися години відключень. Перегляньте новий графік.";
   if (kind === "tomorrow_schedule") {
-    title = "📅 Опубліковано графік на завтра";
-    body = "Графік відключень для групи " + record.group + (dateLabel ? " на " + dateLabel : "") + " вже доступний. Перегляньте заплановані години.";
+    title = "📅 Графік на завтра доступний";
+    body = "Група " + record.group + ": опубліковано графік на " + dateLabel + ".";
   } else if (kind === "reminder_outage") {
-    title = "⚠️ Увага! Скоро вимкнення світла";
-    body = "Група " + record.group + ": через 30 хвилин заплановане відключення. Світло вимкнуть о " + change.time + ".";
+    title = "⚠️ За 30 хвилин вимкнуть світло";
+    body = "Група " + record.group + ": відключення о " + change.time + ".";
   } else if (kind === "reminder_power") {
-    title = "💡 Скоро буде світло!";
-    body = "Група " + record.group + ": через 30 хвилин заплановане відновлення електропостачання. Світло має з'явитися о " + change.time + ".";
-  } else if (change.day === "tomorrow") {
-    body = "Графік на завтра для групи " + record.group + " змінився. Перегляньте нові години відключень.";
+    title = "💡 За 30 хвилин буде світло";
+    body = "Група " + record.group + ": відновлення о " + change.time + ".";
   }
   const payload = {
     title,

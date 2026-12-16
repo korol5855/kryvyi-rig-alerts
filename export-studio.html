@@ -291,7 +291,7 @@ async function githubRequest(url,options={}){
  if(!response.ok)throw new Error(data.message||('GitHub API: HTTP '+response.status));
  return data
 }
-async function connectGithub(){if(githubReady)return;const user=await githubRequest('https://api.github.com/user',{headers:githubHeaders(),cache:'no-store'});if(!user?.login)throw new Error('Сервер не підтвердив доступ до GitHub.');githubReady=true;status('Серверне підключення GitHub активне: @'+user.login+'. Повторна авторизація не потрібна.');}
+async function connectGithub(){if(githubReady)return;const repo=await githubRequest('https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO,{headers:githubHeaders(),cache:'no-store'});if(!repo?.full_name)throw new Error('Сервер не підтвердив доступ до репозиторію GitHub.');githubReady=true;status('Серверний доступ до репозиторію '+repo.full_name+' активний. Повторна авторизація не потрібна.');}
 async function saveExportConfigToGitHub(config,commitMessage){
  const url='https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/contents/'+GITHUB_CONFIG_PATH;
  const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(config,null,2)+'\n')));

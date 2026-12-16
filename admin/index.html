@@ -48,7 +48,7 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
  try{
   const r=await fetch("../api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});
   const d=await r.json();
-  if(!r.ok||!d.ok)throw new Error(r.status===503?"Адміністративний доступ ще не налаштовано на сервері.":r.status===401?"Неправильний пароль.":"Не вдалося виконати вхід.");
+  if(!r.ok||!d.ok){if(r.status===503&&d.diagnostics){const x=d.diagnostics;throw new Error("Діагностика сервера: ADMIN_PASSWORD — "+(x.adminPasswordPresent?"є":"НЕМАЄ")+"; ADMIN_SESSION_SECRET — "+(x.sessionSecretPresent?"є":"НЕМАЄ")+"; довжина секрету — "+(x.sessionSecretLengthValid?"достатня":"недостатня")+".")}throw new Error(r.status===503?"Адміністративний доступ ще не налаштовано на сервері.":r.status===401?"Неправильний пароль.":"Не вдалося виконати вхід.");}
   document.getElementById("password").value="";login.style.display="none";tools.style.display="block";
  }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
  finally{submit.disabled=false}

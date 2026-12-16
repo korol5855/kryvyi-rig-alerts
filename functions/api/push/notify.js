@@ -135,7 +135,7 @@ async function sendOne(record, change, env) {
   let body = "Група " + record.group + ": змінилися години відключень. Перегляньте новий графік.";
   if (kind === "tomorrow_schedule") {
     title = "📅 Графік на завтра доступний";
-    body = "Група " + record.group + ": опубліковано графік на " + dateLabel + ".";
+    body = "Перегляньте актуальний розклад.";
   } else if (kind === "reminder_outage") {
     title = "⚠️ За 30 хвилин вимкнуть світло";
     body = "Група " + record.group + ": відключення о " + change.time + ".";

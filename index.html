@@ -442,7 +442,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .dash-timeline{width:100%;min-width:0;--timeline-label-width:40px}
 .dash-hours,.dash-row{grid-template-columns:var(--timeline-label-width) minmax(0,1fr);gap:8px;width:100%;min-width:0}
 .dash-hour-track{min-width:0}
-.dash-hour-track span{font-size:10px;white-space:nowrap}
+.dash-hour-track span{font-size:10px;white-space:nowrap}.dash-hour-track span:last-child{transform:translateX(-100%)}
 .dash-row-label{width:var(--timeline-label-width);min-width:0;padding:0;border:0;text-align:left;background:transparent}
 .dash-track{min-width:0}
 .dash-now{left:calc(var(--timeline-label-width) + 8px + (100% - var(--timeline-label-width) - 8px)*var(--timeline-progress,0));}

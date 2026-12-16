@@ -143,17 +143,27 @@ async function sendOne(record, change, env) {
 
   const encrypted = await encryptPayload(record.subscription, payload);
   const token = await createVapidToken(record.subscription.endpoint, env);
-  const response = await fetch(record.subscription.endpoint, {
-    method: "POST",
-    headers: {
-      "Authorization": "vapid t=" + token + ", k=" + env.VAPID_PUBLIC_KEY,
-      "Content-Encoding": "aes128gcm",
-      "Content-Type": "application/octet-stream",
-      "TTL": "86400",
-      "Urgency": "high"
-    },
-    body: encrypted
-  });
+  let response;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      response = await fetch(record.subscription.endpoint, {
+        method: "POST",
+        headers: {
+          "Authorization": "vapid t=" + token + ", k=" + env.VAPID_PUBLIC_KEY,
+          "Content-Encoding": "aes128gcm",
+          "Content-Type": "application/octet-stream",
+          "TTL": "86400",
+          "Urgency": "high"
+        },
+        body: encrypted
+      });
+    } catch (error) {
+      if (attempt === 2) throw error;
+      continue;
+    }
+    if (response.ok || response.status === 404 || response.status === 410 ||
+        (response.status < 500 && response.status !== 429) || attempt === 2) break;
+  }
 
   if (response.status === 404 || response.status === 410) {
     await env.PUSH_SUBSCRIPTIONS.delete("sub:" + record.id);
@@ -188,14 +198,18 @@ export async function onRequestPost({ request, env }) {
     let cursor;
     do {
       const page = await env.PUSH_SUBSCRIPTIONS.list({ prefix: "sub:", cursor, limit: 1000 });
-      for (const key of page.keys) {
-        const value = await env.PUSH_SUBSCRIPTIONS.get(key.name);
-        if (value) {
+      for (let index = 0; index < page.keys.length; index += 25) {
+        const batch = await Promise.all(page.keys.slice(index, index + 25).map(async (key) => {
+          const value = await env.PUSH_SUBSCRIPTIONS.get(key.name);
+          if (!value) return null;
           try {
             const record = JSON.parse(value);
-            if (record && GROUP_RE.test(record.group) && record.subscription) records.push(record);
-          } catch (error) {}
-        }
+            return record && GROUP_RE.test(record.group) && record.subscription ? record : null;
+          } catch (error) {
+            return null;
+          }
+        }));
+        records.push(...batch.filter(Boolean));
       }
       cursor = page.list_complete ? undefined : page.cursor;
     } while (cursor);
@@ -211,15 +225,21 @@ export async function onRequestPost({ request, env }) {
       if (!changedGroups.size) continue;
 
       const targets = records.filter((record) => changedGroups.has(record.group));
-      for (const record of targets) {
-        try {
-          const status = await sendOne(record, change, env);
-          if (status === "sent") results.sent++;
-          else if (status === "expired") results.expired++;
-          else results.skipped++;
-        } catch (error) {
-          results.failed++;
-          console.error("Push delivery failed for subscription " + record.id + ": " + String(error));
+      for (let index = 0; index < targets.length; index += 20) {
+        const batch = await Promise.allSettled(targets.slice(index, index + 20).map((record) => sendOne(record, change, env)));
+        for (let offset = 0; offset < batch.length; offset++) {
+          const result = batch[offset];
+          const record = targets[index + offset];
+          if (result.status === "rejected") {
+            results.failed++;
+            console.error("Push delivery failed for subscription " + record.id + ": " + String(result.reason));
+          } else if (result.value === "sent") {
+            results.sent++;
+          } else if (result.value === "expired") {
+            results.expired++;
+          } else {
+            results.skipped++;
+          }
         }
       }
     }

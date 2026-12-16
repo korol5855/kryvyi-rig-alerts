@@ -2060,90 +2060,132 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 <script id="site-color-reveal-engine">
 (function(){
   'use strict';
-  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(!Element.prototype.animate||!window.MutationObserver)return;
-
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const duration=520;
-  const lastTargets=new WeakMap();
-  const activeAnimations=new WeakMap();
-  const colorProps=['color','background-color','border-top-color','border-right-color','border-bottom-color','border-left-color','outline-color','text-decoration-color'];
-  const svgProps=['fill','stroke'];
-  const skipSelector='button,a,input,select,textarea,option,[role="button"],[role="tab"],[role="menuitem"],[contenteditable="true"],.tab,.nav-item,.group-choice,[data-no-color-reveal]';
-  const parseColor=value=>{
-    const m=String(value).match(/rgba?\(\s*([\d.]+)[, ]+\s*([\d.]+)[, ]+\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i);
-    if(!m)return null;
-    const a=m[4]===undefined?1:(m[4].includes('%')?parseFloat(m[4])/100:parseFloat(m[4]));
-    const r=+m[1],g=+m[2],b=+m[3],max=Math.max(r,g,b),min=Math.min(r,g,b);
-    const l=(max+min)/510, sat=max===0?0:(max-min)/max;
-    return {a,l,sat};
-  };
-  const isVisibleColor=value=>{
-    const c=parseColor(value);
-    if(!c||c.a<0.08)return false;
-    return (c.sat>=0.32&&c.l>=0.24&&c.l<=0.84)||c.l>=0.94;
-  };
-  const mutedFrom=value=>'color-mix(in srgb, '+value+' 24%, transparent)';
-  const isSvg=el=>el.namespaceURI==='http://www.w3.org/2000/svg';
-  const animateElement=el=>{
-    if(!(el instanceof Element)||el.closest(skipSelector))return;
-    const style=getComputedStyle(el);
-    const props=isSvg(el)?colorProps.concat(svgProps):colorProps;
-    let remembered=lastTargets.get(el);
-    if(!remembered){remembered=new Map();lastTargets.set(el,remembered);}
-    let animations=activeAnimations.get(el);
-    if(!animations){animations=new Map();activeAnimations.set(el,animations);}
-    for(const prop of props){
-      const target=style.getPropertyValue(prop).trim();
-      if(!target||!isVisibleColor(target))continue;
-      if(remembered.get(prop)===target)continue;
-      remembered.set(prop,target);
-      const from=mutedFrom(target);
-      const previous=animations.get(prop);
-      if(previous)previous.cancel();
-      try{
-        const animation=el.animate([{[prop]:from},{[prop]:target}],{
-          duration,
-          easing:'cubic-bezier(.22,.7,.2,1)',
-          fill:'none'
-        });
-        animations.set(prop,animation);
-        animation.onfinish=()=>{if(animations.get(prop)===animation)animations.delete(prop);};
-      }catch(e){}
+  const lastSignature=new WeakMap();
+  const running=new WeakMap();
+  const root=document.querySelector('.wrap');
+  if(!root)return;
+
+  function signature(el){
+    const s=getComputedStyle(el);
+    return [
+      s.color,s.backgroundColor,s.backgroundImage,
+      s.borderTopColor,s.borderRightColor,s.borderBottomColor,s.borderLeftColor,
+      s.outlineColor,s.textDecorationColor,s.fill,s.stroke,s.filter
+    ].join('|');
+  }
+  function hasPaint(el){
+    const s=getComputedStyle(el);
+    if(s.backgroundImage!=='none')return true;
+    const alpha=value=>{
+      const m=value.match(/rgba?\([^)]*[,/]\s*([\d.]+%?)\s*\)$/i);
+      if(!m)return value!=='transparent';
+      return (m[1].includes('%')?parseFloat(m[1])/100:parseFloat(m[1]))>0.025;
+    };
+    if(alpha(s.backgroundColor))return true;
+    if([s.borderTopColor,s.borderRightColor,s.borderBottomColor,s.borderLeftColor,s.outlineColor].some(alpha))return true;
+    const parent=el.parentElement;
+    if(parent&&getComputedStyle(parent).color!==s.color)return true;
+    return el.namespaceURI==='http://www.w3.org/2000/svg';
+  }
+  function paintRoot(node){
+    if(!(node instanceof Element))return root;
+    let el=node;
+    while(el&&el!==root){
+      if(hasPaint(el))return el;
+      el=el.parentElement;
     }
-  };
-  const scan=(node,deep)=>{
+    return node;
+  }
+  function reveal(el,force){
+    if(!(el instanceof Element)||!root.contains(el)&&el!==root)return;
+    if(reduced)return;
+    const sig=signature(el);
+    if(!force&&lastSignature.get(el)===sig)return;
+    lastSignature.set(el,sig);
+    const active=running.get(el);
+    if(active&&active.playState!=='finished'&&active.playState!=='idle')return;
+    const base=getComputedStyle(el).filter;
+    const from=(base&&base!=='none'?base+' ':'')+'saturate(.08)';
+    const to=(base&&base!=='none'?base+' ':'')+'saturate(1)';
+    try{
+      const animation=el.animate([{filter:from},{filter:to}],{
+        duration,
+        easing:'cubic-bezier(.22,.7,.2,1)',
+        fill:'none'
+      });
+      running.set(el,animation);
+      animation.onfinish=()=>{if(running.get(el)===animation)running.delete(el);};
+      animation.oncancel=()=>{if(running.get(el)===animation)running.delete(el);};
+    }catch(e){}
+  }
+  function revealSubtree(node){
     if(!(node instanceof Element))return;
-    animateElement(node);
-    if(deep)node.querySelectorAll('*').forEach(animateElement);
-  };
-  const initial=()=>document.querySelectorAll('body *').forEach(animateElement);
+    const candidates=[node,...node.querySelectorAll('*')];
+    const selected=[];
+    for(const el of candidates){
+      if(!hasPaint(el))continue;
+      if(selected.some(parent=>parent.contains(el)))continue;
+      selected.push(el);
+    }
+    if(!selected.length)reveal(paintRoot(node),true);
+    else selected.forEach(el=>reveal(el,true));
+  }
+  function initial(){
+    reveal(root,true);
+    const intro=document.getElementById('krrIntro');
+    if(intro)reveal(intro,true);
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initial,{once:true});
   else initial();
 
   let queued=false;
-  const pending=new Map();
-  const schedule=()=>{
+  const changes=[];
+  function queue(node,kind){
+    if(!(node instanceof Element))return;
+    changes.push({node,kind});
     if(queued)return;
     queued=true;
     requestAnimationFrame(()=>{
       queued=false;
-      for(const [node,deep] of pending)scan(node,deep);
-      pending.clear();
+      const roots=[];
+      for(const item of changes.splice(0)){
+        if(item.node===document.body){
+          roots.push({node:root,force:true,subtree:false});
+          const intro=document.getElementById('krrIntro');
+          if(intro)roots.push({node:intro,force:true,subtree:false});
+        }else if(item.kind==='added'){
+          roots.push({node:item.node,force:true,subtree:true});
+        }else{
+          roots.push({node:paintRoot(item.node),force:false,subtree:false});
+        }
+      }
+      const unique=[];
+      for(const item of roots){
+        const existing=unique.find(x=>x.node===item.node);
+        if(existing){existing.force=existing.force||item.force;existing.subtree=existing.subtree||item.subtree;continue;}
+        if(unique.some(x=>x.node.contains(item.node)))continue;
+        for(let i=unique.length-1;i>=0;i--)if(item.node.contains(unique[i].node))unique.splice(i,1);
+        unique.push(item);
+      }
+      unique.forEach(item=>item.subtree?revealSubtree(item.node):reveal(item.node,item.force));
     });
-  };
+  }
   const observer=new MutationObserver(records=>{
     for(const record of records){
       if(record.type==='childList'){
-        record.addedNodes.forEach(node=>{if(node instanceof Element)pending.set(node,true);});
+        record.addedNodes.forEach(node=>queue(node,'added'));
       }else if(record.type==='attributes'){
-        const node=record.target;
-        const deep=node===document.body||record.attributeName==='class'||record.attributeName==='style'||record.attributeName==='data-state';
-        pending.set(node,deep);
+        queue(record.target,record.target===document.body?'body':'attribute');
       }
     }
-    schedule();
   });
-  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','data-state','aria-selected','aria-checked']});
+  observer.observe(document.body,{
+    subtree:true,childList:true,attributes:true,
+    attributeFilter:['class','style','hidden','data-state','aria-selected','aria-checked']
+  });
 })();
 </script>
 

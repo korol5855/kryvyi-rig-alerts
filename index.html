@@ -770,7 +770,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 .dash-twelve-view{width:100%;min-width:0}
 #dashHero[data-view-mode="twelve"]{display:block;padding:62px 20px 18px!important;overflow:hidden}
 #dashHero[data-view-mode="twelve"]>.dash-state,#dashHero[data-view-mode="twelve"]>.dash-dial,#dashHero[data-view-mode="twelve"]>.dash-alt-view,#dashHero[data-view-mode="twelve"]>.dash-agenda-view,#dashHero[data-view-mode="twelve"]>.dash-compare-view,#dashHero[data-view-mode="twelve"]>.dash-minimal-view,#dashHero[data-view-mode="twelve"]>.dash-live-view,#dashHero[data-view-mode="twelve"]>.dash-info{display:none!important}
-.twelve-layout{display:grid;grid-template-columns:minmax(230px,1fr) minmax(220px,.9fr);gap:22px;align-items:center}
+.twelve-layout{display:grid;grid-template-columns:minmax(230px,1fr) minmax(220px,.9fr);gap:22px;align-items:center}.twelve-intervals{grid-column:1/-1}
 .twelve-dial-wrap{position:relative;width:min(100%,330px);margin:auto}
 .twelve-dial{position:relative;width:100%;aspect-ratio:1}
 .twelve-dial svg{display:block;width:100%;height:100%;overflow:visible}
@@ -801,7 +801,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 .twelve-interval-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .twelve-interval-list span{padding:7px 10px;border:1px solid #6a3542;border-radius:8px;background:#291923;color:#ff9aa5;font:750 12px "IBM Plex Mono",monospace}
 .twelve-interval-list em{font-size:11px;font-style:normal;color:#8fa5ba}
-@media(max-width:600px){#dashHero[data-view-mode="twelve"]{padding:60px 12px 14px!important}.twelve-layout{grid-template-columns:minmax(0,1fr);gap:13px}.twelve-dial-wrap{width:min(100%,300px)}.twelve-info{display:grid;grid-template-columns:1fr 1fr;gap:8px}.twelve-current,.twelve-countdown{grid-column:1/-1;padding:11px 12px}.twelve-current strong{font-size:19px}.twelve-countdown b{font-size:29px}.twelve-totals{grid-column:1/-1;gap:7px}.twelve-totals>div{padding:9px}.twelve-totals b{font-size:15px}.twelve-intervals{margin-top:13px;padding:11px}}
+@media(max-width:600px){#dashHero[data-view-mode="twelve"]{padding:60px 10px 14px!important}.twelve-layout{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:9px;align-items:center}.twelve-dial-wrap{width:100%;max-width:260px}.twelve-info{display:flex;flex-direction:column;gap:7px}.twelve-current,.twelve-countdown{padding:9px 8px}.twelve-current strong{font-size:15px}.twelve-current span,.twelve-countdown small{font-size:8px}.twelve-countdown b{font-size:21px}.twelve-countdown em{font-size:9px}.twelve-totals{grid-template-columns:1fr;gap:6px}.twelve-totals>div{padding:7px}.twelve-totals span{font-size:8px}.twelve-totals b{font-size:13px}.twelve-intervals{margin-top:10px;padding:10px}.twelve-interval-list span{font-size:10px;padding:6px 7px}}
 </style></head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="Вас вітає Кривий Ріг Alerts">
@@ -1344,37 +1344,34 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function durationLabel(minutes){const h=Math.floor(minutes/60),m=Math.round(minutes%60),n=h%10,word=n===1&&h%100!==11?'година':n>=2&&n<=4&&(h%100<12||h%100>14)?'години':'годин';return h+' '+word+(m?' '+m+' хв':'');}
  function twelveMarkup(e,sec,key){
-  const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60,elapsed=dayKey==='today'?Math.max(0,Math.min(1440,minute)):0;
+  const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60,half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
   const active=slots.find(x=>minute>=x.a&&minute<x.b),state=active?.type||'unknown';
-  const polar=(r,a)=>({x:150+r*Math.cos(a),y:150+r*Math.sin(a)});
-  const radius=101,circ=2*Math.PI*radius;let arcs='';
+  const polar=(r,a)=>({x:150+r*Math.cos(a),y:150+r*Math.sin(a)}),radius=101,circ=2*Math.PI*radius;
+  let arcs='';
   slots.forEach(x=>{
-   const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,elapsed)):x.a;
+   const a=Math.max(half,x.a),b=Math.min(halfEnd,x.b);if(b<=a)return;
+   const split=dayKey==='today'?Math.max(a,Math.min(b,elapsed)):a;
    const color=x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#718096';
-   const add=(a,b,c,opacity)=>{const len=(b-a)/1440*circ;if(len<=0)return;arcs+='<circle cx="150" cy="150" r="'+radius+'" fill="none" stroke="'+c+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(circ-len)+'" stroke-dashoffset="'+(-a/1440*circ)+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>'};
-   if(dayKey==='today'&&split>x.a)add(x.a,split,'#657181',.85);
-   if(x.b>split)add(split,x.b,color,x===active?1:.78);
+   const add=(from,to,c,opacity)=>{const len=(to-from)/720*circ;if(len<=0)return;arcs+='<circle cx="150" cy="150" r="'+radius+'" fill="none" stroke="'+c+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(circ-len)+'" stroke-dashoffset="'+(-((from-half)/720*circ))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>'};
+   if(dayKey==='today'&&split>a)add(a,split,'#657181',.85);
+   if(b>split)add(split,b,color,x===active?1:.78);
   });
   let labels='',ticks='';
-  for(let h=0;h<24;h++){
-   const a=h/24*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a),past=dayKey==='today'&&h*60<elapsed,inside=!!active&&h*60>=active.a&&h*60<active.b;
-   labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="'+(inside?'10':'8')+'" font-weight="'+(inside?'800':'600')+'" fill="'+(past?'#667181':inside?'#f4f8ff':'#9aabc0')+'">'+String(h).padStart(2,'0')+'</text>';
-   ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+(inside?'#f4f8ff':'#71839a')+'" stroke-width="'+(inside?'2':'1')+'"/>';
-  }
-  const handAngle=sec/86400*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),status=state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
+  for(let h=1;h<=11;h++){const a=h/12*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a);labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#a9bbce">'+String(h).padStart(2,'0')+'</text>';ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="#71839a" stroke-width="1"/>'}
+  const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),status=state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
   const remaining=active?Math.max(0,Math.round(active.b*60-(dayKey==='today'?sec:0))):null,count=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
-  let off=0,on=0;slots.forEach(x=>{if(x.type==='off')off+=x.b-x.a;else if(x.type==='on')on+=x.b-x.a});
-  const merged=[];slots.filter(x=>x.type==='off').forEach(x=>{const last=merged[merged.length-1];if(last&&last.b===x.a)last.b=x.b;else merged.push({a:x.a,b:x.b})});
-  const intervals=merged.length?merged.map(x=>'<span>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</span>').join(''):'<em>Відключень за графіком немає</em>';
-  return '<div class="twelve-layout"><div class="twelve-dial-wrap"><div class="twelve-dial"><svg viewBox="0 0 300 300" role="img" aria-label="24-годинний циферблат групи '+safeText(key)+'"><circle cx="150" cy="150" r="101" fill="none" stroke="#26384d" stroke-width="17"/>'+arcs+'<circle cx="150" cy="150" r="78" fill="none" stroke="#26384d" stroke-width="1"/>'+ticks+labels+'<line id="twelveHand" x1="'+handStart.x.toFixed(1)+'" y1="'+handStart.y.toFixed(1)+'" x2="'+handEnd.x.toFixed(1)+'" y2="'+handEnd.y.toFixed(1)+'" stroke="#f4c36a" stroke-width="2.8" stroke-linecap="round"/><circle cx="150" cy="150" r="5" fill="#f4c36a"/></svg><div class="twelve-center"><small>ГРУПА '+safeText(key)+'</small><b id="twelveClockNow">'+clockFormat(Math.floor(minute))+'</b><span>ПОТОЧНИЙ ЧАС</span></div></div><div class="twelve-boundary">24 · 00</div></div><div class="twelve-info"><div class="twelve-current '+state+'"><span>ПОТОЧНИЙ СТАН</span><strong id="twelveStatus">'+status+'</strong></div><div class="twelve-countdown"><small id="twelveCountdownLabel">'+(state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни')+'</small><b id="twelveCountdown">'+count+'</b><em id="twelveNext">'+(active?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(active.b):'Час наступної зміни не визначено')+'</em></div><div class="twelve-totals"><div><span>Без світла сьогодні</span><b>'+durationLabel(off)+'</b></div><div><span>Зі світлом сьогодні</span><b>'+durationLabel(on)+'</b></div></div></div></div><div class="twelve-intervals"><div><strong>Сьогодні · відключення</strong><small>Усі проміжки за графіком</small></div><div class="twelve-interval-list">'+intervals+'</div></div>';
+  let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(halfEnd,x.b)-Math.max(half,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});
+  const merged=[];slots.filter(x=>x.type==='off').forEach(x=>{const a=Math.max(half,x.a),b=Math.min(halfEnd,x.b);if(b<=a)return;const last=merged[merged.length-1];if(last&&last.b===a)last.b=b;else merged.push({a,b})});
+  const intervals=merged.length?merged.map(x=>'<span>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</span>').join(''):'<em>Відключень у цьому 12-годинному періоді немає</em>',cycleLabel=half===0?'00:00–12:00':'12:00–24:00';
+  return '<div class="twelve-layout"><div class="twelve-dial-wrap"><div class="twelve-dial"><svg viewBox="0 0 300 300" role="img" aria-label="12-годинний циферблат групи '+safeText(key)+'"><circle cx="150" cy="150" r="101" fill="none" stroke="#26384d" stroke-width="17"/>'+arcs+'<circle cx="150" cy="150" r="78" fill="none" stroke="#26384d" stroke-width="1"/>'+ticks+labels+'<text x="150" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#e6eff9">12 / 24</text><line id="twelveHand" x1="'+handStart.x.toFixed(1)+'" y1="'+handStart.y.toFixed(1)+'" x2="'+handEnd.x.toFixed(1)+'" y2="'+handEnd.y.toFixed(1)+'" stroke="#f4c36a" stroke-width="2.8" stroke-linecap="round"/><circle cx="150" cy="150" r="5" fill="#f4c36a"/></svg><div class="twelve-center"><small>ГРУПА '+safeText(key)+'</small><b id="twelveClockNow">'+clockFormat(Math.floor(minute))+'</b><span>ПОТОЧНИЙ ЧАС</span></div></div></div><div class="twelve-info"><div class="twelve-current '+state+'"><span>ПОТОЧНИЙ СТАН</span><strong id="twelveStatus">'+status+'</strong></div><div class="twelve-countdown"><small id="twelveCountdownLabel">'+(state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни')+'</small><b id="twelveCountdown">'+count+'</b><em id="twelveNext">'+(active?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(active.b):'Час наступної зміни не визначено')+'</em></div><div class="twelve-totals"><div><span>Без світла · 12 годин</span><b>'+durationLabel(off)+'</b></div><div><span>Зі світлом · 12 годин</span><b>'+durationLabel(on)+'</b></div></div></div></div><div class="twelve-intervals"><div><strong>'+cycleLabel+' · відключення</strong><small>Проміжки цього 12-годинного циклу</small></div><div class="twelve-interval-list">'+intervals+'</div></div>';
  }
  function tickTwelve(sec){
   if(dayKey!=='today')return;
   const e=activeGroup?entryFor(activeGroup):null;if(!e)return;
-  const node=$('twelveClockNow');if(node)node.textContent=clockFormat(Math.floor(sec/60));
-  const hand=$('twelveHand');if(hand){const a=sec/86400*Math.PI*2-Math.PI/2,x1=150+42*Math.cos(a),y1=150+42*Math.sin(a),x2=150+112*Math.cos(a),y2=150+112*Math.sin(a);hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1))}
-  const p=period(e,sec),state=p?.state||'unknown',rem=p?Math.max(0,Math.round(p.b*60-sec)):null;
-  const status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
+  const minute=sec/60,half=minute>=720?720:0,angle=((minute-half)/720)*Math.PI*2-Math.PI/2,node=$('twelveClockNow');
+  if(node)node.textContent=clockFormat(Math.floor(minute));
+  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle);hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1))}
+  const p=period(e,sec),state=p?.state||'unknown',rem=p?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
   if(status){status.textContent=state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';if(card)card.className='twelve-current '+state}
   if(timer)timer.textContent=rem===null?'--:--:--':[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
   if(label)label.textContent=state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни';

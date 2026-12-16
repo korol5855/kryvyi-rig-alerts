@@ -1716,6 +1716,10 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  body.krr-daily-groups-view .daily-group-period.on{border-color:#286b59;background:#102d2a}
  body.krr-daily-groups-view .daily-group-period.on small{color:#79e1b8}
  body.krr-daily-groups-view .daily-group-no-data{font-size:11px;color:#8fa7bd;padding:6px}
+
+  /* Heatmap: allow horizontal scrolling on narrow screens without affecting other views. */
+  body.krr-daily-heatmap-view .dash-timeline-scroll{overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  body.krr-daily-heatmap-view .dash-timeline{width:100%;min-width:760px}
 </style>
 <script id="daily-intervals-view-controller">
 (function(){

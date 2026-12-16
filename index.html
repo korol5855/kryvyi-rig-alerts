@@ -1684,14 +1684,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.setTimeout(()=>splash.classList.add('is-greeting-out'),2100);
   window.setTimeout(finish,2500);
  };
- const fontsReady=document.fonts&&document.fonts.ready;
- if(fontsReady&&typeof fontsReady.then==='function'){
-  Promise.race([fontsReady,new Promise(resolve=>window.setTimeout(resolve,700))]).then(()=>{
-   window.requestAnimationFrame(()=>window.requestAnimationFrame(begin));
-  });
- }else{
-  window.requestAnimationFrame(()=>window.requestAnimationFrame(begin));
- }
+ begin();
 })();
 </script>
 

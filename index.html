@@ -1380,9 +1380,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function dailyUpcomingMarkup(keys){
   const grouped=new Map();let groupsWithData=0;const currentMinute=secondsNow()/60;
   keys.forEach(key=>{
-   const todayEntry=entryForExpectedDate(key,'today',localDateKey()),ordered=parts(todayEntry).sort((a,b)=>a.a-b.a);
+   const baseEntry=dayKey==='today'?entryForExpectedDate(key,'today',localDateKey()):entryFor(key),ordered=parts(baseEntry).sort((a,b)=>a.a-b.a);
    const timeline=ordered.map(slot=>({...slot}));
-   if(todayEntry.status==='NoOutages'&&!timeline.length)timeline.push({a:0,b:1440,type:'on'});
+   if(baseEntry.status==='NoOutages'&&!timeline.length)timeline.push({a:0,b:1440,type:'on'});
    if(dayKey==='today'){
     const tomorrowDate=new Date();tomorrowDate.setDate(tomorrowDate.getDate()+1);
     const tomorrowEntry=entryForExpectedDate(key,'tomorrow',localDateKey(tomorrowDate));
@@ -1396,7 +1396,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    for(let i=1;i<merged.length;i++){
     const prev=merged[i-1],next=merged[i];
     if(prev.b!==next.a||prev.type===next.type||!['off','on'].includes(next.type))continue;
-    if(next.a<(dayKey==='today'?currentMinute:1440)||next.a>=(dayKey==='today'?2880:2880))continue;
+    if(next.a<(dayKey==='today'?currentMinute:0)||next.a>=(dayKey==='today'?2880:1440))continue;
     const id=next.a+'|'+next.type;
     if(!grouped.has(id))grouped.set(id,{t:next.a,type:next.type,groups:[]});
     grouped.get(id).groups.push(key);
@@ -1404,7 +1404,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   });
   const events=[...grouped.values()].sort((a,b)=>a.t-b.t||(a.type==='off'?-1:1));
   if(!events.length)return '<div class="daily-upcoming-empty">'+(groupsWithData?(dayKey==='today'?'На сьогодні та завтра більше не заплановано змін стану електропостачання.':'На цю добу більше не заплановано змін стану електропостачання.'):'Очікуємо графік ДТЕК для відображення.')+'</div>';
-  return '<div class="daily-upcoming-intro"><strong>'+(dayKey==='today'?'Найближчі зміни сьогодні та завтра':'Заплановані зміни завтра')+'</strong><span>Усі групи · події згруповані за однаковим часом.</span></div>'+events.map(item=>'<article class="daily-upcoming-event '+item.type+'"><div class="daily-upcoming-event-head"><strong>'+(item.t>=1440?'Завтра · '+clockFormat(item.t-1440):clockFormat(item.t))+'</strong><span>'+(item.type==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div><div class="daily-upcoming-groups">'+item.groups.map(key=>'<button type="button" class="daily-upcoming-group" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>').join('');
+  return '<div class="daily-upcoming-intro"><strong>'+(dayKey==='today'?'Найближчі зміни сьогодні та завтра':'Заплановані зміни завтра')+'</strong><span>Усі групи · події згруповані за однаковим часом.</span></div>'+events.map(item=>'<article class="daily-upcoming-event '+item.type+'"><div class="daily-upcoming-event-head"><strong>'+(dayKey==='today'&&item.t>=1440?'Завтра · '+clockFormat(item.t-1440):clockFormat(item.t))+'</strong><span>'+(item.type==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div><div class="daily-upcoming-groups">'+item.groups.map(key=>'<button type="button" class="daily-upcoming-group" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>').join('');
  }
  function dailyHeatmapMarkup(keys){
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';

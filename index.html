@@ -315,6 +315,9 @@ body>.wrap>.panel{background:#0d1724;border:1px solid #23384e;border-radius:16px
 @media(max-width:420px){.dash-hero>.dash-state{font-size:20px}.dash-dial{width:min(100%,330px)}.dash-clock{font-size:23px}}
 </style>
 
+<style id="dial-center-spacing">.dash-dial-center{transform:translateY(-9px)}
+.dash-dial-center .dash-center-label{margin-bottom:2px}
+</style>
 <style id="liquid-glass-refresh">
 :root{--glass:rgba(17,29,46,.58);--glass-strong:rgba(19,37,57,.76);--glass-stroke:rgba(178,218,255,.16);--glass-highlight:rgba(255,255,255,.12)}
 body{background:#080d16!important;position:relative;isolation:isolate}
@@ -755,7 +758,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    ticks+='<line x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+(major?'#b7c7d8':'#61758c')+'" stroke-width="'+(major?'1.7':'1')+'" stroke-linecap="round"/>';
    labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+3.2).toFixed(2)+'" text-anchor="middle" font-size="8.5" font-weight="'+(major?'700':'500')+'" fill="'+(major?'#dce8f4':'var(--muted)')+'">'+String(h).padStart(2,'0')+'</text>';
   }
-  const angle=sec/86400*Math.PI*2-Math.PI/2,inner=polar(62,angle),outer=polar(active?105:98,angle),dot=outer;
+  const angle=sec/86400*Math.PI*2-Math.PI/2,inner=polar(62,angle),outer=polar(active?105:98,angle);
   const label=active?(active.type==='off'?'До увімкнення':'До вимкнення'):'До наступної зміни';
   const remaining=active?Math.max(0,Math.round((active.b*60-sec))):null;
   const countdown=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(v=>String(v).padStart(2,'0')).join(':');
@@ -765,8 +768,6 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    '<circle cx="112" cy="112" r="65" fill="none" stroke="#26384d" stroke-width="1.5"/>'+
    ticks+labels+
    '<line x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="#53d3ff" stroke-width="2.8" stroke-linecap="round"/>'+
-   '<circle cx="'+dot.x.toFixed(2)+'" cy="'+dot.y.toFixed(2)+'" r="5.5" fill="#53d3ff" stroke="#0b1725" stroke-width="2"/>'+
-   '<circle cx="112" cy="112" r="3" fill="#53d3ff"/>'+
    '</svg><div class="dash-dial-center">'+
    '<span class="dash-center-label">'+label+'</span>'+
    '<b class="dash-center-countdown '+state+'" id="dashCenterCountdown">'+countdown+'</b>'+

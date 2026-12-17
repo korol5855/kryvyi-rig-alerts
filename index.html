@@ -538,28 +538,24 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 </style>
 <style id="krr-launch-intro">
  #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:hidden;background:#0a1927!important;color:#edf7ff;opacity:1;transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
- #krrIntro .intro-stage{position:absolute;inset:0;width:100%;height:100%;display:block}
- #krrIntro .intro-hello,#krrIntro .intro-brand{position:absolute;left:50%;display:block;height:auto;overflow:visible;opacity:1;transform:translate(-50%,-50%)}
- #krrIntro .intro-hello{top:50%;width:min(88vw,408px)}
- #krrIntro .intro-brand{top:75%;width:min(88vw,408px)}
- #krrIntro .intro-hello text,#krrIntro .intro-brand text{font-family:"Brush Script MT","Segoe Script",cursive;font-size:104px;font-weight:500;font-style:italic;fill:transparent;stroke:#a9edff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--draw-length);stroke-dashoffset:var(--draw-length);filter:drop-shadow(0 0 9px #5bdcff88)}
- #krrIntro .intro-hello text{--draw-length:520}
- #krrIntro .intro-brand text{--draw-length:1200}
+ #krrIntro .intro-stage{position:relative;width:min(90vw,560px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+ #krrIntro .intro-hello{display:block;width:min(88vw,408px);height:auto;overflow:visible;opacity:1}
+ #krrIntro .intro-hello text{font-family:"Brush Script MT","Segoe Script",cursive;font-size:104px;font-weight:500;font-style:italic;fill:transparent;stroke:#a9edff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:520;stroke-dashoffset:520;filter:drop-shadow(0 0 9px #5bdcff88)}
  #krrIntro .intro-greeting{display:block;width:100%;padding:0 12px;box-sizing:border-box;text-align:center;font:800 clamp(19px,5vw,28px)/1.28 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(20px);transform:translateY(7px);will-change:opacity,filter,transform}
  #krrIntro.is-android{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
  body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}
- #krrIntro.is-ready .intro-hello text,#krrIntro.is-ready .intro-brand text{animation:intro-hello-draw 3s linear both}
+ #krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 3s linear both}
  #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both}
- #krrIntro.is-greeting-out .intro-hello text,#krrIntro.is-greeting-out .intro-brand text{fill:transparent;stroke-dashoffset:0;opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
- #krrIntro.is-greeting-out .intro-hello,#krrIntro.is-greeting-out .intro-brand{filter:blur(13px);opacity:0;transform:translate(-50%,-50%) scale(1.015);transform-origin:center;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)}
+ #krrIntro.is-greeting-out .intro-hello text{fill:transparent;stroke-dashoffset:0;opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
+ #krrIntro.is-greeting-out .intro-hello{filter:blur(13px);opacity:0;transform:translateY(-3px) scale(1.015);transform-origin:center;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)}
  #krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:blur(13px);transform:translateY(-3px) scale(1.015);transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1);animation:none!important}
  #krrIntro.is-exiting{opacity:0;pointer-events:none}
  body.krr-intro-running .wrap{opacity:0;transform:translateY(7px) scale(.996)}
  body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity .48s ease,transform .48s cubic-bezier(.18,.72,.22,1)}
- @keyframes intro-hello-draw{0%{stroke-dashoffset:var(--draw-length);fill:transparent;opacity:0}8%{opacity:.35}100%{stroke-dashoffset:0;fill:#eafaff;opacity:1}}
+ @keyframes intro-hello-draw{0%{stroke-dashoffset:520;fill:transparent;opacity:0}8%{opacity:.35}100%{stroke-dashoffset:0;fill:#eafaff;opacity:1}}
  @keyframes intro-phrase-emerge{0%{opacity:0;filter:blur(22px);transform:translateY(9px) scale(.985)}18%{opacity:.12;filter:blur(18px);transform:translateY(7px) scale(.988)}46%{opacity:.46;filter:blur(11px);transform:translateY(4px) scale(.994)}76%{opacity:.84;filter:blur(3px);transform:translateY(1px) scale(.999)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
- @media(prefers-reduced-motion:reduce){#krrIntro .intro-hello text,#krrIntro .intro-brand text{animation:none!important;stroke-dashoffset:0;fill:#eafaff}#krrIntro .intro-greeting{animation:none!important;opacity:1;filter:none;transform:none;-webkit-text-fill-color:#eaf7ff}#krrIntro.is-greeting-out .intro-hello,#krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:none;transition:opacity .25s ease}body.krr-intro-running .wrap{opacity:0!important;transform:none!important}}
+ @media(prefers-reduced-motion:reduce){#krrIntro .intro-hello text{animation:none!important;stroke-dashoffset:0;fill:#eafaff}#krrIntro .intro-greeting{animation:none!important;opacity:1;filter:none;transform:none;-webkit-text-fill-color:#eaf7ff}#krrIntro.is-greeting-out .intro-hello,#krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:none;transition:opacity .25s ease}body.krr-intro-running .wrap{opacity:0!important;transform:none!important}}
 </style>
 
 <style id="daily-graph-page-layout">
@@ -895,11 +891,8 @@ body.tomorrow-static .dash-compare-card.on{
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
  <div class="intro-stage">
-  <svg class="intro-hello" viewBox="0 0 340 118" role="img" aria-label="Hello" xmlns="http://www.w3.org/2000/svg">
+  <svg class="intro-hello" viewBox="0 0 340 118" role="img" aria-label="hello" xmlns="http://www.w3.org/2000/svg">
    <text x="170" y="94" text-anchor="middle">hello</text>
-  </svg>
-  <svg class="intro-brand" viewBox="0 0 500 118" role="img" aria-label="KR Alerts" xmlns="http://www.w3.org/2000/svg">
-   <text x="250" y="94" text-anchor="middle" textLength="470" lengthAdjust="spacingAndGlyphs">KR Alerts</text>
   </svg>
  </div>
 </div>
@@ -2094,10 +2087,10 @@ html{scroll-behavior:auto!important}
  animation-duration:initial;
 }
 #krrIntro{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)!important}
-#krrIntro.is-ready .intro-hello text,#krrIntro.is-ready .intro-brand text{animation:intro-hello-draw 3s linear both!important}
+#krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 3s cubic-bezier(.42,0,.22,1) both!important}
 #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both!important}
-#krrIntro.is-greeting-out .intro-hello text,#krrIntro.is-greeting-out .intro-brand text{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)!important}
-#krrIntro.is-greeting-out .intro-hello,#krrIntro.is-greeting-out .intro-brand{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}
+#krrIntro.is-greeting-out .intro-hello text{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)!important}
+#krrIntro.is-greeting-out .intro-hello{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}
 #krrIntro.is-greeting-out .intro-greeting{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}
 body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
 body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}

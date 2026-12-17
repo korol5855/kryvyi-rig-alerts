@@ -2715,6 +2715,15 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     if(exportParent){exportParent.style.width="1500px";exportParent.style.minWidth="1500px";exportParent.style.maxWidth="none";exportParent.style.overflow="visible";exportParent.style.boxSizing="border-box";}
     clonedRoot.querySelectorAll(".dtek18-grid").forEach(node=>{node.style.width="100%";node.style.maxWidth="none";node.style.margin="0";node.style.boxSizing="border-box";});
     clonedRoot.querySelectorAll(".dtek18-rows,.dtek18-row,.dtek18-hours").forEach(node=>{node.style.width="100%";node.style.minWidth="0";});
+    const dtekGrid=clonedRoot.querySelector("#dtek18Grid"),dtekHours=dtekGrid?.querySelector(".dtek18-hours"),dtekLine=dtekGrid?.querySelector("#dtek18Now"),dtekLabel=dtekGrid?.querySelector("#dtek18NowLabel");
+    if(dtekGrid&&dtekHours&&dtekLine){
+     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+     const getPart=type=>Number(parts.find(part=>part.type===type)?.value||0);
+     const progress=Math.max(0,Math.min(1,(getPart("hour")*60+getPart("minute"))/1440));
+     const x=dtekHours.offsetLeft+dtekHours.offsetWidth*progress;
+     dtekLine.style.left=x+"px";
+     if(dtekLabel){dtekLabel.style.left=x+"px";dtekLabel.style.transform=progress<.055?"translateX(0)":progress>.945?"translateX(-100%)":"translateX(-50%)";}
+    }
     clonedRoot.querySelectorAll(".selected,.selected-col,[aria-pressed=\"true\"],[aria-selected=\"true\"]").forEach(node=>{
      node.classList.remove("selected","selected-col");
      if(node.hasAttribute("aria-pressed"))node.setAttribute("aria-pressed","false");

@@ -2693,6 +2693,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     if(!clonedRoot)return;
     clonedRoot.style.overflow="visible";
     clonedRoot.style.maxHeight="none";
+    clonedRoot.querySelectorAll(".selected,[aria-pressed=\"true\"]").forEach(node=>{node.classList.remove("selected");if(node.hasAttribute("aria-pressed"))node.setAttribute("aria-pressed","false")});
     clonedRoot.querySelectorAll("img,video,audio,iframe,object,embed,canvas,svg image,svg use").forEach(node=>node.remove());
     clonedRoot.querySelectorAll("*").forEach(node=>{
      for(const attr of ["src","srcset","poster","crossorigin"])node.removeAttribute(attr);

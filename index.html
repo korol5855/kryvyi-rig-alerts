@@ -1785,7 +1785,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function positionDtek18Now(minute){
   const grid=$('dtek18Grid'),line=$('dtek18Now'),first=grid&&grid.querySelector('.dtek18-group'),hours=grid&&grid.querySelector('.dtek18-hours');
   if(!grid||!line||!first||!hours)return;
-  const x=first.offsetWidth+hours.offsetLeft+hours.offsetWidth*Math.max(0,Math.min(1,minute/1440));
+  const x=hours.offsetLeft+hours.offsetWidth*Math.max(0,Math.min(1,minute/1440));
   line.style.left=x+'px';
  }
  function render(){

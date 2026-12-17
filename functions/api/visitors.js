@@ -33,16 +33,11 @@ export async function onRequestPost({ request, env }) {
     const id = typeof body?.id === "string" ? body.id : "";
     if (!UUID_RE.test(id)) return json({ error: "invalid_visitor_id" }, 400);
 
-    const inserted = await env.PUSH_DB.prepare(
+    // The D1 trigger increments the aggregate only when this ID is inserted
+    // for the first time. Repeated visits do not create extra writes.
+    await env.PUSH_DB.prepare(
       "INSERT OR IGNORE INTO site_visitors (visitor_id, first_seen) VALUES (?1, ?2)"
     ).bind(id.toLowerCase(), new Date().toISOString()).run();
-
-    if (Number(inserted?.meta?.changes || 0) > 0) {
-      await env.PUSH_DB.prepare(
-        "INSERT INTO push_meta (key, value) VALUES (?1, '1') " +
-        "ON CONFLICT(key) DO UPDATE SET value = CAST(value AS INTEGER) + 1"
-      ).bind("site_unique_visitors").run();
-    }
 
     return json({ ok: true, count: await getCount(env.PUSH_DB) });
   } catch (error) {

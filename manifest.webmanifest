@@ -20,5 +20,12 @@
       "purpose": "any"
     }
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://svitlo.krrigalerts.pp.ua/manifest.webmanifest",
+      "id": "https://svitlo.krrigalerts.pp.ua/"
+    }
+  ]
 }

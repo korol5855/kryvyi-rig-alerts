@@ -12,6 +12,18 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="КР Alerts">
 <title>Кривий Ріг Alerts — графіки світла</title>
+<script id="krr-early-reload-detection">
+(function(){
+ try{
+  const nav=performance.getEntriesByType('navigation')[0];
+  if(nav&&nav.type==='reload')document.documentElement.classList.add('krr-skip-intro');
+ }catch(e){}
+})();
+</script>
+<style id="krr-reload-no-splash">
+html.krr-skip-intro #krrIntro{display:none!important}
+html.krr-skip-intro body.krr-intro-running .wrap{opacity:1!important;transform:none!important;transition:none!important}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">

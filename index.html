@@ -2719,8 +2719,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   };
 
   try {
-    const cached = localStorage.getItem(COUNT_KEY);
-    if (cached !== null) render(cached);
+    const cached = Number(localStorage.getItem(COUNT_KEY));
+    if (Number.isSafeInteger(cached) && cached >= 0) {
+      output.textContent = new Intl.NumberFormat("uk-UA").format(cached);
+    }
   } catch {}
 
   async function update() {

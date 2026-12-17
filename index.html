@@ -1779,7 +1779,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 
   }
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
-  let out='<div class="dash-hours"><div class="dash-corner-label">Група/Час</div><div class="dash-hour-track">';for(let m=0;m<=1440;m+=30)out+='<i class="dash-time-tick '+(m%60===0?'hour':'half')+'" style="left:'+(m/1440*100)+'%" aria-hidden="true"></i>';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
+  let out='<div class="dash-hours"><div class="dash-corner-label">Група/Час</div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
   keys.forEach(k=>{out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+displayGroup(k)+'">'+displayGroup(k)+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
   $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
@@ -2503,47 +2503,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 </style>
 
 
-<style id="daily-timeline-hour-scale">
-#dailySchedulePage .dash-hours{height:36px!important;margin-bottom:7px!important;align-items:stretch!important}
-#dailySchedulePage .dash-hour-track{
- position:relative;height:36px!important;overflow:visible;
- border-bottom:1px solid #35536b!important;
- background:linear-gradient(180deg,#102438aa 0%,#0a1928 100%);
- border-radius:7px 7px 0 0;
- box-shadow:inset 0 1px #ffffff0b
-}
-#dailySchedulePage .dash-hour-track span{
- top:1px!important;z-index:3;transform:translateX(-50%);
- min-width:29px;padding:4px 5px!important;
- border:1px solid #35566e;border-radius:6px;
- background:linear-gradient(180deg,#28445b,#142b40)!important;
- color:#e1f3ff!important;
- font:800 10px/1 "IBM Plex Mono",monospace!important;
- text-align:center;letter-spacing:.015em;
- box-shadow:inset 0 1px #ffffff20,0 2px 5px #0006;
-}
-#dailySchedulePage .dash-hour-track span:first-of-type{transform:none!important}
-#dailySchedulePage .dash-hour-track span:last-of-type{transform:translateX(-100%)!important}
-#dailySchedulePage .dash-time-tick{
- position:absolute;bottom:0;display:block;width:1px;height:6px;
- background:#4e7895;opacity:.72;pointer-events:none;z-index:1
-}
-#dailySchedulePage .dash-time-tick.hour{height:11px;width:1px;background:#6e9bb8;opacity:.85}
-#dailySchedulePage .dash-time-tick.half{height:5px;width:1px;background:#52718a;opacity:.65}
-#dailySchedulePage .dash-hour-track::after{
- content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
- background:linear-gradient(90deg,#4cdfff55,#7da6c455 50%,#4cdfff55)
-}
-@media(max-width:760px){
- #dailySchedulePage .dash-hours{height:33px!important}
- #dailySchedulePage .dash-hour-track{height:33px!important}
- #dailySchedulePage .dash-hour-track span{min-width:25px;padding:4px 3px!important;font-size:9px!important}
-}
-@media(prefers-reduced-motion:no-preference){
- #dailySchedulePage .dash-hour-track span{transition:filter .18s ease,border-color .18s ease}
- #dailySchedulePage .dash-hour-track span:hover{filter:brightness(1.25);border-color:#67dfff}
-}
-</style>
+
 
 
 

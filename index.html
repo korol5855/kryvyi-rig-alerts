@@ -14,7 +14,7 @@
 <title>Кривий Ріг Alerts — графіки світла</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Comforter&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 
 :root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--line:#26384d;--cyan:#36c9f2;--text:#edf5ff;--muted:#91a4ba;--green:#47d69a;--red:#ef8585;--gold:#d7a64a}
@@ -547,7 +547,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-wave{position:absolute;right:-5px;top:-10px;display:block;margin:0;font-family:system-ui,sans-serif;font-size:34px;line-height:1;opacity:0;transform-origin:70% 80%;filter:drop-shadow(0 0 8px #5bdcff66)}
  #krrIntro.is-ready .intro-wave{animation:intro-wave-greet 1.8s ease-in-out 0s both}
  #krrIntro.is-greeting-out .intro-wave{opacity:0;filter:blur(8px);transition:opacity .7s ease,filter .7s ease}
- #krrIntro .intro-hello text{font-family:"Comforter","Segoe Script",cursive;font-size:104px;font-weight:400;font-style:normal;fill:transparent;stroke:#eafaff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;filter:drop-shadow(0 0 9px #5bdcff88)}#krrIntro .intro-hello-cap{font-size:126px}
+ #krrIntro .intro-hello text{font-family:"Pacifico","Segoe Script",cursive;font-size:104px;font-weight:400;font-style:normal;fill:transparent;stroke:#eafaff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;filter:drop-shadow(0 0 9px #5bdcff88)}#krrIntro .intro-hello-cap{font-size:126px}
  #krrIntro .intro-greeting{display:block;width:100%;padding:0 12px;box-sizing:border-box;text-align:center;font:800 clamp(19px,5vw,28px)/1.28 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(20px);transform:translateY(7px);will-change:opacity,filter,transform}
  #krrIntro.is-android{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
@@ -1950,7 +1950,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.setTimeout(()=>splash.classList.add('is-greeting-out'),3000);
   window.setTimeout(finish,3900);
  };
-  const fontReady = document.fonts ? document.fonts.load('400 104px "Comforter"', 'Привіт').catch(()=>[]) : Promise.resolve();
+  const fontReady = document.fonts ? document.fonts.load('400 104px "Pacifico"', 'Привіт').catch(()=>[]) : Promise.resolve();
   Promise.race([fontReady,new Promise(resolve=>window.setTimeout(resolve,1800))]).then(begin);
  })();
 </script>

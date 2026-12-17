@@ -3130,12 +3130,32 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const action=iosSafari||iosOther||androidManual?'Як встановити':'Встановити';
   banner.innerHTML='<div class="krr-pwa-copy"><strong>'+title+'</strong><small>'+description+'</small><small class="krr-pwa-help" hidden></small></div><button type="button" class="krr-pwa-install">'+action+'</button><button type="button" class="krr-pwa-close" aria-label="Закрити">×</button>';
   wrap.insertBefore(banner,wrap.firstChild);
-  banner.querySelector('.krr-pwa-install').addEventListener('click',async()=>{
-   if(mode==='android'&&deferredPrompt){
-    deferredPrompt.prompt();
-    try{await deferredPrompt.userChoice}catch(e){}
-    deferredPrompt=null;
-    banner.remove();
+  banner.querySelector('.krr-pwa-install').addEventListener('click',()=>{
+   if(mode==='android'){
+    const promptEvent=deferredPrompt;
+    const button=banner.querySelector('.krr-pwa-install');
+    const help=banner.querySelector('.krr-pwa-help');
+    if(!promptEvent||typeof promptEvent.prompt!=='function'){
+     help.textContent='Браузер більше не надає системну пропозицію встановлення. Оновіть сторінку та спробуйте ще раз.';
+     help.hidden=false;
+     return;
+    }
+    try{
+     promptEvent.prompt();
+     deferredPrompt=null;
+     button.disabled=true;
+     Promise.resolve(promptEvent.userChoice).then(choice=>{
+      banner.remove();
+     }).catch(()=>{
+      button.disabled=false;
+      help.textContent='Не вдалося відкрити вікно встановлення. Оновіть сторінку та спробуйте ще раз.';
+      help.hidden=false;
+     });
+    }catch(error){
+     button.disabled=false;
+     help.textContent='Chrome не зміг відкрити вікно встановлення. Оновіть сторінку та спробуйте ще раз.';
+     help.hidden=false;
+    }
     return;
    }
    const help=banner.querySelector('.krr-pwa-help');

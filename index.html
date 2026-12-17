@@ -2013,26 +2013,15 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  if(!splash)return;
  const body=document.body;
  const finish=()=>{
-  let revealed=false;
-  const reveal=()=>{
-   if(revealed)return;
-   revealed=true;
-   splash.remove();
-   body.classList.remove('krr-intro-running');
-   body.classList.add('krr-intro-finished');
-  };
-  splash.addEventListener('transitionend',event=>{
-   if(event.target===splash&&event.propertyName==='opacity')reveal();
-  },{once:true});
-  splash.classList.add('is-exiting');
-  window.setTimeout(reveal,700);
+  splash.remove();
+  body.classList.remove('krr-intro-running');
+  body.classList.add('krr-intro-finished');
  };
  /* One identical greeting sequence on iOS and Android: no logo on the intro. */
  splash.classList.add('is-ios');
  splash.classList.remove('is-android');
  const begin=()=>{
   splash.classList.add('is-ready');
-  window.setTimeout(()=>splash.classList.add('is-greeting-out'),3300);
   window.setTimeout(finish,3300);
  };
   const fontReady = document.fonts ? document.fonts.load('400 104px "Pacifico"', 'Привіт').catch(()=>[]) : Promise.resolve();

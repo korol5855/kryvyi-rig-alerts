@@ -26,7 +26,7 @@ h1{font-size:clamp(25px,5vw,38px);line-height:1.12;margin:14px 0 8px}.sub,.hint{
 .btn{border:1px solid var(--line);background:#0e1724;color:var(--cyan);border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.45;cursor:wait}
 .foot{color:#71869d;text-align:center;font-size:12px;margin-top:28px}.foot a{color:#7ccfec}
 @media(max-width:600px){.wrap{padding:16px 10px 36px}.panel{padding:12px}.schedule-head{gap:7px}.schedule-actions>#refresh{padding:8px 9px;font-size:12px}.time-change-legend{gap:5px;padding:7px 6px;font-size:9px}.time-change-legend span{gap:4px}.time-change-legend i{width:15px;flex-basis:15px}.grid{gap:7px}.grid.compact{grid-template-columns:repeat(3,minmax(0,1fr))}.group::after{top:100%;width:100%;height:7px;font-size:5px;line-height:7px;letter-spacing:.45px;opacity:.2}.group{padding:14px}.ghead{margin-bottom:9px;gap:3px;align-items:center}.gnum{font-size:21px}.tag{font-size:8px;padding:2px 5px}.line{font-size:14px;padding:7px 9px;overflow-wrap:anywhere;line-height:1.3}.line b{display:inline-block;min-width:86px;margin-bottom:0;font-size:14px}.grid.compact .group{padding:8px 6px}.grid.compact .ghead{margin-bottom:6px;align-items:flex-start}.grid.compact .gnum{font-size:16px}.grid.compact .line{font-size:12px;padding:6px 5px}.grid.compact .line b{display:block;min-width:0;margin-bottom:3px;font-size:10px}.status{font-size:9px}}
-@import url('https://fonts.googleapis.com/css2?family=Bad+Script&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
 :root{--bg:#080d16;--panel:#0f1826;--line:#1f3047;--text:#eaf2fb;--muted:#8aa0b8;--cyan:#53d3ff;--green:#34e3a4;--red:#ff5a6a;--gold:#ffb547}
 body{font-family:Manrope,"Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#0e1a2c,transparent 70%),var(--bg)}
 .num,.dash-timer,.dash-clock{font-family:"IBM Plex Mono","JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
@@ -543,7 +543,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-wave{position:absolute;right:-5px;top:-10px;display:block;margin:0;font-family:system-ui,sans-serif;font-size:34px;line-height:1;opacity:0;transform-origin:70% 80%;filter:drop-shadow(0 0 8px #5bdcff66)}
  #krrIntro.is-ready .intro-wave{animation:intro-wave-greet 1.8s ease-in-out 0s both}
  #krrIntro.is-greeting-out .intro-wave{opacity:0;filter:blur(8px);transition:opacity .7s ease,filter .7s ease}
- #krrIntro .intro-hello text{font-family:"Bad Script","Segoe Script",cursive;font-size:104px;font-weight:400;font-style:normal;fill:transparent;stroke:#eafaff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:680;stroke-dashoffset:680;filter:drop-shadow(0 0 9px #5bdcff88)}
+ #krrIntro .intro-hello text{font-family:"Caveat","Segoe Script",cursive;font-size:118px;font-weight:700;font-style:normal;fill:transparent;stroke:#eafaff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:680;stroke-dashoffset:680;filter:drop-shadow(0 0 9px #5bdcff88)}
  #krrIntro .intro-greeting{display:block;width:100%;padding:0 12px;box-sizing:border-box;text-align:center;font:800 clamp(19px,5vw,28px)/1.28 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(20px);transform:translateY(7px);will-change:opacity,filter,transform}
  #krrIntro.is-android{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
@@ -2098,7 +2098,7 @@ html{scroll-behavior:auto!important}
 #krrIntro.is-greeting-out .intro-hello text{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)!important}
 #krrIntro.is-greeting-out .intro-hello{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}
 #krrIntro.is-greeting-out .intro-greeting{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}
-#krrIntro.is-greeting-out .intro-wave{opacity:0!important;filter:blur(13px)!important;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)!important}
+#krrIntro.is-greeting-out .intro-wave{opacity:0!important;filter:blur(4px)!important;transition:opacity 1.55s cubic-bezier(.22,.61,.36,1) .18s,filter 1.55s cubic-bezier(.22,.61,.36,1) .18s!important;animation:none!important}
 body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
 body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}
 </style>

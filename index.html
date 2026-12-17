@@ -2592,11 +2592,18 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  const filename="kryvyi-rig-alerts-grafik.png";
  function roundBox(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
  function rows(){return [...document.querySelectorAll("#dailySchedulePage .dash-row")] }
- function shareText(list){
-  const fmt=p=>{const m=Math.max(0,Math.min(1440,Math.round(p*14.4)));return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
-  const out=["Графік відключень електроенергії — Кривий Ріг",dateText(),""];
-  list.forEach(row=>{const name=row.querySelector(".dash-row-label")?.textContent?.trim()||"—";const parts=[...row.querySelectorAll(".dash-track .dash-segment")].map(el=>{const a=parseFloat(el.style.left)||0,b=a+(parseFloat(el.style.width)||0);return fmt(a)+"–"+fmt(b)+" "+(el.classList.contains("off")?"🔴":el.classList.contains("on")?"🟢":"⚪")});out.push(name+": "+(parts.join(", ")||"немає даних"))});
-  out.push("svitlo.krrigalerts.pp.ua");return out.join("\n")
+ function shareText(){
+  const now=new Date();
+  const parts=new Intl.DateTimeFormat("uk-UA",{
+   timeZone:"Europe/Kyiv",day:"2-digit",month:"2-digit",year:"numeric",
+   hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  }).formatToParts(now);
+  const value=type=>parts.find(part=>part.type===type)?.value||"";
+  const date=value("day")+"."+value("month")+"."+value("year");
+  const time=value("hour")+":"+value("minute");
+  return "💡 **Ситуація по світлу станом на "+date+" "+time+" !**\\n"+
+   "Актуальний графік відключень для всіх груп Кривого Рогу.\\n\\n"+
+   "🔎 Детально: svitlo.krrigalerts.pp.ua";
  }
  function makeBlob(list){
   if(!list.length)throw new Error("Таблиця графіка ще не відображена.");

@@ -24,6 +24,8 @@
 html.krr-skip-intro #krrIntro{display:none!important}
 html.krr-skip-intro body.krr-intro-running .wrap{opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important}
 html.krr-skip-intro.krr-reload-ready body.krr-intro-running .wrap{opacity:1!important;visibility:visible!important}
+/* A hidden view must never be made visible by a more specific layout rule. */
+.dash-hero [hidden],#dailySchedulePage [hidden],.wrap [hidden]{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1917,7 +1919,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
 
 
 <script id="app-page-navigation">
-(function(){const nav=document.getElementById("appPageNav");if(!nav)return;function setPage(page){document.documentElement.classList.add("krr-reload-ready");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");nav.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.scrollTo({top:0,behavior:"instant"});}nav.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage("main");})();
+(function(){const nav=document.getElementById("appPageNav");if(!nav)return;function setPage(page){document.documentElement.classList.add("krr-reload-ready");document.body.classList.remove("krr-daily-view","krr-info-view");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");nav.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.scrollTo({top:0,behavior:"instant"});}nav.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage("main");})();
 </script>
 <script id="group-picker-controller">
 (function(){

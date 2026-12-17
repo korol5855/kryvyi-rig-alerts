@@ -2483,4 +2483,41 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 @media(prefers-reduced-motion:reduce){#dailySchedulePage .dash-segment.on::after{filter:none}}
 </style>
 
+
+<style id="daily-timeline-group-badges">
+/* Group number badges styled like beveled navy chevrons in the reference. */
+#dailySchedulePage .dash-hours,
+#dailySchedulePage .dash-row{grid-template-columns:78px minmax(0,1fr)!important;gap:10px!important}
+#dailySchedulePage .dash-row-label{
+ position:relative!important;isolation:isolate;display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:78px!important;min-width:78px!important;height:33px!important;padding:0 10px!important;
+ border:0!important;border-radius:0!important;clip-path:polygon(13% 0,87% 0,100% 50%,87% 100%,13% 100%,0 50%)!important;
+ background:linear-gradient(180deg,#6f91a8 0%,#29465c 48%,#142b40 100%)!important;
+ color:#f0f8ff!important;font:800 15px/1 "IBM Plex Mono",monospace!important;
+ text-align:center!important;text-shadow:0 1px 2px #071421;box-shadow:none!important;
+ transition:filter .18s ease,transform .18s ease!important;cursor:pointer!important
+}
+#dailySchedulePage .dash-row-label::before{
+ content:"";position:absolute;z-index:-1;inset:1.5px;
+ clip-path:polygon(13% 0,87% 0,100% 50%,87% 100%,13% 100%,0 50%);
+ background:linear-gradient(180deg,#263f53 0%,#142b40 55%,#0c1c2d 100%);
+ box-shadow:inset 0 1px #ffffff30
+}
+#dailySchedulePage .dash-row-label:hover{filter:brightness(1.22)!important;transform:translateY(-1px)!important;color:#fff!important}
+#dailySchedulePage .dash-row.selected .dash-row-label{
+ background:linear-gradient(180deg,#83dfff,#347da2 48%,#164765)!important;
+ color:#fff!important;text-shadow:0 0 7px #83eaff;
+ filter:drop-shadow(0 0 5px #35cfff66)
+}
+#dailySchedulePage .dash-row.selected .dash-row-label::before{background:linear-gradient(180deg,#285c78,#12364e 60%,#0b263a)}
+@media(max-width:760px){
+ #dailySchedulePage .dash-hours,#dailySchedulePage .dash-row{grid-template-columns:68px minmax(0,1fr)!important;gap:7px!important}
+ #dailySchedulePage .dash-row-label{width:68px!important;min-width:68px!important;height:30px!important;font-size:13px!important}
+}
+@media(max-width:370px){
+ #dailySchedulePage .dash-hours,#dailySchedulePage .dash-row{grid-template-columns:60px minmax(0,1fr)!important;gap:6px!important}
+ #dailySchedulePage .dash-row-label{width:60px!important;min-width:60px!important;height:28px!important;font-size:12px!important}
+}
+</style>
+
 </body></html>

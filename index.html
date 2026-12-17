@@ -3126,8 +3126,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   banner.style.display='flex';
  };
  if(isStandalone())return;
- window.addEventListener('beforeinstallprompt',event=>{
+ window.addEventListener('beforeinstallprompt',async event=>{
   event.preventDefault();
+  if(isStandalone())return;
+  if(typeof navigator.getInstalledRelatedApps==='function'){
+   try{const installed=await navigator.getInstalledRelatedApps();if(installed&&installed.length)return}catch(e){}
+  }
   deferredPrompt=event;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',createBanner,{once:true});
   else createBanner();

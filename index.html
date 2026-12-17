@@ -2609,4 +2609,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 .dtek-empty{padding:25px 12px;text-align:center;color:#91a4ba;font-size:13px}
 @media(max-width:430px){#dashHero[data-view-mode="dtek"]{padding:50px 10px 12px!important}.dtek-layout{gap:10px}.dtek-heading h2{font-size:23px}.dtek-current{padding:12px}.dtek-current strong{font-size:14px}.dtek-count b{font-size:15px}.dtek-chart-card,.dtek-periods{padding:11px}.dtek-periods{grid-template-columns:1fr}.dtek-periods-title{grid-column:auto}}
 </style>
+<style id="dashboard-hidden-mode-guard">
+/* The selected dashboard mode is the only mode allowed to render. */
+#dashHero[data-view-mode] > [hidden],
+#dashHero[data-view-mode] > [hidden][hidden]{display:none!important}
+</style>
 </body></html>

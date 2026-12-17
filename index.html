@@ -165,6 +165,10 @@ body.tomorrow-static .dash-progress,
 .info-telegram{display:flex;flex-wrap:wrap;gap:10px 22px;padding:14px 0;border-bottom:1px solid #22364b}
 .info-telegram a{margin:0}
 .info-disclaimer{margin:14px 0 0;color:#748ba2;text-align:center;font-size:11px}
+.unique-visitor-counter{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;border:1px solid #263c53;border-radius:12px;background:rgba(12,27,42,.72)}
+.unique-visitor-counter .info-card-icon{flex:0 0 34px;width:34px;height:34px}
+.unique-visitor-counter strong{display:block;color:#eaf5ff;font-size:18px;font-variant-numeric:tabular-nums}
+.unique-visitor-counter small{display:block;margin-top:2px;color:#8fa5ba;font-size:11px}
 body.krr-info-view .wrap{max-width:1100px;padding-top:14px}
 body.krr-info-view .wrap>*:not(#infoPage){display:none!important}
 body.krr-info-view #infoPage{display:block!important}
@@ -1096,7 +1100,12 @@ body.tomorrow-static .dash-compare-card.on{
  <article class="info-warning"><strong>Важливо</strong><p>Графік може змінюватися протягом дня. Аварійні та екстрені відключення можуть не збігатися з плановим графіком. Для критично важливої інформації перевіряйте повідомлення ДТЕК.</p></article>
  <p class="info-disclaimer">Кривий Ріг Alerts — неофіційний інформаційний ресурс. Не є сайтом або представництвом ДТЕК.</p>
 
- <div class="legal-links" aria-label="Правова інформація">
+ <div class="unique-visitor-counter" aria-live="polite">
+   <div class="info-card-icon" aria-hidden="true">♙</div>
+   <div><strong id="uniqueVisitorCount">—</strong><small>Унікальні відвідувачі сайту</small></div>
+  </div>
+
+  <div class="legal-links" aria-label="Правова інформація">
   <button type="button" data-open-legal="terms">Умови використання</button><span aria-hidden="true">·</span><button type="button" data-open-legal="privacy">Політика конфіденційності</button>
  </div>
  <dialog class="legal-dialog" id="termsDialog" aria-labelledby="termsTitle">
@@ -1117,7 +1126,7 @@ body.tomorrow-static .dash-compare-card.on{
    <p class="legal-updated">Останнє оновлення: 17 грудня 2026 року</p>
    <h3>1. Які дані використовуються</h3><p>Для роботи окремих функцій сайт може зберігати у браузері технічні налаштування, зокрема вибрану групу відключень і параметри відображення. Введення адреси для перевірки на цьому сайті не потрібне.</p>
    <h3>2. Push-сповіщення</h3><p>Якщо ви добровільно вмикаєте push-сповіщення, браузер створює підписку, яка передається серверній частині KR Alerts для надсилання повідомлень. Підписка та пов’язаний із нею вибір групи зберігаються на сервері, щоб сервіс міг доставляти сповіщення. Дозвіл на сповіщення можна відкликати в налаштуваннях браузера або вимкнути підписку на сайті.</p>
-   <h3>3. Технічні дані та статистика</h3><p>Під час відкриття сайту хостинг-провайдери та серверна інфраструктура можуть автоматично обробляти технічні дані запиту, необхідні для доставки сторінок, безпеки та діагностики. На сторінці налаштувань також може відображатися зведена статистика відвідуваності. Вона призначена для оцінки загального використання сервісу.</p>
+   <h3>3. Технічні дані та статистика</h3><p>Під час відкриття сайту хостинг-провайдери та серверна інфраструктура можуть автоматично обробляти технічні дані запиту, необхідні для доставки сторінок, безпеки та діагностики. Для підрахунку унікальних відвідувачів браузер зберігає випадковий технічний ідентифікатор; сервер зберігає його та дату першого відвідування. Ідентифікатор не містить імені, номера телефону чи адреси. Зведена статистика використовується для оцінки загального використання сервісу.</p>
    <h3>4. Передавання даних</h3><p>Для роботи сайту використовуються сторонні інфраструктурні платформи, зокрема хостинг і сервіси доставки push-сповіщень. Дані можуть оброблятися ними в обсязі, необхідному для надання відповідної функції. KR Alerts не продає персональні дані.</p>
    <h3>5. Контроль користувача</h3><p>Ви можете змінити або очистити локальні дані сайту в налаштуваннях браузера, відкликати дозвіл на сповіщення або скористатися кнопкою «Вимкнути» в розділі сповіщень. Після вимкнення підписки нові push-повідомлення для неї надсилатися не повинні.</p>
    <h3>6. Захист і зміни політики</h3><p>Ми вживаємо розумних технічних заходів для захисту роботи сервісу, однак передавання даних через інтернет не може бути гарантовано захищеним за будь-яких обставин. Ця політика може оновлюватися; актуальна редакція доступна на цій сторінці.</p>
@@ -2685,6 +2694,83 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   finally{button.disabled=false;button.textContent=original}
  }
  button.addEventListener("click",handleShare);
+})();
+</script>
+<script id="unique-visitor-counter-script">
+(() => {
+  const output = document.getElementById("uniqueVisitorCount");
+  if (!output) return;
+
+  const ID_KEY = "krr_alerts_unique_visitor_id_v1";
+  const REGISTERED_KEY = "krr_alerts_unique_visitor_registered_v1";
+  const COUNT_KEY = "krr_alerts_unique_visitor_count_v1";
+  const COUNT_TIME_KEY = "krr_alerts_unique_visitor_count_time_v1";
+  const CACHE_TTL = 10 * 60 * 1000;
+  const endpoint = "/api/visitors";
+
+  const render = (value) => {
+    const count = Number(value);
+    if (!Number.isSafeInteger(count) || count < 0) return;
+    output.textContent = new Intl.NumberFormat("uk-UA").format(count);
+    try {
+      localStorage.setItem(COUNT_KEY, String(count));
+      localStorage.setItem(COUNT_TIME_KEY, String(Date.now()));
+    } catch {}
+  };
+
+  try {
+    const cached = localStorage.getItem(COUNT_KEY);
+    if (cached !== null) render(cached);
+  } catch {}
+
+  async function update() {
+    let visitorId = "";
+    let registered = false;
+    let storageAvailable = true;
+
+    try {
+      visitorId = localStorage.getItem(ID_KEY) || "";
+      registered = localStorage.getItem(REGISTERED_KEY) === "1";
+      if (!visitorId && window.crypto?.randomUUID) {
+        visitorId = crypto.randomUUID();
+        localStorage.setItem(ID_KEY, visitorId);
+        localStorage.removeItem(REGISTERED_KEY);
+      }
+    } catch {
+      storageAvailable = false;
+    }
+
+    try {
+      let response;
+      if (storageAvailable && visitorId && !registered) {
+        response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: visitorId }),
+          cache: "no-store"
+        });
+        if (response.ok) {
+          const data = await response.json();
+          render(data.count);
+          localStorage.setItem(REGISTERED_KEY, "1");
+          return;
+        }
+      }
+
+      let cachedAt = 0;
+      try { cachedAt = Number(localStorage.getItem(COUNT_TIME_KEY) || 0); } catch {}
+      if (Date.now() - cachedAt < CACHE_TTL && cachedAt > 0) return;
+
+      response = await fetch(endpoint, { cache: "no-store" });
+      if (!response.ok) return;
+      const data = await response.json();
+      render(data.count);
+    } catch {
+      // The visitor counter must never interfere with the schedule or push UI.
+    }
+  }
+
+  update();
 })();
 </script>
 </body></html>

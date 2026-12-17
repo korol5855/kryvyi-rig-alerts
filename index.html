@@ -2549,10 +2549,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const y=top+index*rowH,label=row.querySelector('.dash-row-label')?.textContent?.trim()||String(index+1);
    if(index%2===0){ctx.fillStyle='rgba(255,255,255,.025)';ctx.fillRect(50,y,W-100,rowH)}
    ctx.fillStyle='#24445c';rounded(ctx,57,y+4,48,rowH-8,8);
-   ctx.fillStyle='#f0f8ff';ctx.font='800 16px Arial';ctx.textAlign='center';ctx.fillText(label,y+23);
+   ctx.fillStyle='#f0f8ff';ctx.font='800 16px Arial';ctx.textAlign='center';ctx.fillText(label,81,y+23);
    ctx.fillStyle='#142b40';rounded(ctx,left,y+9,plotW,16,6);
    row.querySelectorAll('.dash-segment').forEach(segment=>{
-    const style=segment.getAttribute('style')||'',leftMatch=style.match(/left:\\s*([\\d.]+)%/),widthMatch=style.match(/width:\\s*([\\d.]+)%/);
+    const style=segment.getAttribute('style')||'',leftMatch=style.match(/left:\s*([\d.]+)%/),widthMatch=style.match(/width:\s*([\d.]+)%/);
     if(!leftMatch||!widthMatch)return;
     const x=left+plotW*Number(leftMatch[1])/100,w=plotW*Number(widthMatch[1])/100;
     const type=segment.classList.contains('on')?'on':segment.classList.contains('off')?'off':'unknown';
@@ -2561,9 +2561,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     if(type==='on'){ctx.strokeStyle='#aaffd7';ctx.lineWidth=1.5;ctx.beginPath();for(let q=0;q<=w;q+=8){const px=x+q,py=y+17+Math.sin(q/7)*2.2;if(q===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.stroke()}
    });
   });
-  if(dayKey==='today'){
+  if(isToday){
    const minute=now.getHours()*60+now.getMinutes(),x=left+plotW*minute/1440;
-   ctx.strokeStyle='#46dfff';ctx.lineWidth=3;ctx.shadowColor='#20cfff';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(x,top-12);ctx.lineTo(x,top+keys.length*rowH);ctx.stroke();ctx.shadowBlur=0;
+   ctx.strokeStyle='#46dfff';ctx.lineWidth=3;ctx.shadowColor='#20cfff';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(x,top-12);ctx.lineTo(x,top+rows.length*rowH);ctx.stroke();ctx.shadowBlur=0;
    ctx.fillStyle='#b9f6ff';rounded(ctx,Math.min(W-165,Math.max(52,x-52)),top-43,104,25,12);
    ctx.fillStyle='#073047';ctx.font='800 12px Arial';ctx.textAlign='center';ctx.fillText(now.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})+' ЗАРАЗ',Math.min(W-113,Math.max(104,x)),top-26);
   }

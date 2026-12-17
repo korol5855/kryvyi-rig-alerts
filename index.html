@@ -2014,7 +2014,8 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   if(!response.ok||!result.ok){
    const code=typeof result.error==="string"&&/^[a-z0-9_]+$/i.test(result.error)?result.error:"unknown_error";
    const stage=typeof result.stage==="string"&&/^[a-z0-9_]+$/i.test(result.stage)?", етап "+result.stage:"";
-   throw new Error("Помилка сервера для групи "+group+": HTTP "+response.status+" ("+code+stage+").");
+   const detail=typeof result.detail?.message==="string"?": "+result.detail.message.slice(0,300):"";
+   throw new Error("Помилка сервера для групи "+group+": HTTP "+response.status+" ("+code+stage+")"+detail+".");
   }
   ids[group]=result.id;
  }

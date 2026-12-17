@@ -14,16 +14,10 @@
   "theme_color": "#0a1927",
   "icons": [
     {
-      "src": "./assets/pwa-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./assets/logo-original.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./assets/pwa-splash-transparent.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
     }
   ],
   "prefer_related_applications": false

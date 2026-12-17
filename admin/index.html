@@ -32,6 +32,8 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
   <h1>Доступ підтверджено</h1>
   <p class="muted">Адміністративна сесія активна.</p>
   <a class="link" href="../export-studio.html">Відкрити Export Studio</a>
+  <button id="testPush" type="button">🧪 Надіслати тестове push для 8.1</button>
+  <p class="status" id="pushTestStatus" role="status" aria-live="polite"></p>
   <button id="logout" type="button">Вийти з адміністрації</button>
   <p class="status" id="toolStatus" role="status"></p>
  </section>
@@ -52,6 +54,18 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
   document.getElementById("password").value="";login.style.display="none";tools.style.display="block";
  }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
  finally{submit.disabled=false}
+});
+document.getElementById("testPush").addEventListener("click",async()=>{
+ const button=document.getElementById("testPush"),status=document.getElementById("pushTestStatus");
+ button.disabled=true;status.className="status";status.textContent="Надсилаємо тест лише підпискам групи 8.1…";
+ try{
+  const r=await fetch("../api/admin/push-test",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  const d=await r.json();
+  if(!r.ok||!d.ok)throw new Error(d.error==="no_subscriptions"?"Для групи 8.1 не знайдено активних підписок.":d.error==="push_not_configured"?"Push-сервіс не налаштований.":"Не вдалося надіслати тест (HTTP "+r.status+").");
+  status.textContent="Результат: підписок — "+d.subscriptions+", надіслано — "+d.sent+", прострочених — "+d.expired+", помилок — "+d.failed+".";
+  if(d.sent===0)status.className="status error";
+ }catch(error){status.className="status error";status.textContent=error.message}
+ finally{button.disabled=false}
 });
 document.getElementById("logout").addEventListener("click",async()=>{
  await fetch("../api/admin/logout",{method:"POST"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";

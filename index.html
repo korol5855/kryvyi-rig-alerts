@@ -697,11 +697,17 @@ body.krr-daily-view .dash-segment.elapsed.off{background:repeating-linear-gradie
 
 <style id="support-header-button">
 .top{gap:13px}
+.header-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto;margin-left:auto}
+.refresh-site-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:9px 12px;border:1px solid #2b4961;border-radius:11px;background:#101e2d;color:#b9d9eb;font:800 12px Manrope,Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.refresh-site-link span{font-size:19px;line-height:12px;color:#55dcff}
+.refresh-site-link:active{background:#172b3e}
+.refresh-site-link:focus-visible{outline:2px solid #65dcff;outline-offset:3px}
+.support-link{margin-left:0}
 .support-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin-left:auto;min-height:42px;padding:10px 15px;border:1px solid rgba(83,211,255,.48);border-radius:11px;background:linear-gradient(135deg,#12364a,#102638);color:#8fe4ff;text-decoration:none;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 5px 18px rgba(25,111,145,.16);transition:background .18s,border-color .18s,transform .18s}
 .support-link:hover{background:linear-gradient(135deg,#17465d,#123349);border-color:#65dcff;transform:translateY(-1px)}
 .support-link:focus-visible{outline:2px solid #65dcff;outline-offset:3px}
-@media(max-width:600px){.top{gap:8px}.support-link{min-height:38px;padding:8px 10px;font-size:11px;letter-spacing:-.02em}.brand{min-width:0;flex:1 1 auto}.brand small{overflow-wrap:anywhere}}
-@media(max-width:370px){.top .mark{width:76px;height:76px;flex-basis:76px}.support-link{padding:7px 8px;font-size:10px}}
+@media(max-width:600px){.top{gap:8px}.header-actions{gap:5px}.refresh-site-link{min-height:38px;padding:7px 8px;font-size:10px}.refresh-site-link span{font-size:17px}.support-link{min-height:38px;padding:8px 9px;font-size:10px;letter-spacing:-.03em}.brand{min-width:0;flex:1 1 auto}.brand small{overflow-wrap:anywhere}}
+@media(max-width:370px){.top .mark{width:76px;height:76px;flex-basis:76px}.header-actions{gap:4px}.refresh-site-link{padding:6px 7px;font-size:9px}.support-link{padding:7px 7px;font-size:9px}}
 </style>
 <style id="compact-brand-to-schedule-spacing">
 /* Bring the page title and schedule closer to the existing logo/header. */
@@ -1064,7 +1070,7 @@ body.tomorrow-static .dash-compare-card.on{
  </div>
 </div>
 <main class="wrap">
-<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a></header>
+<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="header-actions"><button class="refresh-site-link" id="refreshSite" type="button" aria-label="Оновити сайт"><span aria-hidden="true">↻</span> Оновити</button><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 
 <div class="daytabs main-daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><div class="dash-schedule-pending tomorrow-pending-notice" id="mainTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
@@ -1409,6 +1415,7 @@ document.addEventListener('keydown',event=>{
 });
 
 $('refresh').addEventListener('click',()=>{window.location.reload()});
+document.getElementById('refreshSite')?.addEventListener('click',()=>{try{sessionStorage.setItem('krr_skip_intro_once','1')}catch(e){}window.location.reload()});
 $('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;if(selectedGroup===selectedGroup2)selectedGroup2='';try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1');if(selectedGroup2)localStorage.setItem('krr_alerts_selected_group2_v1',selectedGroup2);else localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}renderGroups();if(window.krrPushGroupChanged)window.krrPushGroupChanged()});
 $('showAllGroups').addEventListener('click',()=>{selectedGroup='';selectedGroup2='';try{localStorage.removeItem('krr_alerts_selected_group_v1');localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}$('groupSelect').value='';renderGroups()});
  $('viewToggle').addEventListener('click',()=>{const grid=$('groupGrid'),compact=grid.classList.toggle('compact'),button=$('viewToggle');button.setAttribute('aria-pressed',String(compact));button.title=compact?'Повернути групи у стовпчик':'Показати всі групи у трьох колонках';});
@@ -2180,11 +2187,14 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  const splash=document.getElementById('krrIntro');
  if(!splash)return;
  const body=document.body;
+ let skipIntro=false;
+ try{skipIntro=sessionStorage.getItem('krr_skip_intro_once')==='1';sessionStorage.removeItem('krr_skip_intro_once')}catch(e){}
  const finish=()=>{
   splash.remove();
   body.classList.remove('krr-intro-running');
   body.classList.add('krr-intro-finished');
  };
+ if(skipIntro){finish();return;}
  /* One identical greeting sequence on iOS and Android: no logo on the intro. */
  splash.classList.add('is-ios');
  splash.classList.remove('is-android');

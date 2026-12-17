@@ -2617,8 +2617,13 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const scaleY=158,scaleH=28;
   round(x0,scaleY,trackW,scaleH,8);c.fillStyle="#17354a";c.fill();c.strokeStyle="#294c64";c.lineWidth=1;c.stroke();
   c.save();round(x0,scaleY,trackW,scaleH,8);c.clip();
-  for(let h=0;h<=24;h++){const x=x0+trackW*h/24;c.strokeStyle=h%2===0?"rgba(122,178,207,.48)":"rgba(122,178,207,.2)";c.lineWidth=1;c.beginPath();c.moveTo(x,scaleY);c.lineTo(x,gridTop+list.length*rowH);c.stroke();
-   if(h%2===0){c.fillStyle="#d7e8f5";c.font="700 14px Arial";c.textAlign=h===0?"left":h===24?"right":"center";c.fillText(String(h).padStart(2,"0"),x,scaleY+10)}
+  for(let h=0;h<=24;h++){
+   const x=x0+trackW*h/24;
+   if(h%2===0){
+    c.fillStyle="#d7e8f5";c.font="700 14px Arial";c.textAlign="center";c.textBaseline="middle";
+    const labelX=Math.max(x0+10,Math.min(x0+trackW-10,x));
+    c.fillText(String(h).padStart(2,"0"),labelX,scaleY+10);
+   }
   }
   c.restore();
   c.fillStyle="#c8e7f6";c.font="800 13px Arial";c.textAlign="center";c.fillText("ГРУПА",pad+labelW/2,scaleY+10);
@@ -2642,6 +2647,16 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    });
    c.restore();
   });
+  // Draw the hour grid above all bars so every vertical guide stays continuous.
+  c.save();
+  round(x0,gridTop,trackW,list.length*rowH,0);c.clip();
+  for(let h=0;h<=24;h++){
+   const x=x0+trackW*h/24;
+   c.beginPath();c.moveTo(x,scaleY+scaleH);c.lineTo(x,gridTop+list.length*rowH);
+   c.strokeStyle=h%2===0?"rgba(150,205,232,.28)":"rgba(150,205,232,.13)";
+   c.lineWidth=1;c.stroke();
+  }
+  c.restore();
   const now=new Date(),isToday=dayKey!=="tomorrow",minute=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
   if(isToday){const nx=x0+trackW*minute/1440;c.save();c.strokeStyle="#45e3ff";c.lineWidth=3;c.shadowColor="#31dfff";c.shadowBlur=13;c.beginPath();c.moveTo(nx,scaleY+10);c.lineTo(nx,gridTop+list.length*rowH);c.stroke();c.restore();
    const label=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")+" ЗАРАЗ";c.font="800 13px Arial";const tw=c.measureText(label).width+20;round(Math.max(x0,Math.min(x0+trackW-tw,nx-tw/2)),headY-14,tw,25,12);c.fillStyle="#a9f4ff";c.fill();c.fillStyle="#073047";c.textAlign="center";c.textBaseline="middle";c.fillText(label,Math.max(x0,Math.min(x0+trackW-tw,nx-tw/2))+tw/2,headY-1);

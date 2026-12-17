@@ -1774,13 +1774,21 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    }).join('');
    return '<div class="dtek18-row '+(key===activeGroup?'selected':'')+'"><span class="dtek18-group">'+displayGroup(key)+'</span><div class="dtek18-hours">'+cells+'</div></div>';
   }).join('');
-  return '<div class="dtek18-grid" id="dtek18Grid"><div class="dtek18-rows">'+rows+'</div><i class="dtek18-now" id="dtek18Now" aria-hidden="true"></i></div>';
+  return '<div class="dtek18-grid" id="dtek18Grid"><div class="dtek18-now-label" id="dtek18NowLabel" aria-live="off"></div><div class="dtek18-rows">'+rows+'</div><i class="dtek18-now" id="dtek18Now" aria-hidden="true"></i></div>';
  }
  function positionDtek18Now(minute){
-  const grid=$('dtek18Grid'),line=$('dtek18Now'),hours=grid&&grid.querySelector('.dtek18-hours');
+  const grid=$('dtek18Grid'),line=$('dtek18Now'),label=$('dtek18NowLabel'),hours=grid&&grid.querySelector('.dtek18-hours');
   if(!grid||!line||!hours)return;
-  const x=hours.offsetLeft+hours.offsetWidth*Math.max(0,Math.min(1,minute/1440));
+  const progress=Math.max(0,Math.min(1,minute/1440));
+  const x=hours.offsetLeft+hours.offsetWidth*progress;
   line.style.left=x+'px';
+  if(label){
+   const now=new Date(),time=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
+   label.textContent=time+' ЗАРАЗ';
+   label.style.left=x+'px';
+   label.style.display='block';
+   label.style.transform=progress<.055?'translateX(0)':progress>.945?'translateX(-100%)':'translateX(-50%)';
+  }
  }
  function render(){
   document.body.classList.toggle('tomorrow-static',dayKey==='tomorrow');
@@ -2565,7 +2573,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 <style id="daily-dtek18-grid-style">
  body.krr-daily-dtek18-view #dailySchedulePage .dash-timeline-scroll{overflow:hidden!important;padding:5px 2px 8px!important}
  body.krr-daily-dtek18-view #dailySchedulePage .dash-timeline{width:100%!important;min-width:0!important;padding:0!important}
- .dtek18-grid{position:relative;width:100%;max-width:980px;margin:0 auto;overflow:hidden}
+ .dtek18-grid{position:relative;width:100%;max-width:980px;margin:0 auto;padding-top:22px;box-sizing:border-box;overflow:hidden}
+ .dtek18-now-label{display:none;position:absolute;z-index:7;top:0;left:0;transform:translateX(-50%);padding:4px 8px;border:1px solid #ffe08a;border-radius:10px;background:linear-gradient(180deg,#ffe18a,#ffc247);color:#302000;font:800 11px/1.1 "IBM Plex Mono",monospace;white-space:nowrap;box-shadow:0 0 8px #ffc45199,0 2px 5px #0005;pointer-events:none}
  .dtek18-rows{display:flex;flex-direction:column;gap:3px}
  .dtek18-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;align-items:stretch;min-width:0}
  .dtek18-group{display:flex;align-items:center;justify-content:center;border:1px solid #35536a;border-radius:4px;background:linear-gradient(180deg,#1d354a,#102235);color:#d9edff;font:800 10px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
@@ -2576,7 +2585,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  .dtek18-cell.off{border-color:#f17b8a;color:#fff;text-shadow:0 1px 2px #4b1520}
  .dtek18-cell.unknown{border-color:#71869a;color:#e2ebf4;text-shadow:0 1px 2px #172434}
  .dtek18-cell.mixed{border-color:#b2c0cd;color:#fff;text-shadow:0 1px 2px #172434}
- .dtek18-now{position:absolute;z-index:5;top:0;bottom:0;width:2px;pointer-events:none;background:#ffc451;box-shadow:0 0 5px #ffc451,0 0 11px #ffb52a99}
+ .dtek18-now{position:absolute;z-index:5;top:22px;bottom:0;width:2px;pointer-events:none;background:#ffc451;box-shadow:0 0 5px #ffc451,0 0 11px #ffb52a99}
  body.tomorrow-static .dtek18-now{display:none!important}
  @media(max-width:390px){
   .dtek18-row{grid-template-columns:19px minmax(0,1fr);gap:3px}

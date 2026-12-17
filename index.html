@@ -2602,11 +2602,22 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   let css="";
   for(let i=0;i<computed.length;i++){
    const name=computed[i],value=computed.getPropertyValue(name);
-   if(value)css+=name+":"+value+";";
+   if(!value)continue;
+   // External CSS images can taint the SVG snapshot and block canvas.toBlob().
+   if(/url\\s*\\(/i.test(value))continue;
+   if(name==="cursor"||name==="pointer-events")continue;
+   css+=name+":"+value+";";
   }
   clone.setAttribute("style",css);
   clone.removeAttribute("hidden");
-  clone.querySelectorAll("button").forEach(button=>{button.style.cursor="default"});
+  clone.removeAttribute("crossorigin");
+  clone.querySelectorAll("button").forEach(button=>{button.style.cursor="default";button.style.pointerEvents="none"});
+  // Drop linked media and external SVG references; retain inline SVG artwork and CSS gradients.
+  clone.querySelectorAll("img,video,audio,iframe,object,embed,canvas,svg image").forEach(node=>node.remove());
+  clone.querySelectorAll("svg use").forEach(node=>{
+   const href=node.getAttribute("href")||node.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
+   if(href&&!href.startsWith("#"))node.remove();
+  });
   const srcChildren=source.children,cloneChildren=clone.children;
   for(let i=0;i<srcChildren.length;i++)if(cloneChildren[i])copyComputedStyles(srcChildren[i],cloneChildren[i]);
  }

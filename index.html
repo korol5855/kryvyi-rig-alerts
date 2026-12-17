@@ -957,6 +957,22 @@ body.tomorrow-static .dash-compare-card.on{
   box-shadow:0 0 7px rgba(52,227,164,.18),inset 0 0 0 1px rgba(52,227,164,.12);
 }
 </style>
+
+<style id="legal-documents-style">
+.legal-links{display:flex;justify-content:center;align-items:center;gap:9px;margin:24px 0 2px;padding-top:13px;border-top:1px solid rgba(125,157,190,.14);color:#536b82;font-size:10px}
+.legal-links button{padding:4px 0;border:0;background:none;color:#718ba4;font:500 10px/1.4 inherit;cursor:pointer}
+.legal-links button:hover{color:#9bdfff}
+.legal-dialog{width:min(680px,calc(100% - 24px));max-height:min(82vh,760px);padding:0;border:1px solid #29445d;border-radius:17px;background:#0c1724;color:#dce8f4;box-shadow:0 24px 80px #000a}
+.legal-dialog::backdrop{background:rgba(1,7,13,.78);backdrop-filter:blur(5px)}
+.legal-dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #263b50;background:#0d1927}
+.legal-dialog-head h2{margin:0;font-size:18px;color:#eaf6ff}
+.legal-close{width:32px;height:32px;border:1px solid #38516a;border-radius:9px;background:#132438;color:#c9d9e8;font-size:23px;line-height:1;cursor:pointer}
+.legal-content{padding:16px 19px 22px;overflow:auto;font-size:13px;line-height:1.65;color:#b7c7d8}
+.legal-content h3{margin:17px 0 5px;font-size:13px;color:#e3f1ff}
+.legal-content p{margin:0 0 9px}
+.legal-content .legal-updated{font-size:11px;color:#718ba4}
+@media(max-width:600px){.legal-dialog-head{padding:13px 14px}.legal-content{padding:13px 15px 18px;font-size:12px}}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -1079,6 +1095,34 @@ body.tomorrow-static .dash-compare-card.on{
  </article>
  <article class="info-warning"><strong>Важливо</strong><p>Графік може змінюватися протягом дня. Аварійні та екстрені відключення можуть не збігатися з плановим графіком. Для критично важливої інформації перевіряйте повідомлення ДТЕК.</p></article>
  <p class="info-disclaimer">Кривий Ріг Alerts — неофіційний інформаційний ресурс. Не є сайтом або представництвом ДТЕК.</p>
+
+ <div class="legal-links" aria-label="Правова інформація">
+  <button type="button" data-open-legal="terms">Умови використання</button><span aria-hidden="true">·</span><button type="button" data-open-legal="privacy">Політика конфіденційності</button>
+ </div>
+ <dialog class="legal-dialog" id="termsDialog" aria-labelledby="termsTitle">
+  <div class="legal-dialog-head"><h2 id="termsTitle">Умови використання</h2><button type="button" class="legal-close" data-close-legal aria-label="Закрити">×</button></div>
+  <div class="legal-content">
+   <p class="legal-updated">Останнє оновлення: 17 грудня 2026 року</p>
+   <h3>1. Загальні положення</h3><p>Кривий Ріг Alerts (KR Alerts) — незалежний інформаційний сервіс, створений для зручного перегляду графіків погодинних відключень електроенергії та пов’язаної інформації. Використовуючи сайт, ви погоджуєтеся з цими умовами.</p>
+   <h3>2. Статус сервісу та джерела</h3><p>KR Alerts не є сайтом, представництвом або офіційним партнером ДТЕК чи оператора системи розподілу. Дані про графіки отримуються з відкритих джерел і можуть відображатися із затримкою або містити неточності.</p>
+   <h3>3. Актуальність інформації</h3><p>Графіки можуть змінюватися без попередження. Аварійні, екстрені та інші оперативні відключення можуть не відповідати плановому розкладу. Сервіс надається «як є»; ми не гарантуємо безперервну доступність, повноту чи абсолютну точність даних.</p>
+   <h3>4. Відповідальність користувача</h3><p>Не використовуйте інформацію KR Alerts як єдине джерело для рішень, від яких залежить безпека людей, робота медичного обладнання або інших критично важливих систем. У таких випадках перевіряйте повідомлення та офіційні ресурси відповідального оператора.</p>
+   <h3>5. Використання сервісу</h3><p>Користуйтеся сайтом законно та не намагайтеся порушити його роботу, обійти засоби захисту або отримати несанкціонований доступ до його компонентів.</p>
+   <h3>6. Зміни умов</h3><p>Ці умови можуть оновлюватися. Актуальна редакція публікується на цій сторінці.</p>
+  </div>
+ </dialog>
+ <dialog class="legal-dialog" id="privacyDialog" aria-labelledby="privacyTitle">
+  <div class="legal-dialog-head"><h2 id="privacyTitle">Політика конфіденційності</h2><button type="button" class="legal-close" data-close-legal aria-label="Закрити">×</button></div>
+  <div class="legal-content">
+   <p class="legal-updated">Останнє оновлення: 17 грудня 2026 року</p>
+   <h3>1. Які дані використовуються</h3><p>Для роботи окремих функцій сайт може зберігати у браузері технічні налаштування, зокрема вибрану групу відключень і параметри відображення. Введення адреси для перевірки на цьому сайті не потрібне.</p>
+   <h3>2. Push-сповіщення</h3><p>Якщо ви добровільно вмикаєте push-сповіщення, браузер створює підписку, яка передається серверній частині KR Alerts для надсилання повідомлень. Підписка та пов’язаний із нею вибір групи зберігаються на сервері, щоб сервіс міг доставляти сповіщення. Дозвіл на сповіщення можна відкликати в налаштуваннях браузера або вимкнути підписку на сайті.</p>
+   <h3>3. Технічні дані та статистика</h3><p>Під час відкриття сайту хостинг-провайдери та серверна інфраструктура можуть автоматично обробляти технічні дані запиту, необхідні для доставки сторінок, безпеки та діагностики. На сторінці налаштувань також може відображатися зведена статистика відвідуваності. Вона призначена для оцінки загального використання сервісу.</p>
+   <h3>4. Передавання даних</h3><p>Для роботи сайту використовуються сторонні інфраструктурні платформи, зокрема хостинг і сервіси доставки push-сповіщень. Дані можуть оброблятися ними в обсязі, необхідному для надання відповідної функції. KR Alerts не продає персональні дані.</p>
+   <h3>5. Контроль користувача</h3><p>Ви можете змінити або очистити локальні дані сайту в налаштуваннях браузера, відкликати дозвіл на сповіщення або скористатися кнопкою «Вимкнути» в розділі сповіщень. Після вимкнення підписки нові push-повідомлення для неї надсилатися не повинні.</p>
+   <h3>6. Захист і зміни політики</h3><p>Ми вживаємо розумних технічних заходів для захисту роботи сервісу, однак передавання даних через інтернет не може бути гарантовано захищеним за будь-яких обставин. Ця політика може оновлюватися; актуальна редакція доступна на цій сторінці.</p>
+  </div>
+ </dialog>
 </section>
 <footer class="foot" id="appInfo">Кривий Ріг Alerts · Неофіційний інформаційний ресурс. Не є сайтом або представництвом ДТЕК.<br>Графік може змінюватися через нові команди та аварійні відключення.</footer>
 </main>
@@ -2299,5 +2343,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  body.krr-daily-groups-view #dailySchedulePage .daily-group-period{flex-basis:78px}
 }
 </style>
+
+
+<script id="legal-documents-interaction">
+(()=>{document.querySelectorAll('[data-open-legal]').forEach(button=>button.addEventListener('click',()=>{const dialog=document.getElementById(button.dataset.openLegal==='terms'?'termsDialog':'privacyDialog');if(dialog&&!dialog.open)dialog.showModal()}));document.querySelectorAll('[data-close-legal]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog')?.close()));document.querySelectorAll('.legal-dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));})();
+</script>
 
 </body></html>

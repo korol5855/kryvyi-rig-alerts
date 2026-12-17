@@ -542,14 +542,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 </style>
 <style id="krr-launch-intro">
  #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:hidden;background:#0a1927!important;color:#edf7ff;opacity:1;transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
- #krrIntro .intro-hanging-lamp{position:absolute;z-index:3;left:50%;top:24vh;width:1px;height:0;pointer-events:none}
-#krrIntro .intro-hanging-lamp:before{content:"";position:absolute;left:-1px;bottom:20px;width:2px;height:calc(24vh + 120px);background:linear-gradient(to bottom,#02070b 0%,#050b10 78%,#111b20 100%);box-shadow:0 0 2px #000}
-#krrIntro .intro-hanging-lamp:after{content:"";position:fixed;z-index:-1;left:50%;top:24vh;width:min(92vw,720px);height:66vh;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,rgba(255,226,160,.22) 0%,rgba(255,211,130,.11) 24%,rgba(117,202,232,.045) 52%,transparent 76%);opacity:0;filter:blur(8px)}
-#krrIntro .intro-hanging-bulb{position:absolute;left:50%;top:0;width:28px;height:42px;transform:translate(-50%,-1px);opacity:0;filter:drop-shadow(0 0 0 rgba(255,224,150,0))}
-#krrIntro.is-ready .intro-hanging-bulb{animation:intro-lamp-flicker 1.15s ease-out .08s forwards}
-#krrIntro.is-ready .intro-hanging-lamp:after{animation:intro-lamp-glow 1.2s ease-out .08s forwards}
-#krrIntro.is-exiting .intro-hanging-bulb{animation:intro-lamp-off .58s ease-in forwards}
-#krrIntro.is-exiting .intro-hanging-lamp:after{animation:intro-lamp-glow-off .62s ease-in forwards}
+ #krrIntro .intro-hanging-lamp{position:absolute;z-index:2;left:50%;top:39vh;width:1px;height:0;pointer-events:none}
+#krrIntro .intro-hanging-lamp:before{content:"";position:absolute;left:-1px;top:-39vh;width:2px;height:calc(39vh - 24px);background:linear-gradient(to bottom,#02070b 0%,#050b10 78%,#111b20 100%);box-shadow:0 0 2px #000}
+#krrIntro .intro-hanging-lamp:after{content:"";position:fixed;z-index:-1;left:50%;top:39vh;width:min(94vw,760px);height:58vh;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,rgba(255,226,160,.25) 0%,rgba(255,211,130,.13) 24%,rgba(117,202,232,.05) 52%,transparent 76%);opacity:0;filter:blur(8px)}
+#krrIntro .intro-hanging-bulb{position:absolute;left:50%;top:0;width:34px;height:48px;transform:translate(-50%,-1px);opacity:0;filter:drop-shadow(0 0 0 rgba(255,224,150,0))}
+#krrIntro.is-ready .intro-hanging-bulb{animation:intro-lamp-flicker 1.15s ease-out .08s forwards!important}
+#krrIntro.is-ready .intro-hanging-lamp:after{animation:intro-lamp-glow 1.2s ease-out .08s forwards!important}
+#krrIntro.is-exiting .intro-hanging-bulb{animation:intro-lamp-off .58s ease-in forwards!important}
+#krrIntro.is-exiting .intro-hanging-lamp:after{animation:intro-lamp-glow-off .62s ease-in forwards!important}
 @keyframes intro-lamp-flicker{0%,8%,16%,23%,31%{opacity:0;filter:drop-shadow(0 0 0 rgba(255,224,150,0))}4%,12%,20%,28%,40%{opacity:1;filter:drop-shadow(0 0 8px #ffe3a0) drop-shadow(0 0 20px #ffd36b)}58%,100%{opacity:1;filter:drop-shadow(0 0 7px #ffe9b7) drop-shadow(0 0 17px #ffc85c)}}
 @keyframes intro-lamp-glow{0%,8%,16%,23%,31%{opacity:0}4%,12%,20%,28%,40%{opacity:.9}60%,100%{opacity:1}}
 @keyframes intro-lamp-off{0%,38%{opacity:1;filter:drop-shadow(0 0 7px #ffe9b7) drop-shadow(0 0 17px #ffc85c)}52%,68%{opacity:.2}60%,78%{opacity:.85}100%{opacity:0;filter:drop-shadow(0 0 0 transparent)}}

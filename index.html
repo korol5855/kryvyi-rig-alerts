@@ -552,7 +552,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro.is-android{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
  body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}
- #krrIntro.is-ready .intro-hello-letter{animation:intro-letter-draw .64s cubic-bezier(.4,0,.2,1) both}#krrIntro.is-ready .intro-hello-letter:nth-of-type(2){animation-delay:.54s}#krrIntro.is-ready .intro-hello-letter:nth-of-type(3){animation-delay:.98s}#krrIntro.is-ready .intro-hello-letter:nth-of-type(4){animation-delay:1.42s}#krrIntro.is-ready .intro-hello-letter:nth-of-type(5){animation-delay:1.86s}#krrIntro.is-ready .intro-hello-letter:nth-of-type(6){animation-delay:2.3s}
+ #krrIntro.is-ready .intro-hello-letter{animation:intro-letter-draw .72s cubic-bezier(.45,0,.25,1) both}#krrIntro.is-ready .intro-hello-letter:nth-of-type(2){animation-delay:.4s}#krrIntro.is-ready .intro-hello-letter:nth-of-type(3){animation-delay:.8s}#krrIntro.is-ready .intro-hello-letter:nth-of-type(4){animation-delay:1.2s}#krrIntro.is-ready .intro-hello-letter:nth-of-type(5){animation-delay:1.6s}#krrIntro.is-ready .intro-hello-letter:nth-of-type(6){animation-delay:2s}
  #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both}
  #krrIntro.is-greeting-out .intro-hello{opacity:0;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)}
  #krrIntro.is-greeting-out .intro-hello{filter:blur(13px);opacity:0;transform:translateY(-3px) scale(1.015);transform-origin:center;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)}
@@ -561,7 +561,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  body.krr-intro-running .wrap{opacity:0;transform:translateY(7px) scale(.996)}
  body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity .48s ease,transform .48s cubic-bezier(.18,.72,.22,1)}
  @keyframes intro-wave-greet{0%{opacity:0;transform:rotate(0deg) translateY(5px)}18%{opacity:1;transform:rotate(18deg) translateY(0)}36%{opacity:1;transform:rotate(-9deg)}54%{opacity:1;transform:rotate(16deg)}72%{opacity:1;transform:rotate(-7deg)}100%{opacity:1;transform:rotate(0deg)}}
- @keyframes intro-letter-draw{0%{opacity:0;stroke-dashoffset:260;fill:transparent}10%{opacity:.18}28%{opacity:.72}46%{opacity:1}78%{fill:transparent}100%{opacity:1;stroke-dashoffset:0;fill:#55cfff}}
+ @keyframes intro-letter-draw{0%{opacity:0;stroke-dashoffset:260;fill:transparent}16%{opacity:.35}42%{opacity:1}82%{fill:transparent}100%{opacity:1;stroke-dashoffset:0;fill:#55cfff}}
  @keyframes intro-phrase-emerge{0%{opacity:0;filter:blur(22px);transform:translateY(9px) scale(.985)}18%{opacity:.12;filter:blur(18px);transform:translateY(7px) scale(.988)}46%{opacity:.46;filter:blur(11px);transform:translateY(4px) scale(.994)}76%{opacity:.84;filter:blur(3px);transform:translateY(1px) scale(.999)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
  @media(prefers-reduced-motion:reduce){#krrIntro .intro-hello-letter{opacity:1!important;stroke-dashoffset:0!important;fill:#55cfff!important;animation:none!important}#krrIntro .intro-wave{animation:none!important;opacity:1;transform:none}#krrIntro .intro-greeting{animation:none!important;opacity:1;filter:none;transform:none;-webkit-text-fill-color:#eaf7ff}#krrIntro.is-greeting-out .intro-hello,#krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:none;transition:opacity .25s ease}body.krr-intro-running .wrap{opacity:0!important;transform:none!important}}
 </style>
@@ -1947,8 +1947,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  splash.classList.remove('is-android');
  const begin=()=>{
   splash.classList.add('is-ready');
-  window.setTimeout(()=>splash.classList.add('is-greeting-out'),4700);
-  window.setTimeout(finish,5700);
+  window.setTimeout(()=>splash.classList.add('is-greeting-out'),3700);
+  window.setTimeout(finish,4700);
  };
   const fontReady = document.fonts ? document.fonts.load('400 104px "Pacifico"', 'Привіт').catch(()=>[]) : Promise.resolve();
   Promise.race([fontReady,new Promise(resolve=>window.setTimeout(resolve,1800))]).then(begin);
@@ -2097,7 +2097,7 @@ html{scroll-behavior:auto!important}
  animation-duration:initial;
 }
 #krrIntro{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)!important}
-#krrIntro.is-ready .intro-hello-letter{animation:intro-letter-draw .64s cubic-bezier(.4,0,.2,1) both!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(2){animation-delay:.54s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(3){animation-delay:.98s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(4){animation-delay:1.42s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(5){animation-delay:1.86s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(6){animation-delay:2.3s!important}
+#krrIntro.is-ready .intro-hello-letter{animation:intro-letter-draw .72s cubic-bezier(.45,0,.25,1) both!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(2){animation-delay:.4s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(3){animation-delay:.8s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(4){animation-delay:1.2s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(5){animation-delay:1.6s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(6){animation-delay:2s!important}
 #krrIntro.is-ready .intro-wave{animation:intro-wave-greet 1.8s ease-in-out 0s both!important;opacity:1!important}
 #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both!important}
 #krrIntro.is-greeting-out .intro-hello text{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)!important}

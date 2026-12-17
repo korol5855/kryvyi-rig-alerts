@@ -2600,4 +2600,65 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 @media(max-width:760px){#dailySchedulePage .daily-view-tools{gap:6px}#dailySchedulePage .dash-corner-label{font-size:8px!important;letter-spacing:-.065em!important}}
 </style>
 
+
+<style id="daily-table-layout-final-guard">
+/* Final scoped layout guard: keep the group rail fixed and the 24-hour plot fluid. */
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{
+ width:100%!important;min-width:0!important;--daily-label-width:46px;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours,
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{
+ display:grid!important;grid-template-columns:var(--daily-label-width) minmax(0,1fr)!important;
+ gap:8px!important;width:100%!important;min-width:0!important;align-items:center!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row-label{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:var(--daily-label-width)!important;min-width:var(--daily-label-width)!important;
+ max-width:var(--daily-label-width)!important;height:27px!important;margin:0!important;padding:0 3px!important;
+ border:1px solid #3b617b!important;border-radius:8px!important;
+ background:linear-gradient(145deg,#203b52 0%,#132b40 58%,#0c2032 100%)!important;
+ color:#d9f1ff!important;font:800 11px/1 "IBM Plex Mono",monospace!important;
+ text-align:center!important;white-space:nowrap!important;
+ box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #061522aa,0 2px 7px #0005!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row.selected .dash-row-label{
+ border-color:#69eaff!important;background:linear-gradient(145deg,#176080,#123b56)!important;
+ color:#e5faff!important;box-shadow:0 0 12px #36cfff55,inset 0 1px #ffffff35!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track{
+ min-width:0!important;width:100%!important;height:30px!important;box-sizing:border-box!important;
+ border-bottom:1px solid #3c617b!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span{
+ top:3px!important;z-index:2!important;padding:3px 5px!important;
+ border:1px solid #294b65!important;border-radius:5px!important;
+ background:linear-gradient(180deg,#18334a,#102438)!important;color:#cceeff!important;
+ font:700 9px/1 "IBM Plex Mono",monospace!important;white-space:nowrap!important;
+ box-shadow:0 2px 5px #0004!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span:last-child{
+ transform:translateX(-100%)!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-track{
+ width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label{
+ width:var(--daily-label-width)!important;min-width:var(--daily-label-width)!important;
+ max-width:var(--daily-label-width)!important;height:30px!important;padding:0 3px!important;
+ font-size:8px!important;letter-spacing:-.07em!important;
+}
+@media(max-width:680px){
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{--daily-label-width:35px}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours,
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{gap:5px!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row-label{height:25px!important;font-size:10px!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span{font-size:8px!important;padding:3px 3px!important}
+}
+@media(max-width:370px){
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{--daily-label-width:32px}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours,
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{gap:4px!important}
+}
+</style>
+
 </body></html>

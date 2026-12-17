@@ -1812,6 +1812,14 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+' ЗАРАЗ</span></div>';
   $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-dtek18-view')?dailyDtek18Markup(keys,minute):document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
   if(document.body.classList.contains('krr-daily-dtek18-view')&&dayKey==='today')positionDtek18Now(minute);
+  // Align the NOW marker to the actual timeline track, not an assumed label-column width.
+  const syncNowMarker=()=>{
+   const timeline=$('dashTimeline'),line=timeline&&timeline.querySelector('.dash-now'),track=timeline&&timeline.querySelector('.dash-hour-track');
+   if(!line||!track)return;
+   line.style.left=(track.offsetLeft+track.offsetWidth*Math.max(0,Math.min(1,sec/86400)))+'px';
+  };
+  requestAnimationFrame(syncNowMarker);
+  window.addEventListener('resize',syncNowMarker,{passive:true});
   renderGroupSwitch();
  }
  function renderGroupSwitch(){

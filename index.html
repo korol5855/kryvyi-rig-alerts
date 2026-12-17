@@ -2242,25 +2242,25 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 <style id="daily-graphs-mobile-fit">
 /* Per-view mobile geometry: each graph gets its own balanced inset and sizing. */
 @media(max-width:680px){
- body.krr-daily-view #dailySchedulePage .dash-timeline-scroll{
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline-scroll{
   box-sizing:border-box!important;
   width:100%!important;
   margin:0!important;
   padding:8px 7px 10px!important;
  }
  /* 24-hour timeline: reserve a stable label rail and distribute the time axis. */
- body.krr-daily-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-timeline{
+ body:is(.krr-daily-view,.krr-schedule-tab-view):not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-timeline{
   width:100%!important;min-width:0!important;box-sizing:border-box!important;
  }
- body.krr-daily-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-hours,
- body.krr-daily-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-row{
+ body:is(.krr-daily-view,.krr-schedule-tab-view):not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-hours,
+ body:is(.krr-daily-view,.krr-schedule-tab-view):not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-row{
   grid-template-columns:34px minmax(0,1fr)!important;gap:6px!important;width:100%!important;
  }
- body.krr-daily-view #dailySchedulePage .dash-hour-track,
- body.krr-daily-view #dailySchedulePage .dash-track{min-width:0!important;width:100%!important}
- body.krr-daily-view #dailySchedulePage .dash-hour-track span{font-size:8px!important}
- body.krr-daily-view #dailySchedulePage .dash-row-label{width:100%!important;text-align:center!important;font-size:10px!important}
- body.krr-daily-view #dailySchedulePage .dash-now{pointer-events:none}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track,
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-track{min-width:0!important;width:100%!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span{font-size:8px!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row-label{width:100%!important;text-align:center!important;font-size:10px!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-now{pointer-events:none}
  /* Interval cards: align time labels and group chips inside a consistent card gutter. */
  body.krr-daily-intervals-view #dailySchedulePage .daily-interval{box-sizing:border-box;width:100%;margin:0;padding:11px 12px}
  body.krr-daily-intervals-view #dailySchedulePage .daily-interval-top{gap:8px}
@@ -2292,8 +2292,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{font-size:9px}
 }
 @media(max-width:370px){
- body.krr-daily-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-hours,
- body.krr-daily-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-row{grid-template-columns:30px minmax(0,1fr)!important;gap:5px!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view):not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-hours,
+ body:is(.krr-daily-view,.krr-schedule-tab-view):not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view) #dailySchedulePage .dash-row{grid-template-columns:30px minmax(0,1fr)!important;gap:5px!important}
  body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-grid-vertical{--heat-label-width:30px}
  body.krr-daily-groups-view #dailySchedulePage .daily-group-row{grid-template-columns:38px minmax(0,1fr);gap:6px;padding:8px}
  body.krr-daily-groups-view #dailySchedulePage .daily-group-period{flex-basis:78px}

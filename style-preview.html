@@ -15,7 +15,7 @@ h1{font-size:25px;line-height:1.15;margin:0 0 7px;letter-spacing:-.035em}h2{font
 .group-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.group-name{font-weight:850;font-size:20px}.live{font-size:11px;border:1px solid #2a4056;border-radius:99px;padding:4px 9px;color:#a9bbce}
 .state{border-radius:12px;padding:13px 14px;margin:9px 0;border:1px solid transparent;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .state.on{background:var(--green-bg);border-color:var(--green-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 12px rgba(66,210,125,.2),inset 0 0 10px rgba(66,210,125,.08)}.state.off{background:var(--red-bg);border-color:var(--red-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 12px rgba(230,82,98,.2),inset 0 0 10px rgba(230,82,98,.08)}
-.state-label{font-size:12px;color:#fff}.state strong{display:block;font-size:17px;line-height:1.25;margin-top:2px}.state.on strong,.state.off strong{color:#fff;text-shadow:none}
+.state-label{font-size:12px;color:#fff}.state strong{display:block;font-size:17px;line-height:1.25;margin-top:2px}.state.on strong,.state.off strong{color:#fff;text-shadow:none}.state.on strong.time{color:var(--green);text-shadow:0 0 12px rgba(91,220,139,.12)}.state.off strong.time{color:var(--red);text-shadow:0 0 12px rgba(239,112,124,.12)}
 .pill{font-size:10px;font-weight:850;letter-spacing:.04em;border-radius:99px;padding:5px 9px;white-space:nowrap}.on .pill{background:rgba(43,143,87,.22);color:#78d9a2;border:1px solid rgba(103,199,139,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}.off .pill{background:rgba(168,58,68,.23);color:#f08b91;border:1px solid rgba(222,117,124,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .timeline{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:12px}.slot{height:58px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid transparent;font:700 11px/1.2 ui-monospace,monospace}.slot small{font:600 9px/1.2 system-ui;margin-top:5px;color:#fff;opacity:1}.slot{backdrop-filter:blur(10px) saturate(130%);-webkit-backdrop-filter:blur(10px) saturate(130%);box-shadow:inset 0 1px 0 rgba(255,255,255,.055)}.slot.on{background:linear-gradient(145deg,rgba(10,49,30,.88),rgba(5,29,19,.9));border-color:var(--green-border);color:var(--green);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 12px rgba(66,190,112,.06),0 0 0 1px rgba(71,207,126,.16),0 0 11px rgba(71,207,126,.24)}.slot.off{background:linear-gradient(145deg,rgba(61,19,28,.9),rgba(35,10,18,.9));border-color:var(--red-border);color:var(--red);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 12px rgba(205,78,91,.06),0 0 0 1px rgba(220,91,105,.17),0 0 11px rgba(220,91,105,.25)}
 .note{font-size:12px;color:#90a5bb;margin:10px 0 0}.palette{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chip{border:1px solid var(--line);border-radius:12px;padding:12px;background:#0b1420}.chip-sample{height:42px;border-radius:8px;margin-bottom:9px;border:1px solid transparent}.chip-sample{backdrop-filter:blur(14px) saturate(135%);-webkit-backdrop-filter:blur(14px) saturate(135%);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 7px 18px rgba(0,0,0,.13)}.chip-sample.green{background:linear-gradient(135deg,rgba(10,49,30,.88),rgba(5,29,19,.9));border-color:var(--green-border);box-shadow:inset 3px 0 #62ce91,inset 0 1px 0 rgba(255,255,255,.09),0 7px 18px rgba(0,0,0,.13)}.chip-sample.red{background:linear-gradient(135deg,rgba(61,19,28,.9),rgba(35,10,18,.9));border-color:var(--red-border);box-shadow:inset 3px 0 #e87980,inset 0 1px 0 rgba(255,255,255,.09),0 7px 18px rgba(0,0,0,.13)}.chip b{font-size:12px}.chip code{display:block;color:#8da4bb;font-size:10px;margin-top:3px}
@@ -34,17 +34,17 @@ h1{font-size:25px;line-height:1.15;margin:0 0 7px;letter-spacing:-.035em}h2{font
     <div style="height:1px;background:#26384d;margin:14px 0"></div>
     <div class="group-head"><span class="group-name">Група 8.1</span><span class="live">ЗАРАЗ</span></div>
     <div class="state on"><div><div class="state-label">Електропостачання</div><strong>Світло є</strong></div><span class="pill">УВІМКНЕНО</span></div>
-    <div class="state off"><div><div class="state-label">Наступне відключення</div><strong>13:00 — 19:30</strong></div><span class="pill">ВІДКЛЮЧЕННЯ</span></div>
+    <div class="state off"><div><div class="state-label">Наступне відключення</div><strong class="time">13:00 — 19:30</strong></div><span class="pill">ВІДКЛЮЧЕННЯ</span></div>
   </section>
   <section class="panel">
     <h2>Фрагмент добової шкали</h2>
     <div class="timeline">
       <div class="slot on">00–03<small>Є світло</small></div>
-      <div class="slot off">03–06<small>Відкл.</small></div>
-      <div class="slot off">06–09<small>Відкл.</small></div>
+      <div class="slot off">03–06<small>Без світла</small></div>
+      <div class="slot off">06–09<small>Без світла</small></div>
       <div class="slot on">09–12<small>Є світло</small></div>
-      <div class="slot off">12–15<small>Відкл.</small></div>
-      <div class="slot off">15–18<small>Відкл.</small></div>
+      <div class="slot off">12–15<small>Без світла</small></div>
+      <div class="slot off">15–18<small>Без світла</small></div>
       <div class="slot on">18–21<small>Є світло</small></div>
       <div class="slot on">21–24<small>Є світло</small></div>
     </div>

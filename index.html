@@ -586,7 +586,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-radar-mark.mark-on{color:#ffd34e;stroke:#ffd34e;filter:drop-shadow(0 0 5px #ffd34e77)}
  #krrIntro .intro-radar-mark.mark-off{color:#8b98a5;stroke:#8b98a5}
  #krrIntro .intro-radar-mark .bulb{stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
- #krrIntro .intro-radar-mark .cross{stroke:#aab2bb;stroke-width:3.2;stroke-linecap:round}
+ #krrIntro .intro-radar-mark.mark-off .bulb{stroke-width:3.3;transform:scale(1.16);transform-box:fill-box;transform-origin:center}#krrIntro .intro-radar-mark .cross{stroke:#aab2bb;stroke-width:3.8;stroke-linecap:round}
  #krrIntro .intro-radar-sweep{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);background:conic-gradient(from 0deg at 50% 50%,transparent 0deg 300deg,rgba(75,205,235,.015) 316deg,rgba(75,205,235,.12) 338deg,rgba(75,205,235,.42) 358deg,transparent 360deg);-webkit-mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);animation:intro-radar-rotate 3.2s linear infinite!important;transform:translate(-50%,-50%) rotate(0deg);transform-origin:center;will-change:transform}
  @keyframes intro-radar-rotate{to{transform:translate(-50%,-50%) rotate(360deg)}}
  @keyframes intro-radar-detect{0%{opacity:0}45%{opacity:1}100%{opacity:.78}}

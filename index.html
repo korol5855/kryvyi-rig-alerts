@@ -24,8 +24,6 @@
 html.krr-skip-intro #krrIntro{display:none!important}
 html.krr-skip-intro body.krr-intro-running .wrap{opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important}
 html.krr-skip-intro.krr-reload-ready body.krr-intro-running .wrap{opacity:1!important;visibility:visible!important}
-/* A hidden view must never be made visible by a more specific layout rule. */
-.dash-hero [hidden],#dailySchedulePage [hidden],.wrap [hidden]{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1042,6 +1040,7 @@ body.tomorrow-static .dash-compare-card.on{
 @media(max-width:420px){#dashHero[data-view-mode="energy"]{padding:52px 11px 14px!important}.energy-layout{gap:12px}.energy-balance{padding:14px 10px;gap:7px}.energy-metric b{font-size:clamp(21px,6vw,28px)}.energy-metric small{font-size:8px}.energy-flow{padding:12px 10px}.energy-now-panel{padding:12px 11px;gap:7px}}
 </style>
 
+<style id="strict-hidden-view-state">#dashHero [hidden],#dailySchedulePage [hidden],.wrap [hidden]{display:none!important}</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">

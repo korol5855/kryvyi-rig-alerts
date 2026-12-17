@@ -2600,16 +2600,55 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  function makeBlob(list){
   if(!list.length)throw new Error("Таблиця графіка ще не відображена.");
-  const W=1440,pad=42,labelW=76,trackW=W-pad*2-labelW-18,top=150,rowH=48,H=top+list.length*rowH+52,x0=pad+labelW+18;
-  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
-  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0c1724");bg.addColorStop(1,"#101f30");c.fillStyle=bg;c.fillRect(0,0,W,H);
-  c.fillStyle="#eaf6ff";c.font="700 30px Arial";c.fillText("Графік відключень · Кривий Ріг",pad,52);c.fillStyle="#9bb4c9";c.font="18px Arial";c.fillText(dateText(),pad,84);
-  roundBox(c,x0,105,trackW,32,8);c.fillStyle="#142c41";c.fill();c.strokeStyle="#37617b";c.stroke();
-  for(let h=0;h<=24;h++){const x=x0+trackW*h/24;c.strokeStyle=h%2===0?"#5a819c":"#35556d";c.beginPath();c.moveTo(x,110);c.lineTo(x,133);c.stroke();if(h%2===0){c.fillStyle="#d9efff";c.font="bold 15px Arial";c.textAlign=h===0?"left":h===24?"right":"center";c.fillText(String(h).padStart(2,"0"),x,126)}}
-  list.forEach((row,i)=>{const y=top+i*rowH,name=row.querySelector(".dash-row-label")?.textContent?.trim()||String(i+1);roundBox(c,pad,y+6,labelW-8,34,8);c.fillStyle="#1c3850";c.fill();c.strokeStyle="#456984";c.stroke();c.fillStyle="#e4f4ff";c.font="bold 18px Arial";c.textAlign="center";c.fillText(name,pad+(labelW-8)/2,y+29);roundBox(c,x0,y+10,trackW,26,6);c.fillStyle="#172a3b";c.fill();
-   row.querySelectorAll(".dash-track .dash-segment").forEach(el=>{const a=Math.max(0,Math.min(100,parseFloat(el.style.left)||0)),w=Math.max(0,Math.min(100-a,parseFloat(el.style.width)||0)),x=x0+trackW*a/100,sw=trackW*w/100;if(sw<=0)return;roundBox(c,x,y+10,sw,26,Math.min(6,sw/2));if(el.classList.contains("on")){const g=c.createLinearGradient(0,y+10,0,y+36);g.addColorStop(0,"#8bffd0");g.addColorStop(.5,"#22d99a");g.addColorStop(1,"#078b60");c.fillStyle=g}else if(el.classList.contains("off"))c.fillStyle="#963b50";else c.fillStyle="#60778e";c.fill();c.save();c.beginPath();c.rect(x,y+10,sw,26);c.clip();c.strokeStyle=el.classList.contains("off")?"#d36a7b":"#b9ffe1";c.globalAlpha=.38;for(let xx=x-24;xx<x+sw+24;xx+=15){c.beginPath();c.moveTo(xx,y+36);c.lineTo(xx+26,y+10);c.stroke()}c.restore()});
-  });c.fillStyle="#8da8bd";c.font="16px Arial";c.textAlign="left";c.fillText("svitlo.krrigalerts.pp.ua · @krrig_alerts",pad,H-18);
-  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"))
+  const W=1600,pad=50,labelW=68,trackGap=12,trackW=W-pad*2-labelW-trackGap,headY=154,gridTop=186,rowH=34,rowGap=0,footer=48,H=gridTop+list.length*(rowH+rowGap)+footer,x0=pad+labelW+trackGap;
+  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
+  const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#091724");bg.addColorStop(1,"#0c1c2b");c.fillStyle=bg;c.fillRect(0,0,W,H);
+  round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,"#102b40");panel.addColorStop(1,"#10283b");c.fillStyle=panel;c.fill();c.strokeStyle="rgba(160,207,238,.13)";c.lineWidth=1;c.stroke();
+  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.075;c.fillStyle="#a9c9df";c.font="800 58px Arial";
+  for(let y=-H;y<H;y+=180)for(let x=-W;x<W;x+=560)c.fillText("@krrig_alerts",x,y);
+  c.restore();
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#eef7ff";c.font="900 36px Arial";c.fillText("ГРАФІК НА 24 ГОДИНИ",pad,78);
+  c.fillStyle="#a9bdce";c.font="17px Arial";c.fillText((dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText()+" · ДАНІ ДТЕК",pad,111);
+  const legendY=143,legend=[["#20d99a","СВІТЛО Є"],["#d65a70","БЕЗ СВІТЛА"],["#71869a","НЕМАЄ ДАНИХ"]];
+  c.font="700 13px Arial";c.textBaseline="middle";
+  legend.forEach((item,i)=>{const x=pad+i*145;round(x,legendY-7,14,14,4);c.fillStyle=item[0];c.fill();c.fillStyle="#d5e4ef";c.fillText(item[1],x+22,legendY)});
+  const scaleY=158,scaleH=28;
+  round(x0,scaleY,trackW,scaleH,8);c.fillStyle="#17354a";c.fill();c.strokeStyle="#294c64";c.lineWidth=1;c.stroke();
+  c.save();round(x0,scaleY,trackW,scaleH,8);c.clip();
+  for(let h=0;h<=24;h++){const x=x0+trackW*h/24;c.strokeStyle=h%2===0?"rgba(122,178,207,.48)":"rgba(122,178,207,.2)";c.lineWidth=1;c.beginPath();c.moveTo(x,scaleY);c.lineTo(x,gridTop+list.length*rowH);c.stroke();
+   if(h%2===0){c.fillStyle="#d7e8f5";c.font="700 14px Arial";c.textAlign=h===0?"left":h===24?"right":"center";c.fillText(String(h).padStart(2,"0"),x,scaleY+10)}
+  }
+  c.restore();
+  c.fillStyle="#c8e7f6";c.font="800 13px Arial";c.textAlign="center";c.fillText("ГРУПА",pad+labelW/2,scaleY+10);
+  list.forEach((row,i)=>{
+   const y=gridTop+i*rowH,name=row.querySelector(".dash-row-label")?.textContent?.trim()||String(i+1);
+   if(i%2===0){c.fillStyle="rgba(255,255,255,.018)";c.fillRect(pad,y,W-pad*2,rowH)}
+   round(pad+5,y+4,labelW-10,rowH-8,8);c.fillStyle="#1d3c53";c.fill();c.strokeStyle="#2e526b";c.lineWidth=1;c.stroke();
+   c.fillStyle="#edf7ff";c.font="800 17px Arial";c.textAlign="center";c.textBaseline="middle";c.fillText(name,pad+labelW/2,y+rowH/2);
+   round(c?x0:x0,y+5,trackW,rowH-10,6);c.fillStyle="#172e41";c.fill();
+   c.save();round(x0,y+5,trackW,rowH-10,6);c.clip();
+   row.querySelectorAll(".dash-track .dash-segment").forEach(el=>{
+    const a=Math.max(0,Math.min(100,parseFloat(el.style.left)||0)),w=Math.max(0,Math.min(100-a,parseFloat(el.style.width)||0)),x=x0+trackW*a/100,sw=trackW*w/100;
+    if(sw<=0)return;
+    if(el.classList.contains("on")){const g=c.createLinearGradient(0,y+5,0,y+rowH-5);g.addColorStop(0,"#42e6ac");g.addColorStop(.5,"#18bd86");g.addColorStop(1,"#07966b");c.fillStyle=g}
+    else if(el.classList.contains("off"))c.fillStyle="#a33e55";else c.fillStyle="#657c91";
+    c.fillRect(x,y+5,sw,rowH-10);
+    c.save();c.beginPath();c.rect(x,y+5,sw,rowH-10);c.clip();
+    if(el.classList.contains("off")){c.strokeStyle="rgba(255,191,199,.62)";c.lineWidth=2;for(let xx=x-24;xx<x+sw+24;xx+=11){c.beginPath();c.moveTo(xx,y+rowH-5);c.lineTo(xx+20,y+5);c.stroke()}}
+    if(el.classList.contains("on")){c.strokeStyle="rgba(202,255,231,.8)";c.lineWidth=1.3;c.beginPath();for(let xx=x;xx<=x+sw+2;xx+=3){const yy=y+rowH/2+Math.sin((xx-x)/13)*2.2;if(xx===x)c.moveTo(xx,yy);else c.lineTo(xx,yy)}c.stroke()}
+    c.restore();
+   });
+   c.restore();
+  });
+  const now=new Date(),isToday=dayKey!=="tomorrow",minute=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+  if(isToday){const nx=x0+trackW*minute/1440;c.save();c.strokeStyle="#45e3ff";c.lineWidth=3;c.shadowColor="#31dfff";c.shadowBlur=13;c.beginPath();c.moveTo(nx,scaleY+10);c.lineTo(nx,gridTop+list.length*rowH);c.stroke();c.restore();
+   const label=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")+" ЗАРАЗ";c.font="800 13px Arial";const tw=c.measureText(label).width+20;round(Math.max(x0,Math.min(x0+trackW-tw,nx-tw/2)),headY-14,tw,25,12);c.fillStyle="#a9f4ff";c.fill();c.fillStyle="#073047";c.textAlign="center";c.textBaseline="middle";c.fillText(label,Math.max(x0,Math.min(x0+trackW-tw,nx-tw/2))+tw/2,headY-1);
+  }
+  c.fillStyle="#91aabd";c.font="600 14px Arial";c.textAlign="left";c.textBaseline="middle";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,H-26);
+  c.fillStyle="#58dfff";c.font="800 14px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,H-26);
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  async function handleShare(){const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";
   try{const list=rows();const blob=await makeBlob(list);const text=shareText(list);const file=new File([blob],filename,{type:"image/png"});

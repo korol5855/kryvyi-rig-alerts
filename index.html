@@ -1779,7 +1779,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 
   }
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
-  let out='<div class="dash-hours"><div></div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
+  let out='<div class="dash-hours"><div class="dash-corner-label">Група/Час</div><div class="dash-hour-track" aria-label="Шкала часу від 00 до 24 години">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
   keys.forEach(k=>{out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+displayGroup(k)+'">'+displayGroup(k)+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
   $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
@@ -2593,6 +2593,100 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dailySchedulePage .dash-corner-label::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;border-radius:2px;background:linear-gradient(180deg,#9af0ff,#36bfe9);box-shadow:0 0 6px #36cfff99}
 #dailySchedulePage .dash-corner-label::after{content:"";position:absolute;right:5px;top:50%;width:4px;height:4px;border-radius:50%;transform:translateY(-50%);background:#6ee5ff;box-shadow:0 0 6px #35cfff}
 @media(max-width:760px){#dailySchedulePage .daily-view-tools{gap:6px}#dailySchedulePage .dash-corner-label{font-size:8px!important;letter-spacing:-.065em!important}}
+</style>
+
+
+<style id="daily-table-complete-visual-fix">
+/* Complete 24-hour table layout and time ruler. Scoped to the daily schedule only. */
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{
+ width:100%!important;min-width:0!important;--daily-label-width:54px;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours,
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{
+ display:grid!important;grid-template-columns:var(--daily-label-width) minmax(0,1fr)!important;
+ column-gap:8px!important;align-items:center!important;width:100%!important;min-width:0!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours{
+ height:38px!important;margin:0 0 8px!important;padding:0 0 5px!important;
+ border-bottom:1px solid #42bfe7!important;box-shadow:0 3px 9px #16bce733;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label{
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;height:29px!important;padding:0 3px!important;
+ border:1px solid #3b617b!important;border-radius:8px!important;
+ background:linear-gradient(145deg,#203b52 0%,#132b40 58%,#0c2032 100%)!important;
+ color:#d9f1ff!important;font:800 9px/1 "IBM Plex Mono",monospace!important;letter-spacing:-.045em!important;
+ white-space:nowrap!important;text-shadow:0 1px 3px #000b!important;
+ box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #061522aa,0 2px 7px #0005!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label:before{
+ content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;border-radius:2px;
+ background:linear-gradient(180deg,#9af0ff,#36bfe9);box-shadow:0 0 6px #36cfff99;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label:after{
+ content:"";position:absolute;right:5px;top:50%;width:4px;height:4px;border-radius:50%;
+ transform:translateY(-50%);background:#6ee5ff;box-shadow:0 0 6px #35cfff;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track{
+ position:relative!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
+ height:31px!important;border:0!important;border-bottom:1px solid #385b75!important;
+ background:repeating-linear-gradient(90deg,transparent 0,transparent calc(2.083333% - 1px),#3a627c calc(2.083333% - 1px),#3a627c 2.083333%)!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track:after{
+ content:"";position:absolute;left:0;right:0;bottom:-6px;height:5px;pointer-events:none;
+ background:repeating-linear-gradient(90deg,#48d8ff 0 1px,transparent 1px 2.083333%);
+ opacity:.7;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span{
+ position:absolute!important;top:2px!important;z-index:2!important;transform:translateX(-50%)!important;
+ padding:4px 6px!important;border:1px solid #31536d!important;border-radius:6px!important;
+ background:linear-gradient(180deg,#1a3851,#102438)!important;color:#d9f3ff!important;
+ font:800 10px/1 "IBM Plex Mono",monospace!important;white-space:nowrap!important;
+ box-shadow:0 2px 7px #0006,0 0 7px #35cfff18!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span:last-child{transform:translateX(-100%)!important}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{
+ height:clamp(32px,3.4vw,39px)!important;padding:2px 0!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row-label{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;height:28px!important;
+ margin:0!important;padding:0 3px!important;border:1px solid #3b617b!important;border-radius:8px!important;
+ background:linear-gradient(145deg,#203b52,#132b40 58%,#0c2032)!important;
+ color:#d9f1ff!important;font:800 12px/1 "IBM Plex Mono",monospace!important;
+ text-align:center!important;white-space:nowrap!important;
+ box-shadow:inset 0 1px #ffffff20,inset 0 -1px #061522aa,0 2px 7px #0005!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row.selected .dash-row-label{
+ border-color:#69eaff!important;background:linear-gradient(145deg,#176080,#123b56)!important;
+ color:#e5faff!important;box-shadow:0 0 12px #36cfff55,inset 0 1px #ffffff35!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-track{
+ position:relative!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
+ height:17px!important;overflow:hidden!important;border:1px solid #29465c!important;border-radius:7px!important;
+ background:repeating-linear-gradient(90deg,#14283a 0,#14283a calc(2.083333% - 1px),#294157 calc(2.083333% - 1px),#294157 2.083333%)!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-track:after{
+ content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+ background:repeating-linear-gradient(90deg,transparent 0,transparent calc(2.083333% - 1px),#a9d9f022 calc(2.083333% - 1px),#a9d9f022 2.083333%);
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-segment{z-index:1!important}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-now{z-index:20!important}
+@media(max-width:680px){
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{--daily-label-width:39px}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours,
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{column-gap:5px!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label{font-size:7px!important;letter-spacing:-.08em!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span{font-size:8px!important;padding:4px 3px!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row-label{font-size:10px!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-track{height:14px!important}
+}
+@media(max-width:370px){
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{--daily-label-width:34px}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours,
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{column-gap:4px!important}
+ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span{font-size:7px!important;padding:3px 2px!important}
+}
 </style>
 
 </body></html>

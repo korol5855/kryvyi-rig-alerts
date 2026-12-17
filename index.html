@@ -542,9 +542,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 </style>
 <style id="krr-launch-intro">
  #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:hidden;background:#0a1927!important;color:#edf7ff;opacity:1;transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
- #krrIntro .intro-hanging-lamp{position:absolute;z-index:2;left:50%;top:13vh;width:1px;height:0;pointer-events:none}
+ #krrIntro .intro-hanging-lamp{position:absolute;z-index:2;left:50%;top:7vh;width:1px;height:0;pointer-events:none}
 #krrIntro .intro-hanging-lamp:before{content:"";position:absolute;left:-1px;top:-50vh;width:2px;height:50vh;background:linear-gradient(to bottom,#02070b 0%,#050b10 78%,#111b20 100%);box-shadow:0 0 2px #000}
-#krrIntro .intro-hanging-lamp:after{content:"";position:fixed;z-index:-1;left:50%;top:13vh;width:min(94vw,760px);height:58vh;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,rgba(255,226,160,.25) 0%,rgba(255,211,130,.13) 24%,rgba(117,202,232,.05) 52%,transparent 76%);opacity:0;filter:blur(8px)}
+#krrIntro .intro-hanging-lamp:after{content:"";position:fixed;z-index:-1;left:50%;top:7vh;width:min(94vw,760px);height:58vh;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,rgba(255,226,160,.16) 0%,rgba(255,211,130,.08) 24%,rgba(117,202,232,.035) 52%,transparent 76%);opacity:0;filter:blur(8px)}
 #krrIntro .intro-lamp-socket{position:absolute;z-index:3;left:50%;top:-1px;width:22px;height:17px;transform:translateX(-50%);border:1px solid #27313a;border-radius:4px 4px 3px 3px;background:linear-gradient(90deg,#111820 0%,#39434a 24%,#151d24 52%,#414b52 78%,#111820 100%);box-shadow:0 2px 4px #000b,inset 0 1px 2px #8b969b55}
 #krrIntro .intro-lamp-socket:after{content:"";position:absolute;left:-3px;right:-3px;bottom:-2px;height:3px;border-radius:2px;background:linear-gradient(90deg,#10171d,#68747a 45%,#151d24);box-shadow:0 1px 2px #000}
 #krrIntro .intro-hanging-bulb{position:absolute;z-index:4;left:50%;top:10px;width:34px;height:48px;transform:translateX(-50%) rotate(180deg);transform-origin:center;opacity:0;filter:drop-shadow(0 0 0 rgba(255,224,150,0))}
@@ -552,7 +552,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 #krrIntro.is-ready .intro-hanging-lamp:after{animation:intro-lamp-glow 1.2s ease-out .08s forwards!important}
 #krrIntro.is-exiting .intro-hanging-bulb{animation:intro-lamp-off .58s ease-in forwards!important}
 #krrIntro.is-exiting .intro-hanging-lamp:after{animation:intro-lamp-glow-off .62s ease-in forwards!important}
-@keyframes intro-lamp-flicker{0%,8%,16%,23%,31%{opacity:0;filter:drop-shadow(0 0 0 rgba(255,224,150,0))}4%,12%,20%,28%,40%{opacity:1;filter:drop-shadow(0 0 8px #ffe3a0) drop-shadow(0 0 20px #ffd36b)}58%,100%{opacity:1;filter:drop-shadow(0 0 7px #ffe9b7) drop-shadow(0 0 17px #ffc85c)}}
+@keyframes intro-lamp-flicker{0%,8%,16%,23%,31%{opacity:0;filter:drop-shadow(0 0 0 rgba(255,224,150,0))}4%,12%,20%,28%,40%{opacity:1;filter:drop-shadow(0 0 5px #e8d5a0) drop-shadow(0 0 12px #d9b85f)}58%,100%{opacity:1;filter:drop-shadow(0 0 4px #e8d9b5) drop-shadow(0 0 10px #d4ad58)}}
 @keyframes intro-lamp-glow{0%,8%,16%,23%,31%{opacity:0}4%,12%,20%,28%,40%{opacity:.9}60%,100%{opacity:1}}
 @keyframes intro-lamp-off{0%{opacity:1;filter:drop-shadow(0 0 7px #ffe9b7) drop-shadow(0 0 17px #ffc85c)}100%{opacity:0;filter:drop-shadow(0 0 0 transparent)}}
 @keyframes intro-lamp-glow-off{0%{opacity:1}100%{opacity:0}}
@@ -949,7 +949,7 @@ body.tomorrow-static .dash-compare-card.on{
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
- <div class="intro-hanging-lamp" aria-hidden="true"><span class="intro-lamp-socket"></span><svg class="intro-hanging-bulb" viewBox="0 0 28 42" xmlns="http://www.w3.org/2000/svg"><path d="M14 1C7.7 1 3 5.8 3 12c0 4.1 1.8 6.7 4.1 9.4 1.4 1.7 2.1 3.1 2.2 5.1h9.4c.1-2 .8-3.4 2.2-5.1C23.2 18.7 25 16.1 25 12 25 5.8 20.3 1 14 1Z" fill="#ffe9b5" stroke="#27313a" stroke-width="1.6"/><path d="M10 29h8M10.8 32h6.4M12 35h4" stroke="#aeb8c0" stroke-width="1.8" stroke-linecap="round"/><path d="M9 12c.4-2.5 2-4 4.5-4.7" fill="none" stroke="#fff9e8" stroke-width="2" stroke-linecap="round" opacity=".9"/></svg></div>
+ <div class="intro-hanging-lamp" aria-hidden="true"><span class="intro-lamp-socket"></span><svg class="intro-hanging-bulb" viewBox="0 0 28 42" xmlns="http://www.w3.org/2000/svg"><path d="M14 1C7.7 1 3 5.8 3 12c0 4.1 1.8 6.7 4.1 9.4 1.4 1.7 2.1 3.1 2.2 5.1h9.4c.1-2 .8-3.4 2.2-5.1C23.2 18.7 25 16.1 25 12 25 5.8 20.3 1 14 1Z" fill="#e3d5b4" stroke="#27313a" stroke-width="1.6"/><path d="M10 29h8M10.8 32h6.4M12 35h4" stroke="#aeb8c0" stroke-width="1.8" stroke-linecap="round"/><path d="M9 12c.4-2.5 2-4 4.5-4.7" fill="none" stroke="#fff9e8" stroke-width="2" stroke-linecap="round" opacity=".9"/></svg></div>
 <div class="intro-topline" aria-hidden="true"><span class="intro-brand">KR Alerts</span><span class="intro-system"><i></i>СИСТЕМА АКТИВНА</span></div>
  <div class="intro-radar" aria-hidden="true">
   <svg class="intro-radar-grid" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">

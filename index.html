@@ -1735,7 +1735,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function dailyDtekMarkup(keys,sec){
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
   const hours='<div class="daily-dtek-hours"><span>ГРУПА</span><div><i>00:00</i><i>06:00</i><i>12:00</i><i>18:00</i><i>24:00</i></div></div>';
-  const marker=dayKey==='today'?'<i class="daily-dtek-now" style="left:'+(sec/86400*100).toFixed(4)+'%"><b>'+clockFormat(Math.floor(sec/60))+'</b></i>':'';
+  const marker=dayKey==='today'?'<i class="daily-dtek-now" style="left:'+(sec/86400*100).toFixed(4)+'%"></i>':'';
   const rows=keys.map(key=>{
    const entry=entryFor(key),slots=parts(entry).sort((a,b)=>a.a-b.a),periods=[];
    if(entry.status==='NoOutages'&&!slots.length)slots.push({a:0,b:1440,type:'on'});
@@ -1750,7 +1750,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    if(cursor<1440)periods.push('<i class="daily-dtek-segment unknown" style="left:'+(cursor/1440*100)+'%;width:'+((1440-cursor)/1440*100)+'%"></i>');
    return '<div class="daily-dtek-row"><button type="button" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button><div class="daily-dtek-track">'+periods.join('')+marker+'</div></div>';
   }).join('');
-  return '<div class="daily-dtek-intro"><strong>ГРАФІК НА 24 ГОДИНИ</strong><span>Усі 18 груп · '+(dayKey==='today'?'поточний час позначено блакитною лінією':'статичний розклад на завтра')+'</span></div><div class="daily-dtek-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-dtek-board">'+hours+rows+'</div>';
+  return '<div class="daily-dtek-intro"><strong>ГРАФІК НА 24 ГОДИНИ</strong><span>Усі 18 груп · '+(dayKey==='today'?'зараз '+clockFormat(Math.floor(sec/60))+' · поточний час позначено блакитною лінією':'статичний розклад на завтра')+'</span></div><div class="daily-dtek-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-dtek-board">'+hours+rows+'</div>';
  }
  function dailyGroupsMarkup(keys){
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';

@@ -124,15 +124,6 @@ body.tomorrow-static #dashAltCountdown,
 body.tomorrow-static #dashMinimalCountdown,
 body.tomorrow-static .dash-progress,
 
-/* Small anonymous audience counter at the bottom of the information page. */
-.info-audience{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:11px 13px;border:1px solid #20384e;border-radius:12px;background:linear-gradient(120deg,#0d1a28,#0b1521)}
-.info-audience-title{color:#8fa7bd;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.info-audience-stats{display:flex;align-items:center;gap:18px}
-.info-audience-stat{display:flex;align-items:center;gap:6px;color:#b8c8d9;font-size:11px;white-space:nowrap}
-.info-audience-stat strong{color:#edf5ff;font:700 15px/1 "IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-.info-audience-stat.online strong{color:#47d69a}
-.info-audience-live{width:6px;height:6px;border-radius:50%;background:#47d69a;box-shadow:0 0 7px #47d69a88}
-@media(max-width:380px){.info-audience{align-items:flex-start;flex-direction:column;gap:8px}.info-audience-stats{width:100%;justify-content:space-between}}
 </style>
 <style id="first-page-compare-style">
 .dash-compare-view{width:100%;flex:1 1 100%;min-width:0;align-self:stretch}
@@ -1064,14 +1055,7 @@ body.tomorrow-static .dash-compare-card.on{
  <a href="https://t.me/chatik_krrig_alerts" target="_blank" rel="noopener">Чат спільноти ↗</a>
 </div>
 
- <section class="info-audience" aria-label="Статистика відвідуваності">
-  <div class="info-audience-title">Аудиторія KR Alerts</div>
-  <div class="info-audience-stats">
-   <div class="info-audience-stat"><span>Усього</span><strong id="audienceTotal">—</strong></div>
-   <div class="info-audience-stat online"><i class="info-audience-live" aria-hidden="true"></i><span>Онлайн</span><strong id="audienceOnline">—</strong></div>
-  </div>
  </section>
-</section>
 <section class="dash-section dash-timeline-section" id="dailySchedulePage" aria-label="Графік на добу">
  <div class="timeline-toolbar">
   <div class="daily-page-title"><h2>Графік на добу</h2><p id="dashTimelineDate">Розклад за даними ДТЕК</p></div>
@@ -2328,41 +2312,7 @@ body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transi
 body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:none!important}
 </style>
 
-<script id="krr-audience-counter">
-(function(){
- const totalNode=document.getElementById('audienceTotal');
- const onlineNode=document.getElementById('audienceOnline');
- if(!totalNode||!onlineNode)return;
- const storageKey='krr_anonymous_audience_id_v1';
- function makeId(){
-  if(window.crypto&&typeof window.crypto.randomUUID==='function')return window.crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
- }
- function getVisitorId(){
-  try{let id=localStorage.getItem(storageKey);if(!/^[a-f0-9-]{36}$/i.test(id||'')){id=makeId();localStorage.setItem(storageKey,id)}return id}catch(e){
-   try{let id=sessionStorage.getItem(storageKey);if(!/^[a-f0-9-]{36}$/i.test(id||'')){id=makeId();sessionStorage.setItem(storageKey,id)}return id}catch(error){return makeId()}
-  }
- }
- const visitorId=getVisitorId();
- async function updateAudience(){
-  if(document.visibilityState==='hidden')return;
-  try{
-   await fetch('/api/audience',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:visitorId}),cache:'no-store'});
-   const response=await fetch('/api/audience',{cache:'no-store'});
-   if(!response.ok)throw new Error('audience_stats_unavailable');
-   const data=await response.json();
-   if(Number.isFinite(data.total))totalNode.textContent=new Intl.NumberFormat('uk-UA').format(data.total);
-   if(Number.isFinite(data.online))onlineNode.textContent=new Intl.NumberFormat('uk-UA').format(data.online);
-  }catch(error){
-   if(totalNode.textContent==='—')totalNode.textContent='—';
-   if(onlineNode.textContent==='—')onlineNode.textContent='—';
-  }
- }
- updateAudience();
- window.setInterval(updateAudience,60000);
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateAudience()});
-})();
-</script>
+
 
 <style id="daily-graphs-mobile-fit">
 /* Per-view mobile geometry: each graph gets its own balanced inset and sizing. */

@@ -32,37 +32,56 @@ export async function ensurePushStorageReady(env) {
   ).bind("kv_migration_v1").first();
 
   if (state?.value !== "done") {
-    if (!env.PUSH_SUBSCRIPTIONS) throw new Error("legacy_kv_binding_missing");
+    const today = new Date().toISOString().slice(0, 10);
+    const attemptState = await env.PUSH_DB.prepare(
+      "SELECT value FROM push_meta WHERE key = ?1"
+    ).bind("kv_migration_attempt_day").first();
 
-    await migratePrefix(env, "sub:", (key, value) => {
-      try {
-        const record = JSON.parse(value);
-        if (!record || typeof record.id !== "string" ||
-            !GROUP_RE.test(record.group) || !record.subscription ||
-            typeof record.subscription.endpoint !== "string" ||
-            typeof record.subscription.keys?.p256dh !== "string" ||
-            typeof record.subscription.keys?.auth !== "string") return null;
+    // KV list quota may be exhausted. Retry migration at most once per UTC day,
+    // and never let a legacy-KV migration failure block new D1 subscriptions.
+    if (attemptState?.value !== today) {
+      await env.PUSH_DB.prepare(
+        "INSERT INTO push_meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+      ).bind("kv_migration_attempt_day", today).run();
 
-        return env.PUSH_DB.prepare(
-          "INSERT OR IGNORE INTO push_subscriptions (id, group_id, subscription_json, created_at) VALUES (?1, ?2, ?3, ?4)"
-        ).bind(
-          record.id,
-          record.group,
-          JSON.stringify(record.subscription),
-          typeof record.createdAt === "string" ? record.createdAt : new Date().toISOString()
-        );
-      } catch {
-        return null;
+      if (env.PUSH_SUBSCRIPTIONS) {
+        try {
+          await migratePrefix(env, "sub:", (key, value) => {
+            try {
+              const record = JSON.parse(value);
+              if (!record || typeof record.id !== "string" ||
+                  !GROUP_RE.test(record.group) || !record.subscription ||
+                  typeof record.subscription.endpoint !== "string" ||
+                  typeof record.subscription.keys?.p256dh !== "string" ||
+                  typeof record.subscription.keys?.auth !== "string") return null;
+
+              return env.PUSH_DB.prepare(
+                "INSERT OR IGNORE INTO push_subscriptions (id, group_id, subscription_json, created_at) VALUES (?1, ?2, ?3, ?4)"
+              ).bind(
+                record.id,
+                record.group,
+                JSON.stringify(record.subscription),
+                typeof record.createdAt === "string" ? record.createdAt : new Date().toISOString()
+              );
+            } catch {
+              return null;
+            }
+          });
+
+          await migratePrefix(env, "sent:", (key) => env.PUSH_DB.prepare(
+            "INSERT OR IGNORE INTO push_notification_sends (marker, sent_at) VALUES (?1, ?2)"
+          ).bind(key, new Date().toISOString()));
+
+          await env.PUSH_DB.prepare(
+            "INSERT INTO push_meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+          ).bind("kv_migration_v1", "done").run();
+        } catch (error) {
+          console.warn("Legacy KV migration deferred; D1 remains available:", String(error));
+        }
+      } else {
+        console.warn("Legacy KV binding unavailable; D1 remains available.");
       }
-    });
-
-    await migratePrefix(env, "sent:", (key) => env.PUSH_DB.prepare(
-      "INSERT OR IGNORE INTO push_notification_sends (marker, sent_at) VALUES (?1, ?2)"
-    ).bind(key, new Date().toISOString()));
-
-    await env.PUSH_DB.prepare(
-      "INSERT INTO push_meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
-    ).bind("kv_migration_v1", "done").run();
+    }
   }
 
   const today = new Date().toISOString().slice(0, 10);

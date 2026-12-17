@@ -2689,4 +2689,40 @@ body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-now{z-i
 }
 </style>
 
+
+<style id="daily-table-header-overlap-fix">
+/* Keep the first hour badge inside the time ruler, not over the Group/Time badge. */
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{
+  --daily-label-width:62px!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span:first-child{
+  left:0!important;
+  transform:translateX(0)!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span:last-child{
+  transform:translateX(-100%)!important;
+}
+body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label{
+  padding-left:7px!important;
+  padding-right:7px!important;
+  font-size:8px!important;
+  letter-spacing:-.055em!important;
+}
+@media(max-width:680px){
+  body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{
+    --daily-label-width:48px!important;
+  }
+  body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label{
+    font-size:7px!important;
+    letter-spacing:-.075em!important;
+    padding-left:5px!important;
+    padding-right:5px!important;
+  }
+}
+@media(max-width:370px){
+  body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{
+    --daily-label-width:44px!important;
+  }
+}
+</style>
 </body></html>

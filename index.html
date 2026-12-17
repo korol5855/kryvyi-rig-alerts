@@ -3051,46 +3051,50 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 </body></html>
 
 <style id="daily-groups-two-column-layout">
-/* Compact two-column layout for the per-group schedule only. */
+/* Three compact vertical group columns for the per-group schedule only. */
 body.krr-daily-groups-view #dailySchedulePage .daily-groups-list{
  display:grid!important;
- grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:8px!important;
- align-items:start;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:6px!important;
+ align-items:start!important;
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-row{
  display:flex!important;
  flex-direction:column!important;
  align-items:stretch!important;
- gap:7px!important;
+ gap:5px!important;
  min-width:0!important;
  box-sizing:border-box!important;
- padding:8px!important;
+ padding:6px!important;
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-number{
- align-self:flex-start!important;
- min-width:38px!important;
+ align-self:stretch!important;
+ width:100%!important;
+ min-width:0!important;
+ padding:5px 3px!important;
+ text-align:center!important;
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-periods{
  display:flex!important;
- flex-direction:row!important;
- flex-wrap:wrap!important;
- align-items:flex-start!important;
- gap:5px!important;
+ flex-direction:column!important;
+ flex-wrap:nowrap!important;
+ align-items:stretch!important;
+ gap:4px!important;
  min-width:0!important;
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-period{
- display:inline-flex!important;
+ display:flex!important;
  flex:0 0 auto!important;
- width:auto!important;
+ flex-direction:column!important;
+ width:100%!important;
  min-width:0!important;
  max-width:100%!important;
  box-sizing:border-box!important;
- padding:4px 6px!important;
+ padding:4px 3px!important;
  gap:1px!important;
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-period b{
- font-size:clamp(9px,2.7vw,11px)!important;
+ font-size:clamp(7px,2.15vw,9px)!important;
  white-space:nowrap!important;
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
@@ -3098,9 +3102,10 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
  line-height:1.15!important;
 }
 @media(max-width:340px){
- body.krr-daily-groups-view #dailySchedulePage .daily-groups-list{gap:6px!important}
- body.krr-daily-groups-view #dailySchedulePage .daily-group-row{padding:6px!important}
- body.krr-daily-groups-view #dailySchedulePage .daily-group-period b{font-size:8px!important}
+ body.krr-daily-groups-view #dailySchedulePage .daily-groups-list{gap:4px!important}
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-row{padding:4px!important;gap:4px!important}
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-period b{font-size:7px!important}
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{font-size:7px!important}
 }
 </style>
 

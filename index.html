@@ -2643,31 +2643,58 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const srcChildren=source.children,cloneChildren=clone.children;
   for(let i=0;i<srcChildren.length;i++)if(cloneChildren[i])copyComputedStyles(source.children[i],cloneChildren[i]);
  }
- async function captureGraph(root){
-  const rect=root.getBoundingClientRect(),clone=root.cloneNode(true);
-  copyComputedStyles(root,clone);
-  clone.style.width=rect.width+"px";clone.style.height=rect.height+"px";
-  clone.style.maxWidth="none";clone.style.maxHeight="none";clone.style.overflow="visible";
-  clone.style.position="static";clone.style.transform="none";clone.style.margin="0";
-  clone.querySelectorAll("[data-dash-group]").forEach(el=>{
-   if(el.tagName==="BUTTON"){el.style.pointerEvents="none";el.style.cursor="default"}
+ async function loadHtml2Canvas(){
+  if(typeof window.html2canvas==="function")return window.html2canvas;
+  if(window.__krrHtml2CanvasPromise)return window.__krrHtml2CanvasPromise;
+  window.__krrHtml2CanvasPromise=new Promise((resolve,reject)=>{
+   const urls=[
+    "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+   ];
+   let index=0;
+   const loadNext=()=>{
+    if(typeof window.html2canvas==="function"){resolve(window.html2canvas);return}
+    if(index>=urls.length){reject(new Error("Не вдалося завантажити модуль створення зображення. Перевір підключення до інтернету та повтори спробу."));return}
+    const script=document.createElement("script");
+    script.src=urls[index++];script.async=true;script.crossOrigin="anonymous";
+    script.onload=()=>typeof window.html2canvas==="function"?resolve(window.html2canvas):loadNext();
+    script.onerror=loadNext;
+    document.head.appendChild(script);
+   };
+   loadNext();
   });
-  const serialized=new XMLSerializer().serializeToString(clone);
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.ceil(rect.width)+'" height="'+Math.ceil(rect.height)+'"><foreignObject x="0" y="0" width="100%" height="100%">'+serialized+'</foreignObject></svg>';
-  const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob);
-  try{
-   const image=new Image();
-   await new Promise((resolve,reject)=>{
-    image.onload=resolve;
-    image.onerror=()=>reject(new Error("Браузер не зміг перетворити активний графік на зображення. Спробуй оновити сторінку."));
-    image.src=url;
-   });
-   const scale=Math.min(2,2400/rect.width),canvas=document.createElement("canvas");
-   canvas.width=Math.max(1,Math.round(rect.width*scale));canvas.height=Math.max(1,Math.round(rect.height*scale));
-   const context=canvas.getContext("2d");if(!context)throw new Error("Браузер не підтримує створення PNG.");
-   context.scale(scale,scale);context.drawImage(image,0,0,rect.width,rect.height);
-   return {canvas,width:rect.width,height:rect.height};
-  }finally{URL.revokeObjectURL(url)}
+  return window.__krrHtml2CanvasPromise;
+ }
+ async function captureGraph(root){
+  const render=await loadHtml2Canvas();
+  const rect=root.getBoundingClientRect();
+  const width=Math.ceil(Math.max(rect.width,root.scrollWidth));
+  const height=Math.ceil(Math.max(rect.height,root.scrollHeight));
+  if(!width||!height)throw new Error("Активний графік не має розмірів для експорту.");
+  const canvas=await render(root,{
+   backgroundColor:"#102b40",
+   scale:Math.min(2,2400/width),
+   width,height,
+   windowWidth:Math.max(document.documentElement.clientWidth,width),
+   windowHeight:Math.max(document.documentElement.clientHeight,height),
+   scrollX:0,scrollY:0,useCORS:true,allowTaint:false,imageTimeout:5000,logging:false,removeContainer:true,
+   onclone:clonedDocument=>{
+    const clonedRoot=clonedDocument.querySelector("#dailySchedulePage #dashTimeline");
+    if(!clonedRoot)return;
+    clonedRoot.style.overflow="visible";
+    clonedRoot.style.maxHeight="none";
+    clonedRoot.querySelectorAll("img,video,audio,iframe,object,embed,canvas,svg image,svg use").forEach(node=>node.remove());
+    clonedRoot.querySelectorAll("*").forEach(node=>{
+     for(const attr of ["src","srcset","poster","crossorigin"])node.removeAttribute(attr);
+     const style=node.getAttribute("style");
+     if(style&&/url\s*\(/i.test(style))node.setAttribute("style",style.split(";").filter(part=>!/url\s*\(/i.test(part)).join(";"));
+    });
+   }
+  });
+  const context=canvas.getContext("2d");
+  if(!context)throw new Error("Не вдалося створити полотно для активного графіка.");
+  try{context.getImageData(0,0,1,1)}catch(error){throw new Error("Браузер заблокував зображення через зовнішній ресурс. Онови сторінку й повтори спробу.")}
+  return {canvas,width,height};
  }
  async function makeBlob(){
   const root=activeGraph(),capture=await captureGraph(root);

@@ -12,8 +12,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="КР Alerts">
 <title>Кривий Ріг Alerts — графіки світла</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Lobster&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
+
 :root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--line:#26384d;--cyan:#36c9f2;--text:#edf5ff;--muted:#91a4ba;--green:#47d69a;--red:#ef8585;--gold:#d7a64a}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 .wrap{position:relative;z-index:1;max-width:1100px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;gap:13px;margin-bottom:22px}.tg-link{white-space:nowrap;display:inline-block;padding:9px 18px;border:1px solid #287da0;border-radius:10px;background:#102638;color:#7ccfec;text-decoration:none;font-size:13px;font-weight:700;box-shadow:0 0 16px #12344a55}.tg-center{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 14px}.tg-center .tg-link{min-width:0;max-width:calc(100% - 110px);overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.camera-slot{width:100px;min-width:100px;flex:0 0 100px;display:flex;justify-content:flex-end;align-items:center}.tg-center #exportImage{width:44px;min-width:44px;height:40px;padding:10px 14px;white-space:nowrap;overflow:hidden;transition:width .7s cubic-bezier(.22,.8,.25,1),padding .7s cubic-bezier(.22,.8,.25,1)}.tg-center #exportImage.camera-busy{width:100px;padding:0 8px;overflow:hidden}.mark{width:78px;height:78px;flex:0 0 78px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;overflow:hidden}.mark img{display:block;width:100%;height:100%;object-fit:contain}.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:.12em;font-size:10px}
@@ -544,7 +547,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-wave{position:absolute;right:-5px;top:-10px;display:block;margin:0;font-family:system-ui,sans-serif;font-size:34px;line-height:1;opacity:0;transform-origin:70% 80%;filter:drop-shadow(0 0 8px #5bdcff66)}
  #krrIntro.is-ready .intro-wave{animation:intro-wave-greet 1.8s ease-in-out 0s both}
  #krrIntro.is-greeting-out .intro-wave{opacity:0;filter:blur(8px);transition:opacity .7s ease,filter .7s ease}
- #krrIntro .intro-hello text{font-family:"Lobster","Segoe Script",cursive;font-size:104px;font-weight:400;font-style:normal;fill:transparent;stroke:#eafaff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:680;stroke-dashoffset:680;filter:drop-shadow(0 0 9px #5bdcff88)}
+ #krrIntro .intro-hello text{font-family:"Lobster","Segoe Script",cursive;font-size:104px;font-weight:400;font-style:normal;fill:transparent;stroke:#eafaff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200;filter:drop-shadow(0 0 9px #5bdcff88)}#krrIntro .intro-hello-cap{font-size:126px}
  #krrIntro .intro-greeting{display:block;width:100%;padding:0 12px;box-sizing:border-box;text-align:center;font:800 clamp(19px,5vw,28px)/1.28 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(20px);transform:translateY(7px);will-change:opacity,filter,transform}
  #krrIntro.is-android{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
@@ -897,7 +900,7 @@ body.tomorrow-static .dash-compare-card.on{
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
  <div class="intro-stage">
   <svg class="intro-hello" viewBox="0 0 460 118" role="img" aria-label="привіт" xmlns="http://www.w3.org/2000/svg">
-   <text x="230" y="94" text-anchor="middle">привіт</text>
+   <text x="230" y="94" text-anchor="middle"><tspan class="intro-hello-cap">П</tspan><tspan>ривіт</tspan></text>
   </svg>
   <span class="intro-wave" role="img" aria-label="махання рукою">👋</span>
  </div>
@@ -1947,8 +1950,9 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.setTimeout(()=>splash.classList.add('is-greeting-out'),3000);
   window.setTimeout(finish,3900);
  };
- begin();
-})();
+  const fontReady = document.fonts ? document.fonts.load('400 104px "Lobster"', 'Привіт').catch(()=>[]) : Promise.resolve();
+  Promise.race([fontReady,new Promise(resolve=>window.setTimeout(resolve,1800))]).then(begin);
+ })();
 </script>
 
 <style id="daily-intervals-view-style">

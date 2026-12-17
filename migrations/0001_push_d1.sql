@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS push_notification_sends (
   sent_at TEXT NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS idx_push_notification_sends_sent_at
+  ON push_notification_sends(sent_at);
+
 CREATE TABLE IF NOT EXISTS push_meta (
   key TEXT PRIMARY KEY NOT NULL,
   value TEXT NOT NULL

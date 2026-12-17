@@ -3162,3 +3162,53 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
 }
 </style>
 
+
+<style id="krr-responsive-system-v1">
+/* Unified responsive foundation. Scoped to layout geometry; colors and app behavior stay unchanged. */
+:root{
+ --krr-phone-gutter:clamp(10px,3vw,16px);
+ --krr-tablet-gutter:clamp(18px,3vw,28px);
+ --krr-desktop-gutter:clamp(24px,3vw,40px);
+ --krr-content-max:1240px;
+ --krr-tablet-max:960px;
+}
+html{width:100%;overflow-x:clip}
+body{width:100%;min-width:0;overflow-x:clip}
+.wrap{width:min(100%,var(--krr-content-max));min-width:0;margin-inline:auto}
+.wrap>*{min-width:0}
+.panel,.dash-hero,.dash-timeline-section,#dailySchedulePage,#secondaryInfoPage,.info-page{min-width:0;max-width:100%}
+img,svg,video,canvas{max-width:100%}
+button,input,select,textarea{max-width:100%;font:inherit}
+.dash-hero-pair,.dash-hero,.dash-info,.dash-dial,.group-picker-section,.group-picker-grid,.app-page-nav,.timeline-toolbar{min-width:0}
+.dash-timeline-scroll{max-width:100%;overscroll-behavior-inline:contain}
+@media (max-width:600px){
+ :root{--krr-page-gutter:var(--krr-phone-gutter)}
+ .wrap{padding-inline:var(--krr-page-gutter)}
+ .top{min-width:0;flex-wrap:wrap}
+ .brand{min-width:0;overflow-wrap:anywhere}
+ .dash-hero-pair.has-two{grid-template-columns:minmax(0,1fr)}
+ .dash-hero-pair.has-two .dash-hero{min-width:0}
+ .group-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .app-page-nav{min-width:0;max-width:100%}
+}
+@media (min-width:601px) and (max-width:1023px){
+ :root{--krr-page-gutter:var(--krr-tablet-gutter)}
+ .wrap{max-width:var(--krr-tablet-max);padding-inline:var(--krr-page-gutter)}
+ .top{min-width:0;gap:clamp(10px,2vw,18px)}
+ .dash-hero{gap:clamp(14px,2.5vw,26px);padding:clamp(18px,2.5vw,26px)}
+ .dash-hero-pair.has-two{grid-template-columns:minmax(0,1fr)}
+ .dash-hero-pair.has-two .dash-hero{min-width:0}
+ .group-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .panel,#dailySchedulePage,#secondaryInfoPage,.info-page{padding:clamp(14px,2vw,20px)}
+}
+@media (min-width:1024px){
+ :root{--krr-page-gutter:var(--krr-desktop-gutter)}
+ .wrap{max-width:var(--krr-content-max);padding-inline:var(--krr-page-gutter)}
+ .group-picker-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .dash-hero-pair.has-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dash-hero-pair.has-two .dash-hero{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+}
+</style>

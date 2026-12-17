@@ -1606,7 +1606,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function dailyIntervalsMarkup(keys){
   const grouped=new Map();let groupsWithData=0;const currentMinute=secondsNow()/60;
   keys.forEach(key=>{
-   const slots=parts(entryFor(key)).sort((a,b)=>a.a-b.a);if(slots.length)groupsWithData++;
+   const entry=entryFor(key),slots=(entry.status==='NoOutages'?[{a:0,b:1440,type:'on'}]:parts(entry)).sort((a,b)=>a.a-b.a);if(slots.length)groupsWithData++;
    const merged=[];
    slots.filter(slot=>slot.type==='off').forEach(slot=>{
     const last=merged[merged.length-1];
@@ -1783,8 +1783,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   return '<div class="dtek18-grid" id="dtek18Grid"><div class="dtek18-rows">'+rows+'</div><i class="dtek18-now" id="dtek18Now" aria-hidden="true"></i></div>';
  }
  function positionDtek18Now(minute){
-  const grid=$('dtek18Grid'),line=$('dtek18Now'),first=grid&&grid.querySelector('.dtek18-group'),hours=grid&&grid.querySelector('.dtek18-hours');
-  if(!grid||!line||!first||!hours)return;
+  const grid=$('dtek18Grid'),line=$('dtek18Now'),hours=grid&&grid.querySelector('.dtek18-hours');
+  if(!grid||!line||!hours)return;
   const x=hours.offsetLeft+hours.offsetWidth*Math.max(0,Math.min(1,minute/1440));
   line.style.left=x+'px';
  }

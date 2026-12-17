@@ -984,6 +984,71 @@ body.tomorrow-static .dash-compare-card.on{
  .dtek-grid-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.dtek-grid-legend span{display:flex;align-items:center;gap:5px;font-size:9px;color:#91a4ba}.dtek-grid-legend i{width:8px;height:8px;border-radius:2px;background:#52677e}.dtek-grid-legend i.on{background:#47d69a}.dtek-grid-legend i.off{background:#ef8585}
  @media(max-width:430px){#dashHero[data-view-mode="dtekgrid"]{padding:50px 10px 12px!important}.dtek-grid-hours{gap:6px}.dtek-grid-hour{min-height:56px;padding:7px 5px}.dtek-grid-hour span,.dtek-grid-hour b{font-size:10px}}
  </style>
+
+<style id="krr-palette-only-refresh">
+/* Palette-only refresh: preserve all existing layout, sizing, shapes and behavior */
+:root{
+  --bg:#02050a;
+  --panel:#08172b;
+  --line:#23415f;
+  --cyan:#67d6e2;
+  --text:#edf7ff;
+  --muted:#9bb1c8;
+  --gold:#ffd166;
+}
+body{
+  background:radial-gradient(ellipse at 50% -20%,rgba(17,54,83,.22) 0,transparent 48%),#02050a!important;
+}
+body:after{
+  background:linear-gradient(180deg,rgba(2,6,13,.91),rgba(2,7,15,.95) 50%,rgba(2,5,11,.98))!important;
+}
+.panel,.dash-hero,.dash-status-card,.dash-timeline-section,.utility-bar,
+body>.wrap>.panel,#dailySchedulePage,#secondaryInfoPage,
+.schedule-details,.daily-interval,.daily-upcoming-event,.daily-group-row,
+.daily-intervals-empty,.daily-upcoming-empty{
+  background:linear-gradient(145deg,rgba(8,26,48,.94),rgba(5,16,32,.96))!important;
+  border-color:#234361!important;
+}
+.group-choice{
+  background:linear-gradient(145deg,rgba(8,27,51,.96),rgba(5,17,34,.97))!important;
+  border-color:#284765!important;
+}
+.group-choice[data-state="on"]{
+  background:linear-gradient(145deg,rgba(14,48,42,.94),rgba(7,29,27,.97))!important;
+  border-color:rgba(71,214,154,.58)!important;
+}
+.group-choice[data-state="off"]{
+  background:linear-gradient(145deg,rgba(54,25,37,.94),rgba(29,14,25,.97))!important;
+  border-color:rgba(239,133,133,.56)!important;
+}
+.btn,.tab,.tg-link,.group-mode-switch button[aria-pressed="true"],
+.daily-interval-group,.daily-upcoming-group,.daily-group-number,
+.daily-heat-group,.vd-tabs span:first-child{
+  background:linear-gradient(180deg,#83e2e8,#4fc2d0)!important;
+  border-color:#a3f0f1!important;
+  color:#04212a!important;
+  box-shadow:0 0 12px rgba(79,194,208,.2),inset 0 1px 0 rgba(255,255,255,.3)!important;
+}
+.tab:not(.active),.group-mode-switch button:not([aria-pressed="true"]){
+  background:#0b2036!important;
+  border-color:#31516d!important;
+  color:#a8c7d9!important;
+  box-shadow:none!important;
+}
+.group-choice[aria-pressed="true"]{
+  outline-color:#79e0e7!important;
+  box-shadow:0 0 0 4px rgba(79,194,208,.14),inset 0 1px 0 #ffffff22!important;
+}
+.group-picker-summary,.schedule-details>summary,.group-mode-switch{
+  background:#091a30!important;
+  border-color:#284764!important;
+}
+.schedule-details[open]>summary{background:#102943!important}
+.daily-interval-group,.daily-upcoming-group,.daily-group-number{background:#0c263d!important;color:#c8eaf0!important}
+.daily-heat-group{background:#0c263d!important;color:#c8eaf0!important}
+.daily-heat-group.selected{background:#176071!important;color:#d6fbff!important}
+.daily-interval.is-current{border-color:#ffd166!important}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">

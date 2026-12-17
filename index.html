@@ -1993,7 +1993,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  const begin=()=>{
   splash.classList.add('is-ready');
   window.setTimeout(()=>splash.classList.add('is-greeting-out'),2500);
-  window.setTimeout(finish,3800);
+  window.setTimeout(finish,4400);
  };
   const fontReady = document.fonts ? document.fonts.load('400 104px "Pacifico"', 'Привіт').catch(()=>[]) : Promise.resolve();
   Promise.race([fontReady,new Promise(resolve=>window.setTimeout(resolve,1800))]).then(begin);

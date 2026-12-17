@@ -2608,27 +2608,39 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  function copyComputedStyles(source,clone){
   if(source.nodeType!==1||clone.nodeType!==1)return;
   const computed=getComputedStyle(source);
-  let css="";
+  const declarations=[];
   for(let i=0;i<computed.length;i++){
    const name=computed[i],value=computed.getPropertyValue(name);
-   if(!value)continue;
-   // External CSS images can taint the SVG snapshot and block canvas.toBlob().
-   if(/url\s*\(/i.test(value))continue;
+   if(!value||/url\s*\(/i.test(value))continue;
    if(name==="cursor"||name==="pointer-events")continue;
-   css+=name+":"+value+";";
+   declarations.push(name+":"+value);
   }
-  clone.setAttribute("style",css);
+  clone.setAttribute("style",declarations.join(";"));
   clone.removeAttribute("hidden");
   clone.removeAttribute("crossorigin");
+  clone.removeAttribute("src");
+  clone.removeAttribute("srcset");
+  clone.removeAttribute("poster");
+  clone.removeAttribute("background");
+  clone.removeAttribute("data");
+  clone.removeAttribute("href");
+  clone.removeAttribute("xlink:href");
+  clone.querySelectorAll("img,video,audio,iframe,object,embed,canvas,link,style,source,picture,svg image,svg use").forEach(node=>node.remove());
+  const all=[clone,...clone.querySelectorAll("*")];
+  for(const node of all){
+   for(const attr of [...node.attributes]){
+    const name=attr.name.toLowerCase(),value=attr.value.trim();
+    if(["src","srcset","poster","background","data","href","xlink:href"].includes(name)){
+     if(name!=="href"||!value.startsWith("#"))node.removeAttribute(attr.name);
+    }else if(name==="style"&&/url\s*\(/i.test(value)){
+     const safe=value.split(";").filter(part=>!/url\s*\(/i.test(part)).join(";");
+     node.setAttribute("style",safe);
+    }else if(name.startsWith("on"))node.removeAttribute(attr.name);
+   }
+  }
   clone.querySelectorAll("button").forEach(button=>{button.style.cursor="default";button.style.pointerEvents="none"});
-  // Drop linked media and external SVG references; retain inline SVG artwork and CSS gradients.
-  clone.querySelectorAll("img,video,audio,iframe,object,embed,canvas,svg image").forEach(node=>node.remove());
-  clone.querySelectorAll("svg use").forEach(node=>{
-   const href=node.getAttribute("href")||node.getAttributeNS("http://www.w3.org/1999/xlink","href")||"";
-   if(href&&!href.startsWith("#"))node.remove();
-  });
   const srcChildren=source.children,cloneChildren=clone.children;
-  for(let i=0;i<srcChildren.length;i++)if(cloneChildren[i])copyComputedStyles(srcChildren[i],cloneChildren[i]);
+  for(let i=0;i<srcChildren.length;i++)if(cloneChildren[i])copyComputedStyles(source.children[i],cloneChildren[i]);
  }
  async function captureGraph(root){
   const rect=root.getBoundingClientRect(),clone=root.cloneNode(true);

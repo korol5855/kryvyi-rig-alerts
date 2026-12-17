@@ -2349,4 +2349,71 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 (()=>{document.querySelectorAll('[data-open-legal]').forEach(button=>button.addEventListener('click',()=>{const dialog=document.getElementById(button.dataset.openLegal==='terms'?'termsDialog':'privacyDialog');if(dialog&&!dialog.open)dialog.showModal()}));document.querySelectorAll('[data-close-legal]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog')?.close()));document.querySelectorAll('.legal-dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()}));})();
 </script>
 
+
+<script id="android-back-navigation">
+(()=>{
+ const nav=document.getElementById('appPageNav');
+ const legalDialogs=[...document.querySelectorAll('.legal-dialog')];
+ const initial={screen:'main',legal:null};
+ let current=initial;
+ let restoring=false;
+ const stateOf=(screen,legal=null)=>({...(history.state||{}),krrAlertsNavigation:true,screen,legal});
+ function push(screen,legal=null){
+  if(current.screen===screen&&current.legal===legal)return;
+  current={screen,legal};
+  history.pushState(stateOf(screen,legal),'',location.pathname+location.search);
+ }
+ function apply(state){
+  restoring=true;
+  const screen=state&&state.krrAlertsNavigation&&state.screen?state.screen:'main';
+  const legal=state&&state.krrAlertsNavigation?state.legal:null;
+  current={screen,legal};
+  document.body.classList.toggle('krr-secondary-view',screen==='settings');
+  document.body.classList.toggle('krr-schedule-tab-view',screen==='schedule');
+  document.body.classList.toggle('krr-daily-view',screen==='daily');
+  document.body.classList.toggle('krr-info-view',screen==='info');
+  if(nav)nav.querySelectorAll('[data-app-page]').forEach(b=>{
+   const page=screen==='settings'?'settings':screen==='schedule'?'schedule':'main';
+   if(b.dataset.appPage===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  legalDialogs.forEach(d=>{if(d.open)d.close()});
+  if(legal){
+   const dialog=document.getElementById(legal==='terms'?'termsDialog':'privacyDialog');
+   if(dialog&&!dialog.open)dialog.showModal();
+  }
+  if(screen==='schedule'&&typeof renderGroups==='function')renderGroups();
+  window.scrollTo({top:0,behavior:'instant'});
+  restoring=false;
+ }
+ history.replaceState(stateOf('main',null),'',location.pathname+location.search);
+ current=initial;
+ window.addEventListener('popstate',event=>apply(event.state));
+ document.addEventListener('click',event=>{
+  const pageButton=event.target.closest('[data-app-page]');
+  if(pageButton){push(pageButton.dataset.appPage==='settings'?'settings':pageButton.dataset.appPage);return;}
+  if(event.target.closest('#openDailySchedule')){push('daily');return;}
+  if(event.target.closest('#openInfoPage')){push('info');return;}
+  const legalButton=event.target.closest('[data-open-legal]');
+  if(legalButton)push(current.screen,legalButton.dataset.openLegal);
+ },true);
+ ['dailyScheduleBack','infoPageBack'].forEach(id=>{
+  const button=document.getElementById(id);
+  if(!button)return;
+  button.addEventListener('click',event=>{
+   event.preventDefault();event.stopImmediatePropagation();
+   if(history.state&&history.state.krrAlertsNavigation)history.back();
+   else apply(initial);
+  },true);
+ });
+ legalDialogs.forEach(dialog=>dialog.addEventListener('close',()=>{
+  if(!restoring&&current.legal&&history.state&&history.state.krrAlertsNavigation)history.back();
+ }));
+ document.addEventListener('click',event=>{
+  if(event.target.closest('[data-close-legal]')){
+   event.preventDefault();event.stopImmediatePropagation();
+   if(history.state&&history.state.krrAlertsNavigation)history.back();
+  }
+ },true);
+})();
+</script>
 </body></html>

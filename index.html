@@ -2607,6 +2607,11 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  function makeBlob(list){
   if(!list.length)throw new Error("Таблиця графіка ще не відображена.");
+  const firstTrack=list[0].querySelector(".dash-track");
+  const hourTrack=document.querySelector("#dailySchedulePage .dash-hour-track");
+  if(!firstTrack||!hourTrack)throw new Error("Не знайдено часову шкалу або смуги графіка.");
+  const referenceRect=firstTrack.getBoundingClientRect(),hourRect=hourTrack.getBoundingClientRect();
+  if(!referenceRect.width||!hourRect.width)throw new Error("Не вдалося визначити ширину часової шкали.");
   const W=1600,pad=50,labelW=68,trackGap=12,trackW=W-pad*2-labelW-trackGap,headY=154,gridTop=186,rowH=34,rowGap=0,footer=68,H=gridTop+list.length*(rowH+rowGap)+footer,x0=pad+labelW+trackGap;
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
@@ -2624,8 +2629,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const scaleY=158,scaleH=28;
   round(x0,scaleY,trackW,scaleH,8);c.fillStyle="#17354a";c.fill();c.strokeStyle="#294c64";c.lineWidth=1;c.stroke();
   c.save();round(x0,scaleY,trackW,scaleH,8);c.clip();
+  const timeX=h=>x0+trackW*((hourRect.left+hourRect.width*h/24-referenceRect.left)/referenceRect.width);
   for(let h=0;h<=24;h++){
-   const x=x0+trackW*h/24;
+   const x=timeX(h);
    if(h%2===0){
     c.fillStyle="#d7e8f5";c.font="700 14px Arial";c.textAlign="center";c.textBaseline="middle";
     const labelX=Math.max(x0+10,Math.min(x0+trackW-10,x));
@@ -2641,8 +2647,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    c.fillStyle="#edf7ff";c.font="800 17px Arial";c.textAlign="center";c.textBaseline="middle";c.fillText(name,pad+labelW/2,y+rowH/2);
    round(c?x0:x0,y+5,trackW,rowH-10,6);c.fillStyle="#172e41";c.fill();
    c.save();round(x0,y+5,trackW,rowH-10,6);c.clip();
+   const rowTrack=row.querySelector(".dash-track"),rowRect=rowTrack?.getBoundingClientRect();
+   if(!rowRect||!rowRect.width)return;
    row.querySelectorAll(".dash-track .dash-segment").forEach(el=>{
-    const a=Math.max(0,Math.min(100,parseFloat(el.style.left)||0)),w=Math.max(0,Math.min(100-a,parseFloat(el.style.width)||0)),x=x0+trackW*a/100,sw=trackW*w/100;
+    const rect=el.getBoundingClientRect();
+    const x=x0+trackW*((rect.left-rowRect.left)/rowRect.width);
+    const sw=trackW*(rect.width/rowRect.width);
     if(sw<=0)return;
     if(el.classList.contains("on")){const g=c.createLinearGradient(0,y+5,0,y+rowH-5);g.addColorStop(0,"#42e6ac");g.addColorStop(.5,"#18bd86");g.addColorStop(1,"#07966b");c.fillStyle=g}
     else if(el.classList.contains("off"))c.fillStyle="#a33e55";else c.fillStyle="#657c91";
@@ -2658,14 +2668,14 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.save();
   round(x0,gridTop,trackW,list.length*rowH,0);c.clip();
   for(let h=0;h<=24;h++){
-   const x=x0+trackW*h/24;
+   const x=timeX(h);
    c.beginPath();c.moveTo(x,scaleY+scaleH);c.lineTo(x,gridTop+list.length*rowH);
    c.strokeStyle=h%2===0?"rgba(150,205,232,.28)":"rgba(150,205,232,.13)";
    c.lineWidth=1;c.stroke();
   }
   c.restore();
   const now=new Date(),isToday=dayKey!=="tomorrow",minute=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
-  if(isToday){const nx=x0+trackW*minute/1440;c.save();c.strokeStyle="#45e3ff";c.lineWidth=3;c.shadowColor="#31dfff";c.shadowBlur=13;c.beginPath();c.moveTo(nx,scaleY+10);c.lineTo(nx,gridTop+list.length*rowH);c.stroke();c.restore();
+  if(isToday){const nx=timeX(minute/60);c.save();c.strokeStyle="#45e3ff";c.lineWidth=3;c.shadowColor="#31dfff";c.shadowBlur=13;c.beginPath();c.moveTo(nx,scaleY+10);c.lineTo(nx,gridTop+list.length*rowH);c.stroke();c.restore();
    const label=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")+" ЗАРАЗ";c.font="800 13px Arial";const tw=c.measureText(label).width+20;round(Math.max(x0,Math.min(x0+trackW-tw,nx-tw/2)),headY-14,tw,25,12);c.fillStyle="#a9f4ff";c.fill();c.fillStyle="#073047";c.textAlign="center";c.textBaseline="middle";c.fillText(label,Math.max(x0,Math.min(x0+trackW-tw,nx-tw/2))+tw/2,headY-1);
   }
   const footerY=H-43;

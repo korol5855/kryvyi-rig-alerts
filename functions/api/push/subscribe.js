@@ -1,7 +1,9 @@
+import { ensurePushStorageReady } from "../../_push-storage.js";
+
 const GROUP_RE = /^(?:[1-9]|1[0-8])\.1$/;
 
 export async function onRequestPost({ request, env }) {
-  if (!env.PUSH_SUBSCRIPTIONS) {
+  if (!env.PUSH_DB) {
     return Response.json({ error: "push_storage_not_configured" }, { status: 503 });
   }
   let stage = "parse_request";
@@ -23,26 +25,30 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: "invalid_subscription" }, { status: 400 });
     }
 
-    stage = "kv_lookup";
+    stage = "storage_migration";
+    await ensurePushStorageReady(env);
+
+    stage = "db_lookup";
     let id = typeof body.id === "string" && /^[a-f0-9-]{36}$/i.test(body.id) ? body.id : "";
     if (id) {
-      const existing = await env.PUSH_SUBSCRIPTIONS.get("sub:" + id);
+      const existing = await env.PUSH_DB.prepare(
+        "SELECT id FROM push_subscriptions WHERE id = ?1"
+      ).bind(id).first();
       if (!existing) id = "";
     }
     if (!id) id = crypto.randomUUID();
 
-    stage = "kv_write";
-    await env.PUSH_SUBSCRIPTIONS.put("sub:" + id, JSON.stringify({
-      id,
-      group,
-      subscription,
-      createdAt: new Date().toISOString()
-    }));
+    stage = "db_write";
+    await env.PUSH_DB.prepare(
+      "INSERT INTO push_subscriptions (id, group_id, subscription_json, created_at) VALUES (?1, ?2, ?3, ?4) " +
+      "ON CONFLICT(id) DO UPDATE SET group_id = excluded.group_id, subscription_json = excluded.subscription_json, created_at = excluded.created_at"
+    ).bind(id, group, JSON.stringify(subscription), new Date().toISOString()).run();
+
     return Response.json({ ok: true, id }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const errorName = typeof error?.name === "string" ? error.name.slice(0, 80) : "Error";
     const errorMessage = typeof error?.message === "string"
-      ? error.message.replace(/[\\r\\n\\t]+/g, " ").slice(0, 300)
+      ? error.message.replace(/[\r\n\t]+/g, " ").slice(0, 300)
       : String(error).slice(0, 300);
     console.error("Push subscription failed at " + stage + ": " + errorName + ": " + errorMessage);
     return Response.json({
@@ -54,16 +60,18 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestDelete({ request, env }) {
-  if (!env.PUSH_SUBSCRIPTIONS) {
+  if (!env.PUSH_DB) {
     return Response.json({ error: "push_storage_not_configured" }, { status: 503 });
   }
   try {
     const body = await request.json();
     const id = typeof body.id === "string" && /^[a-f0-9-]{36}$/i.test(body.id) ? body.id : "";
     if (!id) return Response.json({ error: "invalid_subscription_id" }, { status: 400 });
-    await env.PUSH_SUBSCRIPTIONS.delete("sub:" + id);
+    await ensurePushStorageReady(env);
+    await env.PUSH_DB.prepare("DELETE FROM push_subscriptions WHERE id = ?1").bind(id).run();
     return Response.json({ ok: true });
   } catch (error) {
+    console.error("Push unsubscribe failed:", error);
     return Response.json({ error: "unsubscribe_failed" }, { status: 500 });
   }
 }

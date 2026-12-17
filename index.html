@@ -366,6 +366,22 @@ body.krr-info-view #infoPage{display:block!important}
 .dash-track{height:19px;border-radius:6px;background:repeating-linear-gradient(90deg,#17283a 0,#17283a calc(4.1667% - 1px),#2a4055 calc(4.1667% - 1px),#2a4055 4.1667%)}
 .dash-segment{animation:none!important}
 .dash-segment.on{background:linear-gradient(180deg,#53efb5,#1ba879);box-shadow:0 1px 7px #34e3a455,inset 0 1px #ffffff50}
+/* 24-hour energy-line states: unmistakable power-on/off visual language. */
+.dash-timeline-legend .tl-on{background:linear-gradient(180deg,#f5fff9 0%,#b8f5d4 42%,#53d99c 100%);box-shadow:0 0 10px #79edb477,inset 0 0 0 1px #ffffffaa}
+.dash-timeline-legend .tl-off{background:repeating-linear-gradient(135deg,#713543 0 2px,#e87582 2px 4px);box-shadow:0 0 8px #ec71802b,inset 0 0 0 1px #ffb5bd66}
+.dash-segment.on{background:linear-gradient(180deg,#f4fff9 0%,#c4f8dc 18%,#72e5ae 55%,#2ba875 100%)!important;box-shadow:0 0 8px #6ee6ae5c,inset 0 1px #ffffffd1,inset 0 -1px #12694a66!important}
+.dash-segment.off{background:repeating-linear-gradient(135deg,#522b38 0 3px,#a94d5c 3px 6px,#d66b78 6px 9px)!important;box-shadow:inset 0 1px #ffffff55,inset 0 -1px #421b2a88!important}
+.dash-segment.unknown{background:repeating-linear-gradient(135deg,#34475c 0 3px,#64788e 3px 6px)!important;box-shadow:inset 0 1px #ffffff40!important}
+.dash-segment.elapsed.on{background:linear-gradient(180deg,#e3fff0,#72dba6 55%,#348967)!important;opacity:.72!important;filter:none!important}
+.dash-segment.elapsed.off{background:repeating-linear-gradient(135deg,#482b37 0 3px,#985160 3px 6px)!important;opacity:.72!important;filter:none!important}
+.dash-row.selected .dash-segment.on{box-shadow:0 0 11px #76efbb88,inset 0 1px #ffffffee!important}
+.dash-row.selected .dash-segment.off{box-shadow:0 0 8px #eb798755,inset 0 1px #ffffff66!important}
+@media(prefers-reduced-motion:no-preference){
+ .dash-segment.on{animation:power-glow 3.2s ease-in-out infinite alternate}
+}
+@keyframes power-glow{from{filter:brightness(.96)}to{filter:brightness(1.12)}}
+@media(prefers-reduced-motion:reduce){.dash-segment.on{animation:none!important}}
+
 .dash-segment.off{background:repeating-linear-gradient(135deg,#ff7784 0 5px,#c84658 5px 9px);box-shadow:0 1px 7px #ff5a6a40,inset 0 1px #ffffff38}
 .dash-segment.unknown{background:#75879a}
 .dash-row.selected .dash-track{outline:2px solid #53d3ff;outline-offset:2px}

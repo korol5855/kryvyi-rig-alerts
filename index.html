@@ -2612,4 +2612,29 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   .dtek18-rows{gap:2px}
  }
 </style>
+<style id="daily-segment-joins-fix">
+/* Keep adjacent schedule intervals visually connected without rounded gaps. */
+#dailySchedulePage .dash-track > .dash-segment{
+  border-radius:0!important;
+}
+#dailySchedulePage .dash-track > .dash-segment:first-child{
+  border-top-left-radius:6px!important;
+  border-bottom-left-radius:6px!important;
+}
+#dailySchedulePage .dash-track > .dash-segment:last-child{
+  border-top-right-radius:6px!important;
+  border-bottom-right-radius:6px!important;
+}
+#dailySchedulePage .dash-track > .dash-segment + .dash-segment{
+  margin-left:-1px!important;
+}
+#dailySchedulePage .dash-track > .dash-segment:has(+ .dash-segment){
+  border-top-right-radius:0!important;
+  border-bottom-right-radius:0!important;
+}
+#dailySchedulePage .dash-track > .dash-segment + .dash-segment{
+  border-top-left-radius:0!important;
+  border-bottom-left-radius:0!important;
+}
+</style>
 </body></html>

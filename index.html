@@ -61,7 +61,7 @@ h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.045em;margin:22px 0 7px}.sub{
 .dash-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.dash-status-card{background:linear-gradient(145deg,#0f1b29,#0b1420);border:1px solid var(--line);border-radius:17px;padding:16px}.dash-status-card h3{display:flex;align-items:center;margin:0 0 13px;font-size:15px}.dash-status-card h3 b{margin-left:auto;font:700 22px "IBM Plex Mono",monospace}.dash-status-card.is-on h3{color:var(--green)}.dash-status-card.is-off h3{color:var(--red)}
 .dash-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:42px}.dash-chip{border:1px solid #294058;border-radius:10px;background:#122236;color:var(--text);min-width:62px;padding:7px 9px;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s}.dash-chip:hover{transform:translateY(-1px);border-color:var(--cyan)}.dash-chip[aria-pressed=true]{outline:2px solid var(--cyan);outline-offset:1px}.dash-chip strong{display:block;font:700 14px "IBM Plex Mono",monospace}.dash-chip small{font-size:10px;color:var(--muted)}.is-on .dash-chip{background:#10281f;border-color:#22503e}.is-off .dash-chip{background:#2a1620;border-color:#59303a}
 .dash-timeline-section{padding:17px;background:linear-gradient(145deg,#0f1b29,#0b1420);border:1px solid var(--line);border-radius:18px}.dash-timeline-legend{display:flex;flex-wrap:wrap;gap:11px;font-size:11px;color:var(--muted)}.dash-timeline-legend span{white-space:nowrap}.dash-timeline-legend i{display:inline-block;width:10px;height:8px;border-radius:2px;margin-right:5px}.tl-on{background:var(--green)}.tl-off{background:var(--red)}.tl-unknown{background:#64748b}
-.dash-timeline-scroll{overflow-x:auto;overscroll-behavior-x:contain}.dash-timeline{min-width:690px;position:relative}.dash-hours,.dash-row{display:grid;grid-template-columns:55px minmax(0,1fr);gap:8px;align-items:center}.dash-hours{height:25px;color:var(--muted);font:11px "IBM Plex Mono",monospace}.dash-hour-track{position:relative;height:100%}.dash-hour-track span{position:absolute;top:0;transform:translateX(-50%)}.dash-row{height:29px}.dash-row-label{font:600 12px "IBM Plex Mono",monospace;color:#c9d8e8;background:#0f1b29;position:sticky;left:0;z-index:3}.dash-row.selected .dash-row-label{color:var(--cyan)}.dash-track{height:13px;position:relative;border-radius:4px;background:#172638;overflow:hidden}.dash-segment{position:absolute;top:0;bottom:0;border-radius:3px}.dash-segment.on{background:linear-gradient(90deg,#1d9b73,#34e3a4)}.dash-segment.off{background:repeating-linear-gradient(135deg,#ff5a6a 0 4px,#b93d4c 4px 8px)}.dash-segment.unknown{background:#64748b}.dash-segment.elapsed{opacity:.48;filter:saturate(.82)}.dash-row.selected .dash-track{outline:1px solid var(--cyan);outline-offset:2px}.dash-now{position:absolute;top:24px;bottom:0;width:2px;background:var(--gold);z-index:4;pointer-events:none;box-shadow:0 0 7px #ffb54788}.dash-now span{position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--gold);color:#251900;border-radius:4px;padding:1px 4px;font:10px "IBM Plex Mono",monospace}
+.dash-timeline-scroll{overflow-x:auto;overscroll-behavior-x:contain}.dash-timeline{min-width:690px;position:relative}.dash-hours,.dash-row{display:grid;grid-template-columns:55px minmax(0,1fr);gap:8px;align-items:center}.dash-hours{height:25px;color:var(--muted);font:11px "IBM Plex Mono",monospace}.dash-hour-track{position:relative;height:100%}.dash-hour-track span{position:absolute;top:0;transform:translateX(-50%)}.dash-row{height:29px}.dash-row-label{font:600 12px "IBM Plex Mono",monospace;color:#c9d8e8;background:#0f1b29;position:sticky;left:0;z-index:3}.dash-row.selected .dash-row-label{color:var(--cyan)}.dash-track{height:13px;position:relative;border-radius:4px;background:#172638;overflow:hidden}.dash-segment{position:absolute;top:0;bottom:0;border-radius:3px}.dash-segment.on{background:linear-gradient(90deg,#1d9b73,#34e3a4)}.dash-segment.off{background:repeating-linear-gradient(135deg,#ff5a6a 0 4px,#b93d4c 4px 8px)}.dash-segment.unknown{background:#64748b}.dash-segment.elapsed{opacity:.48;filter:saturate(.82)}.dash-row.selected .dash-track{outline:1px solid var(--cyan);outline-offset:2px}.dash-now{position:absolute;top:24px;bottom:0;width:2px;background:var(--gold);z-index:4;pointer-events:none;box-shadow:0 0 7px #ffb54788}.dash-now span{position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--gold);color:#251900;border-radius:4px;padding:1px 4px;font:10px "IBM Plex Mono",monospace}
 body>.wrap>.panel{background:#0d1724;border:1px solid #23384e;border-radius:16px}#groupGrid{display:none!important}.daytabs{margin:8px 0 12px}.tab{border-radius:10px;background:#101e2d}.tab.active{background:#12394e;color:#8fe4ff;border-color:#286989}.btn{border-radius:10px}.notice{border-radius:10px}.foot{line-height:1.8}
 @media(max-width:680px){.wrap{padding:12px 10px 36px}.dash-hero{padding:18px 15px;gap:12px;min-height:0}.dash-dial{width:178px;height:178px;flex-basis:178px}.dash-status-grid{grid-template-columns:1fr}.dash-section-head{align-items:flex-start;flex-direction:column;gap:8px}.dash-timeline-section{padding:13px 10px}.dash-timeline-legend{gap:8px}}
 @media(max-width:420px){.dash-hero{flex-direction:column}.dash-dial{width:190px;height:190px;flex-basis:190px}.dash-info{width:100%}.dash-state{font-size:27px}.dash-timer{font-size:39px}}
@@ -2687,21 +2687,26 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  async function captureGraph(root){
   const render=await loadHtml2Canvas();
   const rect=root.getBoundingClientRect();
-  const width=Math.ceil(Math.max(rect.width,root.scrollWidth));
+  // Render every shared graph on a fixed desktop-width canvas, including mobile shares.
+  const width=1500;
   const height=Math.ceil(Math.max(rect.height,root.scrollHeight));
   if(!width||!height)throw new Error("Активний графік не має розмірів для експорту.");
   const canvas=await render(root,{
    backgroundColor:"#102b40",
    scale:Math.min(2,2400/width),
    width,height,
-   windowWidth:Math.max(document.documentElement.clientWidth,width),
-   windowHeight:Math.max(document.documentElement.clientHeight,height),
+   windowWidth:1600,
+   windowHeight:Math.max(900,height),
    scrollX:0,scrollY:0,useCORS:true,allowTaint:false,imageTimeout:5000,logging:false,removeContainer:true,
    onclone:clonedDocument=>{
     const clonedRoot=root.id?clonedDocument.getElementById(root.id):clonedDocument.querySelector("#dailySchedulePage #dashTimeline");
     if(!clonedRoot)return;
     clonedRoot.style.overflow="visible";
+    clonedRoot.style.width="1500px";
+    clonedRoot.style.minWidth="1500px";
+    clonedRoot.style.maxWidth="none";
     clonedRoot.style.maxHeight="none";
+    clonedRoot.style.boxSizing="border-box";
     clonedRoot.querySelectorAll(".selected,.selected-col,[aria-pressed=\"true\"],[aria-selected=\"true\"]").forEach(node=>{
      node.classList.remove("selected","selected-col");
      if(node.hasAttribute("aria-pressed"))node.setAttribute("aria-pressed","false");
@@ -2727,7 +2732,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   if(!firstTrack||!hourTrack)throw new Error("Не знайдено часову шкалу або смуги графіка.");
   const referenceRect=firstTrack.getBoundingClientRect(),hourRect=hourTrack.getBoundingClientRect();
   if(!referenceRect.width||!hourRect.width)throw new Error("Не вдалося визначити ширину часової шкали.");
-  const W=1600,pad=50,labelW=68,trackGap=12,trackW=W-pad*2-labelW-trackGap,headY=154,gridTop=186,rowH=34,rowGap=0,footer=68,H=gridTop+list.length*(rowH+rowGap)+footer,x0=pad+labelW+trackGap;
+  const W=1600,pad=50,labelW=68,trackGap=12,trackW=W-pad*2-labelW-trackGap,headY=147,gridTop=186,rowH=34,rowGap=0,footer=68,H=gridTop+list.length*(rowH+rowGap)+footer,x0=pad+labelW+trackGap;
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};

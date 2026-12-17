@@ -1079,7 +1079,7 @@ body.tomorrow-static .dash-compare-card.on{
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on">🟢 — зі світлом</span><span class="daily-count-off">🔴 — без світла</span></div>
- <div class="dash-view-tools daily-view-tools"><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Експортувати таблицю та текст для Telegram">↗ Поділитись</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button></div></div>
+ <div class="dash-view-tools daily-view-tools"><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Експортувати таблицю та текст для Telegram">↗ Поділитись</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 
@@ -1760,6 +1760,34 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    if(node&&p){const rem=Math.max(0,Math.round(p.b*60-sec));node.textContent=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':')}
   });
  }
+ function dailyDtek18Markup(keys,minute){
+  if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
+  const rows=keys.map(key=>{
+   const slots=parts(entryFor(key)).sort((a,b)=>a.a-b.a);
+   const cells=Array.from({length:24},(_,hour)=>{
+    const start=hour*60,end=start+60,overlap=[];
+    slots.forEach(slot=>{const a=Math.max(start,slot.a),b=Math.min(end,slot.b);if(b>a)overlap.push({a:a-start,b:b-start,type:slot.type})});
+    const ranges=[];let cursor=0;
+    overlap.forEach(slot=>{if(slot.a>cursor)ranges.push({a:cursor,b:slot.a,type:'unknown'});ranges.push(slot);cursor=Math.max(cursor,slot.b)});
+    if(cursor<60)ranges.push({a:cursor,b:60,type:'unknown'});
+    if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
+    const color={on:'#27dca0',off:'#df596d',unknown:'#40556b'};
+    const stops=ranges.map(x=>color[x.type]+' '+(x.a/60*100).toFixed(2)+'% '+(x.b/60*100).toFixed(2)+'%').join(',');
+    const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
+    const label=String(hour).padStart(2,'0');
+    const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
+    return '<span class="dtek18-cell '+cls+'" style="background:linear-gradient(90deg,'+stops+')" title="'+label+':00 · '+detail+'">'+label+'</span>';
+   }).join('');
+   return '<div class="dtek18-row '+(key===activeGroup?'selected':'')+'"><span class="dtek18-group">'+displayGroup(key)+'</span><div class="dtek18-hours">'+cells+'</div></div>';
+  }).join('');
+  return '<div class="dtek18-grid" id="dtek18Grid"><div class="dtek18-rows">'+rows+'</div><i class="dtek18-now" id="dtek18Now" aria-hidden="true"></i></div>';
+ }
+ function positionDtek18Now(minute){
+  const grid=$('dtek18Grid'),line=$('dtek18Now'),first=grid&&grid.querySelector('.dtek18-group'),hours=grid&&grid.querySelector('.dtek18-hours');
+  if(!grid||!line||!first||!hours)return;
+  const x=first.offsetWidth+hours.offsetLeft+hours.offsetWidth*Math.max(0,Math.min(1,minute/1440));
+  line.style.left=x+'px';
+ }
  function render(){
   document.body.classList.toggle('tomorrow-static',dayKey==='tomorrow');
   const hero=$('dashHero');if(!hero)return;
@@ -1782,7 +1810,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   let out='<div class="dash-hours"><div class="dash-corner-label">Група/Час</div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
   keys.forEach(k=>{out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+displayGroup(k)+'">'+displayGroup(k)+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+' ЗАРАЗ</span></div>';
-  $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
+  $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-dtek18-view')?dailyDtek18Markup(keys,minute):document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
+  if(document.body.classList.contains('krr-daily-dtek18-view')&&dayKey==='today')positionDtek18Now(minute);
   renderGroupSwitch();
  }
  function renderGroupSwitch(){
@@ -2237,6 +2266,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   document.body.classList.toggle('krr-daily-upcoming-view',mode==='upcoming');
   document.body.classList.toggle('krr-daily-heatmap-view',mode==='heatmap');
   document.body.classList.toggle('krr-daily-groups-view',mode==='groups');
+  document.body.classList.toggle('krr-daily-dtek18-view',mode==='dtek18');
    
   buttons.forEach(button=>button.setAttribute('aria-checked',String(button.dataset.dailyView===mode)));
   if(menu)menu.hidden=true;
@@ -2245,11 +2275,12 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   if(typeof window.renderGroups==='function')window.renderGroups();
  }
  let initial='timeline';
- try{const saved=localStorage.getItem(key);if(['intervals','upcoming','heatmap','groups'].includes(saved))initial=saved}catch(e){}
+ try{const saved=localStorage.getItem(key);if(['intervals','upcoming','heatmap','groups','dtek18'].includes(saved))initial=saved}catch(e){}
  document.body.classList.toggle('krr-daily-intervals-view',initial==='intervals');
  document.body.classList.toggle('krr-daily-upcoming-view',initial==='upcoming');
  document.body.classList.toggle('krr-daily-heatmap-view',initial==='heatmap');
  document.body.classList.toggle('krr-daily-groups-view',initial==='groups');
+ document.body.classList.toggle('krr-daily-dtek18-view',initial==='dtek18');
   
  buttons.forEach(button=>button.setAttribute('aria-checked',String(button.dataset.dailyView===initial)));
  if(typeof window.renderGroups==='function')window.renderGroups();
@@ -2556,5 +2587,29 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dailySchedulePage .daily-share-button{border:1px solid #39718d;background:linear-gradient(135deg,#17415a,#102a40);color:#bcefff;box-shadow:inset 0 1px #ffffff20,0 3px 12px #0004}
 #dailySchedulePage .daily-share-button:hover{border-color:#63dfff;box-shadow:0 0 13px #27cfff55}
 @media(max-width:760px){#dailySchedulePage .daily-view-tools{gap:6px}}
+</style>
+
+<style id="daily-dtek18-grid-style">
+ body.krr-daily-dtek18-view #dailySchedulePage .dash-timeline-scroll{overflow:hidden!important;padding:5px 2px 8px!important}
+ body.krr-daily-dtek18-view #dailySchedulePage .dash-timeline{width:100%!important;min-width:0!important;padding:0!important}
+ .dtek18-grid{position:relative;width:100%;max-width:980px;margin:0 auto;overflow:hidden}
+ .dtek18-rows{display:flex;flex-direction:column;gap:3px}
+ .dtek18-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;align-items:stretch;min-width:0}
+ .dtek18-group{display:flex;align-items:center;justify-content:center;border:1px solid #35536a;border-radius:4px;background:linear-gradient(180deg,#1d354a,#102235);color:#d9edff;font:800 10px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+ .dtek18-row.selected .dtek18-group{border-color:#6bdcff;background:linear-gradient(180deg,#1d5874,#12384f);color:#fff;box-shadow:0 0 7px #31cfff44}
+ .dtek18-hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;min-width:0}
+ .dtek18-cell{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;min-height:23px;padding:0;border:1px solid #ffffff20;border-radius:3px;color:#071722;font:800 clamp(6px,1.9vw,9px)/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.08em;text-shadow:0 1px #ffffff55;overflow:hidden}
+ .dtek18-cell.on{border-color:#61efbd}
+ .dtek18-cell.off{border-color:#f17b8a;color:#fff;text-shadow:0 1px 2px #4b1520}
+ .dtek18-cell.unknown{border-color:#71869a;color:#e2ebf4;text-shadow:0 1px 2px #172434}
+ .dtek18-cell.mixed{border-color:#b2c0cd;color:#fff;text-shadow:0 1px 2px #172434}
+ .dtek18-now{position:absolute;z-index:5;top:0;bottom:0;width:2px;pointer-events:none;background:#ffc451;box-shadow:0 0 5px #ffc451,0 0 11px #ffb52a99}
+ body.tomorrow-static .dtek18-now{display:none!important}
+ @media(max-width:390px){
+  .dtek18-row{grid-template-columns:19px minmax(0,1fr);gap:3px}
+  .dtek18-hours{gap:1px}
+  .dtek18-cell{min-height:21px;font-size:6px;border-radius:2px}
+  .dtek18-rows{gap:2px}
+ }
 </style>
 </body></html>

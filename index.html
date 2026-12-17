@@ -547,20 +547,26 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-system{display:flex;align-items:center;gap:7px;font:700 9px/1 Manrope,system-ui,sans-serif;letter-spacing:.09em;color:#79b99f;white-space:nowrap}
  #krrIntro .intro-system i{display:block;width:6px;height:6px;border-radius:50%;background:#43e49b;box-shadow:0 0 9px #43e49b88}
  #krrIntro .intro-radar{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;opacity:.72}
- #krrIntro .intro-radar-grid{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
- #krrIntro .intro-rings{fill:none;stroke:#4ba7c2;stroke-width:1.1;opacity:.16}
+ #krrIntro .intro-radar-grid{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);transform:translate(-50%,-50%);overflow:visible}
+ #krrIntro .intro-rings{fill:none;stroke:#4ba7c2;stroke-width:1.1;opacity:.19}
  #krrIntro .intro-radar-origin{fill:#69dfff;opacity:.3}
- #krrIntro .intro-radar-mark{fill:none;stroke-width:1.5;opacity:.46}
+ #krrIntro .intro-radar-mark{fill:none;stroke-width:1.8;opacity:0;animation:intro-radar-detect .42s ease-out forwards}
+ #krrIntro .intro-radar-mark:nth-of-type(3){animation-delay:.65s}
+ #krrIntro .intro-radar-mark:nth-of-type(4){animation-delay:1.45s}
+ #krrIntro .intro-radar-mark:nth-of-type(5){animation-delay:2.2s}
+ #krrIntro .intro-radar-mark:nth-of-type(6){animation-delay:2.95s}
  #krrIntro .intro-radar-mark circle{fill:#0a1927;fill-opacity:.48}
  #krrIntro .intro-radar-mark path{stroke-linecap:round;stroke-linejoin:round;stroke-width:2.4}
- #krrIntro .intro-radar-mark text{fill:currentColor;stroke:none;font:700 10px Manrope,system-ui,sans-serif;letter-spacing:1.1px}
- #krrIntro .intro-radar-mark.mark-on{color:#54dca5;stroke:#54dca5}
- #krrIntro .intro-radar-mark.mark-off{color:#6acff0;stroke:#6acff0}
- #krrIntro .intro-radar-sweep{position:absolute;inset:-35%;background:conic-gradient(from 0deg at 50% 50%,transparent 0deg 304deg,rgba(75,205,235,0) 320deg,rgba(75,205,235,.035) 338deg,rgba(75,205,235,.2) 358deg,transparent 360deg);-webkit-mask-image:radial-gradient(ellipse at center,transparent 0 8%,#000 14% 75%,transparent 100%);mask-image:radial-gradient(ellipse at center,transparent 0 8%,#000 14% 75%,transparent 100%);animation:intro-radar-rotate 8s linear infinite;transform-origin:center}
- @keyframes intro-radar-rotate{to{transform:rotate(360deg)}}
+ #krrIntro .intro-radar-mark.mark-on{color:#ffd34e;stroke:#ffd34e;filter:drop-shadow(0 0 5px #ffd34e77)}
+ #krrIntro .intro-radar-mark.mark-off{color:#8b98a5;stroke:#8b98a5}
+ #krrIntro .intro-radar-mark .bulb{stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+ #krrIntro .intro-radar-mark .cross{stroke:#aab2bb;stroke-width:3.2;stroke-linecap:round}
+ #krrIntro .intro-radar-sweep{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);background:conic-gradient(from 0deg at 50% 50%,transparent 0deg 304deg,rgba(75,205,235,0) 320deg,rgba(75,205,235,.035) 338deg,rgba(75,205,235,.2) 358deg,transparent 360deg);-webkit-mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);animation:intro-radar-rotate 4s linear infinite;transform:translate(-50%,-50%) rotate(0deg);transform-origin:center}
+ @keyframes intro-radar-rotate{to{transform:translate(-50%,-50%) rotate(360deg)}}
+ @keyframes intro-radar-detect{0%{opacity:0;transform:scale(.55)}70%{opacity:.9;transform:scale(1.12)}100%{opacity:.72;transform:scale(1)}}
  @media(max-width:480px){#krrIntro .intro-brand{font-size:14px}#krrIntro .intro-system{font-size:8px;letter-spacing:.07em}#krrIntro .intro-radar{opacity:.58}#krrIntro .intro-radar-mark text{font-size:12px}}
  @media(prefers-reduced-motion:reduce){#krrIntro .intro-radar-sweep{animation:none}}
-
+ 
  #krrIntro .intro-stage{position:relative;width:min(90vw,560px);transform:translateY(-8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
  #krrIntro .intro-hello{display:block;width:min(94vw,460px);height:auto;overflow:visible;opacity:1}
  #krrIntro .intro-wave{position:absolute;right:22px;top:-24px;display:block;margin:0;font-family:system-ui,sans-serif;font-size:40px;line-height:1;opacity:0;transform-origin:70% 80%;filter:drop-shadow(0 0 8px #5bdcff66)}
@@ -919,13 +925,13 @@ body.tomorrow-static .dash-compare-card.on{
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
  <div class="intro-topline" aria-hidden="true"><span class="intro-brand">KR Alerts</span><span class="intro-system"><i></i>СИСТЕМА АКТИВНА</span></div>
  <div class="intro-radar" aria-hidden="true">
-  <svg class="intro-radar-grid" viewBox="0 0 1000 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <svg class="intro-radar-grid" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
    <g class="intro-rings"><circle cx="500" cy="500" r="190"/><circle cx="500" cy="500" r="325"/><circle cx="500" cy="500" r="465"/><path d="M500 20V980M20 500H980M160 160L840 840M840 160L160 840"/></g>
    <circle class="intro-radar-origin" cx="500" cy="500" r="4"/>
-   <g class="intro-radar-mark mark-on" transform="translate(205 315)"><circle r="19"/><path d="M-8 0l5 5 11-12"/><text x="29" y="4">Є СВІТЛО</text></g>
-   <g class="intro-radar-mark mark-off" transform="translate(790 385)"><circle r="19"/><path d="M-8-8l16 16M8-8L-8 8"/><text x="-29" y="39" text-anchor="end">НЕМАЄ СВІТЛА</text></g>
-   <g class="intro-radar-mark mark-on" transform="translate(735 735)"><circle r="16"/><path d="M-7 0l4 4 9-10"/></g>
-   <g class="intro-radar-mark mark-off" transform="translate(270 760)"><circle r="16"/><path d="M-7-7l14 14M7-7L-7 7"/></g>
+   <g class="intro-radar-mark mark-on" transform="translate(205 315)"><circle r="19"/><path class="bulb" d="M-8-2a8 8 0 1 1 16 0c0 3-2 5-4 7-1 1-1 2-1 3h-6c0-1 0-2-1-3-2-2-4-4-4-7ZM-2 12h4M-1 16h2M-12-2h-3M12-2h3M0-14v-3M-10-11l-2-2M10-11l2-2"/></g>
+   <g class="intro-radar-mark mark-off" transform="translate(790 385)"><circle r="19"/><path class="bulb" d="M-8-2a8 8 0 1 1 16 0c0 3-2 5-4 7-1 1-1 2-1 3h-6c0-1 0-2-1-3-2-2-4-4-4-7ZM-2 12h4M-1 16h2"/><path class="cross" d="M-13-13L13 13"/></g>
+   <g class="intro-radar-mark mark-on" transform="translate(735 735)"><circle r="16"/><path class="bulb" d="M-7-2a7 7 0 1 1 14 0c0 3-2 4-3 6-1 1-1 2-1 3h-5c0-2 0-2-1-3-2-2-4-3-4-6ZM-2 11h4M0-12v-3"/></g>
+   <g class="intro-radar-mark mark-off" transform="translate(270 760)"><circle r="16"/><path class="bulb" d="M-7-2a7 7 0 1 1 14 0c0 3-2 4-3 6-1 1-1 2-1 3h-5c0-2 0-2-1-3-2-2-4-3-4-6ZM-2 11h4M0-12v-3"/><path class="cross" d="M-11-11L11 11"/></g>
   </svg>
   <div class="intro-radar-sweep"></div>
  </div>

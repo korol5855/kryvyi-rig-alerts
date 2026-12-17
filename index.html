@@ -2523,16 +2523,31 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 
 <style id="daily-timeline-corner-label">
 #dailySchedulePage .dash-corner-label{
- display:flex;align-items:center;justify-content:center;min-width:0;
- color:#b8cadb;font:800 10px/1.15 "IBM Plex Mono",monospace;
- letter-spacing:.015em;text-align:center;white-space:nowrap;
- text-shadow:0 1px 3px #0008
+ position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ min-width:0;min-height:27px;padding:0 4px;
+ border:1px solid #3b617b;border-radius:8px;
+ background:linear-gradient(145deg,#203b52 0%,#132b40 58%,#0c2032 100%);
+ color:#d9f1ff;font:800 9px/1 "IBM Plex Mono",monospace;
+ letter-spacing:-.045em;text-align:center;white-space:nowrap;
+ text-shadow:0 1px 3px #000b;
+ box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #061522aa,0 2px 7px #0005;
+}
+#dailySchedulePage .dash-corner-label::before{
+ content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;border-radius:2px;
+ background:linear-gradient(180deg,#9af0ff,#36bfe9);
+ box-shadow:0 0 6px #36cfff99
+}
+#dailySchedulePage .dash-corner-label::after{
+ content:"";position:absolute;right:5px;top:50%;width:4px;height:4px;border-radius:50%;
+ transform:translateY(-50%);background:#6ee5ff;box-shadow:0 0 6px #35cfff
 }
 @media(max-width:760px){
- #dailySchedulePage .dash-corner-label{font-size:9px;letter-spacing:-.035em}
+ #dailySchedulePage .dash-corner-label{min-height:25px;padding:0 3px;font-size:8px;letter-spacing:-.065em}
+ #dailySchedulePage .dash-corner-label::before{left:3px}
+ #dailySchedulePage .dash-corner-label::after{right:3px;width:3px;height:3px}
 }
 @media(max-width:370px){
- #dailySchedulePage .dash-corner-label{font-size:8px}
+ #dailySchedulePage .dash-corner-label{font-size:7px}
 }
 </style>
 

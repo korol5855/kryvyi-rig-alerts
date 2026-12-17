@@ -1909,10 +1909,10 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   line.style.left=x+'px';
   if(label){
    const now=new Date(),time=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
-   label.textContent=time+' ЗАРАЗ';
+   label.textContent=time;
    label.style.left=x+'px';
    label.style.display='block';
-   label.style.transform=progress<.055?'translateX(0)':progress>.945?'translateX(-100%)':'translateX(-50%)';
+   label.style.transform='translateX(-100%)';
   }
  }
  function render(){
@@ -1936,7 +1936,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
   let out='<div class="dash-hours"><div class="dash-corner-label">Група/Час</div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
   keys.forEach(k=>{out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+displayGroup(k)+'">'+displayGroup(k)+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
-  if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
+  if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+' ЗАРАЗ</span></div>';
   $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-dtek18-view')?dailyDtek18Markup(keys,minute):document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
   if(document.body.classList.contains('krr-daily-dtek18-view')&&dayKey==='today')positionDtek18Now(minute);
   // Align the NOW marker to the actual timeline track, not an assumed label-column width.
@@ -2615,7 +2615,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dailySchedulePage .dash-now::before,#dailySchedulePage .dash-now::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#e6fdff;box-shadow:0 0 7px #00dfff,0 0 16px #00bfff}
 #dailySchedulePage .dash-now::before{top:-4px}
 #dailySchedulePage .dash-now::after{bottom:-4px}
-#dailySchedulePage .dash-now span{top:-30px!important;left:auto!important;right:6px!important;transform:translateX(-100%)!important;white-space:nowrap;padding:3px 6px!important;border:1px solid #7ceeff!important;border-radius:7px!important;background:linear-gradient(180deg,#b8f7ff,#48dfff)!important;color:#052438!important;font:800 9px/1.2 "IBM Plex Mono",monospace!important;letter-spacing:.02em;box-shadow:0 0 8px #00dfff,0 0 20px #00bfff88!important}
+#dailySchedulePage .dash-now span{top:-30px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap;padding:5px 10px!important;border:1px solid #7ceeff!important;border-radius:999px!important;background:linear-gradient(180deg,#b8f7ff,#48dfff)!important;color:#052438!important;font:900 10px/1.2 "IBM Plex Mono",monospace!important;letter-spacing:.04em;box-shadow:0 0 8px #00dfff,0 0 20px #00bfff88!important}
 #dailySchedulePage .dash-hour-track span{z-index:1}
 #dailySchedulePage .dash-row.selected .dash-track{outline:1px solid #69eaff!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#dailySchedulePage .dash-segment.on::after{filter:none}}
@@ -2700,7 +2700,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  body.krr-daily-dtek18-view #dailySchedulePage .dash-timeline-scroll{overflow:hidden!important;padding:5px 2px 8px!important}
  body.krr-daily-dtek18-view #dailySchedulePage .dash-timeline{width:100%!important;min-width:0!important;padding:0!important}
  .dtek18-grid{position:relative;width:100%;max-width:980px;margin:0 auto;padding-top:30px;box-sizing:border-box;overflow:hidden}
- .dtek18-now-label{display:none;position:absolute;z-index:7;top:0;left:0;transform:translateX(-50%);padding:4px 8px;border:1px solid #ffe08a;border-radius:10px;background:linear-gradient(180deg,#ffe18a,#ffc247);color:#302000;font:800 11px/1.1 "IBM Plex Mono",monospace;white-space:nowrap;box-shadow:0 0 8px #ffc45199,0 2px 5px #0005;pointer-events:none}
+ .dtek18-now-label{display:none;position:absolute;z-index:7;top:0;left:0;transform:translateX(-100%);margin-left:-5px;padding:3px 6px;border:1px solid #ffe08a;border-radius:8px;background:linear-gradient(180deg,#ffe18a,#ffc247);color:#302000;font:700 9px/1.1 "IBM Plex Mono",monospace;white-space:nowrap;box-shadow:0 0 8px #ffc45199,0 2px 5px #0005;pointer-events:none}
  .dtek18-rows{display:flex;flex-direction:column;gap:3px}
  .dtek18-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;align-items:stretch;min-width:0}
  .dtek18-group{display:flex;align-items:center;justify-content:center;border:1px solid #35536a;border-radius:4px;background:linear-gradient(180deg,#1d354a,#102235);color:#d9edff;font:800 10px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}

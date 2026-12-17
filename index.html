@@ -2010,8 +2010,11 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
    method:"POST",headers:{"Content-Type":"application/json"},
    body:JSON.stringify({id:ids[group]||"",group,subscription:subscription.toJSON()})
   });
-  const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error("Не вдалося налаштувати сповіщення для групи "+group+".");
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok){
+   const code=typeof result.error==="string"&&/^[a-z0-9_]+$/i.test(result.error)?result.error:"unknown_error";
+   throw new Error("Помилка сервера для групи "+group+": HTTP "+response.status+" ("+code+").");
+  }
   ids[group]=result.id;
  }
  async function deleteGroupSubscription(id){

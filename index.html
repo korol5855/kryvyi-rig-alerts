@@ -550,11 +550,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-radar-grid{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);transform:translate(-50%,-50%);overflow:visible}
  #krrIntro .intro-rings{fill:none;stroke:#4ba7c2;stroke-width:1.1;opacity:.19}
  #krrIntro .intro-radar-origin{fill:#69dfff;opacity:.3}
- #krrIntro .intro-radar-mark{fill:none;stroke-width:1.8;opacity:0;animation:intro-radar-detect .42s ease-out forwards}
- #krrIntro .intro-radar-mark:nth-of-type(3){animation-delay:.65s}
- #krrIntro .intro-radar-mark:nth-of-type(4){animation-delay:1.45s}
- #krrIntro .intro-radar-mark:nth-of-type(5){animation-delay:2.2s}
- #krrIntro .intro-radar-mark:nth-of-type(6){animation-delay:2.95s}
+ #krrIntro .intro-radar-mark{fill:none;stroke-width:1.8;opacity:0;animation:intro-radar-detect .5s ease-out forwards}
+ #krrIntro .intro-radar-mark:nth-of-type(2){animation-delay:.45s}
+ #krrIntro .intro-radar-mark:nth-of-type(3){animation-delay:1.25s}
+ #krrIntro .intro-radar-mark:nth-of-type(4){animation-delay:2.05s}
+ #krrIntro .intro-radar-mark:nth-of-type(5){animation-delay:2.85s}
  #krrIntro .intro-radar-mark circle{fill:#0a1927;fill-opacity:.48}
  #krrIntro .intro-radar-mark path{stroke-linecap:round;stroke-linejoin:round;stroke-width:2.4}
  #krrIntro .intro-radar-mark.mark-on{color:#ffd34e;stroke:#ffd34e;filter:drop-shadow(0 0 5px #ffd34e77)}
@@ -563,7 +563,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-radar-mark .cross{stroke:#aab2bb;stroke-width:3.2;stroke-linecap:round}
  #krrIntro .intro-radar-sweep{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);background:conic-gradient(from 0deg at 50% 50%,transparent 0deg 304deg,rgba(75,205,235,0) 320deg,rgba(75,205,235,.035) 338deg,rgba(75,205,235,.2) 358deg,transparent 360deg);-webkit-mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);animation:intro-radar-rotate 4s linear infinite;transform:translate(-50%,-50%) rotate(0deg);transform-origin:center}
  @keyframes intro-radar-rotate{to{transform:translate(-50%,-50%) rotate(360deg)}}
- @keyframes intro-radar-detect{0%{opacity:0;transform:scale(.55)}70%{opacity:.9;transform:scale(1.12)}100%{opacity:.72;transform:scale(1)}}
+ @keyframes intro-radar-detect{0%{opacity:0}45%{opacity:1}100%{opacity:.78}}
  @media(max-width:480px){#krrIntro .intro-brand{font-size:14px}#krrIntro .intro-system{font-size:8px;letter-spacing:.07em}#krrIntro .intro-radar{opacity:.58}#krrIntro .intro-radar-mark text{font-size:12px}}
  @media(prefers-reduced-motion:reduce){#krrIntro .intro-radar-sweep{animation:none}}
  

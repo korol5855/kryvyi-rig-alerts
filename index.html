@@ -1048,6 +1048,33 @@ body>.wrap>.panel,#dailySchedulePage,#secondaryInfoPage,
 .daily-heat-group{background:#0c263d!important;color:#c8eaf0!important}
 .daily-heat-group.selected{background:#176071!important;color:#d6fbff!important}
 .daily-interval.is-current{border-color:#ffd166!important}
+
+/* Keep destructive action distinct and compact; it is not a primary turquoise control. */
+.group-choice-actions .group-remove-btn{
+  flex:0 0 auto!important;
+  min-height:34px!important;
+  padding:6px 10px!important;
+  background:linear-gradient(180deg,#ef8585,#c94d60)!important;
+  border-color:#ff9aa5!important;
+  color:#fff!important;
+  box-shadow:0 0 9px rgba(239,91,110,.2),inset 0 1px 0 rgba(255,255,255,.2)!important;
+  font-size:11px!important;
+}
+/* Current-time marker stays yellow in the 18-group views and the hourly heatmap. */
+.dtek18-now{
+  background:#ffd166!important;
+  box-shadow:0 0 5px #ffd166,0 0 12px rgba(255,209,102,.8)!important;
+}
+.dtek18-now-label{
+  border-color:#ffe08a!important;
+  background:linear-gradient(180deg,#ffe18a,#ffc247)!important;
+  color:#302000!important;
+}
+body.krr-daily-heatmap-view .daily-heat-cell.selected-col{
+  position:relative!important;
+  z-index:2!important;
+  box-shadow:inset 0 0 0 2px #ffd166,0 0 8px rgba(255,209,102,.78)!important;
+}
 </style>
 </head>
 <body class="krr-intro-running">

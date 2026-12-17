@@ -2818,7 +2818,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  async function handleShare(){const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";
-  try{const timelineMode=!!document.querySelector('#dailyViewMenu [data-daily-view="timeline"][aria-checked="true"]');const blob=timelineMode?await makeLegacyTimelineBlob(rows()):await makeUniversalBlob();const text=shareText();const file=new File([blob],filename,{type:"image/png"});
+  try{const timelineMode=!!document.querySelector('#dailyViewMenu [data-daily-view="timeline"][aria-checked="true"]');const timelineRows=timelineMode?Array.from(document.querySelectorAll("#dailySchedulePage #dashTimeline .dash-row")):[];const blob=timelineMode?await makeLegacyTimelineBlob(timelineRows):await makeUniversalBlob();const text=shareText();const file=new File([blob],filename,{type:"image/png"});
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:"Графік відключень · Кривий Ріг",text,files:[file]});if(status())status().textContent="Графік передано у вікно поширення."}
    else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);try{await navigator.clipboard.writeText(text);if(status())status().textContent="PNG завантажено, текст графіка скопійовано — встав його в Telegram."}catch(e){if(status())status().textContent="PNG завантажено. Буфер обміну недоступний у цьому браузері."}}
   }catch(e){

@@ -4,10 +4,12 @@ export async function onRequestPost({ request, env }) {
   if (!env.PUSH_SUBSCRIPTIONS) {
     return Response.json({ error: "push_storage_not_configured" }, { status: 503 });
   }
+  let stage = "parse_request";
   try {
     const body = await request.json();
     const group = typeof body.group === "string" ? body.group : "";
     const subscription = body.subscription;
+    stage = "parse_endpoint";
     const endpoint = typeof subscription?.endpoint === "string" ? new URL(subscription.endpoint) : null;
     const allowedPushHost = endpoint && (
       endpoint.hostname === "fcm.googleapis.com" ||
@@ -21,6 +23,7 @@ export async function onRequestPost({ request, env }) {
       return Response.json({ error: "invalid_subscription" }, { status: 400 });
     }
 
+    stage = "kv_lookup";
     let id = typeof body.id === "string" && /^[a-f0-9-]{36}$/i.test(body.id) ? body.id : "";
     if (id) {
       const existing = await env.PUSH_SUBSCRIPTIONS.get("sub:" + id);
@@ -28,6 +31,7 @@ export async function onRequestPost({ request, env }) {
     }
     if (!id) id = crypto.randomUUID();
 
+    stage = "kv_write";
     await env.PUSH_SUBSCRIPTIONS.put("sub:" + id, JSON.stringify({
       id,
       group,
@@ -36,7 +40,8 @@ export async function onRequestPost({ request, env }) {
     }));
     return Response.json({ ok: true, id }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    return Response.json({ error: "subscription_failed" }, { status: 500 });
+    console.error("Push subscription failed at " + stage, error);
+    return Response.json({ error: "subscription_failed", stage }, { status: 500 });
   }
 }
 

@@ -541,7 +541,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-stage{position:relative;width:min(90vw,560px);transform:translateY(-8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
  #krrIntro .intro-hello{display:block;width:min(94vw,460px);height:auto;overflow:visible;opacity:1}
  #krrIntro .intro-wave{position:absolute;right:-5px;top:-10px;display:block;margin:0;font-family:system-ui,sans-serif;font-size:34px;line-height:1;opacity:0;transform-origin:70% 80%;filter:drop-shadow(0 0 8px #5bdcff66)}
- #krrIntro.is-ready .intro-wave{animation:intro-wave-greet 1.8s ease-in-out .75s both}
+ #krrIntro.is-ready .intro-wave{animation:intro-wave-greet 1.8s ease-in-out 0s both}
  #krrIntro.is-greeting-out .intro-wave{opacity:0;filter:blur(8px);transition:opacity .7s ease,filter .7s ease}
  #krrIntro .intro-hello text{font-family:"Marck Script",cursive;font-size:104px;font-weight:400;font-style:normal;fill:transparent;stroke:#eafaff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:680;stroke-dashoffset:680;filter:drop-shadow(0 0 9px #5bdcff88)}
  #krrIntro .intro-greeting{display:block;width:100%;padding:0 12px;box-sizing:border-box;text-align:center;font:800 clamp(19px,5vw,28px)/1.28 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(20px);transform:translateY(7px);will-change:opacity,filter,transform}
@@ -2093,11 +2093,12 @@ html{scroll-behavior:auto!important}
 }
 #krrIntro{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)!important}
 #krrIntro.is-ready .intro-hello text{animation:intro-hello-draw 3s cubic-bezier(.42,0,.22,1) both!important}
-#krrIntro.is-ready .intro-wave{animation:intro-wave-greet 1.8s ease-in-out .75s both!important;opacity:1!important}
+#krrIntro.is-ready .intro-wave{animation:intro-wave-greet 1.8s ease-in-out 0s both!important;opacity:1!important}
 #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both!important}
 #krrIntro.is-greeting-out .intro-hello text{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)!important}
 #krrIntro.is-greeting-out .intro-hello{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}
 #krrIntro.is-greeting-out .intro-greeting{transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1)!important}
+#krrIntro.is-greeting-out .intro-wave{opacity:0!important;filter:blur(8px)!important;transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1)!important;animation:none!important}
 body.krr-intro-running .wrap{opacity:0!important;transform:none!important;transition:none!important}
 body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;transition:opacity .48s ease!important}
 </style>

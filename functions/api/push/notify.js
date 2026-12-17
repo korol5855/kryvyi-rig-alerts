@@ -1,3 +1,5 @@
+import { ensurePushStorageReady } from "../../_push-storage.js";
+
 const encoder = new TextEncoder();
 const GROUP_RE = /^(?:[1-9]|1[0-8])\.1$/;
 
@@ -128,7 +130,10 @@ async function sendOne(record, change, env) {
   if (!allowedPushHost) throw new Error("Unsupported push service endpoint");
   const kind = change.kind || "schedule_changed";
   const marker = "sent:" + kind + ":" + change.hash + ":" + record.id;
-  if (await env.PUSH_SUBSCRIPTIONS.get(marker)) return "already-sent";
+  const sentMarker = await env.PUSH_DB.prepare(
+    "SELECT marker FROM push_notification_sends WHERE marker = ?1"
+  ).bind(marker).first();
+  if (sentMarker) return "already-sent";
 
   const dateLabel = typeof change.date === "string" ? change.date.split("-").reverse().join(".") : "";
   let title = "🔄 Графік оновлено";
@@ -179,7 +184,7 @@ async function sendOne(record, change, env) {
   }
 
   if (response.status === 404 || response.status === 410) {
-    await env.PUSH_SUBSCRIPTIONS.delete("sub:" + record.id);
+    await env.PUSH_DB.prepare("DELETE FROM push_subscriptions WHERE id = ?1").bind(record.id).run();
     return "expired";
   }
   if (!response.ok) {
@@ -187,12 +192,14 @@ async function sendOne(record, change, env) {
     throw new Error("Push service returned " + response.status + ": " + detail.slice(0, 160));
   }
 
-  await env.PUSH_SUBSCRIPTIONS.put(marker, "1", { expirationTtl: 60 * 60 * 24 * 45 });
+  await env.PUSH_DB.prepare(
+    "INSERT OR IGNORE INTO push_notification_sends (marker, sent_at) VALUES (?1, ?2)"
+  ).bind(marker, new Date().toISOString()).run();
   return "sent";
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.PUSH_SUBSCRIPTIONS || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY || !env.PUSH_NOTIFY_SECRET) {
+  if (!env.PUSH_DB || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY || !env.PUSH_NOTIFY_SECRET) {
     return Response.json({ error: "push_not_configured" }, { status: 503 });
   }
   const authorization = request.headers.get("Authorization") || "";
@@ -201,6 +208,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
+    await ensurePushStorageReady(env);
     const body = await request.json();
     const changes = Array.isArray(body.changes) ? body.changes : [];
     const reminders = Array.isArray(body.reminders) ? body.reminders : [];
@@ -209,25 +217,26 @@ export async function onRequestPost({ request, env }) {
     }
     const notifications = [...changes, ...reminders];
 
-    const records = [];
-    let cursor;
-    do {
-      const page = await env.PUSH_SUBSCRIPTIONS.list({ prefix: "sub:", cursor, limit: 1000 });
-      for (let index = 0; index < page.keys.length; index += 25) {
-        const batch = await Promise.all(page.keys.slice(index, index + 25).map(async (key) => {
-          const value = await env.PUSH_SUBSCRIPTIONS.get(key.name);
-          if (!value) return null;
-          try {
-            const record = JSON.parse(value);
-            return record && GROUP_RE.test(record.group) && record.subscription ? record : null;
-          } catch (error) {
-            return null;
-          }
-        }));
-        records.push(...batch.filter(Boolean));
-      }
-      cursor = page.list_complete ? undefined : page.cursor;
-    } while (cursor);
+    const requestedGroups = [...new Set(notifications.flatMap((item) =>
+      Array.isArray(item.groups) ? item.groups.filter((group) => GROUP_RE.test(group)) : []
+    ))];
+    let records = [];
+    if (requestedGroups.length) {
+      const placeholders = requestedGroups.map(() => "?").join(", ");
+      const stored = await env.PUSH_DB.prepare(
+        "SELECT id, group_id, subscription_json FROM push_subscriptions WHERE group_id IN (" + placeholders + ")"
+      ).bind(...requestedGroups).all();
+      records = (stored.results || []).flatMap((row) => {
+        try {
+          const subscription = JSON.parse(row.subscription_json);
+          return GROUP_RE.test(row.group_id) && subscription
+            ? [{ id: row.id, group: row.group_id, subscription }]
+            : [];
+        } catch {
+          return [];
+        }
+      });
+    }
 
     const results = { sent: 0, expired: 0, skipped: 0, failed: 0 };
     for (const change of notifications) {

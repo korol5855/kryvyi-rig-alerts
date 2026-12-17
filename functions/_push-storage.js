@@ -29,10 +29,10 @@ export async function ensurePushStorageReady(env) {
   const state = await env.PUSH_DB.prepare(
     "SELECT value FROM push_meta WHERE key = ?1"
   ).bind("kv_migration_v1").first();
-  if (state?.value === "done") return;
-  if (!env.PUSH_SUBSCRIPTIONS) throw new Error("legacy_kv_binding_missing");
+  if (state?.value !== "done") {
+    if (!env.PUSH_SUBSCRIPTIONS) throw new Error("legacy_kv_binding_missing");
 
-  await migratePrefix(env, "sub:", (key, value) => {
+    await migratePrefix(env, "sub:", (key, value) => {
     try {
       const record = JSON.parse(value);
       if (!record || typeof record.id !== "string" ||
@@ -49,11 +49,27 @@ export async function ensurePushStorageReady(env) {
     }
   });
 
-  await migratePrefix(env, "sent:", (key) => env.PUSH_DB.prepare(
-    "INSERT OR IGNORE INTO push_notification_sends (marker, sent_at) VALUES (?1, ?2)"
-  ).bind(key, new Date().toISOString()));
+    await migratePrefix(env, "sent:", (key) => env.PUSH_DB.prepare(
+      "INSERT OR IGNORE INTO push_notification_sends (marker, sent_at) VALUES (?1, ?2)"
+    ).bind(key, new Date().toISOString()));
 
-  await env.PUSH_DB.prepare(
-    "INSERT INTO push_meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
-  ).bind("kv_migration_v1", "done").run();
+    await env.PUSH_DB.prepare(
+      "INSERT INTO push_meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+    ).bind("kv_migration_v1", "done").run();
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const cleanupState = await env.PUSH_DB.prepare(
+    "SELECT value FROM push_meta WHERE key = ?1"
+  ).bind("sent_cleanup_day").first();
+  if (cleanupState?.value !== today) {
+    await env.PUSH_DB.prepare(
+      "DELETE FROM push_notification_sends WHERE marker IN (" +
+      "SELECT marker FROM push_notification_sends " +
+      "WHERE sent_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-45 days') LIMIT 10000)"
+    ).run();
+    await env.PUSH_DB.prepare(
+      "INSERT INTO push_meta (key, value) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+    ).bind("sent_cleanup_day", today).run();
+  }
 }

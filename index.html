@@ -2309,8 +2309,10 @@ body.krr-daily-dtek-view #dailySchedulePage .dash-timeline{display:flex;flex-dir
 .daily-dtek-hours,.daily-dtek-row{display:grid;grid-template-columns:43px minmax(0,1fr);gap:8px;align-items:center}
 .daily-dtek-hours{margin:0 0 8px;color:#91a4ba;font:8px "IBM Plex Mono",monospace}
 .daily-dtek-hours>span{text-align:center;font-weight:800;font-size:7px}
-.daily-dtek-hours>div{display:flex;justify-content:space-between;position:relative}
-.daily-dtek-hours i{font-style:normal;white-space:nowrap}
+.daily-dtek-hours>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;position:relative;min-width:0}
+.daily-dtek-hours i{display:block;min-width:0;text-align:center;font-style:normal;white-space:nowrap;font-size:7px;letter-spacing:-.25px}
+.daily-dtek-hours i:first-child{text-align:left}
+.daily-dtek-hours i:last-child{text-align:right}
 .daily-dtek-row{min-height:25px;margin:2px 0}
 .daily-dtek-row>button{min-width:0;padding:4px 1px;border:1px solid #34516d;border-radius:6px;background:#142b40;color:#e5f1fc;font:800 10px "IBM Plex Mono",monospace;cursor:pointer}
 .daily-dtek-row>button:active{border-color:#36c9f2;color:#8beaff}

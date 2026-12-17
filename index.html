@@ -540,6 +540,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:hidden;background:#0a1927!important;color:#edf7ff;opacity:1;transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  #krrIntro .intro-stage{position:relative;width:min(90vw,560px);transform:translateY(-8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
  #krrIntro .intro-hello{display:block;width:min(88vw,408px);height:auto;overflow:visible;opacity:1}
+ #krrIntro .intro-wave{display:block;align-self:center;margin-top:-12px;margin-left:76px;font-family:system-ui,sans-serif;font-size:34px;line-height:1;opacity:0;transform-origin:70% 80%;filter:drop-shadow(0 0 8px #5bdcff66)}
+ #krrIntro.is-ready .intro-wave{animation:intro-wave-greet 1.8s ease-in-out .75s both}
+ #krrIntro.is-greeting-out .intro-wave{opacity:0;filter:blur(8px);transition:opacity .7s ease,filter .7s ease}
  #krrIntro .intro-hello text{font-family:"Dancing Script",cursive;font-size:118px;font-weight:600;font-style:normal;fill:transparent;stroke:#a9edff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:520;stroke-dashoffset:520;filter:drop-shadow(0 0 9px #5bdcff88)}
  #krrIntro .intro-greeting{display:block;width:100%;padding:0 12px;box-sizing:border-box;text-align:center;font:800 clamp(19px,5vw,28px)/1.28 Manrope,system-ui,sans-serif;letter-spacing:.015em;color:#eaf7ff;background:linear-gradient(110deg,#dceaf5 8%,#fff 42%,#8feaff 72%,#eaf7ff 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 4px 30px #0008;opacity:0;filter:blur(20px);transform:translateY(7px);will-change:opacity,filter,transform}
  #krrIntro.is-android{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
@@ -553,9 +556,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro.is-exiting{opacity:0;pointer-events:none}
  body.krr-intro-running .wrap{opacity:0;transform:translateY(7px) scale(.996)}
  body.krr-intro-finished .wrap{opacity:1;transform:translateY(0) scale(1);transition:opacity .48s ease,transform .48s cubic-bezier(.18,.72,.22,1)}
+ @keyframes intro-wave-greet{0%{opacity:0;transform:rotate(0deg) translateY(5px)}18%{opacity:1;transform:rotate(18deg) translateY(0)}36%{opacity:1;transform:rotate(-9deg)}54%{opacity:1;transform:rotate(16deg)}72%{opacity:1;transform:rotate(-7deg)}100%{opacity:1;transform:rotate(0deg)}}
  @keyframes intro-hello-draw{0%{stroke-dashoffset:520;fill:transparent;opacity:0}8%{opacity:.35}100%{stroke-dashoffset:0;fill:#eafaff;opacity:1}}
  @keyframes intro-phrase-emerge{0%{opacity:0;filter:blur(22px);transform:translateY(9px) scale(.985)}18%{opacity:.12;filter:blur(18px);transform:translateY(7px) scale(.988)}46%{opacity:.46;filter:blur(11px);transform:translateY(4px) scale(.994)}76%{opacity:.84;filter:blur(3px);transform:translateY(1px) scale(.999)}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
- @media(prefers-reduced-motion:reduce){#krrIntro .intro-hello text{animation:none!important;stroke-dashoffset:0;fill:#eafaff}#krrIntro .intro-greeting{animation:none!important;opacity:1;filter:none;transform:none;-webkit-text-fill-color:#eaf7ff}#krrIntro.is-greeting-out .intro-hello,#krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:none;transition:opacity .25s ease}body.krr-intro-running .wrap{opacity:0!important;transform:none!important}}
+ @media(prefers-reduced-motion:reduce){#krrIntro .intro-hello text{animation:none!important;stroke-dashoffset:0;fill:#eafaff}#krrIntro .intro-wave{animation:none!important;opacity:1;transform:none}#krrIntro .intro-greeting{animation:none!important;opacity:1;filter:none;transform:none;-webkit-text-fill-color:#eaf7ff}#krrIntro.is-greeting-out .intro-hello,#krrIntro.is-greeting-out .intro-greeting{opacity:0!important;filter:none;transition:opacity .25s ease}body.krr-intro-running .wrap{opacity:0!important;transform:none!important}}
 </style>
 
 <style id="daily-graph-page-layout">
@@ -894,6 +898,7 @@ body.tomorrow-static .dash-compare-card.on{
   <svg class="intro-hello" viewBox="0 0 340 118" role="img" aria-label="hello" xmlns="http://www.w3.org/2000/svg">
    <text x="170" y="94" text-anchor="middle">hello</text>
   </svg>
+  <span class="intro-wave" role="img" aria-label="махання рукою">👋</span>
  </div>
 </div>
 <main class="wrap">

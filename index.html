@@ -2013,12 +2013,19 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  if(!splash)return;
  const body=document.body;
  const finish=()=>{
-  splash.classList.add('is-exiting');
-  window.setTimeout(()=>{
+  let revealed=false;
+  const reveal=()=>{
+   if(revealed)return;
+   revealed=true;
    splash.remove();
    body.classList.remove('krr-intro-running');
    body.classList.add('krr-intro-finished');
-  },620);
+  };
+  splash.addEventListener('transitionend',event=>{
+   if(event.target===splash&&event.propertyName==='opacity')reveal();
+  },{once:true});
+  splash.classList.add('is-exiting');
+  window.setTimeout(reveal,700);
  };
  /* One identical greeting sequence on iOS and Android: no logo on the intro. */
  splash.classList.add('is-ios');
@@ -2174,7 +2181,7 @@ html{scroll-behavior:auto!important}
 #krrIntro *{
  animation-duration:initial;
 }
-#krrIntro{transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)!important}
+#krrIntro{transition:opacity .62s cubic-bezier(.22,.61,.36,1)!important}
 #krrIntro.is-ready .intro-hello-letter{animation:intro-letter-draw .72s cubic-bezier(.45,0,.25,1) both!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(2){animation-delay:.14s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(3){animation-delay:.28s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(4){animation-delay:.42s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(5){animation-delay:.56s!important}#krrIntro.is-ready .intro-hello-letter:nth-of-type(6){animation-delay:.7s!important}
 #krrIntro.is-ready .intro-wave{animation:intro-wave-greet 2.25s cubic-bezier(.42,0,.22,1) 0s both!important}
 #krrIntro.is-ready .intro-greeting{animation:intro-phrase-emerge 2.25s cubic-bezier(.42,0,.22,1) both!important}

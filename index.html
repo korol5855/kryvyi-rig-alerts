@@ -2613,7 +2613,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const name=computed[i],value=computed.getPropertyValue(name);
    if(!value)continue;
    // External CSS images can taint the SVG snapshot and block canvas.toBlob().
-   if(/url\\s*\\(/i.test(value))continue;
+   if(/url\s*\(/i.test(value))continue;
    if(name==="cursor"||name==="pointer-events")continue;
    css+=name+":"+value+";";
   }

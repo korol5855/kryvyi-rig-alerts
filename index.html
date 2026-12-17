@@ -1779,7 +1779,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 
   }
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
-  let out='<div class="dash-hours"><div></div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
+  let out='<div class="dash-hours"><div class="dash-corner-label">Група/Час</div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
   keys.forEach(k=>{out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+displayGroup(k)+'">'+displayGroup(k)+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
   $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
@@ -2517,6 +2517,22 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 @media(max-width:370px){
  #dailySchedulePage .dash-hours,#dailySchedulePage .dash-row{grid-template-columns:60px minmax(0,1fr)!important;gap:6px!important}
  #dailySchedulePage .dash-row-label{width:60px!important;min-width:60px!important;height:28px!important;font-size:12px!important}
+}
+</style>
+
+
+<style id="daily-timeline-corner-label">
+#dailySchedulePage .dash-corner-label{
+ display:flex;align-items:center;justify-content:center;min-width:0;
+ color:#b8cadb;font:800 10px/1.15 "IBM Plex Mono",monospace;
+ letter-spacing:.015em;text-align:center;white-space:nowrap;
+ text-shadow:0 1px 3px #0008
+}
+@media(max-width:760px){
+ #dailySchedulePage .dash-corner-label{font-size:9px;letter-spacing:-.035em}
+}
+@media(max-width:370px){
+ #dailySchedulePage .dash-corner-label{font-size:8px}
 }
 </style>
 

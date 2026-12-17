@@ -1631,7 +1631,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const baseEntry=dayKey==='today'?entryForExpectedDate(key,'today',localDateKey()):entryFor(key),ordered=parts(baseEntry).sort((a,b)=>a.a-b.a);
    const timeline=ordered.map(slot=>({...slot}));
    if(baseEntry.status==='NoOutages'&&!timeline.length)timeline.push({a:0,b:1440,type:'on'});
-   if(isToday){
+   if(dayKey==='today'){
     const tomorrowDate=new Date();tomorrowDate.setDate(tomorrowDate.getDate()+1);
     const tomorrowEntry=entryForExpectedDate(key,'tomorrow',localDateKey(tomorrowDate));
     let nextDay=parts(tomorrowEntry).sort((a,b)=>a.a-b.a);
@@ -1779,9 +1779,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 
   }
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
-  let out='<div class="dash-hours"><div class="dash-corner-label">Група/Час</div><div class="dash-hour-track" aria-label="Шкала часу від 00 до 24 години">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
+  let out='<div class="dash-hours"><div class="dash-corner-label">Група/Час</div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
   keys.forEach(k=>{out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+displayGroup(k)+'">'+displayGroup(k)+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
-  if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
+  if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+' ЗАРАЗ</span></div>';
   $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
   renderGroupSwitch();
  }
@@ -2473,256 +2473,88 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dailySchedulePage .dash-segment.unknown{background:repeating-linear-gradient(135deg,#34485c 0 4px,#647b91 4px 8px)!important;border:1px solid #8ca3b8!important;box-shadow:inset 0 1px 2px #ffffff40!important}
 #dailySchedulePage .dash-segment.elapsed{opacity:.92!important}
 #dailySchedulePage .dash-segment.elapsed.on{filter:brightness(.88)!important}
+#dailySchedulePage .dash-now{top:30px!important;bottom:0!important;width:2px!important;background:linear-gradient(180deg,#baf7ff 0%,#31dfff 18%,#00bfff 100%)!important;box-shadow:0 0 4px #00d9ff,0 0 11px #00bfff,0 0 22px #00bfff99!important;z-index:20!important;transform:translateX(-50%)}
+#dailySchedulePage .dash-now::before,#dailySchedulePage .dash-now::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#e6fdff;box-shadow:0 0 7px #00dfff,0 0 16px #00bfff}
+#dailySchedulePage .dash-now::before{top:-4px}
+#dailySchedulePage .dash-now::after{bottom:-4px}
+#dailySchedulePage .dash-now span{top:-30px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap;padding:5px 10px!important;border:1px solid #7ceeff!important;border-radius:999px!important;background:linear-gradient(180deg,#b8f7ff,#48dfff)!important;color:#052438!important;font:900 10px/1.2 "IBM Plex Mono",monospace!important;letter-spacing:.04em;box-shadow:0 0 8px #00dfff,0 0 20px #00bfff88!important}
 #dailySchedulePage .dash-hour-track span{z-index:1}
 #dailySchedulePage .dash-row.selected .dash-track{outline:1px solid #69eaff!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#dailySchedulePage .dash-segment.on::after{filter:none}}
 </style>
 
 
+<style id="daily-timeline-group-badges">
+/* Group number badges styled like beveled navy chevrons in the reference. */
+#dailySchedulePage .dash-hours,
+#dailySchedulePage .dash-row{grid-template-columns:78px minmax(0,1fr)!important;gap:10px!important}
+#dailySchedulePage .dash-row-label{
+ position:relative!important;isolation:isolate;display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:78px!important;min-width:78px!important;height:33px!important;padding:0 10px!important;
+ border:0!important;border-radius:0!important;clip-path:polygon(13% 0,87% 0,100% 50%,87% 100%,13% 100%,0 50%)!important;
+ background:linear-gradient(180deg,#6f91a8 0%,#29465c 48%,#142b40 100%)!important;
+ color:#f0f8ff!important;font:800 15px/1 "IBM Plex Mono",monospace!important;
+ text-align:center!important;text-shadow:0 1px 2px #071421;box-shadow:none!important;
+ transition:filter .18s ease,transform .18s ease!important;cursor:pointer!important
+}
+#dailySchedulePage .dash-row-label::before{
+ content:"";position:absolute;z-index:-1;inset:1.5px;
+ clip-path:polygon(13% 0,87% 0,100% 50%,87% 100%,13% 100%,0 50%);
+ background:linear-gradient(180deg,#263f53 0%,#142b40 55%,#0c1c2d 100%);
+ box-shadow:inset 0 1px #ffffff30
+}
+#dailySchedulePage .dash-row-label:hover{filter:brightness(1.22)!important;transform:translateY(-1px)!important;color:#fff!important}
+#dailySchedulePage .dash-row.selected .dash-row-label{
+ background:linear-gradient(180deg,#83dfff,#347da2 48%,#164765)!important;
+ color:#fff!important;text-shadow:0 0 7px #83eaff;
+ filter:drop-shadow(0 0 5px #35cfff66)
+}
+#dailySchedulePage .dash-row.selected .dash-row-label::before{background:linear-gradient(180deg,#285c78,#12364e 60%,#0b263a)}
+@media(max-width:760px){
+ #dailySchedulePage .dash-hours,#dailySchedulePage .dash-row{grid-template-columns:68px minmax(0,1fr)!important;gap:7px!important}
+ #dailySchedulePage .dash-row-label{width:68px!important;min-width:68px!important;height:30px!important;font-size:13px!important}
+}
+@media(max-width:370px){
+ #dailySchedulePage .dash-hours,#dailySchedulePage .dash-row{grid-template-columns:60px minmax(0,1fr)!important;gap:6px!important}
+ #dailySchedulePage .dash-row-label{width:60px!important;min-width:60px!important;height:28px!important;font-size:12px!important}
+}
+</style>
 
 
-
-
-
-
-
-
-
-
-
-
-<script id="daily-table-share-export">
-(function(){
- const button=document.getElementById('dailyShareButton');
- if(!button)return;
- const postText='⚡️ Ситуація по світлу станом на зараз!\n\nАктуальний графік відключень для всіх груп Кривого Рогу.\n\n🔎 Детально: svitlo.krrigalerts.pp.ua\n\n@krrig_alerts';
- function rounded(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
- function drawExport(){
-  const root=document.getElementById('dailySchedulePage');
-  const timeline=document.getElementById('dashTimeline');
-  if(!root||!timeline)throw new Error('Таблицю графіка не знайдено.');
-  const rows=[...timeline.querySelectorAll('.dash-row')];
-  if(!rows.length)throw new Error('Для експорту оберіть вигляд «Шкала».');
-  const dateText=document.getElementById('dashTimelineDate')?.textContent||'';
-  const isToday=dateText.toLowerCase().includes('сьогодні');
-  if(!rows.length)throw new Error('Немає даних для експорту.');
-  const W=1600,rowH=34,left=118,right=46,top=178,bottom=92,plotW=W-left-right,H=top+rows.length*rowH+bottom;
-  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
-  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Не вдалося створити зображення.');
-  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0c1b2b');bg.addColorStop(1,'#07111e');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#10283a';rounded(ctx,28,24,W-56,H-48,24);
-  ctx.fillStyle='#eaf6ff';ctx.font='800 34px Arial';ctx.fillText('ГРАФІК НА 24 ГОДИНИ',58,78);
-  ctx.fillStyle='#9db5ca';ctx.font='500 17px Arial';
-  const now=new Date(),dateLabel=now.toLocaleDateString('uk-UA',{day:'2-digit',month:'long',year:'numeric'});
-  ctx.fillText((dateText.toLowerCase().includes('завтра')?'ЗАВТРА · ':'СЬОГОДНІ · ')+dateLabel+' · ДАНІ ДТЕК',60,111);
-  const legend=[['#27dc91','СВІТЛО Є'],['#d75b70','БЕЗ СВІТЛА'],['#647b91','НЕМАЄ ДАНИХ']];
-  let lx=60;ctx.font='700 13px Arial';
-  legend.forEach(([color,label])=>{ctx.fillStyle=color;rounded(ctx,lx,133,14,14,4);ctx.fillStyle='#c9d8e7';ctx.fillText(label,lx+22,145);lx+=label.length*9+70});
-  ctx.fillStyle='#18354b';rounded(ctx,50,top-25,W-100,rows.length*rowH+42,13);
-  ctx.fillStyle='#bfeaff';ctx.font='800 14px Arial';ctx.fillText('ГРУПА',60,top-2);
-  ctx.textAlign='center';ctx.fillText('ЧАС',left+plotW/2,top-2);ctx.textAlign='left';
-  for(let h=0;h<=24;h++){
-   const x=left+plotW*h/24;
-   ctx.strokeStyle=h%2===0?'#3c5b72':'#294257';ctx.lineWidth=h%2===0?1.5:1;
-   ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+rows.length*rowH);ctx.stroke();
-   if(h%2===0){ctx.fillStyle='#d7eafa';ctx.font='700 13px Arial';ctx.textAlign='center';ctx.fillText(String(h).padStart(2,'0'),x,top-12)}
-  }
-  rows.forEach((row,index)=>{
-   const y=top+index*rowH,label=row.querySelector('.dash-row-label')?.textContent?.trim()||String(index+1);
-   if(index%2===0){ctx.fillStyle='rgba(255,255,255,.025)';ctx.fillRect(50,y,W-100,rowH)}
-   ctx.fillStyle='#24445c';rounded(ctx,57,y+4,48,rowH-8,8);
-   ctx.fillStyle='#f0f8ff';ctx.font='800 16px Arial';ctx.textAlign='center';ctx.fillText(label,81,y+23);
-   ctx.fillStyle='#142b40';rounded(ctx,left,y+9,plotW,16,6);
-   row.querySelectorAll('.dash-segment').forEach(segment=>{
-    const style=segment.getAttribute('style')||'',leftMatch=style.match(/left:\s*([\d.]+)%/),widthMatch=style.match(/width:\s*([\d.]+)%/);
-    if(!leftMatch||!widthMatch)return;
-    const x=left+plotW*Number(leftMatch[1])/100,w=plotW*Number(widthMatch[1])/100;
-    const type=segment.classList.contains('on')?'on':segment.classList.contains('off')?'off':'unknown';
-    ctx.fillStyle=type==='on'?'#20d88e':type==='off'?'#a83d53':'#647b91';ctx.fillRect(x,y+9,Math.max(1,w),16);
-    if(type==='off'){ctx.save();ctx.beginPath();ctx.rect(x,y+9,w,16);ctx.clip();ctx.strokeStyle='#f2a0aa';ctx.lineWidth=2;for(let q=x-20;q<x+w+20;q+=9){ctx.beginPath();ctx.moveTo(q,y+25);ctx.lineTo(q+16,y+9);ctx.stroke()}ctx.restore()}
-    if(type==='on'){ctx.strokeStyle='#aaffd7';ctx.lineWidth=1.5;ctx.beginPath();for(let q=0;q<=w;q+=8){const px=x+q,py=y+17+Math.sin(q/7)*2.2;if(q===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.stroke()}
-   });
-  });
-  if(isToday){
-   const minute=now.getHours()*60+now.getMinutes(),x=left+plotW*minute/1440;
-   ctx.strokeStyle='#46dfff';ctx.lineWidth=3;ctx.shadowColor='#20cfff';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(x,top-12);ctx.lineTo(x,top+rows.length*rowH);ctx.stroke();ctx.shadowBlur=0;
-   ctx.fillStyle='#b9f6ff';rounded(ctx,Math.min(W-165,Math.max(52,x-52)),top-43,104,25,12);
-   ctx.fillStyle='#073047';ctx.font='800 12px Arial';ctx.textAlign='center';ctx.fillText(now.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})+' ЗАРАЗ',Math.min(W-113,Math.max(104,x)),top-26);
-  }
-  ctx.save();ctx.globalAlpha=.10;ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/10);ctx.fillStyle='#d7efff';ctx.font='800 48px Arial';ctx.textAlign='center';
-  for(let y=-H;y<H;y+=150)for(let x=-W;x<W;x+=620)ctx.fillText('@krrig_alerts',x,y);ctx.restore();
-  ctx.fillStyle='#8fa9bf';ctx.font='600 14px Arial';ctx.textAlign='left';ctx.fillText('Оперативна інформація · Кривий Ріг Alerts',60,H-54);
-  ctx.fillStyle='#55dfff';ctx.textAlign='right';ctx.fillText('svitlo.krrigalerts.pp.ua',W-60,H-54);
-  return canvas;
- }
- button.addEventListener('click',async()=>{
-  const old=button.textContent;button.disabled=true;button.textContent='Готуємо…';
-  try{
-   const canvas=drawExport();
-   const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('Не вдалося сформувати PNG.')),'image/png'));
-   const file=new File([blob],'krrig-alerts-24-hours.png',{type:'image/png'});
-   let shared=false;
-   if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file],title:'Графік електроенергії',text:postText});shared=true}catch(error){if(error.name==='AbortError')return}
-   }
-   if(!shared){
-    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='krrig-alerts-24-hours.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-    try{await navigator.clipboard.writeText(postText);button.textContent='PNG завантажено · текст скопійовано'}
-    catch(error){window.prompt('Скопіюйте текст допису для Telegram:',postText);button.textContent='PNG завантажено'}
-   }else button.textContent='Готово';
-  }catch(error){window.alert(error.message||'Не вдалося експортувати таблицю.');button.textContent='Поділитись'}
-  finally{button.disabled=false;setTimeout(()=>{button.textContent=old},3500)}
- });
-})();
-</script>
-
-
-<style id="daily-share-and-corner-design">
-#dailySchedulePage .daily-view-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#dailySchedulePage .daily-share-button{border-color:#39718d;background:linear-gradient(135deg,#17415a,#102a40);color:#bcefff;box-shadow:inset 0 1px #ffffff20,0 3px 12px #0004}
-#dailySchedulePage .daily-share-button:hover{border-color:#63dfff;box-shadow:0 0 13px #27cfff55}
+<style id="daily-timeline-corner-label">
 #dailySchedulePage .dash-corner-label{
- position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
- box-sizing:border-box!important;min-width:0!important;height:27px!important;padding:0 5px!important;
- border:1px solid #3b617b!important;border-radius:8px!important;
- background:linear-gradient(145deg,#203b52 0%,#132b40 58%,#0c2032 100%)!important;
- color:#d9f1ff!important;font:800 9px/1 "IBM Plex Mono",monospace!important;letter-spacing:-.045em!important;
- text-align:center!important;white-space:nowrap!important;text-shadow:0 1px 3px #000b!important;
- box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #061522aa,0 2px 7px #0005!important
+ position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ min-width:0;min-height:27px;padding:0 4px;
+ border:1px solid #3b617b;border-radius:8px;
+ background:linear-gradient(145deg,#203b52 0%,#132b40 58%,#0c2032 100%);
+ color:#d9f1ff;font:800 9px/1 "IBM Plex Mono",monospace;
+ letter-spacing:-.045em;text-align:center;white-space:nowrap;
+ text-shadow:0 1px 3px #000b;
+ box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #061522aa,0 2px 7px #0005;
 }
-#dailySchedulePage .dash-corner-label::before{content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;border-radius:2px;background:linear-gradient(180deg,#9af0ff,#36bfe9);box-shadow:0 0 6px #36cfff99}
-#dailySchedulePage .dash-corner-label::after{content:"";position:absolute;right:5px;top:50%;width:4px;height:4px;border-radius:50%;transform:translateY(-50%);background:#6ee5ff;box-shadow:0 0 6px #35cfff}
-@media(max-width:760px){#dailySchedulePage .daily-view-tools{gap:6px}#dailySchedulePage .dash-corner-label{font-size:8px!important;letter-spacing:-.065em!important}}
-</style>
-
-
-<style id="daily-table-complete-visual-fix">
-/* Complete 24-hour table layout and time ruler. Scoped to the daily schedule only. */
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{
- width:100%!important;min-width:0!important;--daily-label-width:54px;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours,
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{
- display:grid!important;grid-template-columns:var(--daily-label-width) minmax(0,1fr)!important;
- column-gap:8px!important;align-items:center!important;width:100%!important;min-width:0!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours{
- height:38px!important;margin:0 0 8px!important;padding:0 0 5px!important;
- border-bottom:1px solid #42bfe7!important;box-shadow:0 3px 9px #16bce733;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label{
- position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
- box-sizing:border-box!important;width:100%!important;min-width:0!important;height:29px!important;padding:0 3px!important;
- border:1px solid #3b617b!important;border-radius:8px!important;
- background:linear-gradient(145deg,#203b52 0%,#132b40 58%,#0c2032 100%)!important;
- color:#d9f1ff!important;font:800 9px/1 "IBM Plex Mono",monospace!important;letter-spacing:-.045em!important;
- white-space:nowrap!important;text-shadow:0 1px 3px #000b!important;
- box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #061522aa,0 2px 7px #0005!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label:before{
+#dailySchedulePage .dash-corner-label::before{
  content:"";position:absolute;left:4px;top:6px;bottom:6px;width:2px;border-radius:2px;
- background:linear-gradient(180deg,#9af0ff,#36bfe9);box-shadow:0 0 6px #36cfff99;
+ background:linear-gradient(180deg,#9af0ff,#36bfe9);
+ box-shadow:0 0 6px #36cfff99
 }
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label:after{
+#dailySchedulePage .dash-corner-label::after{
  content:"";position:absolute;right:5px;top:50%;width:4px;height:4px;border-radius:50%;
- transform:translateY(-50%);background:#6ee5ff;box-shadow:0 0 6px #35cfff;
+ transform:translateY(-50%);background:#6ee5ff;box-shadow:0 0 6px #35cfff
 }
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track{
- position:relative!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
- height:31px!important;border:0!important;border-bottom:1px solid #385b75!important;
- background:repeating-linear-gradient(90deg,transparent 0,transparent calc(2.083333% - 1px),#3a627c calc(2.083333% - 1px),#3a627c 2.083333%)!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track:after{
- content:"";position:absolute;left:0;right:0;bottom:-6px;height:5px;pointer-events:none;
- background:repeating-linear-gradient(90deg,#48d8ff 0 1px,transparent 1px 2.083333%);
- opacity:.7;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span{
- position:absolute!important;top:2px!important;z-index:2!important;transform:translateX(-50%)!important;
- padding:4px 6px!important;border:1px solid #31536d!important;border-radius:6px!important;
- background:linear-gradient(180deg,#1a3851,#102438)!important;color:#d9f3ff!important;
- font:800 10px/1 "IBM Plex Mono",monospace!important;white-space:nowrap!important;
- box-shadow:0 2px 7px #0006,0 0 7px #35cfff18!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span:last-child{transform:translateX(-100%)!important}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{
- height:clamp(32px,3.4vw,39px)!important;padding:2px 0!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row-label{
- display:flex!important;align-items:center!important;justify-content:center!important;
- box-sizing:border-box!important;width:100%!important;min-width:0!important;height:28px!important;
- margin:0!important;padding:0 3px!important;border:1px solid #3b617b!important;border-radius:8px!important;
- background:linear-gradient(145deg,#203b52,#132b40 58%,#0c2032)!important;
- color:#d9f1ff!important;font:800 12px/1 "IBM Plex Mono",monospace!important;
- text-align:center!important;white-space:nowrap!important;
- box-shadow:inset 0 1px #ffffff20,inset 0 -1px #061522aa,0 2px 7px #0005!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row.selected .dash-row-label{
- border-color:#69eaff!important;background:linear-gradient(145deg,#176080,#123b56)!important;
- color:#e5faff!important;box-shadow:0 0 12px #36cfff55,inset 0 1px #ffffff35!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-track{
- position:relative!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
- height:17px!important;overflow:hidden!important;border:1px solid #29465c!important;border-radius:7px!important;
- background:repeating-linear-gradient(90deg,#14283a 0,#14283a calc(2.083333% - 1px),#294157 calc(2.083333% - 1px),#294157 2.083333%)!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-track:after{
- content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
- background:repeating-linear-gradient(90deg,transparent 0,transparent calc(2.083333% - 1px),#a9d9f022 calc(2.083333% - 1px),#a9d9f022 2.083333%);
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-segment{z-index:1!important}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-now{z-index:20!important}
-@media(max-width:680px){
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{--daily-label-width:39px}
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours,
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{column-gap:5px!important}
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label{font-size:7px!important;letter-spacing:-.08em!important}
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span{font-size:8px!important;padding:4px 3px!important}
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row-label{font-size:10px!important}
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-track{height:14px!important}
+@media(max-width:760px){
+ #dailySchedulePage .dash-corner-label{min-height:25px;padding:0 3px;font-size:8px;letter-spacing:-.065em}
+ #dailySchedulePage .dash-corner-label::before{left:3px}
+ #dailySchedulePage .dash-corner-label::after{right:3px;width:3px;height:3px}
 }
 @media(max-width:370px){
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{--daily-label-width:34px}
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hours,
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-row{column-gap:4px!important}
- body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span{font-size:7px!important;padding:3px 2px!important}
+ #dailySchedulePage .dash-corner-label{font-size:7px}
 }
 </style>
 
-
-<style id="daily-table-header-overlap-fix">
-/* Keep the first hour badge inside the time ruler, not over the Group/Time badge. */
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{
-  --daily-label-width:62px!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span:first-child{
-  left:0!important;
-  transform:translateX(0)!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-hour-track span:last-child{
-  transform:translateX(-100%)!important;
-}
-body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label{
-  padding-left:7px!important;
-  padding-right:7px!important;
-  font-size:8px!important;
-  letter-spacing:-.055em!important;
-}
-@media(max-width:680px){
-  body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{
-    --daily-label-width:48px!important;
-  }
-  body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-corner-label{
-    font-size:7px!important;
-    letter-spacing:-.075em!important;
-    padding-left:5px!important;
-    padding-right:5px!important;
-  }
-}
-@media(max-width:370px){
-  body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline{
-    --daily-label-width:44px!important;
-  }
-}
+<style id="daily-share-button-restore">
+#dailySchedulePage .daily-view-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#dailySchedulePage .daily-share-button{border:1px solid #39718d;background:linear-gradient(135deg,#17415a,#102a40);color:#bcefff;box-shadow:inset 0 1px #ffffff20,0 3px 12px #0004}
+#dailySchedulePage .daily-share-button:hover{border-color:#63dfff;box-shadow:0 0 13px #27cfff55}
+@media(max-width:760px){#dailySchedulePage .daily-view-tools{gap:6px}}
 </style>
 </body></html>

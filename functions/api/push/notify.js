@@ -138,7 +138,10 @@ async function sendOne(record, change, env) {
   const dateLabel = typeof change.date === "string" ? change.date.split("-").reverse().join(".") : "";
   let title = "🔄 Графік оновлено";
   let body = "Перегляньте новий графік.";
-  if (kind === "tomorrow_schedule") {
+  if (kind === "test") {
+    title = "🧪 Тестове push-сповіщення";
+    body = "Кривий Ріг Alerts: перевірка доставки для групи " + record.group + ".";
+  } else if (kind === "tomorrow_schedule") {
     title = "📅 Графік на завтра доступний";
     body = "Перегляньте актуальний розклад.";
   } else if (kind === "reminder_outage") {
@@ -196,6 +199,43 @@ async function sendOne(record, change, env) {
     "INSERT OR IGNORE INTO push_notification_sends (marker, sent_at) VALUES (?1, ?2)"
   ).bind(marker, new Date().toISOString()).run();
   return "sent";
+}
+
+export async function sendTestPush(env, group) {
+  if (!env.PUSH_DB || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) {
+    throw new Error("push_not_configured");
+  }
+  if (group !== "8.1") throw new Error("invalid_test_group");
+  await ensurePushStorageReady(env);
+  const stored = await env.PUSH_DB.prepare(
+    "SELECT id, group_id, subscription_json FROM push_subscriptions WHERE group_id = ?1"
+  ).bind(group).all();
+  const records = (stored.results || []).flatMap((row) => {
+    try {
+      const subscription = JSON.parse(row.subscription_json);
+      return row.group_id === group && subscription
+        ? [{ id: row.id, group: row.group_id, subscription }]
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode("krr-admin-push-test:" + crypto.randomUUID()));
+  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const results = { targetedGroup: group, subscriptions: records.length, sent: 0, expired: 0, skipped: 0, failed: 0 };
+  const change = { kind: "test", hash, groups: [group] };
+  for (const record of records) {
+    try {
+      const result = await sendOne(record, change, env);
+      if (result === "sent") results.sent++;
+      else if (result === "expired") results.expired++;
+      else results.skipped++;
+    } catch (error) {
+      results.failed++;
+      console.error("Test push failed for subscription " + record.id + ": " + String(error));
+    }
+  }
+  return results;
 }
 
 export async function onRequestPost({ request, env }) {

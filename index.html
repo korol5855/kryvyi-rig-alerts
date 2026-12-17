@@ -2600,7 +2600,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  function makeBlob(list){
   if(!list.length)throw new Error("Таблиця графіка ще не відображена.");
-  const W=1600,pad=50,labelW=68,trackGap=12,trackW=W-pad*2-labelW-trackGap,headY=154,gridTop=186,rowH=34,rowGap=0,footer=48,H=gridTop+list.length*(rowH+rowGap)+footer,x0=pad+labelW+trackGap;
+  const W=1600,pad=50,labelW=68,trackGap=12,trackW=W-pad*2-labelW-trackGap,headY=154,gridTop=186,rowH=34,rowGap=0,footer=68,H=gridTop+list.length*(rowH+rowGap)+footer,x0=pad+labelW+trackGap;
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
@@ -2661,8 +2661,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   if(isToday){const nx=x0+trackW*minute/1440;c.save();c.strokeStyle="#45e3ff";c.lineWidth=3;c.shadowColor="#31dfff";c.shadowBlur=13;c.beginPath();c.moveTo(nx,scaleY+10);c.lineTo(nx,gridTop+list.length*rowH);c.stroke();c.restore();
    const label=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")+" ЗАРАЗ";c.font="800 13px Arial";const tw=c.measureText(label).width+20;round(Math.max(x0,Math.min(x0+trackW-tw,nx-tw/2)),headY-14,tw,25,12);c.fillStyle="#a9f4ff";c.fill();c.fillStyle="#073047";c.textAlign="center";c.textBaseline="middle";c.fillText(label,Math.max(x0,Math.min(x0+trackW-tw,nx-tw/2))+tw/2,headY-1);
   }
-  c.fillStyle="#91aabd";c.font="600 14px Arial";c.textAlign="left";c.textBaseline="middle";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,H-26);
-  c.fillStyle="#58dfff";c.font="800 14px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,H-26);
+  const footerY=H-43;
+  c.strokeStyle="rgba(135,190,220,.2)";c.lineWidth=1;c.beginPath();c.moveTo(pad,footerY-17);c.lineTo(W-pad,footerY-17);c.stroke();
+  c.textBaseline="middle";c.fillStyle="#91aabd";c.font="600 14px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY);
+  c.fillStyle="#58dfff";c.font="800 14px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  async function handleShare(){const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";

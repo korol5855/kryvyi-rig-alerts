@@ -3101,22 +3101,27 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 <script id="krr-pwa-install-banner">
 (function(){
  let deferredPrompt=null;
+ let nativePromptSeen=false;
  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
  const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const isSafari=()=>/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios|opios|chrome|android/i.test(navigator.userAgent);
+ const isAndroid=()=>/android/i.test(navigator.userAgent);
  const alreadyDismissed=()=>{try{return sessionStorage.getItem('krr-pwa-install-dismissed')==='1'}catch(e){return false}};
  const createBanner=(mode)=>{
-  if(isStandalone()||alreadyDismissed()||document.getElementById('krr-pwa-install-banner'))return;
+  if(isStandalone()||alreadyDismissed())return;
   const wrap=document.querySelector('.wrap');
   if(!wrap)return;
+  const existing=document.getElementById('krr-pwa-install-banner');
+  if(existing)existing.remove();
   const banner=document.createElement('section');
   banner.id='krr-pwa-install-banner';
   banner.setAttribute('aria-label','Встановлення додатка');
   const iosSafari=mode==='ios-safari';
   const iosOther=mode==='ios-other';
+  const androidManual=mode==='android-manual';
   const title=iosSafari?'Додайте Кривий Ріг Alerts на головний екран':iosOther?'Встановлення на iPhone':'Кривий Ріг Alerts — додаток';
-  const description=iosSafari?'Швидкий доступ до графіків прямо з екрана iPhone':iosOther?'Щоб встановити додаток, відкрийте цю сторінку в Safari':'Встановіть на головний екран для швидкого доступу';
-  const action=iosSafari?'Як встановити':iosOther?'Як відкрити Safari':'Встановити';
+  const description=iosSafari?'Швидкий доступ до графіків прямо з екрана iPhone':iosOther?'Щоб встановити додаток, відкрийте цю сторінку в Safari':androidManual?'Додайте сайт на головний екран через меню браузера':'Встановіть на головний екран для швидкого доступу';
+  const action=iosSafari||iosOther||androidManual?'Як встановити':'Встановити';
   banner.innerHTML='<div class="krr-pwa-copy"><strong>'+title+'</strong><small>'+description+'</small><small class="krr-pwa-help" hidden></small></div><button type="button" class="krr-pwa-install">'+action+'</button><button type="button" class="krr-pwa-close" aria-label="Закрити">×</button>';
   wrap.insertBefore(banner,wrap.firstChild);
   banner.querySelector('.krr-pwa-install').addEventListener('click',async()=>{
@@ -3130,6 +3135,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const help=banner.querySelector('.krr-pwa-help');
    if(iosSafari)help.textContent='1. Натисніть «Поділитися» (квадрат зі стрілкою вгору). 2. Оберіть «На початковий екран». 3. Натисніть «Додати».';
    else if(iosOther)help.textContent='Скопіюйте адресу сайту та відкрийте її в Safari. Потім натисніть «Поділитися» → «На початковий екран» → «Додати».';
+   else if(androidManual)help.textContent='У Chrome натисніть ⋮ у правому верхньому куті → «Установити додаток» або «Додати на головний екран» → «Установити». Якщо сторінка відкрита всередині Google, спочатку відкрийте її в Chrome.';
    help.hidden=!help.hidden;
   });
   banner.querySelector('.krr-pwa-close').addEventListener('click',()=>{
@@ -3145,20 +3151,28 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   else createBanner(mode);
   return;
  }
- window.addEventListener('beforeinstallprompt',async event=>{
-  event.preventDefault();
-  if(isStandalone())return;
-  if(typeof navigator.getInstalledRelatedApps==='function'){
-   try{const installed=await navigator.getInstalledRelatedApps();if(installed&&installed.length)return}catch(e){}
-  }
-  deferredPrompt=event;
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>createBanner('android'),{once:true});
-  else createBanner('android');
- });
- window.addEventListener('appinstalled',()=>{
-  deferredPrompt=null;
-  document.getElementById('krr-pwa-install-banner')?.remove();
- });
+ if(isAndroid()){
+  window.addEventListener('beforeinstallprompt',async event=>{
+   event.preventDefault();
+   if(isStandalone())return;
+   if(typeof navigator.getInstalledRelatedApps==='function'){
+    try{const installed=await navigator.getInstalledRelatedApps();if(installed&&installed.length)return}catch(e){}
+   }
+   nativePromptSeen=true;
+   deferredPrompt=event;
+   createBanner('android');
+  });
+  window.addEventListener('appinstalled',()=>{
+   deferredPrompt=null;
+   document.getElementById('krr-pwa-install-banner')?.remove();
+  });
+  const showFallback=()=>{
+   if(nativePromptSeen||isStandalone()||alreadyDismissed())return;
+   createBanner('android-manual');
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(showFallback,1800),{once:true});
+  else setTimeout(showFallback,1800);
+ }
 })();
 </script>
 

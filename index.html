@@ -547,7 +547,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-system{display:flex;align-items:center;gap:7px;font:700 9px/1 Manrope,system-ui,sans-serif;letter-spacing:.09em;color:#79b99f;white-space:nowrap}
  #krrIntro .intro-system i{display:block;width:6px;height:6px;border-radius:50%;background:#43e49b;box-shadow:0 0 9px #43e49b88}
  #krrIntro .intro-radar{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;opacity:.72}
- #krrIntro .intro-radar-grid{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);transform:translate(-50%,-50%);overflow:visible}
+ #krrIntro .intro-radar-grid{position:absolute;left:50%;top:70%;width:min(68vmin,560px);height:min(68vmin,560px);transform:translate(-50%,-50%);overflow:visible}
  #krrIntro .intro-rings{fill:none;stroke:#4ba7c2;stroke-width:1.1;opacity:.19}
  #krrIntro .intro-radar-origin{fill:#69dfff;opacity:.3}
  #krrIntro .intro-radar-mark{fill:none;stroke-width:1.8;opacity:0;animation:intro-radar-detect .65s ease-out forwards!important}
@@ -561,13 +561,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-radar-mark.mark-off{color:#8b98a5;stroke:#8b98a5}
  #krrIntro .intro-radar-mark .bulb{stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
  #krrIntro .intro-radar-mark .cross{stroke:#aab2bb;stroke-width:3.2;stroke-linecap:round}
- #krrIntro .intro-radar-sweep{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);background:conic-gradient(from 0deg at 50% 50%,transparent 0deg 300deg,rgba(75,205,235,.015) 316deg,rgba(75,205,235,.12) 338deg,rgba(75,205,235,.42) 358deg,transparent 360deg);-webkit-mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);animation:intro-radar-rotate 4s linear infinite!important;transform:translate(-50%,-50%) rotate(0deg);transform-origin:center;will-change:transform}
+ #krrIntro .intro-radar-sweep{position:absolute;left:50%;top:70%;width:min(68vmin,560px);height:min(68vmin,560px);background:conic-gradient(from 0deg at 50% 50%,transparent 0deg 300deg,rgba(75,205,235,.015) 316deg,rgba(75,205,235,.12) 338deg,rgba(75,205,235,.42) 358deg,transparent 360deg);-webkit-mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);animation:intro-radar-rotate 4s linear infinite!important;transform:translate(-50%,-50%) rotate(0deg);transform-origin:center;will-change:transform}
  @keyframes intro-radar-rotate{to{transform:translate(-50%,-50%) rotate(360deg)}}
  @keyframes intro-radar-detect{0%{opacity:0}45%{opacity:1}100%{opacity:.78}}
  @media(max-width:480px){#krrIntro .intro-brand{font-size:14px}#krrIntro .intro-system{font-size:8px;letter-spacing:.07em}#krrIntro .intro-radar{opacity:.58}#krrIntro .intro-radar-mark text{font-size:12px}}
  @media(prefers-reduced-motion:reduce){#krrIntro .intro-radar-sweep{animation:intro-radar-rotate 4s linear infinite!important}#krrIntro .intro-radar-mark{animation:intro-radar-detect .65s ease-out forwards!important}}
  
- #krrIntro .intro-stage{position:relative;width:min(90vw,560px);transform:translateY(-8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+ #krrIntro .intro-stage{position:relative;width:min(90vw,560px);transform:translateY(-18vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
  #krrIntro .intro-hello{display:block;width:min(94vw,460px);height:auto;overflow:visible;opacity:1}
  #krrIntro .intro-wave{position:absolute;right:22px;top:-24px;display:block;margin:0;font-family:system-ui,sans-serif;font-size:40px;line-height:1;opacity:0;transform-origin:70% 80%;filter:drop-shadow(0 0 8px #5bdcff66)}
  #krrIntro.is-ready .intro-wave{animation:intro-wave-greet 2.25s cubic-bezier(.42,0,.22,1) 0s both}

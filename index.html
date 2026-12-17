@@ -3073,22 +3073,29 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-number{
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-periods{
  display:flex!important;
- flex-direction:column!important;
+ flex-direction:row!important;
+ flex-wrap:wrap!important;
+ align-items:flex-start!important;
  gap:5px!important;
  min-width:0!important;
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-period{
- box-sizing:border-box!important;
+ display:inline-flex!important;
+ flex:0 0 auto!important;
+ width:auto!important;
  min-width:0!important;
- width:100%!important;
- padding:6px 7px!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+ padding:4px 6px!important;
+ gap:1px!important;
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-period b{
  font-size:clamp(9px,2.7vw,11px)!important;
  white-space:nowrap!important;
 }
 body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
- font-size:9px!important;
+ font-size:8px!important;
+ line-height:1.15!important;
 }
 @media(max-width:340px){
  body.krr-daily-groups-view #dailySchedulePage .daily-groups-list{gap:6px!important}

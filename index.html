@@ -3102,22 +3102,35 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 (function(){
  let deferredPrompt=null;
  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isSafari=()=>/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios|opios|chrome|android/i.test(navigator.userAgent);
  const alreadyDismissed=()=>{try{return sessionStorage.getItem('krr-pwa-install-dismissed')==='1'}catch(e){return false}};
- const createBanner=()=>{
+ const createBanner=(mode)=>{
   if(isStandalone()||alreadyDismissed()||document.getElementById('krr-pwa-install-banner'))return;
   const wrap=document.querySelector('.wrap');
   if(!wrap)return;
   const banner=document.createElement('section');
   banner.id='krr-pwa-install-banner';
   banner.setAttribute('aria-label','Встановлення додатка');
-  banner.innerHTML='<div class="krr-pwa-copy"><strong>Кривий Ріг Alerts — додаток</strong><small>Встановіть на головний екран для швидкого доступу</small></div><button type="button" class="krr-pwa-install">Встановити</button><button type="button" class="krr-pwa-close" aria-label="Закрити">×</button>';
+  const iosSafari=mode==='ios-safari';
+  const iosOther=mode==='ios-other';
+  const title=iosSafari?'Додайте Кривий Ріг Alerts на головний екран':iosOther?'Встановлення на iPhone':'Кривий Ріг Alerts — додаток';
+  const description=iosSafari?'Швидкий доступ до графіків прямо з екрана iPhone':iosOther?'Щоб встановити додаток, відкрийте цю сторінку в Safari':'Встановіть на головний екран для швидкого доступу';
+  const action=iosSafari?'Як встановити':iosOther?'Як відкрити Safari':'Встановити';
+  banner.innerHTML='<div class="krr-pwa-copy"><strong>'+title+'</strong><small>'+description+'</small><small class="krr-pwa-help" hidden></small></div><button type="button" class="krr-pwa-install">'+action+'</button><button type="button" class="krr-pwa-close" aria-label="Закрити">×</button>';
   wrap.insertBefore(banner,wrap.firstChild);
   banner.querySelector('.krr-pwa-install').addEventListener('click',async()=>{
-   if(!deferredPrompt)return;
-   deferredPrompt.prompt();
-   try{await deferredPrompt.userChoice}catch(e){}
-   deferredPrompt=null;
-   banner.remove();
+   if(mode==='android'&&deferredPrompt){
+    deferredPrompt.prompt();
+    try{await deferredPrompt.userChoice}catch(e){}
+    deferredPrompt=null;
+    banner.remove();
+    return;
+   }
+   const help=banner.querySelector('.krr-pwa-help');
+   if(iosSafari)help.textContent='1. Натисніть «Поділитися» (квадрат зі стрілкою вгору). 2. Оберіть «На початковий екран». 3. Натисніть «Додати».';
+   else if(iosOther)help.textContent='Скопіюйте адресу сайту та відкрийте її в Safari. Потім натисніть «Поділитися» → «На початковий екран» → «Додати».';
+   help.hidden=!help.hidden;
   });
   banner.querySelector('.krr-pwa-close').addEventListener('click',()=>{
    try{sessionStorage.setItem('krr-pwa-install-dismissed','1')}catch(e){}
@@ -3126,6 +3139,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   banner.style.display='flex';
  };
  if(isStandalone())return;
+ if(isIOS()){
+  const mode=isSafari()?'ios-safari':'ios-other';
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>createBanner(mode),{once:true});
+  else createBanner(mode);
+  return;
+ }
  window.addEventListener('beforeinstallprompt',async event=>{
   event.preventDefault();
   if(isStandalone())return;
@@ -3133,8 +3152,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    try{const installed=await navigator.getInstalledRelatedApps();if(installed&&installed.length)return}catch(e){}
   }
   deferredPrompt=event;
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',createBanner,{once:true});
-  else createBanner();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>createBanner('android'),{once:true});
+  else createBanner('android');
  });
  window.addEventListener('appinstalled',()=>{
   deferredPrompt=null;

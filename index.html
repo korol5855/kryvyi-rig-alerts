@@ -2023,7 +2023,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  splash.classList.remove('is-android');
  const begin=()=>{
   splash.classList.add('is-ready');
-  window.setTimeout(finish,3300);
+  window.setTimeout(finish,4100);
  };
   const fontReady = document.fonts ? document.fonts.load('400 104px "Pacifico"', 'Привіт').catch(()=>[]) : Promise.resolve();
   Promise.race([fontReady,new Promise(resolve=>window.setTimeout(resolve,1800))]).then(begin);

@@ -41,30 +41,28 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(12,38,70,.18) 0,transpa
 .vd-track{background:#0a1423;border-color:#26384f}
 .eyebrow{color:#9ab0c9}
 
-/* Full-width, complete 18-group vertical schedule preview */
-main{max-width:1120px}
-.full-schedule{margin:16px 0;padding:16px;background:linear-gradient(145deg,#0b1729,#071020);border:1px solid #263c57;border-radius:16px}
-.fs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.fs-head h2{margin:0 0 4px}
-.fs-caption{font-size:11px;color:#9aacc1}
-.fs-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#c3d0df}
-.fs-legend span{display:inline-flex;align-items:center;gap:5px}
-.fs-dot{width:9px;height:9px;border-radius:3px;display:inline-block}
-.fs-dot.on{background:#66d995}.fs-dot.off{background:#ed858b}
-.fs-scroll{overflow-x:auto;padding:2px 0 10px;overscroll-behavior-x:contain}
-.fs-grid{min-width:900px}
-.fs-hours,.fs-row{display:grid;grid-template-columns:54px repeat(24,minmax(0,1fr));gap:3px;align-items:center}
-.fs-hours{margin-bottom:6px;color:#a9bfd4;font:10px ui-monospace,monospace;text-align:center}
-.fs-hours span:first-child{color:#8fa2b8;text-align:left}
-.fs-row{height:27px;margin:3px 0}
-.fs-group{font:700 11px ui-monospace,monospace;color:#d2deeb;background:#0a1526;border:1px solid #2a405a;border-radius:5px;text-align:center;padding:5px 0}
-.fs-cell{height:23px;border-radius:4px;background:#0a1423;border:1px solid #26384f;position:relative}
-.fs-cell.on{background:linear-gradient(180deg,#15583e,#0a3828);border-color:#4eae7a;box-shadow:inset 0 0 7px #66d99520,0 0 5px #66d99520}
-.fs-cell.off{background:linear-gradient(180deg,#571f2b,#35121e);border-color:#bd626d;box-shadow:inset 0 0 7px #ed858b20,0 0 5px #ed858b20}
-.fs-cell.now{outline:2px solid #ffd166;outline-offset:1px;z-index:1}
-.fs-now-label{font-size:10px;color:#ffd166;margin-top:8px}
-@media(max-width:600px){.full-schedule{padding:12px}.fs-grid{min-width:880px}}
-
+/* First-page vertical group-card layout preview */
+main{max-width:760px}
+.first-page-vertical{margin:16px 0;padding:16px;background:linear-gradient(145deg,#0b1729,#071020);border:1px solid #263c57;border-radius:16px}
+.fp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fp-head h2{margin:0 0 4px;font-size:18px}
+.fp-caption{font-size:11px;color:#9aacc1}
+.fp-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#c3d0df}
+.fp-legend span{display:inline-flex;align-items:center;gap:5px}
+.fp-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.fp-dot.on{background:#66d995}.fp-dot.off{background:#ed858b}
+.fp-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fp-group{position:relative;background:rgba(8,18,32,.92);border:1px solid #263c57;border-radius:12px;padding:13px;min-width:0}
+.fp-ghead{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:8px}
+.fp-gnum{font-size:20px;color:#d2deeb;font-family:"IBM Plex Mono",monospace}
+.fp-led{width:9px;height:9px;border-radius:50%;background:#66d995;box-shadow:0 0 0 3px #66d99520}
+.fp-lines{display:grid;gap:5px}
+.fp-line{font-size:14px;font-weight:650;padding:7px 9px;border-radius:7px;line-height:1.3}
+.fp-line.off{background:linear-gradient(110deg,#351820,#24121b);border:1px solid #9c4e5a;color:#f1a0a6}
+.fp-line.on{background:linear-gradient(110deg,#10291f,#0b1c18);border:1px solid #3d8962;color:#9be3b8}
+.fp-line b{display:inline-block;min-width:92px;color:#fff;font-weight:800}
+.fp-line .fp-time{font-family:"IBM Plex Mono",monospace;font-weight:750}
+@media(max-width:480px){.first-page-vertical{padding:12px}.fp-group{padding:11px}.fp-line{font-size:13px}.fp-line b{min-width:82px}}
 </style>
 </head>
 <body>
@@ -104,15 +102,158 @@ main{max-width:1120px}
     <p class="note">Тестова сторінка ізольована від основного інтерфейсу. Вона не змінює робочі стилі, логіку графіків чи сповіщення.</p>
   </section>
 
-  <section class="full-schedule">
-    <div class="fs-head">
-      <div><h2>Повний вертикальний розклад · 18 груп</h2><div class="fs-caption">Усі групи 1.1–18.1 · повна доба 00:00–24:00</div></div>
-      <div class="fs-legend"><span><i class="fs-dot on"></i> Є світло</span><span><i class="fs-dot off"></i> Немає світла</span></div>
+  <section class="first-page-vertical">
+    <div class="fp-head">
+      <div><h2>Вертикальний розклад · вигляд першої сторінки</h2><div class="fp-caption">18 карток груп одна під одною — як у вертикальному режимі сайту</div></div>
+      <div class="fp-legend"><span><i class="fp-dot on"></i> Є світло</span><span><i class="fp-dot off"></i> Без світла</span></div>
     </div>
-    <div class="fs-caption">На телефоні таблицю можна гортати вбік, щоб переглянути всі 24 години.</div>
-    <div class="fs-scroll"><div class="fs-grid" id="fullScheduleGrid"></div></div>
-    <div class="fs-now-label" id="fsNowLabel">Жовта рамка — поточна година</div>
-    <p class="note">Усі часові інтервали тут умовні й створені лише для перевірки вигляду таблиці та палітри. Це не графік ДТЕК і не дані з робочого сайту.</p>
+    <div class="fp-groups">
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 1.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 04:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">04:00 — 07:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">07:00 — 12:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 2.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 02:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">02:00 — 05:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">05:00 — 11:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 3.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 03:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">03:00 — 06:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">06:00 — 13:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 4.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 01:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">01:00 — 05:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">05:00 — 10:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 5.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 04:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">04:00 — 08:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">08:00 — 14:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 6.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 02:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">02:00 — 06:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">06:00 — 12:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 7.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 05:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">05:00 — 09:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">09:00 — 15:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 8.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 03:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">03:00 — 07:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">07:00 — 13:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 9.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 01:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">01:00 — 04:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">04:00 — 10:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 10.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 04:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">04:00 — 07:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">07:00 — 12:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 11.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 02:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">02:00 — 05:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">05:00 — 11:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 12.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 03:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">03:00 — 06:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">06:00 — 13:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 13.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 01:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">01:00 — 05:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">05:00 — 10:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 14.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 04:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">04:00 — 08:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">08:00 — 14:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 15.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 02:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">02:00 — 06:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">06:00 — 12:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 16.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 05:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">05:00 — 09:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">09:00 — 15:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 17.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 03:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">03:00 — 07:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">07:00 — 13:00</span></div>
+        </div>
+      </article>
+      <article class="fp-group">
+        <div class="fp-ghead"><span class="fp-gnum">Група 18.1</span><i class="fp-led"></i></div>
+        <div class="fp-lines">
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">00:00 — 01:00</span></div>
+          <div class="fp-line off"><b>Без світла</b><span class="fp-time">01:00 — 04:00</span></div>
+          <div class="fp-line on"><b>Є світло</b><span class="fp-time">04:00 — 10:00</span></div>
+        </div>
+      </article>
+    </div>
+    <p class="note">Це демонстраційні часові інтервали для перевірки зовнішнього вигляду. Структура — вертикальні картки груп, як на першій сторінці; дані не є актуальним графіком.</p>
   </section>
   <script>
   (() => {

@@ -40,6 +40,31 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(12,38,70,.18) 0,transpa
 .vd-name{background:#0a1526;border-color:#2a405a;color:#d2deeb}
 .vd-track{background:#0a1423;border-color:#26384f}
 .eyebrow{color:#9ab0c9}
+
+/* Full-width, complete 18-group vertical schedule preview */
+main{max-width:1120px}
+.full-schedule{margin:16px 0;padding:16px;background:linear-gradient(145deg,#0b1729,#071020);border:1px solid #263c57;border-radius:16px}
+.fs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.fs-head h2{margin:0 0 4px}
+.fs-caption{font-size:11px;color:#9aacc1}
+.fs-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#c3d0df}
+.fs-legend span{display:inline-flex;align-items:center;gap:5px}
+.fs-dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.fs-dot.on{background:#66d995}.fs-dot.off{background:#ed858b}
+.fs-scroll{overflow-x:auto;padding:2px 0 10px;overscroll-behavior-x:contain}
+.fs-grid{min-width:900px}
+.fs-hours,.fs-row{display:grid;grid-template-columns:54px repeat(24,minmax(0,1fr));gap:3px;align-items:center}
+.fs-hours{margin-bottom:6px;color:#a9bfd4;font:10px ui-monospace,monospace;text-align:center}
+.fs-hours span:first-child{color:#8fa2b8;text-align:left}
+.fs-row{height:27px;margin:3px 0}
+.fs-group{font:700 11px ui-monospace,monospace;color:#d2deeb;background:#0a1526;border:1px solid #2a405a;border-radius:5px;text-align:center;padding:5px 0}
+.fs-cell{height:23px;border-radius:4px;background:#0a1423;border:1px solid #26384f;position:relative}
+.fs-cell.on{background:linear-gradient(180deg,#15583e,#0a3828);border-color:#4eae7a;box-shadow:inset 0 0 7px #66d99520,0 0 5px #66d99520}
+.fs-cell.off{background:linear-gradient(180deg,#571f2b,#35121e);border-color:#bd626d;box-shadow:inset 0 0 7px #ed858b20,0 0 5px #ed858b20}
+.fs-cell.now{outline:2px solid #ffd166;outline-offset:1px;z-index:1}
+.fs-now-label{font-size:10px;color:#ffd166;margin-top:8px}
+@media(max-width:600px){.full-schedule{padding:12px}.fs-grid{min-width:880px}}
+
 </style>
 </head>
 <body>
@@ -78,6 +103,47 @@ body{background:radial-gradient(ellipse at 50% -18%,rgba(12,38,70,.18) 0,transpa
     </div>
     <p class="note">Тестова сторінка ізольована від основного інтерфейсу. Вона не змінює робочі стилі, логіку графіків чи сповіщення.</p>
   </section>
+
+  <section class="full-schedule">
+    <div class="fs-head">
+      <div><h2>Повний вертикальний розклад · 18 груп</h2><div class="fs-caption">Усі групи 1.1–18.1 · повна доба 00:00–24:00</div></div>
+      <div class="fs-legend"><span><i class="fs-dot on"></i> Є світло</span><span><i class="fs-dot off"></i> Немає світла</span></div>
+    </div>
+    <div class="fs-caption">На телефоні таблицю можна гортати вбік, щоб переглянути всі 24 години.</div>
+    <div class="fs-scroll"><div class="fs-grid" id="fullScheduleGrid"></div></div>
+    <div class="fs-now-label" id="fsNowLabel">Жовта рамка — поточна година</div>
+    <p class="note">Усі часові інтервали тут умовні й створені лише для перевірки вигляду таблиці та палітри. Це не графік ДТЕК і не дані з робочого сайту.</p>
+  </section>
+  <script>
+  (() => {
+    const grid = document.getElementById('fullScheduleGrid');
+    if (!grid) return;
+    const hours = document.createElement('div');
+    hours.className = 'fs-hours';
+    hours.innerHTML = '<span>ГРУПА</span>' + Array.from({length:24},(_,h)=>'<span>'+String(h).padStart(2,'0')+'</span>').join('');
+    grid.appendChild(hours);
+    const now = new Date();
+    const currentHour = now.getHours();
+    for (let g=1; g<=18; g++) {
+      const row=document.createElement('div');
+      row.className='fs-row';
+      const name=document.createElement('span');
+      name.className='fs-group';
+      name.textContent=g+'.1';
+      row.appendChild(name);
+      for(let h=0;h<24;h++){
+        const cell=document.createElement('span');
+        const off=((h + g*3) % 12) >= 5 && ((h + g*3) % 12) < 9;
+        cell.className='fs-cell '+(off?'off':'on')+(h===currentHour?' now':'');
+        cell.title=g+'.1 · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+(off?'Без світла':'Є світло');
+        row.appendChild(cell);
+      }
+      grid.appendChild(row);
+    }
+    document.getElementById('fsNowLabel').textContent='Жовта рамка — поточна година: '+String(currentHour).padStart(2,'0')+':00–'+String((currentHour+1)%24).padStart(2,'0')+':00.';
+  })();
+  </script>
+
 </main>
 </body>
 </html>

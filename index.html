@@ -1703,7 +1703,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     grouped.get(id).groups.push(key);
    });
   });
-  const intervals=[...grouped.values()].sort((a,b)=>a.a-b.a||a.b-b.b);
+  const intervals=[...grouped.values()].filter(item=>dayKey!=='today'||item.b>currentMinute).sort((a,b)=>a.a-b.a||a.b-b.b);
   if(!intervals.length)return '<div class="daily-intervals-empty">'+(groupsWithData?'За графіком на цю добу відключень не передбачено.':'Очікуємо графік ДТЕК для відображення.')+'</div>';
   return '<div class="daily-intervals-intro"><strong>Проміжки без електроенергії</strong><span>Групи згруповані за однаковим часом відключення.</span></div>'+intervals.map(item=>{
    const current=dayKey==='today'&&currentMinute>=item.a&&currentMinute<item.b;

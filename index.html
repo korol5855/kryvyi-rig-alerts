@@ -1538,7 +1538,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     slots.forEach(x=>{const a=Math.max(from,x.a),b=Math.min(to,x.b);if(b<=a)return;if(a>cursor)partsInHour.push({a:cursor,b:a,type:'unknown'});partsInHour.push({a,b,type:x.type==='on'?'on':x.type==='off'?'off':'unknown'});cursor=Math.max(cursor,b)});
     if(cursor<to)partsInHour.push({a:cursor,b:to,type:'unknown'});
     const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?'#47d69a':p.type==='off'?'#ef8585':'#52677e';stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
-    const current=dayKey==='today'&&minute>=from&&minute<to;
+    const displayHour=Math.floor((minute+30)/60)%24,current=dayKey==='today'&&hour===displayHour;
     const title=partsInHour.map(p=>clockFormat(p.a)+'–'+clockFormat(p.b)+' '+(p.type==='on'?'Світло':p.type==='off'?'Відключення':'Немає даних')).join(' · ');
     return '<div class="dtek-grid-hour '+(current?'current':'')+'" style="--hour-fill:linear-gradient(90deg,'+stops.join(',')+')" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
    }).join('');

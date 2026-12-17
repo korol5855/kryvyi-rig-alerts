@@ -2821,6 +2821,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.fillStyle="#102b40";c.fillRect(contentX,contentY,contentW,contentH);
   c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);
   c.restore();
+  // Foreground watermark: draw above the captured graph, not behind it.
+  c.save();round(contentX,contentY,contentW,contentH,12);c.clip();
+  c.translate(contentX+contentW*.52,contentY+contentH*.48);c.rotate(-Math.PI/10);
+  c.globalAlpha=.16;c.fillStyle="#b9d9ee";c.font="900 58px Arial";c.textAlign="left";c.textBaseline="alphabetic";
+  for(let y=-contentH;y<contentH;y+=180)for(let x=-contentW;x<contentW;x+=560)c.fillText("@krrig_alerts",x,y);
+  c.restore();
   const footerY=H-43;c.strokeStyle="rgba(135,190,220,.2)";c.lineWidth=1;c.beginPath();c.moveTo(pad,footerY-17);c.lineTo(W-pad,footerY-17);c.stroke();
   c.textBaseline="middle";c.fillStyle="#91aabd";c.font="600 14px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY);
   c.fillStyle="#58dfff";c.font="800 14px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY);

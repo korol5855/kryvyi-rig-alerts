@@ -3111,7 +3111,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  const hasRecentInstalledLaunch=()=>{try{const t=Number(localStorage.getItem(installedMarkerKey)||0);if(!t)return false;if(Date.now()-t>30*24*60*60*1000){localStorage.removeItem(installedMarkerKey);return false}return true}catch(e){return false}};
  const isRelatedAppInstalled=async()=>{
   if(typeof navigator.getInstalledRelatedApps==='function'){
-   try{const apps=await navigator.getInstalledRelatedApps();if(apps&&apps.length)return true;try{localStorage.removeItem(installedMarkerKey)}catch(e){};return false}catch(e){}
+   try{const apps=await navigator.getInstalledRelatedApps();if(apps&&apps.length)return true}catch(e){}
   }
   return hasRecentInstalledLaunch();
  };

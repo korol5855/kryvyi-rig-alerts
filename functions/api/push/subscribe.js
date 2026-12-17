@@ -40,8 +40,16 @@ export async function onRequestPost({ request, env }) {
     }));
     return Response.json({ ok: true, id }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Push subscription failed at " + stage, error);
-    return Response.json({ error: "subscription_failed", stage }, { status: 500 });
+    const errorName = typeof error?.name === "string" ? error.name.slice(0, 80) : "Error";
+    const errorMessage = typeof error?.message === "string"
+      ? error.message.replace(/[\\r\\n\\t]+/g, " ").slice(0, 300)
+      : String(error).slice(0, 300);
+    console.error("Push subscription failed at " + stage + ": " + errorName + ": " + errorMessage);
+    return Response.json({
+      error: "subscription_failed",
+      stage,
+      detail: { name: errorName, message: errorMessage }
+    }, { status: 500 });
   }
 }
 

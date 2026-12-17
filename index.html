@@ -2014,9 +2014,11 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  const body=document.body;
  const finish=()=>{
   splash.classList.add('is-exiting');
-  body.classList.remove('krr-intro-running');
-  body.classList.add('krr-intro-finished');
-  window.setTimeout(()=>splash.remove(),1100);
+  window.setTimeout(()=>{
+   splash.remove();
+   body.classList.remove('krr-intro-running');
+   body.classList.add('krr-intro-finished');
+  },620);
  };
  /* One identical greeting sequence on iOS and Android: no logo on the intro. */
  splash.classList.add('is-ios');

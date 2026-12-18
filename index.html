@@ -3503,22 +3503,25 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  async function makeUniversalBlob(){
   const root=activeGraph(),capture=await captureGraph(root);
-  const pad=120,contentX=pad,contentY=300,contentW=capture.width,contentH=capture.height,footer=190,W=contentW+pad*2,H=contentY+contentH+footer;
-  if(W>32000||H>32000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
-  const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  const pad=120,contentX=pad,contentY=260,contentW=capture.width,contentH=capture.height,footer=150,W=contentW+pad*2,H=contentY+contentH+footer;
+  if(W>16000||H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
+  // Render the complete composition at 2x, including every text label and the frame.
+  const outputScale=2,canvas=document.createElement("canvas");canvas.width=W*outputScale;canvas.height=H*outputScale;
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
+  c.scale(outputScale,outputScale);
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#091724");bg.addColorStop(1,"#0c1c2b");c.fillStyle=bg;c.fillRect(0,0,W,H);
-  round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,"#102b40");panel.addColorStop(1,"#10283b");c.fillStyle=panel;c.fill();c.strokeStyle="rgba(160,207,238,.16)";c.lineWidth=1;c.stroke();
-  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.055;c.fillStyle="#a9c9df";c.font="800 58px Arial";
-  for(let y=-H;y<H;y+=210)for(let x=-W;x<W;x+=620)c.fillText("@krrig_alerts",x,y);
+  round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,"#102b40");panel.addColorStop(1,"#10283b");c.fillStyle=panel;c.strokeStyle="rgba(160,207,238,.16)";c.lineWidth=1;c.fill();c.stroke();
+  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.045;c.fillStyle="#a9c9df";c.font="800 44px Arial";
+  for(let y=-H;y<H;y+=250)for(let x=-W;x<W;x+=700)c.fillText("@krrig_alerts",x,y);
   c.restore();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#eef7ff";c.font="900 112px Arial";c.fillText(activeModeTitle(),pad,80);
-  c.fillStyle="#a9bdce";c.font="600 56px Arial";c.fillText((dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText()+" · ДАНІ ДТЕК",pad,116);
+  const title=activeModeTitle(),subtitle=(dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText()+" · ДАНІ ДТЕК";
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#ffffff";c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
+  c.fillStyle="#c5d6e5";c.font="600 34px Arial";c.fillText(subtitle,pad,190,W-pad*2);
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle="#102b40";c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY);c.restore();
-  const footerY=H-110;c.strokeStyle="rgba(135,190,220,.2)";c.lineWidth=1;c.beginPath();c.moveTo(pad,footerY-18);c.lineTo(W-pad,footerY-18);c.stroke();
-  c.textBaseline="middle";c.fillStyle="#91aabd";c.font="600 46px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY);
-  c.fillStyle="#58dfff";c.font="800 46px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY);
+  const footerY=H-78;c.strokeStyle="rgba(135,190,220,.28)";c.lineWidth=1;c.beginPath();c.moveTo(pad,footerY-42);c.lineTo(W-pad,footerY-42);c.stroke();
+  c.textBaseline="middle";c.fillStyle="#c0d0df";c.font="600 30px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY,(W-pad*2)*.55);
+  c.fillStyle="#70dfff";c.font="800 30px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY,(W-pad*2)*.38);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  async function handleShare(){const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";

@@ -3843,7 +3843,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   map.innerHTML='<svg viewBox="0 0 760 360" role="img" aria-label="Схематична карта з '+points.length+' адресними точками" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="krrMapBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e2638"/><stop offset="1" stop-color="#081522"/></linearGradient><pattern id="krrMapGrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#28445a" stroke-width=".55" opacity=".45"/></pattern></defs><rect width="760" height="360" fill="url(#krrMapBg)"/><rect width="760" height="360" fill="url(#krrMapGrid)"/><path class="personal-map-boundary" d="M74 58L166 32 253 49 335 28 420 49 508 37 611 65 690 116 704 205 674 291 588 326 489 313 397 338 302 316 211 333 124 294 61 222 46 137Z"/><path class="personal-map-contour" d="M104 91C185 61 224 91 292 72S414 67 472 89 600 79 665 133M80 237C163 195 230 229 294 205S427 181 486 216 612 229 687 190M177 304C230 263 300 278 360 257S490 259 552 290"/><path class="personal-map-river" d="M-20 255C96 221 118 155 212 171S330 248 418 211 563 117 780 148"/><path class="personal-map-road" d="M42 119C167 136 212 103 302 133S478 188 716 105M82 324C184 269 230 214 326 202S520 237 690 316M365 10C350 101 400 143 381 220S409 310 390 370"/><path class="personal-map-road-core" d="M42 119C167 136 212 103 302 133S478 188 716 105M82 324C184 269 230 214 326 202S520 237 690 316M365 10C350 101 400 143 381 220S409 310 390 370"/>'+markers+empty+'</svg>';
   $('personalAddressMapCount').textContent=points.length+' '+(points.length===1?'точка':points.length<5?'точки':'точок');
  }
- async function loadPoints(){
+ async function loadPoints(silent=false){
   try{
    const res=await fetch(pointsApi,{headers:{Accept:'application/json'},cache:'no-store'});
    if(!res.ok)throw new Error('HTTP '+res.status);
@@ -3852,7 +3852,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    renderMap();
   }catch(e){
    $('personalAddressMapCount').textContent='Карта тимчасово недоступна';
-   status('Не вдалося завантажити спільний реєстр точок. Перевірте підключення або спробуйте пізніше.','error');
+   if(!silent)status('Не вдалося завантажити спільний реєстр точок. Перевірте підключення або спробуйте пізніше.','error');
   }
  }
  async function locateTown(town){
@@ -3980,7 +3980,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  if(selectedGroup)$('personalAddressOpen').textContent='＋ Додати мою адресу · '+selectedGroup;
  status(selectedGroup?'Основна група '+selectedGroup+'. Введіть адресу, щоб додати її точку на спільну карту.':'Спочатку виберіть основну групу. Адресні прив’язки відображатимуться на спільній карті.');
  loadPoints();
- setInterval(renderMap,30000);
+ setInterval(()=>loadPoints(true),60000);
 })();
 </script>
 </body></html>

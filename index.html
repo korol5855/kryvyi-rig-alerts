@@ -3244,7 +3244,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  const filename="kryvyi-rig-alerts-grafik.png";
  function roundBox(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
  function shareText(){
-  return (dayKey==="tomorrow"?"Завтра":"Сьогодні")+" · "+dateText();
+  const now=new Date();
+  const date=now.toLocaleDateString("uk-UA");
+  const time=now.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit",hour12:false});
+  return "💡 Ситуація по світлу станом на "+date+" "+time+" !\\nАктуальний графік відключень для всіх груп Кривого Рогу.\\n\\n🔎 Детально: svitlo.krrigalerts.pp.ua";
  }
  function activeGraph(){
   const root=document.querySelector("#dailySchedulePage #dashTimeline");

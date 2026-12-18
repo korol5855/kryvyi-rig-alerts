@@ -1501,6 +1501,23 @@ body>.wrap{
  <span class="pigeon-thanks">Дякуємо, що з нами! <b>♥</b></span>
 </div>
 </section>
+<div class="daily-controls-outside" aria-label="Керування графіком">
+ <div class="daytabs daily-outside-daytabs" role="group" aria-label="Оберіть день">
+  <button class="tab active" data-day="today" type="button">Сьогодні</button>
+  <button class="tab" data-day="tomorrow" type="button">Завтра</button>
+ </div>
+ <div class="daily-outside-view">
+  <button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button>
+  <div class="dash-view-menu" id="dailyViewMenu" hidden>
+   <button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button>
+   <button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button>
+   <button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button>
+   <button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button>
+   <button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button>
+   <button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button>
+  </div>
+ </div>
+</div>
 <section class="dash-section dash-timeline-section" id="dailySchedulePage" aria-label="Графік на добу">
  <div class="timeline-toolbar">
   <div class="daily-page-title"><h2>Графік на добу</h2><p id="dashTimelineDate">Розклад за даними ДТЕК</p></div>
@@ -1508,7 +1525,7 @@ body>.wrap{
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on"><i class="daily-count-dot"></i>— зі світлом</span><span class="daily-count-off">— без світла<i class="daily-count-dot"></i></span></div>
- <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Експортувати таблицю та текст для Telegram">↗ Поділитись</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button></div></div>
+ <div class="dash-view-tools daily-view-tools"><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Експортувати таблицю та текст для Telegram">↗ Поділитись</button></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 
@@ -3674,6 +3691,20 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 .dash-view-group-label{width:max-content;max-width:100%;margin:0 auto 8px;padding:3px 9px;border:1px solid rgba(160,195,225,.13);border-radius:7px;background:rgba(15,28,42,.52);color:#91a7bc;font:700 9px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.1em;text-align:center}
 .dash-view-group-label[hidden]{display:none!important}
 </style>
+
+<style id="daily-view-outside-graph">
+/* Day selection and view selector sit outside, directly above the graph card. */
+.daily-controls-outside{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%;margin:0 0 12px}
+.daily-outside-daytabs{display:flex;flex-wrap:nowrap;gap:7px;margin:0!important}
+.daily-outside-daytabs .tab{flex:1 1 0;min-width:0;min-height:38px;padding:7px 12px}
+.daily-outside-view{position:relative;display:flex;justify-content:flex-start;align-items:center;min-height:36px}
+.daily-outside-view>.dash-view-button{min-width:104px;min-height:34px;padding:7px 14px;border:1px solid rgba(160,195,225,.28);border-radius:10px;background:rgba(12,27,43,.82);color:#ccecff;font:700 11px/1 Manrope,system-ui,sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.daily-outside-view .dash-view-menu{top:calc(100% + 5px);left:0;right:auto;z-index:500}
+#dailySchedulePage .daily-view-tools{display:flex!important;justify-content:flex-end!important;width:100%!important;margin:0 0 12px!important}
+#dailySchedulePage .daily-view-tools>.daily-share-button{min-height:34px;padding:7px 12px}
+@media(max-width:380px){.daily-outside-daytabs .tab{padding-left:6px;padding-right:6px;font-size:11px}.daily-outside-view>.dash-view-button{min-width:96px}}
+</style>
+
 </body></html>
 
 <style id="daily-groups-two-column-layout">

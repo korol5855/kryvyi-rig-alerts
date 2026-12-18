@@ -3972,9 +3972,11 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   state.town=null;state.street=null;state.house=null;
  });
  $('personalAddressClear').addEventListener('click',()=>{
-  clearVisualAddress(selectedGroup||'');
+  clearVisualAddress();
  });
  loadLocalRegistry();
+ if(selectedGroup)$('personalAddressOpen').textContent='＋ Додати мою адресу · '+selectedGroup;
+ status(selectedGroup?'Основна група '+selectedGroup+'. Введіть адресу, щоб додати її точку на спільну карту.':'Спочатку виберіть основну групу. Адресні прив’язки відображатимуться на спільній карті.');
  loadPoints();
  setInterval(renderMap,30000);
 })();

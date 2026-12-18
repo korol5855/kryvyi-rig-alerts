@@ -2297,7 +2297,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    }).join(''):'<span class="daily-group-no-data">Немає даних</span>';
    return '<article class="daily-group-row '+(key===activeGroup?'selected':'')+'"><button type="button" class="daily-group-number" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button><div class="daily-group-periods">'+items+'</div></article>';
   }).join('');
-  return '<div class="daily-groups-intro"><strong>Повний розклад кожної групи</strong><span>Часові проміжки впорядковані від початку до кінця доби.</span></div><div class="daily-groups-list">'+rows+'</div>';
+  return '<div class="daily-groups-list">'+rows+'</div>';
  }
  function durationLabel(minutes){const h=Math.floor(minutes/60),m=Math.round(minutes%60),n=h%10,word=n===1&&h%100!==11?'година':n>=2&&n<=4&&(h%100<12||h%100>14)?'години':'годин';return h+' '+word+(m?' '+m+' хв':'');}
  function twelveMarkup(e,sec,key){

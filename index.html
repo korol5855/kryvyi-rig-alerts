@@ -3765,7 +3765,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  function saveLocalRegistry(){try{localStorage.setItem(REGISTRY_KEY,JSON.stringify(state.registry));}catch(e){}}
  async function addressFingerprint(){
-  const value=[state.town.id,state.town.name,state.street.id||state.street.name,state.street.name,state.house.id||state.house.number,state.house.number,state.house.corp||''].map(norm).join('|');
+  const value=[state.town.id,state.town.name,state.street.id||state.street.name,state.street.name,state.house.id||state.house.number,state.house.number,state.house.corp||'',state.house.district||''].map(norm).join('|');
   const bytes=new TextEncoder().encode(value);
   if(crypto.subtle){
    const digest=await crypto.subtle.digest('SHA-256',bytes);
@@ -3790,7 +3790,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const atos=await getXml({op:'settlements',regionId});
   const all=children(atos,'ATO').map(n=>({id:textOf(n,'ATO_Id'),name:textOf(n,'ATO_Name'),district:textOf(n,'ATO_Raj'),community:textOf(n,'ATO_Rad')})).filter(x=>x.id&&x.name);
   const cityEntries=all.filter(x=>/^кривий\s+ріг$/i.test(x.name.trim()));
-  const city=cityEntries.length?[{id:cityEntries[0].id,ids:cityEntries.map(x=>x.id),name:'Кривий Ріг',district:'',community:''}]:[];
+  const city=cityEntries.length?[{id:cityEntries[0].id,ids:cityEntries.map(x=>x.id),entries:cityEntries,name:'Кривий Ріг',district:'',community:''}]:[];
   const other=all.filter(x=>!/кривий\s+ріг/i.test(x.name)&&/криворізьк/i.test(x.district+' '+x.community+' '+x.name));
   state.towns=[...city,...other];
   if(!state.towns.length)throw new Error('Довідник відповів, але не повернув населених пунктів Криворізького району.');
@@ -3803,7 +3803,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   filtered.forEach(item=>{
    const b=document.createElement('button');b.type='button';b.className='personal-address-result';b.setAttribute('role','option');
    const label=document.createElement('strong');label.textContent=makeLabel(item);b.appendChild(label);
-   const detail=item.district||item.community||item.detail;
+   const detail=item.detail!==undefined?item.detail:(item.district||item.community);
    if(detail){const small=document.createElement('small');small.textContent=detail;b.appendChild(small);}
    b.addEventListener('click',()=>onPick(item));box.appendChild(b);
   });
@@ -3855,19 +3855,24 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    if(!silent)status('Не вдалося завантажити спільний реєстр точок. Перевірте підключення або спробуйте пізніше.','error');
   }
  }
- async function locateTown(town){
-  const cacheKey=town.id;
+ async function locateTown(town,district=''){
+  const area=String(district||town.district||'').trim();
+  const cacheKey=town.id+'|'+area;
   if(state.geoCache[cacheKey])return state.geoCache[cacheKey];
   try{
-   const q=[town.name,town.district,'Дніпропетровська область','Україна'].filter(Boolean).join(', ');
-   const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&zoom=11&q='+encodeURIComponent(q);
-   const r=await fetch(u,{headers:{Accept:'application/json'}});
-   if(!r.ok)throw new Error('map lookup');
-   const a=await r.json();if(!a.length)throw new Error('no result');
-   const point={lat:Number(a[0].lat),lon:Number(a[0].lon)};
-   if(!Number.isFinite(point.lat)||!Number.isFinite(point.lon))throw new Error('invalid coordinates');
-   state.geoCache[cacheKey]=point;return point;
-  }catch(e){status('Адресу вибрано, але не вдалося отримати приблизні координати населеного пункту.','error');return null;}
+   const queries=[area?[town.name,area,'Дніпропетровська область','Україна']:null,[town.name,'Дніпропетровська область','Україна']].filter(Boolean);
+   for(const parts of queries){
+    const q=parts.filter(Boolean).join(', ');
+    const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&zoom=11&q='+encodeURIComponent(q);
+    const r=await fetch(u,{headers:{Accept:'application/json'}});
+    if(!r.ok)continue;
+    const a=await r.json();if(!a.length)continue;
+    const point={lat:Number(a[0].lat),lon:Number(a[0].lon)};
+    if(!Number.isFinite(point.lat)||!Number.isFinite(point.lon))continue;
+    state.geoCache[cacheKey]=point;return point;
+   }
+   throw new Error('no result');
+  }catch(e){status('Адресу вибрано, але не вдалося знайти приблизне розташування району або населеного пункту.','error');return null;}
  }
  async function chooseTown(town){
   state.town=town;state.street=null;state.house=null;state.streets=[];state.houses=[];
@@ -3877,15 +3882,15 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   status('Населений пункт обрано. Далі виберіть вулицю та будинок.');
   locateTown(town);
   try{
-   const atoIds=town.ids&&town.ids.length?town.ids:[town.id];
-   const docs=await Promise.all(atoIds.map(atoId=>getXml({op:'addresses',atoId})));
+   const entries=town.entries&&town.entries.length?town.entries:town.ids&&town.ids.length?town.ids.map(id=>({...town,id})):[town];
+   const docs=await Promise.all(entries.map(entry=>getXml({op:'addresses',atoId:entry.id})));
    const grouped=new Map();
-   docs.forEach(doc=>children(doc,'GEONIM').forEach(n=>{
+   docs.forEach((doc,index)=>children(doc,'GEONIM').forEach(n=>{
     const id=textOf(n,'Geon_Id'),name=textOf(n,'Geon_Name');
     if(!id||!name)return;
     const key=name.trim().toLocaleLowerCase('uk');
     if(!grouped.has(key))grouped.set(key,{id,name,nodes:[]});
-    grouped.get(key).nodes.push(n);
+    grouped.get(key).nodes.push({node:n,district:entries[index].district||'',community:entries[index].community||''});
    }));
    state.streets=[...grouped.values()];
    $('personalStreetHint').textContent='Знайдено вулиць та інших геонімів: '+state.streets.length+'.';
@@ -3893,13 +3898,18 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  function chooseStreet(street){
   state.street=street;state.house=null;$('personalStreetSearch').value=street.name;$('personalStreetResults').hidden=true;
-  const sourceNodes=street.nodes&&street.nodes.length?street.nodes:[street.node];
-  const buildNodes=sourceNodes.flatMap(node=>children(node,'BUILD'));
+  const sourceNodes=street.nodes&&street.nodes.length?street.nodes:[{node:street.node,district:''}];
+  const buildNodes=sourceNodes.flatMap(source=>children(source.node||source,'BUILD').map(n=>({
+   id:textOf(n,'Bld_ID'),number:textOf(n,'Bld_Num'),corp:textOf(n,'Bld_Korp'),district:source.district||''
+  }))).filter(x=>x.number);
+  const numberCounts=new Map();
+  buildNodes.forEach(h=>{const key=h.number+'|'+(h.corp||'');numberCounts.set(key,(numberCounts.get(key)||0)+1);});
   const uniqueHouses=new Map();
-  buildNodes.map(n=>({id:textOf(n,'Bld_ID'),number:textOf(n,'Bld_Num'),corp:textOf(n,'Bld_Korp')})).filter(x=>x.number).forEach(h=>{
-   const key=h.number+'|'+(h.corp||'');if(!uniqueHouses.has(key))uniqueHouses.set(key,h);
+  buildNodes.forEach(h=>{
+   const key=h.number+'|'+(h.corp||'')+'|'+h.district;
+   if(!uniqueHouses.has(key))uniqueHouses.set(key,{...h,detail:''});
   });
-  state.houses=[...uniqueHouses.values()];
+  state.houses=[...uniqueHouses.values()].map(h=>({...h,detail:numberCounts.get(h.number+'|'+(h.corp||''))>1?h.district:''}));
   $('personalHouseStep').hidden=false;$('personalHouseSearch').value='';$('personalHouseHint').textContent='Знайдено номерів будинків: '+state.houses.length+'.';
   $('personalHouseSearch').focus();
  }
@@ -3909,7 +3919,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const town=state.town,street=state.street,house=state.house;
   status('Зберігаємо анонімну точку для групи '+group+'…');
   try{
-   const [point,id]=await Promise.all([locateTown(town),getPointId()]);
+   const [point,id]=await Promise.all([locateTown(town,house.district||town.district),getPointId()]);
    if(!point)throw new Error('Не вдалося визначити приблизний центр населеного пункту.');
    if(selectedGroup!==group)throw new Error('Основну групу змінено. Введіть адресу ще раз для нової групи.');
    const alreadyLinked=state.points.some(p=>p.id===id&&p.group===group);

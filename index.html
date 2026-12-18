@@ -4168,3 +4168,20 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font:700 16px/1.1 "IBM Plex Mono",monospace;text-align:right;color:#edf5ff}
 @media(max-width:430px){#dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout{gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading h2{font-size:13px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status{min-height:30px;gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status strong{font-size:12px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font-size:14px}}
 </style>
+
+<style id="group-controls-absolute-final">
+/* Final override after every legacy style block. */
+#groupChoiceActions button[hidden]{display:none!important}
+#groupChoiceActions #changePrimaryGroup,
+#groupChoiceActions #changeSecondaryGroup,
+#groupChoiceActions #removeSecondaryGroup{
+  border-radius:12px!important;
+  border:1px solid rgba(160,190,210,.32)!important;
+}
+#groupChoiceActions #removeSecondaryGroup{
+  background:#922f3b!important;
+  background-image:linear-gradient(180deg,#a83b4b 0%,#762635 100%)!important;
+  border-color:#c45a68!important;
+  color:#fff!important;
+}
+</style>

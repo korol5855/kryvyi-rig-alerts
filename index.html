@@ -3789,9 +3789,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const regionId=textOf(region,'Region_Id');
   const atos=await getXml({op:'settlements',regionId});
   const all=children(atos,'ATO').map(n=>({id:textOf(n,'ATO_Id'),name:textOf(n,'ATO_Name'),district:textOf(n,'ATO_Raj'),community:textOf(n,'ATO_Rad')})).filter(x=>x.id&&x.name);
-  const cityEntries=all.filter(x=>/^кривий\s+ріг$/i.test(x.name.trim()));
+  const isKryvyiRih=x=>/кривий\s+ріг/i.test(String(x.name||''));
+  const cityEntries=all.filter(isKryvyiRih);
   const city=cityEntries.length?[{id:cityEntries[0].id,ids:cityEntries.map(x=>x.id),entries:cityEntries,name:'Кривий Ріг',district:'',community:''}]:[];
-  const other=all.filter(x=>!/кривий\s+ріг/i.test(x.name)&&/криворізьк/i.test(x.district+' '+x.community+' '+x.name));
+  const other=all.filter(x=>!isKryvyiRih(x)&&/криворізьк/i.test(x.district+' '+x.community+' '+x.name));
   state.towns=[...city,...other];
   if(!state.towns.length)throw new Error('Довідник відповів, але не повернув населених пунктів Криворізького району.');
   state.loaded=true;

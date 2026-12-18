@@ -1508,9 +1508,9 @@ body>.wrap{
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on"><i class="daily-count-dot"></i>— зі світлом</span><span class="daily-count-off">— без світла<i class="daily-count-dot"></i></span></div>
- <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Експортувати таблицю та текст для Telegram">↗ Поділитись</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
+<div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Експортувати таблицю та текст для Telegram">↗ Поділитись</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button></div></div>
 
 <nav class="app-page-nav" id="appPageNav" aria-label="Основна навігація"><button type="button" data-app-page="main" aria-label="Сторінка 1 — Головна" aria-current="page">1</button><button type="button" data-app-page="schedule" aria-label="Сторінка 2 — Графік на добу">2</button><button type="button" data-app-page="settings" aria-label="Сторінка 3 — Налаштування">3</button></nav>
 <div class="sr-only" aria-hidden="true">
@@ -3980,4 +3980,40 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer small{font-size:8px;line-height:1;color:#91a4ba;text-align:right}
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font:700 16px/1.1 "IBM Plex Mono",monospace;text-align:right;color:#edf5ff}
 @media(max-width:430px){#dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout{gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading h2{font-size:13px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status{min-height:30px;gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status strong{font-size:12px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font-size:14px}}
+</style>
+
+<style id="daily-toolbar-outside-chart-card">
+/* Keep the day/view/share controls outside the chart card so they don't stretch it. */
+body.krr-schedule-tab-view .daily-view-tools{
+ position:relative!important;inset:auto!important;
+ display:flex!important;align-items:stretch!important;justify-content:center!important;
+ flex-wrap:nowrap!important;gap:7px!important;
+ width:max-content!important;max-width:100%!important;
+ margin:0 auto 12px!important;padding:0!important;
+ z-index:300!important;
+}
+body.krr-schedule-tab-view .daily-view-tools>.daytabs{display:contents!important}
+body.krr-schedule-tab-view .daily-view-tools>.tab,
+body.krr-schedule-tab-view .daily-view-tools>.dash-view-button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;width:auto!important;min-width:76px!important;
+ min-height:36px!important;height:36px!important;margin:0!important;padding:6px 11px!important;
+ border:1px solid rgba(160,195,225,.24)!important;border-radius:10px!important;
+ background:rgba(12,27,43,.82)!important;color:#ccecff!important;
+ font:700 11px/1 Manrope,system-ui,sans-serif!important;white-space:nowrap!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important;cursor:pointer!important;
+}
+body.krr-schedule-tab-view .daily-view-tools>.tab.active{
+ border-color:#287da0!important;background:#102638!important;color:var(--cyan)!important;
+}
+body.krr-schedule-tab-view .daily-view-tools .dash-view-menu{
+ position:absolute!important;top:41px!important;right:0!important;left:auto!important;z-index:301!important;
+}
+@media(max-width:380px){
+ body.krr-schedule-tab-view .daily-view-tools{gap:5px!important}
+ body.krr-schedule-tab-view .daily-view-tools>.tab,
+ body.krr-schedule-tab-view .daily-view-tools>.dash-view-button{
+  min-width:0!important;padding:6px 8px!important;font-size:10px!important;
+ }
+}
 </style>

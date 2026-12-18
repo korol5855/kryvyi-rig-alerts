@@ -3540,8 +3540,7 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
 
 
 <style id="daily-count-edge-alignment">
-.daily-current-count{justify-content:space-between!important;gap:4px 8px!important;padding-left:9px!important;padding-right:9px!important}
-.daily-count-on{flex:1 1 50%;text-align:left!important}
-.daily-count-off{flex:1 1 50%;text-align:right!important}
-@media(max-width:360px){.daily-current-count{font-size:11px!important;letter-spacing:-.25px!important;gap:3px!important}.daily-count-on,.daily-count-off{flex-basis:calc(50% - 2px)!important}}
+.daily-current-count{flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;text-align:center!important;padding:8px 9px!important}
+.daily-count-on,.daily-count-off{display:block!important;flex:0 0 auto!important;width:100%!important;text-align:center!important}
+@media(max-width:360px){.daily-current-count{font-size:11px!important;letter-spacing:-.25px!important;gap:4px!important}}
 </style>

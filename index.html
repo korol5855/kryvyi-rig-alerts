@@ -1439,7 +1439,7 @@ body.krr-secondary-view #secondaryInfoPage .push-settings-panel{display:block!im
   <div class="dash-schedule-pending tomorrow-pending-notice" id="dailyTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
- <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on">🟢 — зі світлом</span><span class="daily-count-off">— без світла 🔴</span></div>
+ <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on"><i class="daily-count-dot"></i>— зі світлом</span><span class="daily-count-off">— без світла<i class="daily-count-dot"></i></span></div>
  <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Експортувати таблицю та текст для Telegram">↗ Поділитись</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
@@ -2191,7 +2191,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   lastSig=sig;lastSchedule=schedule;
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
   keys.forEach(k=>{const todayEntry=entryForExpectedDate(k,'today',localDateKey());const s=currentIndicator(todayEntry,'today');if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
-  const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.innerHTML='<span class="daily-count-on">🟢 '+on.length+' '+(on.length===1?'група зі світлом':'груп зі світлом')+'</span><span class="daily-count-off">'+off.length+' без світла 🔴</span>';
+  const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.innerHTML='<span class="daily-count-on"><i class="daily-count-dot"></i>'+on.length+' '+(on.length===1?'група зі світлом':'груп зі світлом')+'</span><span class="daily-count-off">'+off.length+' без світла<i class="daily-count-dot"></i></span>';
   const e=activeGroup?entryFor(activeGroup):null,p=e?period(e,sec,activeGroup):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);
   if(viewMode==='compare')$('dashCompareView').innerHTML=compareMarkup(sec);if(viewMode==='twelve')$('dashTwelveView').innerHTML=e?twelveMarkup(e,sec,activeGroup):'<div class="dash-compare-empty"><strong>Оберіть свою групу</strong><span>Циферблат покаже графік і статистику для вибраної групи.</span></div>';if(viewMode==='dtekgrid')$('dashDtekGridView').innerHTML=e?dtekGridMarkup(e,sec,activeGroup):'<div class="dtek-empty">Оберіть групу для графіка DTEK.</div>';if(viewMode==='dayweather')$('dashDayWeatherView').innerHTML=e?dayWeatherMarkup(e,sec,activeGroup):'<div class="dtek-empty">Оберіть свою групу, щоб побачити добовий прогноз.</div>';
   if(!e){$('dashDial').innerHTML='';$('dashScaleTrack').innerHTML='';$('dashAgendaView').innerHTML='<div class="dash-agenda-empty">Оберіть групу, щоб побачити розклад.</div>';$('dashAltCountdown').textContent='--:--:--';$('dashAltLabel').textContent='До наступної зміни';$('dashAltNext').textContent='Оберіть групу';$('dashState').textContent='Оберіть свою групу';$('dashCaption').textContent='Натисніть на номер групи нижче';$('dashMinimalGroup').textContent='ГРУПА —';$('dashMinimalState').textContent='ОБЕРІТЬ ГРУПУ';$('dashMinimalLabel').textContent='До наступної зміни';$('dashMinimalCountdown').textContent='--:--:--';$('dashMinimalNext').textContent='Оберіть групу';$('dashMinimalEvents').innerHTML='';$('dashProgress').style.width='0';$('dashEvents').innerHTML=''}
@@ -3645,4 +3645,15 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
  color:#fff!important;
  opacity:1!important;
 }
+</style>
+
+<style id="daily-counter-matching-dots">
+#dailySchedulePage .daily-count-dot{
+ display:inline-block!important;width:8px!important;height:8px!important;
+ min-width:8px!important;border-radius:50%!important;
+ margin:0 5px!important;vertical-align:1px!important;
+ box-shadow:none!important;background-image:none!important;
+}
+#dailySchedulePage .daily-count-on .daily-count-dot{background:#65e2ad!important}
+#dailySchedulePage .daily-count-off .daily-count-dot{background:#ff7b86!important}
 </style>

@@ -2259,8 +2259,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    slots.forEach(slot=>{const last=merged[merged.length-1];if(last&&last.b===slot.a&&last.type===slot.type)last.b=slot.b;else merged.push({...slot})});
    const items=merged.length?merged.map(slot=>{
     const type=slot.type==='on'?'on':slot.type==='off'?'off':'unknown';
-    const label=type==='on'?'Світло є':type==='off'?'Без світла':'Немає даних';
-    return '<span class="daily-group-period '+type+'"><b>'+clockFormat(slot.a)+'–'+clockFormat(slot.b)+'</b><small>'+label+'</small></span>';
+    return '<span class="daily-group-period '+type+'"><b>'+clockFormat(slot.a)+'–'+clockFormat(slot.b)+'</b></span>';
    }).join(''):'<span class="daily-group-no-data">Немає даних</span>';
    return '<article class="daily-group-row '+(key===activeGroup?'selected':'')+'"><button type="button" class="daily-group-number" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button><div class="daily-group-periods">'+items+'</div></article>';
   }).join('');
@@ -4255,6 +4254,35 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{font-siz
 @media(max-width:600px){
  #dailySchedulePage .daily-groups-list .daily-group-period b{font-size:16px!important}
  #dailySchedulePage .daily-groups-list .daily-group-period small{font-size:10px!important}
+}
+</style>
+
+<style id="daily-groups-time-only-centered">
+/* У повному розкладі залишаємо тільки часові проміжки — без текстових статусів. */
+#dailySchedulePage .daily-groups-list .daily-group-period{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-height:42px!important;
+ padding:7px 5px!important;
+}
+#dailySchedulePage .daily-groups-list .daily-group-period b{
+ display:block!important;
+ width:100%!important;
+ margin:0!important;
+ text-align:center!important;
+ font-family:"IBM Plex Mono",monospace!important;
+ font-size:clamp(20px,2vw,27px)!important;
+ line-height:1.15!important;
+ font-weight:900!important;
+ letter-spacing:-.5px!important;
+ font-variant-numeric:tabular-nums!important;
+ white-space:nowrap!important;
+}
+#dailySchedulePage .daily-groups-list .daily-group-period small{display:none!important}
+@media(max-width:700px){
+ #dailySchedulePage .daily-groups-list .daily-group-period{min-height:32px!important;padding:5px 3px!important}
+ #dailySchedulePage .daily-groups-list .daily-group-period b{font-size:clamp(12px,2.6vw,17px)!important;letter-spacing:-.6px!important}
 }
 </style>
 </body>

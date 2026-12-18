@@ -3424,8 +3424,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#091724");bg.addColorStop(1,"#0c1c2b");c.fillStyle=bg;c.fillRect(0,0,W,H);
-  round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,"#102b40");panel.addColorStop(1,"#10283b");c.fillStyle=panel;c.fill();c.strokeStyle="rgba(160,207,238,.13)";c.lineWidth=1;c.stroke();
-  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.075;c.fillStyle="#a9c9df";c.font="800 58px Arial";
+  round(36,32,W-72,H-64,38);const panel=c.createLinearGradient(0,32,0,H-32);panel.addColorStop(0,"#102b40");panel.addColorStop(1,"#10283b");c.fillStyle=panel;c.fill();c.strokeStyle="rgba(160,207,238,.13)";c.lineWidth=1;c.stroke();
+  c.save();round(36,32,W-72,H-64,38);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.075;c.fillStyle="#a9c9df";c.font="800 82px Arial";
   for(let y=-H;y<H;y+=180)for(let x=-W;x<W;x+=560)c.fillText("@krrig_alerts",x,y);
   c.restore();
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#eef7ff";c.font="900 44px Arial";c.fillText("ГРАФІК НА 24 ГОДИНИ",pad,78);
@@ -3503,7 +3503,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  async function makeUniversalBlob(){
   const root=activeGraph(),capture=await captureGraph(root);
-  const pad=54,contentX=pad,contentY=150,contentW=capture.width,contentH=capture.height,footer=70,W=contentW+pad*2,H=contentY+contentH+footer;
+  const pad=84,contentX=pad,contentY=220,contentW=capture.width,contentH=capture.height,footer=112,W=contentW+pad*2,H=contentY+contentH+footer;
   if(W>32000||H>32000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
@@ -3513,12 +3513,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.055;c.fillStyle="#a9c9df";c.font="800 58px Arial";
   for(let y=-H;y<H;y+=210)for(let x=-W;x<W;x+=620)c.fillText("@krrig_alerts",x,y);
   c.restore();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#eef7ff";c.font="900 38px Arial";c.fillText(activeModeTitle(),pad,80);
-  c.fillStyle="#a9bdce";c.font="18px Arial";c.fillText((dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText()+" · ДАНІ ДТЕК",pad,116);
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#eef7ff";c.font="900 64px Arial";c.fillText(activeModeTitle(),pad,80);
+  c.fillStyle="#a9bdce";c.font="600 30px Arial";c.fillText((dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText()+" · ДАНІ ДТЕК",pad,116);
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle="#102b40";c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY);c.restore();
-  const footerY=H-45;c.strokeStyle="rgba(135,190,220,.2)";c.lineWidth=1;c.beginPath();c.moveTo(pad,footerY-18);c.lineTo(W-pad,footerY-18);c.stroke();
-  c.textBaseline="middle";c.fillStyle="#91aabd";c.font="600 15px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY);
-  c.fillStyle="#58dfff";c.font="800 15px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY);
+  const footerY=H-68;c.strokeStyle="rgba(135,190,220,.2)";c.lineWidth=1;c.beginPath();c.moveTo(pad,footerY-18);c.lineTo(W-pad,footerY-18);c.stroke();
+  c.textBaseline="middle";c.fillStyle="#91aabd";c.font="600 25px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY);
+  c.fillStyle="#58dfff";c.font="800 25px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  async function handleShare(){const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";

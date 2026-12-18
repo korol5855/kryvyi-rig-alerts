@@ -3691,22 +3691,25 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 
 <style id="twelve-hour-compact-summary">
 /* Page 1: combine daily light totals and current half-day outage intervals into one compact panel. */
-#dashHero[data-view-mode="twelve"] .twelve-intervals{margin-top:11px;padding:11px 13px}
-#dashHero[data-view-mode="twelve"] .twelve-summary-totals{display:block;margin:0}
-#dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
-#dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals>div{display:flex;flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px;padding:0;border:0;border-radius:0;background:transparent}
+#dashHero[data-view-mode="twelve"] .twelve-intervals{margin-top:11px;padding:11px 13px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:16px;align-items:center}
+#dashHero[data-view-mode="twelve"] .twelve-summary-totals{display:block;margin:0;grid-column:1;grid-row:1 / span 2}
+#dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals{display:flex;flex-direction:column;gap:8px;margin:0}
+#dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals>div{display:flex;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:7px;padding:0;border:0;border-radius:0;background:transparent}
 #dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals span{font-size:10px;line-height:1.25}
-#dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals b{font-size:14px;white-space:nowrap}
-#dashHero[data-view-mode="twelve"] .twelve-interval-heading{margin-top:8px;padding-top:7px;border-top:1px solid #293f56}
+#dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals b{font-size:13px;white-space:nowrap}
+#dashHero[data-view-mode="twelve"] .twelve-interval-heading{grid-column:2;grid-row:1;margin:0;padding:0;border:0}
 #dashHero[data-view-mode="twelve"] .twelve-interval-heading small{font-size:10px;color:#879db3}
-#dashHero[data-view-mode="twelve"] .twelve-interval-list{margin-top:6px}
+#dashHero[data-view-mode="twelve"] .twelve-interval-list{grid-column:2;grid-row:2;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:flex-start}
+#dashHero[data-view-mode="twelve"] .twelve-interval-list span{padding:6px 8px;font-size:10px;white-space:nowrap}
 @media(max-width:600px){
- #dashHero[data-view-mode="twelve"] .twelve-intervals{padding:9px 10px}
- #dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals{gap:8px}
- #dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals>div{gap:5px}
+ #dashHero[data-view-mode="twelve"] .twelve-intervals{padding:9px 10px;column-gap:10px}
+ #dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals{gap:9px}
+ #dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals>div{gap:5px;flex-wrap:wrap}
  #dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals span{font-size:8px}
  #dashHero[data-view-mode="twelve"] .twelve-intervals .twelve-totals b{font-size:12px}
- #dashHero[data-view-mode="twelve"] .twelve-interval-heading{margin-top:6px;padding-top:6px}
+ #dashHero[data-view-mode="twelve"] .twelve-interval-heading{margin:0}
+ #dashHero[data-view-mode="twelve"] .twelve-interval-list{gap:5px;margin-top:5px}
+ #dashHero[data-view-mode="twelve"] .twelve-interval-list span{padding:5px 6px;font-size:9px}
 }
 </style>
 

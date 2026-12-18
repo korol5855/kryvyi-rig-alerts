@@ -1395,6 +1395,35 @@ body::before,body::after{background-image:none!important}
 }
 </style>
 
+<style id="personal-address-map-style">
+.personal-address-panel{margin:18px 0 22px;padding:17px;border:1px solid rgba(94,166,205,.25);border-radius:18px;background:linear-gradient(145deg,rgba(13,30,47,.96),rgba(8,19,32,.98));box-shadow:0 12px 30px #0003}
+.personal-address-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.personal-address-head h2{margin:0;color:#e8f5ff;font-size:17px}
+.personal-address-head p{margin:5px 0 0;color:#9db4ca;font-size:11px;line-height:1.5}
+.personal-address-open{min-height:42px;padding:9px 14px;border:1px solid #347b9d;border-radius:11px;background:linear-gradient(135deg,#123a52,#10283b);color:#a8eaff;font:750 12px Manrope,system-ui,sans-serif;white-space:nowrap}
+.personal-address-wizard{display:grid;gap:12px;margin-top:14px}
+.personal-address-wizard[hidden],.personal-address-results[hidden]{display:none!important}
+.personal-address-step{display:grid;gap:6px;min-width:0}
+.personal-address-step label{color:#a9bfd3;font-size:11px;font-weight:750}
+.personal-address-step input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #2c4962;border-radius:10px;background:#091725;color:#eef7ff;font:500 14px Manrope,system-ui,sans-serif;outline:none}
+.personal-address-step input:focus{border-color:#53c9f0;box-shadow:0 0 0 3px #53c9f01c}
+.personal-address-results{display:grid;gap:5px;max-height:210px;overflow:auto;padding:5px;border:1px solid #203a51;border-radius:10px;background:#091725}
+.personal-address-result{display:flex;flex-direction:column;gap:3px;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:#10243a;color:#e7f3ff;text-align:left;cursor:pointer}
+.personal-address-result:hover,.personal-address-result:focus-visible{border-color:#4ab8df;background:#15334c;outline:none}
+.personal-address-result strong{font-size:12px}.personal-address-result small{color:#91a9c0;font-size:10px}
+.personal-address-hint{color:#829bb2;font-size:10px;line-height:1.45}
+.personal-address-selected{padding:10px 12px;border:1px solid #2c536d;border-radius:10px;background:#0d2133;color:#ccecff;font-size:12px;line-height:1.5}
+.personal-address-status{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #40536a;border-radius:10px;background:#111f30;color:#b8c8d8;font-size:11px;line-height:1.45}
+.personal-address-status i{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#8d9bab}
+.personal-address-map{height:260px;min-height:220px;overflow:hidden;border:1px solid #29465e;border-radius:13px;background:#0a1928}
+.personal-address-map-note{color:#829bb2;font-size:10px;line-height:1.5}
+.personal-address-actions{display:flex;flex-wrap:wrap;gap:8px}
+.personal-address-actions button{min-height:38px;padding:8px 12px;border:1px solid #2c526c;border-radius:9px;background:#102b40;color:#bdeaff;font-size:11px;font-weight:750}
+.personal-address-actions .muted{border-color:#39485a;background:#172333;color:#bdcbd9}
+.personal-address-privacy{padding:10px 12px;border-left:2px solid #4e9abd;background:#0b1b2a;color:#91a9bd;font-size:10px;line-height:1.55}
+@media(max-width:520px){.personal-address-panel{padding:13px}.personal-address-head{align-items:flex-start;flex-direction:column}.personal-address-open{width:100%}.personal-address-map{height:230px}}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -1446,6 +1475,39 @@ body::before,body::after{background-image:none!important}
  <div class="group-picker-grid" id="groupPickerGrid" role="group" aria-label="Вибір групи відключень" hidden></div>
 </section>
 
+
+<section class="personal-address-panel" id="personalAddressPanel" aria-labelledby="personalAddressTitle">
+ <div class="personal-address-head">
+  <div><h2 id="personalAddressTitle">Моя адреса</h2><p>Оберіть населений пункт, вулицю та будинок — карта покаже лише приблизне розташування населеного пункту.</p></div>
+  <button class="personal-address-open" id="personalAddressOpen" type="button">＋ Додати мою адресу</button>
+ </div>
+ <div class="personal-address-wizard" id="personalAddressWizard" hidden>
+  <div class="personal-address-step" id="personalTownStep">
+   <label for="personalTownSearch">1. Населений пункт · Дніпропетровська область</label>
+   <input id="personalTownSearch" type="search" autocomplete="off" placeholder="Почніть вводити назву населеного пункту">
+   <div class="personal-address-hint" id="personalTownHint">Завантажуємо довідник населених пунктів Криворізького району…</div>
+   <div class="personal-address-results" id="personalTownResults" role="listbox" aria-label="Населені пункти" hidden></div>
+  </div>
+  <div class="personal-address-step" id="personalStreetStep" hidden>
+   <label for="personalStreetSearch">2. Вулиця</label>
+   <input id="personalStreetSearch" type="search" autocomplete="off" placeholder="Почніть вводити назву вулиці">
+   <div class="personal-address-hint" id="personalStreetHint"></div>
+   <div class="personal-address-results" id="personalStreetResults" role="listbox" aria-label="Вулиці" hidden></div>
+  </div>
+  <div class="personal-address-step" id="personalHouseStep" hidden>
+   <label for="personalHouseSearch">3. Номер будинку</label>
+   <input id="personalHouseSearch" type="search" autocomplete="off" placeholder="Наприклад, 16">
+   <div class="personal-address-hint" id="personalHouseHint"></div>
+   <div class="personal-address-results" id="personalHouseResults" role="listbox" aria-label="Номери будинків" hidden></div>
+  </div>
+  <div class="personal-address-selected" id="personalAddressSelected" hidden></div>
+  <div class="personal-address-status" id="personalAddressStatus"><i></i><span>Після вибору адреси тут з'явиться її статус. Автоматичне визначення групи за адресою ще не підключене.</span></div>
+  <div class="personal-address-map" id="personalAddressMap" aria-label="Карта з приблизним розташуванням населеного пункту"></div>
+  <div class="personal-address-map-note">Позначка показує приблизний центр населеного пункту, а не конкретну вулицю чи будинок. Карта охоплює територію Криворізького району.</div>
+  <div class="personal-address-actions"><button type="button" id="personalAddressChange">Змінити адресу</button><button type="button" class="muted" id="personalAddressClear">Видалити з цього пристрою</button></div>
+  <div class="personal-address-privacy">Конфіденційність: вибрана вулиця та номер будинку зберігаються лише в пам'яті цього пристрою. Для пошуку довідника передається код населеного пункту, а для карти — лише назва населеного пункту й району. Точна адреса не наноситься на карту й не публікується.</div>
+ </div>
+</section>
 
 <section id="secondaryInfoPage" aria-label="Налаштування">
 <section class="dash-section push-settings-panel" aria-labelledby="pushSettingsTitle">
@@ -3647,6 +3709,141 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  const switcher=document.getElementById('dashGroupSwitch');
  const tomorrow=tabs&&tabs.querySelector('[data-day="tomorrow"]');
  if(tabs&&switcher&&tomorrow&&switcher.parentElement!==tabs)tabs.insertBefore(switcher,tomorrow);
+})();
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script id="personal-address-map-script">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const api='/api/address';
+ const state={towns:[],streets:[],houses:[],town:null,street:null,house:null,map:null,marker:null,area:null,loaded:false,geoCache:{}};
+ const norm=s=>String(s||'').toLocaleLowerCase('uk-UA').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’ʼ`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const consonants=s=>norm(s).replace(/[аеєиіїоуюяaeiouy]/g,'').replace(/\s+/g,' ');
+ const matches=(label,query)=>{const q=norm(query);if(!q)return true;const n=norm(label);if(n.includes(q))return true;const initials=n.split(' ').map(x=>x[0]||'').join('');return initials.startsWith(q)||consonants(label).includes(consonants(query));};
+ const textOf=(node,name)=>{const el=Array.from(node.children||[]).find(x=>x.localName.toLowerCase()===name.toLowerCase());return el?el.textContent.trim():''};
+ const children=(node,name)=>Array.from(node.getElementsByTagNameNS('*',name));
+ async function getXml(params){
+  const url=api+'?'+new URLSearchParams(params).toString();
+  const res=await fetch(url,{headers:{Accept:'application/xml'},cache:'no-store'});
+  if(!res.ok)throw new Error('Довідник адрес тимчасово недоступний ('+res.status+').');
+  const xmlText=await res.text(),doc=new DOMParser().parseFromString(xmlText,'application/xml');
+  if(doc.querySelector('parsererror'))throw new Error('Не вдалося прочитати відповідь адресного довідника.');
+  const fault=children(doc,'Fault')[0];if(fault)throw new Error(fault.textContent.slice(0,240));
+  return doc;
+ }
+ async function loadTowns(){
+  if(state.loaded)return;
+  $('personalTownHint').textContent='Завантажуємо офіційний довідник…';
+  const regions=await getXml({op:'regions'});
+  const region=children(regions,'Region').find(n=>/дніпропетровськ/i.test(textOf(n,'Region_Name')));
+  if(!region)throw new Error('Не знайдено Дніпропетровську область у довіднику.');
+  const regionId=textOf(region,'Region_Id');
+  const atos=await getXml({op:'settlements',regionId});
+  const all=children(atos,'ATO').map(n=>({id:textOf(n,'ATO_Id'),name:textOf(n,'ATO_Name'),district:textOf(n,'ATO_Raj'),community:textOf(n,'ATO_Rad')})).filter(x=>x.id&&x.name);
+  state.towns=all.filter(x=>/криворізьк/i.test(x.district+' '+x.community));
+  if(!state.towns.length)throw new Error('Довідник відповів, але населені пункти Криворізького району не визначилися. Не підміняємо їх випадковим списком.');
+  state.loaded=true;
+  $('personalTownHint').textContent='Знайдено населених пунктів: '+state.towns.length+'. Введіть кілька літер для пошуку.';
+ }
+ function showResults(id,items,makeLabel,onPick,query){
+  const box=$(id);box.innerHTML='';
+  const filtered=items.filter(x=>matches(makeLabel(x),query)).slice(0,80);
+  filtered.forEach(item=>{
+   const b=document.createElement('button');b.type='button';b.className='personal-address-result';b.setAttribute('role','option');
+   const label=document.createElement('strong');label.textContent=makeLabel(item);b.appendChild(label);
+   const detail=item.district||item.community||item.detail;
+   if(detail){const small=document.createElement('small');small.textContent=detail;b.appendChild(small);}
+   b.addEventListener('click',()=>onPick(item));box.appendChild(b);
+  });
+  box.hidden=!filtered.length;
+  return filtered.length;
+ }
+ function status(message){$('personalAddressStatus').querySelector('span').textContent=message;}
+ function initMap(){
+  if(state.map||!window.L)return;
+  state.map=L.map('personalAddressMap',{zoomControl:true,scrollWheelZoom:false}).setView([48.02,33.45],9);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(state.map);
+ }
+ async function locateTown(town){
+  initMap();if(!state.map)return;
+  const cacheKey=town.id;
+  let point=state.geoCache[cacheKey];
+  if(!point){try{
+   const q=[town.name,town.district,'Дніпропетровська область','Україна'].filter(Boolean).join(', ');
+   const u='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&zoom=11&q='+encodeURIComponent(q);
+   const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('map lookup');
+   const a=await r.json();if(!a.length)throw new Error('no result');
+   point=[Number(a[0].lat),Number(a[0].lon)];state.geoCache[cacheKey]=point;
+  }catch(e){status('Адресу обрано. Не вдалося знайти координати населеного пункту для карти; точну адресу не передаємо.');return;}}
+  if(state.marker)state.map.removeLayer(state.marker);if(state.area)state.map.removeLayer(state.area);
+  state.map.setView(point,11,{animate:true});
+  state.area=L.circle(point,{radius:900,color:'#4ebde9',weight:1.5,fillColor:'#258bb9',fillOpacity:.16}).addTo(state.map);
+  state.marker=L.circleMarker(point,{radius:6,color:'#d5f4ff',weight:2,fillColor:'#36b8eb',fillOpacity:1}).addTo(state.map);
+  setTimeout(()=>state.map.invalidateSize(),120);
+ }
+ async function chooseTown(town){
+  state.town=town;state.street=null;state.house=null;state.streets=[];state.houses=[];
+  $('personalTownSearch').value=town.name;$('personalTownResults').hidden=true;
+  $('personalStreetStep').hidden=false;$('personalHouseStep').hidden=true;$('personalAddressSelected').hidden=true;
+  $('personalStreetSearch').value='';$('personalStreetHint').textContent='Завантажуємо вулиці населеного пункту…';
+  status('Населений пункт обрано. Точка на карті буде приблизною — без прив’язки до будинку.');
+  locateTown(town);
+  try{
+   const doc=await getXml({op:'addresses',atoId:town.id});
+   state.streets=children(doc,'GEONIM').map(n=>({id:textOf(n,'Geon_Id'),name:textOf(n,'Geon_Name'),node:n})).filter(x=>x.id&&x.name);
+   $('personalStreetHint').textContent='Знайдено вулиць та інших геонімів: '+state.streets.length+'.';
+  }catch(e){$('personalStreetHint').textContent=e.message;}
+ }
+ function chooseStreet(street){
+  state.street=street;state.house=null;$('personalStreetSearch').value=street.name;$('personalStreetResults').hidden=true;
+  const buildNodes=children(street.node,'BUILD');
+  state.houses=buildNodes.map(n=>({id:textOf(n,'Bld_ID'),number:textOf(n,'Bld_Num'),corp:textOf(n,'Bld_Korp')})).filter(x=>x.number);
+  $('personalHouseStep').hidden=false;$('personalHouseSearch').value='';$('personalHouseHint').textContent='Знайдено номерів будинків: '+state.houses.length+'.';
+  $('personalHouseSearch').focus();
+ }
+ function chooseHouse(house){
+  state.house=house;$('personalHouseSearch').value=house.number+(house.corp?' корп. '+house.corp:'');$('personalHouseResults').hidden=true;
+  const address=[state.town.name,state.street.name,house.number+(house.corp?' корп. '+house.corp:'')].join(' · ');
+  $('personalAddressSelected').textContent='Обрана адреса: '+address+' · '+state.town.district;$('personalAddressSelected').hidden=false;
+  status('Адресу збережено на цьому пристрої. Автоматичне визначення групи та таймера за адресою — наступний етап інтеграції.');
+  try{localStorage.setItem('krr_personal_address_v1',JSON.stringify({townId:state.town.id,town:state.town.name,district:state.town.district,community:state.town.community,streetId:state.street.id,street:state.street.name,house:house.number,corp:house.corp||''}));}catch(e){}
+ }
+ $('personalAddressOpen').addEventListener('click',async()=>{
+  $('personalAddressWizard').hidden=false;$('personalAddressOpen').hidden=true;
+  try{await loadTowns();$('personalTownSearch').focus();}catch(e){$('personalTownHint').textContent=e.message;status('Не вдалося завантажити адресний довідник. Спробуйте пізніше.');}
+  initMap();if(state.map)setTimeout(()=>state.map.invalidateSize(),150);
+ });
+ $('personalTownSearch').addEventListener('input',e=>{
+  const count=showResults('personalTownResults',state.towns,x=>x.name,x=>chooseTown(x),e.target.value);
+  if(state.loaded)$('personalTownHint').textContent=count?'Збігів: '+count+'. Оберіть населений пункт із зазначеним районом.':'Збігів не знайдено.';
+ });
+ $('personalStreetSearch').addEventListener('input',e=>{
+  const count=showResults('personalStreetResults',state.streets,x=>x.name,x=>chooseStreet(x),e.target.value);
+  $('personalStreetHint').textContent=count?'Збігів: '+count+'.':'Вулиць із таким фрагментом назви не знайдено.';
+ });
+ $('personalHouseSearch').addEventListener('input',e=>{
+  const count=showResults('personalHouseResults',state.houses,x=>x.number+(x.corp?' корп. '+x.corp:''),x=>chooseHouse(x),e.target.value);
+  $('personalHouseHint').textContent=count?'Збігів: '+count+'.':'Будинків із таким номером не знайдено.';
+ });
+ $('personalAddressChange').addEventListener('click',()=>{
+  $('personalAddressSelected').hidden=true;$('personalHouseStep').hidden=true;$('personalStreetStep').hidden=true;
+  $('personalTownSearch').value='';$('personalTownResults').hidden=true;$('personalTownSearch').focus();
+  state.town=null;state.street=null;state.house=null;
+ });
+ $('personalAddressClear').addEventListener('click',()=>{
+  try{localStorage.removeItem('krr_personal_address_v1')}catch(e){}
+  state.town=null;state.street=null;state.house=null;
+  $('personalAddressWizard').hidden=true;$('personalAddressOpen').hidden=false;
+  $('personalAddressSelected').hidden=true;$('personalStreetStep').hidden=true;$('personalHouseStep').hidden=true;
+  status('Особисту адресу видалено з цього пристрою.');
+ });
+ try{
+  const saved=JSON.parse(localStorage.getItem('krr_personal_address_v1')||'null');
+  if(saved&&saved.town&&saved.street&&saved.house){
+   $('personalAddressOpen').textContent='Моя адреса · '+saved.town;
+   $('personalAddressOpen').addEventListener('click',()=>{});
+  }
+ }catch(e){}
 })();
 </script>
 </body></html>

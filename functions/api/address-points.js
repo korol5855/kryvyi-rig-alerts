@@ -96,16 +96,21 @@ export async function onRequestPost({ request, env }) {
       updatedAt: new Date().toISOString()
     };
     const key = prefix + id + ":" + group;
+    let existing = false;
     if (env.PUSH_DB) {
+      existing = Boolean(await env.PUSH_DB.prepare(
+        "SELECT key FROM push_meta WHERE key = ?1"
+      ).bind(key).first());
       await env.PUSH_DB.prepare(
         "INSERT INTO push_meta (key, value) VALUES (?1, ?2) " +
         "ON CONFLICT(key) DO UPDATE SET value = excluded.value"
       ).bind(key, JSON.stringify(record)).run();
     } else {
+      existing = Boolean(await env.PUSH_SUBSCRIPTIONS.get(key));
       await env.PUSH_SUBSCRIPTIONS.put(key, JSON.stringify(record));
     }
 
-    return json({ ok: true, point: record });
+    return json({ ok: true, existing, point: record });
   } catch (error) {
     console.error("Address point save failed:", String(error));
     return json({ error: "address_point_save_failed" }, 503);

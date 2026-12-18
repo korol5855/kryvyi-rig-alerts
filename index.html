@@ -2057,7 +2057,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    else if(valid){let cursor=0;slots.forEach(x=>{if(x.a>cursor){on+=x.a-cursor;segments.push({from:cursor,to:x.a,type:'on'})}const a=Math.max(cursor,x.a),b=Math.min(1440,x.b);if(b>a){if(x.type==='off')off+=b-a;else if(x.type==='on')on+=b-a;else unknown+=b-a;segments.push({from:a,to:b,type:x.type})}cursor=Math.max(cursor,b)});if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}}
    else unknown=1440;
    const total=(m)=>Math.floor(m/60)+' год '+(m%60)+' хв',summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
-   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?'#176c4c':x.type==='off'?'#922f3b':'#52677e';colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456',t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;return '<div class="dayweather-hour '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
+   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?'#176c4c':x.type==='off'?'#922f3b':'#52677e';colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+smoothColorStops(colors).join(',')+')':'#344456',t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;return '<div class="dayweather-hour '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
    return '<div class="dayweather-layout"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div><p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
   }
 
@@ -2070,7 +2070,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?'#47d69a':p.type==='off'?'#ef8585':'#52677e';stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
     const current=dayKey==='today'&&hour===Math.floor(minute/60),secondHalf=minute%60>=30;
     const title=partsInHour.map(p=>clockFormat(p.a)+'–'+clockFormat(p.b)+' '+(p.type==='on'?'Світло':p.type==='off'?'Відключення':'Немає даних')).join(' · ');
-    return '<div class="dtek-grid-hour '+(current?'current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:linear-gradient(90deg,'+stops.join(',')+')" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
+    return '<div class="dtek-grid-hour '+(current?'current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:linear-gradient(90deg,'+smoothColorStops(stops).join(',')+')" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
    }).join('');
    const active=dayKey==='today'?slots.find(x=>minute>=x.a&&minute<x.b):null,state=dayKey==='tomorrow'?'unknown':active?.type||'unknown',remaining=active?Math.max(0,Math.round(active.b*60-sec)):null,countdown=remaining===null?'—':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
    return '<div class="dtek-grid-layout"><div class="dtek-grid-heading"><h2>ГРУПА '+safeText(displayGroup(key))+'</h2></div><div class="dtek-grid-status '+state+'"><strong>'+(dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':state==='on'?'СВІТЛО Є':state==='off'?'НЕМАЄ СВІТЛА':'НЕМАЄ ДАНИХ')+'</strong><div class="dtek-grid-timer"><small>'+(active?(state==='off'?'ДО УВІМКНЕННЯ':'ДО ВИМКНЕННЯ'):'ПОТОЧНИЙ ЧАС')+'</small><b id="dtekGridCountdown">'+countdown+'</b></div></div><div class="dtek-grid-card"><div class="dtek-grid-title">24 ГОДИНИ <span>00:00 — 24:00</span></div><div class="dtek-grid-hours">'+tiles+'</div><div class="dtek-grid-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="unknown"></i>Немає даних</span></div></div></div>';
@@ -2078,7 +2078,20 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 
   function agendaMarkup(e,sec){const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60;if(!slots.length)return '<div class="dash-agenda-empty">Немає даних для розкладу на цю добу.</div>';let html='<div class="dash-agenda-countdown"><span id="dashAgendaLabel">До наступної зміни</span><b id="dashAgendaCountdown">--:--:--</b></div><div class="dash-progress dash-agenda-progress"><i id="dashAgendaProgress"></i></div>';slots.forEach(x=>{const current=dayKey==='today'&&minute>=x.a&&minute<x.b,past=dayKey==='today'&&x.b<=minute,type=x.type==='on'?'on':x.type==='off'?'off':'unknown',label=type==='on'?'Світло є':type==='off'?'Без світла':'Немає даних';html+='<div class="dash-agenda-row '+type+(past?' past':'')+(current?' current':'')+'"><time>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</time><span>'+label+'</span>'+(current?'<em>ЗАРАЗ</em>':past?'<small>МИНУЛО</small>':'<small>ЗА ГРАФІКОМ</small>')+'</div>';});return html;}
  function scaleMarkup(e,sec){const slots=parts(e),elapsed=dayKey==='today'?Math.max(0,Math.min(1440,sec/60)):0;let html='';slots.forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,elapsed)):x.a;if(dayKey==='today'&&split>x.a)html+='<i class="dash-scale-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+'–'+clockFormat(split)+' · Минув"></i>';if(x.b>split)html+='<i class="dash-scale-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+'–'+clockFormat(x.b)+'"></i>';});if(dayKey==='today')html+='<i class="dash-scale-now" id="dashScaleNow" style="left:'+(sec/86400*100)+'%"></i>';return html||'<span class="hint">Немає даних для шкали часу</span>';}
- const pad2=v=>String(v).padStart(2,'0');
+ function smoothColorStops(stops){
+   if(!Array.isArray(stops)||stops.length<4)return stops;
+   const read=value=>{const m=String(value).match(/^(.*?)\\s+(-?\\d+(?:\\.\\d+)?)%$/);return m?{color:m[1],position:Number(m[2])}:null};
+   const out=[stops[0]];
+   for(let i=1;i<stops.length;i++){
+    const prev=read(stops[i-1]),next=read(stops[i]);
+    if(prev&&next&&prev.position===next.position&&prev.color!==next.color){
+     out[out.length-1]=prev.color+' '+Math.max(0,prev.position-2)+'%';
+     out.push(next.color+' '+Math.min(100,next.position+2)+'%');
+    }else out.push(stops[i]);
+   }
+   return out;
+  }
+  const pad2=v=>String(v).padStart(2,'0');
  // Per-second path: only the clock, countdown and progress bar change between minutes.
  function tickOne(key,suffix,sec){
   if(!key)return;
@@ -4090,6 +4103,26 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
  border-color:#c45a68!important;color:#fff!important
 }
 @media(max-width:380px){#groupChoiceActions{gap:6px!important}#groupChoiceActions button{font-size:9px!important;padding:5px 4px!important}}
+</style>
+<style id="page-one-soft-color-transitions">
+/* Page 1: blend adjoining power-state colors instead of showing a hard seam. */
+.dash-segment+.dash-segment::before,
+.dash-scale-segment+.dash-scale-segment::before{
+ content:"";position:absolute;top:0;bottom:0;left:-7px;width:14px;z-index:4;
+ pointer-events:none;border-radius:3px;
+}
+.dash-segment.on+.dash-segment.off::before,
+.dash-scale-segment.on+.dash-scale-segment.off::before{background:linear-gradient(90deg,#2ba875,#a83c50)}
+.dash-segment.off+.dash-segment.on::before,
+.dash-scale-segment.off+.dash-scale-segment.on::before{background:linear-gradient(90deg,#a83c50,#2ba875)}
+.dash-segment.on+.dash-segment.unknown::before,
+.dash-scale-segment.on+.dash-scale-segment.unknown::before{background:linear-gradient(90deg,#2ba875,#647b91)}
+.dash-segment.unknown+.dash-segment.on::before,
+.dash-scale-segment.unknown+.dash-scale-segment.on::before{background:linear-gradient(90deg,#647b91,#2ba875)}
+.dash-segment.off+.dash-segment.unknown::before,
+.dash-scale-segment.off+.dash-scale-segment.unknown::before{background:linear-gradient(90deg,#a83c50,#647b91)}
+.dash-segment.unknown+.dash-segment.off::before,
+.dash-scale-segment.unknown+.dash-scale-segment.off::before{background:linear-gradient(90deg,#647b91,#a83c50)}
 </style>
 </body>
 </html>

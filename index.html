@@ -3823,7 +3823,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  function chooseHouse(house){
   state.house=house;$('personalHouseSearch').value=house.number+(house.corp?' корп. '+house.corp:'');$('personalHouseResults').hidden=true;
   const address=[state.town.name,state.street.name,house.number+(house.corp?' корп. '+house.corp:'')].join(' · ');
-  $('personalAddressSelected').textContent='Обрана адреса: '+address+' · '+state.town.district;$('personalAddressSelected').hidden=false;
+  $('personalAddressSelected').textContent='Обрана адреса: '+address+(state.town.district?' · '+state.town.district:'');$('personalAddressSelected').hidden=false;
   status('Адресу збережено на цьому пристрої. Автоматичне визначення групи та таймера за адресою — наступний етап інтеграції.');
   try{localStorage.setItem('krr_personal_address_v1',JSON.stringify({townId:state.town.id,town:state.town.name,district:state.town.district,community:state.town.community,streetId:state.street.id,street:state.street.name,house:house.number,corp:house.corp||''}));}catch(e){}
  }

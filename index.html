@@ -2666,6 +2666,14 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
 // Register the installable app shell. Live outage data remains network-only;
 // the page already keeps its last validated schedule in localStorage.
 if ("serviceWorker" in navigator && location.protocol === "https:") {
+  // When a fresh worker takes control, reload once so the open tab also gets
+  // the new HTML/CSS/JS without asking the user to refresh manually.
+  let reloadingForWorkerUpdate = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloadingForWorkerUpdate) return;
+    reloadingForWorkerUpdate = true;
+    window.location.reload();
+  });
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js", {
       scope: "./",

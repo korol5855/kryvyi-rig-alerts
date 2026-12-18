@@ -1519,6 +1519,7 @@ body::before,body::after{background-image:none!important}
    <div class="personal-address-results" id="personalHouseResults" role="listbox" aria-label="Номери будинків" hidden></div>
   </div>
   <div class="personal-address-selected" id="personalAddressSelected" hidden></div>
+  <div class="personal-address-actions"><button type="button" id="personalAddressChange">Змінити адресу</button><button type="button" class="muted" id="personalAddressClear">Очистити вибір</button></div>
  </div>
  <div class="personal-address-status" id="personalAddressStatus"><i></i><span>Спочатку виберіть основну групу. Адресні прив'язки відображатимуться на спільній карті.</span></div>
  <div class="personal-address-map-wrap">
@@ -1527,7 +1528,6 @@ body::before,body::after{background-image:none!important}
   <div class="personal-address-map-legend"><span><i style="background:#ff7180"></i>Без світла за графіком</span><span><i style="background:#65e6b0"></i>Зі світлом за графіком</span><span><i style="background:#91a5b8"></i>Немає статусу</span></div>
   <div class="personal-address-map-note">Схематична карта: точка показує приблизний центр населеного пункту, а не конкретну вулицю чи будинок. Колір відповідає опублікованому графіку групи, а не вимірюванню фактичної напруги.</div>
  </div>
- <div class="personal-address-actions"><button type="button" id="personalAddressChange">Змінити адресу</button><button type="button" class="muted" id="personalAddressClear">Очистити вибір</button></div>
  <div class="personal-address-privacy">Конфіденційність: точна вулиця й будинок не надсилаються на сервер. На сервері зберігаються лише випадковий ідентифікатор точки, назва населеного пункту, приблизні координати його центру та номер групи. Попередні прив'язки не видаляються, коли ви змінюєте основну групу.</div>
 </section>
 
@@ -3765,7 +3765,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  function saveLocalRegistry(){try{localStorage.setItem(REGISTRY_KEY,JSON.stringify(state.registry));}catch(e){}}
  async function addressFingerprint(){
-  const value=[state.town.id,state.town.name,state.street.name,state.house.number,state.house.corp||''].map(norm).join('|');
+  const value=[state.town.id,state.town.name,state.street.id||state.street.name,state.street.name,state.house.id||state.house.number,state.house.number,state.house.corp||''].map(norm).join('|');
   const bytes=new TextEncoder().encode(value);
   if(crypto.subtle){
    const digest=await crypto.subtle.digest('SHA-256',bytes);

@@ -1396,6 +1396,38 @@ body>.wrap{
   :where(button,.btn,.tab,.view-toggle,.daily-back-button,.daily-entry-button,.secondary-action-button,.dash-view-button,.show-all-btn,.group-choice,.app-page-nav button,.support-link,.tg-link,select,input[type="checkbox"],input[type="radio"],[role="switch"]){transition:none}
 }
 </style>
+<style id="interface-menu-no-overlap">
+/* Keep both interface menus readable on narrow screens: no colliding labels. */
+.dash-view-tools{z-index:1000!important}
+.dash-view-menu{
+ box-sizing:border-box!important;
+ width:min(230px,calc(100vw - 28px))!important;
+ min-width:0!important;
+ max-width:calc(100vw - 28px)!important;
+ z-index:1100!important;
+}
+.dash-view-menu button{
+ display:flex!important;
+ align-items:center!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:38px!important;
+ box-sizing:border-box!important;
+ padding:9px 11px!important;
+ white-space:normal!important;
+ overflow-wrap:anywhere!important;
+ line-height:1.35!important;
+ text-align:left!important;
+}
+#dailySchedulePage .daily-view-tools:has(.dash-view-menu:not([hidden])){
+ z-index:1100!important;
+}
+#dailySchedulePage .daily-view-tools .dash-view-menu{
+ top:43px!important;
+ right:0!important;
+ left:auto!important;
+}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">

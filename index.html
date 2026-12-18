@@ -4151,5 +4151,24 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.on .dtek-grid-timer b{color:#47d69a!important}
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.off .dtek-grid-timer b{color:#ef8585!important}
 </style>
+
+<style id="small-text-readability-pass">
+/* Carefully lift only the smallest supporting labels; preserve compact layouts. */
+body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .brand small{font-size:8px}
+body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .brand small{letter-spacing:.075em}
+.dash-hour-track span{font-size:8px}
+body.krr-daily-view .dash-hour-track span,
+body.krr-schedule-tab-view .dash-hour-track span{font-size:8px}
+.twelve-current span,.twelve-countdown small,.twelve-totals span{font-size:9px}
+.dtek-grid-hour i,.dayweather-hour i{font-size:8px}
+#dailySchedulePage .dash-corner-label{font-size:8px}
+#secondaryInfoPage .settings-community-link small{font-size:9px!important}
+#secondaryInfoPage .push-settings-copy p{font-size:9px!important}
+#secondaryInfoPage .unique-visitor-counter small{font-size:9px!important}
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading small,
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading>span,
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status small,
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer small{font-size:9px}
+</style>
 </body>
 </html>

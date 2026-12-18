@@ -3323,7 +3323,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const exportWidth=1800;
   const canvas=await render(root,{
    backgroundColor:"#102b40",
-   scale:1,
+   scale:2,
    width:exportWidth,
    windowWidth:exportWidth,
    windowHeight:1200,
@@ -3345,13 +3345,15 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      /* Daily forecast: reduce the outer frame and give the 24 hourly tiles more room. */
      #dashTimeline .daily-forecast18-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:start!important}
      #dashTimeline .dayweather-layout{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:10px!important;border:1px solid #294761!important;border-radius:13px!important;background:#0b1c2c!important;break-inside:avoid!important;box-shadow:none!important}
-     #dashTimeline .dayweather-group-label{font-size:33px!important;line-height:1.1!important;margin:0 0 9px!important;font-weight:900!important;letter-spacing:0!important}
+     #dashTimeline .dayweather-group-label{font-size:36px!important;line-height:1.1!important;margin:0 0 10px!important;font-weight:900!important;letter-spacing:0!important}
      #dashTimeline .dayweather-card{padding:8px!important;border-radius:10px!important}
      #dashTimeline .dayweather-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important;align-items:stretch!important}
      #dashTimeline .dayweather-hour{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:3px!important;border-radius:9px!important;overflow:visible!important;filter:none!important;opacity:1!important;transform:none!important;text-shadow:none!important}
-     #dashTimeline .dayweather-hour b{display:block!important;margin:0!important;color:#f4f8ff!important;font-family:"IBM Plex Mono",monospace!important;font-size:31px!important;font-weight:900!important;line-height:1!important;letter-spacing:-.5px!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;text-shadow:none!important;filter:none!important;opacity:1!important}
-     #dashTimeline .dayweather-hour b sup{font-size:15px!important;line-height:1!important;vertical-align:super!important}
-     #dashTimeline .dayweather-hour i{font-size:16px!important;line-height:1!important;font-weight:900!important;padding:4px 6px!important;opacity:1!important;text-shadow:none!important}
+     #dashTimeline .dayweather-hour b{display:block!important;margin:0!important;color:#ffffff!important;font-family:"IBM Plex Mono",monospace!important;font-size:38px!important;font-weight:900!important;line-height:1!important;letter-spacing:0!important;font-variant-numeric:tabular-nums!important;font-synthesis:none!important;white-space:nowrap!important;text-shadow:none!important;filter:none!important;opacity:1!important}
+     #dashTimeline .dayweather-hour b sup{font-size:19px!important;line-height:1!important;vertical-align:super!important}
+     #dashTimeline .dayweather-hour span{font-size:17px!important;line-height:1.1!important;font-weight:850!important;color:#ffffff!important;text-shadow:none!important;filter:none!important;opacity:1!important}
+     #dashTimeline .dayweather-hour i{font-size:18px!important;line-height:1!important;font-weight:900!important;padding:4px 6px!important;opacity:1!important;text-shadow:none!important}
+     #dashTimeline .dayweather-weather em{font-size:16px!important;font-weight:850!important;color:#ffffff!important;text-shadow:none!important;filter:none!important;opacity:1!important}
      /* DTEK 18: preserve the native DTEK chart — one group per row and all 24 hours left-to-right. */
      #dashTimeline .dtek18-grid{width:100%!important;max-width:none!important;margin:0!important;padding-top:42px!important;overflow:visible!important}
      #dashTimeline .dtek18-rows{display:flex!important;flex-direction:column!important;gap:10px!important;align-items:stretch!important}

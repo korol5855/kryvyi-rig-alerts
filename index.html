@@ -456,11 +456,10 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 @media(max-width:390px){.group-picker-grid{gap:6px}.group-choice{padding:9px 7px;min-height:64px}.group-choice strong{font-size:18px}.group-choice small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.group-choice{transition:none!important}}
 </style><style>
-/* Responsive city backdrop, centered status and full-width 24-hour timeline */
-html{min-height:100%;background:#080d16}
-body{position:relative;isolation:isolate;min-height:100vh;overflow-x:hidden;background:transparent!important}
-body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background-image:url("https://touristkr.com.ua/storage/app/media/%D0%A8.%D0%9F%D0%BE%D0%BA%D1%80%D0%BE%D0%B2%D1%81%D1%8C%D0%BA%D0%B0.%20%D0%A4%D0%BE%D1%82%D0%BE%20%D0%90.%D0%94%D0%B0%D0%BD%D0%B8%D0%BB%D1%8E%D0%BA.jpg");background-position:center center;background-size:cover;background-repeat:no-repeat;transform:translateZ(0)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(5,9,17,.78),rgba(5,9,17,.88) 45%,rgba(5,9,17,.94))}
+/* Matte pure-black base background; preserve all card and graph colors */
+html{min-height:100%;background:#000}
+body{position:relative;isolation:isolate;min-height:100vh;overflow-x:hidden;background:#000!important}
+body::before,body::after{content:none!important;display:none!important}
 .wrap{position:relative;z-index:1}
 .dash-hero{background:rgba(13,24,40,.78)!important;backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%);border-color:rgba(180,210,240,.2)}
 .dash-info{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;min-width:0}

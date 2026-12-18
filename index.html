@@ -1036,6 +1036,11 @@ body.tomorrow-static .dash-compare-card.on{
  @media(max-width:430px){#dashHero[data-view-mode="dtekgrid"]{padding:50px 10px 12px!important}.dtek-grid-hours{gap:6px}.dtek-grid-hour{min-height:56px;padding:7px 5px}.dtek-grid-hour span,.dtek-grid-hour b{font-size:10px}}
  </style>
 
+<style id="dtekgrid-hide-left-status">
+/* Page 1 only: remove the left status text in DTEK view; keep the timer on the right. */
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status>strong{display:none!important}
+</style>
+
 <style id="krr-palette-only-refresh">
 /* Palette-only refresh: preserve all existing layout, sizing, shapes and behavior */
 :root{

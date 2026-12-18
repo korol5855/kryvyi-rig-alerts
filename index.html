@@ -3320,79 +3320,34 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  async function captureGraph(root){
   const render=await loadHtml2Canvas();
   const rect=root.getBoundingClientRect();
-  // Render every shared graph on a fixed desktop-width canvas, including mobile shares.
-  const width=1500;
+  // Capture the active mode at its actual responsive layout width, then render it at print-like pixel density.
+  const width=Math.ceil(Math.max(rect.width,root.scrollWidth));
   const height=Math.ceil(Math.max(rect.height,root.scrollHeight));
   if(!width||!height)throw new Error("Активний графік не має розмірів для експорту.");
+  const scale=Math.min(4,3600/width);
   const canvas=await render(root,{
    backgroundColor:"#102b40",
-   scale:Math.min(2,2400/width),
+   scale,
    width,height,
-   windowWidth:1600,
-   windowHeight:Math.max(900,height),
+   windowWidth:Math.max(320,window.innerWidth),
+   windowHeight:Math.max(900,window.innerHeight),
    scrollX:0,scrollY:0,useCORS:true,allowTaint:false,imageTimeout:5000,logging:false,removeContainer:true,
    onclone:clonedDocument=>{
     const clonedRoot=root.id?clonedDocument.getElementById(root.id):clonedDocument.querySelector("#dailySchedulePage #dashTimeline");
     if(!clonedRoot)return;
     clonedRoot.style.overflow="visible";
-    clonedRoot.style.width="1500px";
-    clonedRoot.style.minWidth="1500px";
+    clonedRoot.style.width=width+"px";
+    clonedRoot.style.minWidth=width+"px";
     clonedRoot.style.maxWidth="none";
     clonedRoot.style.maxHeight="none";
+    clonedRoot.style.height="auto";
     clonedRoot.style.boxSizing="border-box";
-    let exportParent=clonedRoot.parentElement;
-    while(exportParent&&exportParent.id!=="dailySchedulePage"){
-     exportParent.style.width="1500px";exportParent.style.minWidth="1500px";exportParent.style.maxWidth="none";exportParent.style.overflow="visible";exportParent.style.boxSizing="border-box";
-     exportParent=exportParent.parentElement;
-    }
-    if(exportParent){exportParent.style.width="1500px";exportParent.style.minWidth="1500px";exportParent.style.maxWidth="none";exportParent.style.overflow="visible";exportParent.style.boxSizing="border-box";}
-    clonedRoot.querySelectorAll(".dtek18-grid").forEach(node=>{node.style.width="100%";node.style.maxWidth="none";node.style.margin="0";node.style.boxSizing="border-box";});
-    clonedRoot.querySelectorAll(".dtek18-rows,.dtek18-row,.dtek18-hours").forEach(node=>{node.style.width="100%";node.style.minWidth="0";});
-    clonedRoot.querySelectorAll(".dtek18-row[data-export-intervals]").forEach(row=>{
-     let ranges=[];
-     try{ranges=JSON.parse(decodeURIComponent(row.getAttribute("data-export-intervals")||"[]"));}catch(error){ranges=[];}
-     const track=row.querySelector(".dtek18-hours");if(!track||!ranges.length)return;
-     track.innerHTML="";
-     track.style.display="flex";track.style.gap="3px";track.style.width="100%";track.style.minWidth="0";track.style.height="48px";track.style.overflow="hidden";
-     ranges.forEach(range=>{
-      const duration=Math.max(0,range.b-range.a);if(!duration)return;
-      const block=clonedDocument.createElement("div"),type=range.type;
-      const start=String(Math.floor(range.a/60)).padStart(2,"0")+":"+String(range.a%60).padStart(2,"0");
-      const end=String(Math.floor(range.b/60)).padStart(2,"0")+":"+String(range.b%60).padStart(2,"0");
-      const label=type==="on"?"СВІТЛО Є":type==="off"?"НЕМАЄ СВІТЛА":"НЕМАЄ ДАНИХ";
-      const bg=type==="on"?"linear-gradient(145deg,#087c5b,#12bd88 55%,#087451)":type==="off"?"linear-gradient(145deg,#812d43,#c94d65 55%,#76263c)":"linear-gradient(145deg,#354b60,#62778b)";
-      block.style.cssText="flex:"+duration+" 1 0%;min-width:0;box-sizing:border-box;border-radius:7px;border:1px solid "+(type==="on"?"#67f4c2":type==="off"?"#ff9bab":"#9aabba")+";background:"+bg+";display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:3px 2px;color:#fff;text-align:center;overflow:hidden;text-shadow:0 1px 2px #001522;box-shadow:inset 0 1px 0 #ffffff35,0 2px 5px #0005";
-      const name=clonedDocument.createElement("strong");name.textContent=label;name.style.cssText="font:800 13px/1 Arial,sans-serif;letter-spacing:.2px;white-space:nowrap";
-      const time=clonedDocument.createElement("span");time.textContent=start+" – "+end;time.style.cssText="font:800 17px/1 Arial,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums";
-      block.append(name,time);track.append(block);
-     });
-    });
-    const dtekGrid=clonedRoot.querySelector("#dtek18Grid"),dtekHours=dtekGrid?.querySelector(".dtek18-hours"),dtekLine=dtekGrid?.querySelector("#dtek18Now"),dtekLabel=dtekGrid?.querySelector("#dtek18NowLabel");
-    if(dtekGrid&&dtekHours&&dtekLine){
-     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
-     const getPart=type=>Number(parts.find(part=>part.type===type)?.value||0);
-     const progress=Math.max(0,Math.min(1,(getPart("hour")*60+getPart("minute"))/1440));
-     const x=dtekHours.offsetLeft+dtekHours.offsetWidth*progress;
-     dtekLine.style.left=x+"px";
-     if(dtekLabel){dtekLabel.style.left=x+"px";dtekLabel.style.transform=progress<.055?"translateX(0)":progress>.945?"translateX(-100%)":"translateX(-50%)";}
-    }
-    clonedRoot.querySelectorAll(".selected,.selected-col,[aria-pressed=\"true\"],[aria-selected=\"true\"]").forEach(node=>{
-     node.classList.remove("selected","selected-col");
-     if(node.hasAttribute("aria-pressed"))node.setAttribute("aria-pressed","false");
-     if(node.hasAttribute("aria-selected"))node.setAttribute("aria-selected","false");
-    });
-    clonedRoot.querySelectorAll("img,video,audio,iframe,object,embed,canvas,svg image,svg use").forEach(node=>node.remove());
-    clonedRoot.querySelectorAll("*").forEach(node=>{
-     for(const attr of ["src","srcset","poster","crossorigin"])node.removeAttribute(attr);
-     const style=node.getAttribute("style");
-     if(style&&/url\s*\(/i.test(style))node.setAttribute("style",style.split(";").filter(part=>!/url\s*\(/i.test(part)).join(";"));
-    });
    }
   });
   const context=canvas.getContext("2d");
   if(!context)throw new Error("Не вдалося створити полотно для активного графіка.");
   try{context.getImageData(0,0,1,1)}catch(error){throw new Error("Браузер заблокував зображення через зовнішній ресурс. Онови сторінку й повтори спробу.")}
-  return {canvas,width,height};
+  return {canvas,width:canvas.width,height:canvas.height};
  }
  function makeLegacyTimelineBlob(list){
   if(!list.length)throw new Error("Таблиця графіка ще не відображена.");
@@ -3473,11 +3428,22 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.fillStyle="#58dfff";c.font="800 14px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
+ function activeModeTitle(){
+  const body=document.body;
+  if(body.classList.contains("krr-daily-forecast18-view"))return "ДОБОВИЙ ПРОГНОЗ · 18 ГРУП";
+  if(body.classList.contains("krr-daily-dtek18-view"))return "DTEK · 18 ГРУП";
+  if(body.classList.contains("krr-daily-upcoming-view"))return "НАЙБЛИЖЧІ ЗМІНИ";
+  if(body.classList.contains("krr-daily-heatmap-view"))return "ТЕПЛОВА КАРТА";
+  if(body.classList.contains("krr-daily-groups-view"))return "РОЗКЛАД ПО ГРУПАХ";
+  if(body.classList.contains("krr-daily-intervals-view"))return "ІНТЕРВАЛИ ВІДКЛЮЧЕНЬ";
+  return "ГРАФІК НА 24 ГОДИНИ";
+ }
  async function makeUniversalBlob(){
   const root=activeGraph(),capture=await captureGraph(root);
-  const W=1600,pad=50,contentX=pad,contentW=W-pad*2,contentY=176,contentScale=contentW/capture.width;
+  const W=1800,pad=50,contentX=pad,contentW=W-pad*2,contentY=148;
+  const contentScale=contentW/capture.width;
   const contentH=Math.max(180,capture.height*contentScale),footer=66,H=Math.ceil(contentY+contentH+footer);
-  if(H>6000)throw new Error("Активний графік занадто високий для одного зображення.");
+  if(H>10000)throw new Error("Активний вигляд занадто високий для одного зображення.");
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
@@ -3486,16 +3452,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.075;c.fillStyle="#a9c9df";c.font="800 58px Arial";
   for(let y=-H;y<H;y+=180)for(let x=-W;x<W;x+=560)c.fillText("@krrig_alerts",x,y);
   c.restore();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#eef7ff";c.font="900 36px Arial";c.fillText("ГРАФІК НА 24 ГОДИНИ",pad,78);
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#eef7ff";c.font="900 36px Arial";c.fillText(activeModeTitle(),pad,78);
   c.fillStyle="#a9bdce";c.font="17px Arial";c.fillText((dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText()+" · ДАНІ ДТЕК",pad,111);
-  const legendY=143,legend=[["#20d99a","СВІТЛО Є"],["#d65a70","БЕЗ СВІТЛА"],["#71869a","НЕМАЄ ДАНИХ"]];
-  c.font="700 13px Arial";c.textBaseline="middle";
-  legend.forEach((item,i)=>{const x=pad+i*145;round(x,legendY-7,14,14,4);c.fillStyle=item[0];c.fill();c.fillStyle="#d5e4ef";c.fillText(item[1],x+22,legendY)});
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();
   c.fillStyle="#102b40";c.fillRect(contentX,contentY,contentW,contentH);
   c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);
   c.restore();
-  // Foreground watermark: draw above the captured graph, not behind it.
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();
   c.translate(contentX+contentW*.52,contentY+contentH*.48);c.rotate(-Math.PI/10);
   c.globalAlpha=.16;c.fillStyle="#b9d9ee";c.font="900 58px Arial";c.textAlign="left";c.textBaseline="alphabetic";

@@ -2106,8 +2106,6 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
      });
      if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}
     }
-    const total=m=>Math.floor(m/60)+' год '+(m%60)+' хв';
-    const summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
     const tiles=Array.from({length:24},(_,h)=>{
      const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];
      inside.forEach(x=>{
@@ -2118,7 +2116,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
      const current=dayKey==='today'&&Math.floor(sec/3600)===h;
      return '<div class="dayweather-hour no-weather '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
-    return '<div class="dayweather-layout dayweather-no-weather"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div></div>';
+    return '<div class="dayweather-layout dayweather-no-weather"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div></div>';
    }).join('');
    return '<div class="daily-forecast18-list">'+cards+'</div>';
   }

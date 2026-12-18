@@ -19,7 +19,7 @@ export async function onRequestGet({ request }) {
   let body = "";
 
   if (op === "regions") {
-    body = "<drv:GetRegionsService />";
+    body = "<drv:GetRegions />";
   } else if (op === "settlements") {
     const regionId = url.searchParams.get("regionId") || "";
     if (!/^\d{1,8}$/.test(regionId)) return Response.json({ error: "Invalid regionId" }, { status: 400 });

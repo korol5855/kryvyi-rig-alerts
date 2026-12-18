@@ -14,16 +14,18 @@
 <title>Кривий Ріг Alerts — графіки світла</title>
 <script id="krr-early-reload-detection">
 (function(){
+ const root=document.documentElement;
+ // Keep the application hidden until its saved page and initial controllers are ready.
+ root.classList.add('krr-app-booting');
  try{
   const nav=performance.getEntriesByType('navigation')[0];
-  if(nav&&nav.type==='reload')document.documentElement.classList.add('krr-skip-intro');
+  if(nav&&nav.type==='reload')root.classList.add('krr-skip-intro');
  }catch(e){}
 })();
 </script>
 <style id="krr-reload-no-splash">
 html.krr-skip-intro #krrIntro{display:none!important}
-html.krr-skip-intro body.krr-intro-running .wrap{opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important}
-html.krr-skip-intro.krr-reload-ready body.krr-intro-running .wrap{opacity:1!important;visibility:visible!important}
+html.krr-app-booting body .wrap{opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2703,6 +2705,9 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   splash.remove();
   body.classList.remove('krr-intro-running');
   body.classList.add('krr-intro-finished');
+  const reveal=()=>window.requestAnimationFrame(()=>document.documentElement.classList.remove('krr-app-booting'));
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',reveal,{once:true});
+  else reveal();
  };
  if(skipIntro){finish();return;}
  /* One identical greeting sequence on iOS and Android: no logo on the intro. */

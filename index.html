@@ -1603,7 +1603,7 @@ body>.wrap{
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on"><i class="daily-count-dot"></i>— зі світлом</span><span class="daily-count-off">— без світла<i class="daily-count-dot"></i></span></div>
- <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Експортувати таблицю та текст для Telegram">↗ Поділитись</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button></div></div>
+ <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Експортувати таблицю та текст для Telegram">↗ Поділитись</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button><button type="button" data-daily-view="forecast18" role="menuitemradio" aria-checked="false">Добовий прогноз · 18 груп</button></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 
@@ -2087,6 +2087,42 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    return '<div class="dayweather-layout"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div><p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
   }
 
+  function dailyForecast18Markup(keys,sec){
+   const cards=keys.map(key=>{
+    const e=entryFor(key),slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),segments=[];
+    let on=0,off=0;
+    if(e?.status==='NoOutages'){on=1440;segments.push({from:0,to:1440,type:'on'})}
+    else if(valid){
+     let cursor=0;
+     slots.forEach(x=>{
+      if(x.a>cursor){on+=x.a-cursor;segments.push({from:cursor,to:x.a,type:'on'})}
+      const a=Math.max(cursor,x.a),b=Math.min(1440,x.b);
+      if(b>a){
+       if(x.type==='off')off+=b-a;
+       else if(x.type==='on')on+=b-a;
+       segments.push({from:a,to:b,type:x.type});
+      }
+      cursor=Math.max(cursor,b);
+     });
+     if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}
+    }
+    const total=m=>Math.floor(m/60)+' год '+(m%60)+' хв';
+    const summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
+    const tiles=Array.from({length:24},(_,h)=>{
+     const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];
+     inside.forEach(x=>{
+      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?'#176c4c':x.type==='off'?'#922f3b':'#52677e';
+      colors.push(color+' '+left+'%',color+' '+right+'%');
+     });
+     const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456';
+     const current=dayKey==='today'&&Math.floor(sec/3600)===h;
+     return '<div class="dayweather-hour no-weather '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
+    }).join('');
+    return '<div class="dayweather-layout dayweather-no-weather"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div></div>';
+   }).join('');
+   return '<div class="daily-forecast18-list">'+cards+'</div>';
+  }
+
   function dtekGridMarkup(e,sec,key){
    const slots=parts(e).sort((a,b)=>a.a-b.a),minute=dayKey==='today'?sec/60:0;
    const tiles=Array.from({length:24},(_,hour)=>{
@@ -2401,7 +2437,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   let out='<div class="dash-hours"><div class="dash-corner-label">Група/Час</div><div class="dash-hour-track">';for(let h=0;h<=24;h+=2)out+='<span style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</span>';out+='</div></div>';
   keys.forEach(k=>{out+='<div class="dash-row '+(k===activeGroup?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+displayGroup(k)+'">'+displayGroup(k)+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+' ЗАРАЗ</span></div>';
-  $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-dtek18-view')?dailyDtek18Markup(keys,minute):document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
+  $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-forecast18-view')?dailyForecast18Markup(keys,sec):document.body.classList.contains('krr-daily-dtek18-view')?dailyDtek18Markup(keys,minute):document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
   if(document.body.classList.contains('krr-daily-dtek18-view')&&dayKey==='today')positionDtek18Now(minute);
   // Align the NOW marker to the actual timeline track.
   requestAnimationFrame(syncTimelineNowMarker);
@@ -2878,6 +2914,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   document.body.classList.toggle('krr-daily-heatmap-view',mode==='heatmap');
   document.body.classList.toggle('krr-daily-groups-view',mode==='groups');
   document.body.classList.toggle('krr-daily-dtek18-view',mode==='dtek18');
+  document.body.classList.toggle('krr-daily-forecast18-view',mode==='forecast18');
    
   buttons.forEach(button=>button.setAttribute('aria-checked',String(button.dataset.dailyView===mode)));
   if(menu)menu.hidden=true;
@@ -2886,12 +2923,13 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
   if(typeof window.renderGroups==='function')window.renderGroups();
  }
  let initial='timeline';
- try{const saved=localStorage.getItem(key);if(['intervals','upcoming','heatmap','groups','dtek18'].includes(saved))initial=saved}catch(e){}
+ try{const saved=localStorage.getItem(key);if(['intervals','upcoming','heatmap','groups','dtek18','forecast18'].includes(saved))initial=saved}catch(e){}
  document.body.classList.toggle('krr-daily-intervals-view',initial==='intervals');
  document.body.classList.toggle('krr-daily-upcoming-view',initial==='upcoming');
  document.body.classList.toggle('krr-daily-heatmap-view',initial==='heatmap');
  document.body.classList.toggle('krr-daily-groups-view',initial==='groups');
  document.body.classList.toggle('krr-daily-dtek18-view',initial==='dtek18');
+ document.body.classList.toggle('krr-daily-forecast18-view',initial==='forecast18');
   
  buttons.forEach(button=>button.setAttribute('aria-checked',String(button.dataset.dailyView===initial)));
  if(typeof window.renderGroups==='function')window.renderGroups();
@@ -4416,5 +4454,28 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{font-siz
  }
 }
 </style>
+<style id="daily-forecast-18-groups-view">
+body.krr-daily-forecast18-view #dailySchedulePage .dash-timeline{display:block!important;width:100%!important;min-width:0!important}
+body.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px;width:100%}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout{width:100%;max-width:none;min-width:0;margin:0}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-group-label{margin:0 0 8px;font-size:14px}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-summary{gap:6px;margin-bottom:8px}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-total{padding:8px 9px}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-total small{font-size:10px}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-total strong{font-size:clamp(13px,2vw,18px)}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{padding:8px}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-grid{gap:4px}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather{min-height:43px;padding:5px 1px}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather span{display:none!important}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather b{font-size:clamp(9px,1.1vw,13px)}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-legend{gap:8px;margin-top:8px}
+body.krr-daily-forecast18-view #dailySchedulePage .dayweather-legend span{font-size:9px}
+@media(max-width:680px){
+ body.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list{grid-template-columns:minmax(0,1fr);gap:13px}
+ body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather{min-height:51px}
+ body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather b{font-size:12px}
+}
+</style>
+
 </body>
 </html>

@@ -1036,6 +1036,16 @@ body.tomorrow-static .dash-compare-card.on{
  @media(max-width:430px){#dashHero[data-view-mode="dtekgrid"]{padding:50px 10px 12px!important}.dtek-grid-hours{gap:6px}.dtek-grid-hour{min-height:56px;padding:7px 5px}.dtek-grid-hour span,.dtek-grid-hour b{font-size:10px}}
  </style>
 
+<style id="dtekgrid-group-countdown-stack">
+/* Page 1 DTEK view: group first, countdown directly beneath it. */
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading{justify-content:center;margin:0}
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading h2{margin:0;text-align:center}
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status{display:flex;justify-content:center;align-items:center;padding:0;margin:-5px 0 2px;border:0;background:none}
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer{display:flex;flex-direction:column;align-items:center;gap:3px}
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer small{text-align:center;font-size:10px}
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font-size:25px;text-align:center}
+</style>
+
 <style id="dtekgrid-hide-left-status">
 /* Page 1 only: remove the left status text in DTEK view; keep the timer on the right. */
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status>strong{display:none!important}

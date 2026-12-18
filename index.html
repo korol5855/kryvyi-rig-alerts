@@ -2129,6 +2129,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const e=entryFor(key),p=e?period(e,sec,key):null;
   center=$('dashCenterCountdown'+suffix),progress=$('dashProgress'+suffix),dtekGridCountdown=$('dtekGridCountdown'),altCenter=$('dashAltCountdown'),altLabel=$('dashAltLabel'),altNext=$('dashAltNext'),agendaCenter=$('dashAgendaCountdown'),agendaProgress=$('dashAgendaProgress'),agendaLabel=$('dashAgendaLabel'),agendaNext=$('dashAgendaNext'),minimalCenter=$('dashMinimalCountdown'),minimalLabel=$('dashMinimalLabel'),minimalNext=$('dashMinimalNext'),scaleNow=$('dashScaleNow');
   if(p&&(p.state==='off'||p.state==='on')){
+   if(dtekGridCountdown){const dtekStatus=dtekGridCountdown.closest('.dtek-grid-status');if(dtekStatus){dtekStatus.classList.toggle('on',p.state==='on');dtekStatus.classList.toggle('off',p.state==='off')}}
    const rem=Math.max(0,p.b*60-sec),count=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
    if(center)center.textContent=count;if(dtekGridCountdown&&dayKey==='today')dtekGridCountdown.textContent=count;if(altCenter)altCenter.textContent=count;if(agendaCenter)agendaCenter.textContent=count;if(minimalCenter)minimalCenter.textContent=count;
    if(altLabel)altLabel.textContent=p.state==='off'?'До увімкнення':'До вимкнення';
@@ -4145,6 +4146,10 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
  border-color:#c45a68!important;color:#fff!important
 }
 @media(max-width:380px){#groupChoiceActions{gap:6px!important}#groupChoiceActions button{font-size:9px!important;padding:5px 4px!important}}
+</style>
+<style id="dtekgrid-countdown-state-colors">
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.on .dtek-grid-timer b{color:#47d69a!important}
+#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.off .dtek-grid-timer b{color:#ef8585!important}
 </style>
 </body>
 </html>

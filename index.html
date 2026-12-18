@@ -2404,7 +2404,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    label.textContent=time;
    label.style.left=x+'px';
    label.style.display='block';
-   label.style.transform='translateX(-100%)';
+   const showRight=progress<=0.5;
+   label.style.transform=showRight?'translateX(0)':'translateX(-100%)';
+   label.style.marginLeft=showRight?'5px':'-5px';
   }
  }
  function syncTimelineNowMarker(){

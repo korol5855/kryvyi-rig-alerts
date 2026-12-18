@@ -2366,9 +2366,6 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(document.body.classList.contains('krr-daily-dtek18-view')&&dayKey==='today')positionDtek18Now(minute);
   // Align the NOW marker to the actual timeline track.
   requestAnimationFrame(syncTimelineNowMarker);
-  // Paint live countdowns immediately after view markup is inserted.
-  // Do not wait for the next one-second interval tick.
-  tick(sec);
   renderGroupSwitch();
  }
  function renderGroupSwitch(){

@@ -1811,7 +1811,7 @@ function renderGroups(){
  const allKeys=keys.slice();
  const groupSelect=$('groupSelect');
  if(groupSelect&&groupSelect.options.length!==allKeys.length+1){groupSelect.innerHTML='<option value="">Моя група ▾</option>'+allKeys.map(k=>'<option value="'+safeText(k)+'">Група '+safeText(displayGroup(k))+'</option>').join('');}
- if(selectedGroup&&!allKeys.includes(selectedGroup)){selectedGroup='';try{localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}}
+ if(selectedGroup&&!allKeys.includes(selectedGroup)){const previousPrimary=selectedGroup;selectedGroup='';try{localStorage.removeItem('krr_alerts_selected_group_v1')}catch(e){}if(window.krrAddressPrimaryGroupChanged)window.krrAddressPrimaryGroupChanged('',previousPrimary);}
  if(groupSelect)groupSelect.value=selectedGroup;
  if(selectedGroup)keys.splice(0,keys.length,...allKeys.filter(k=>k===selectedGroup));
  if(!keys.length){grid.innerHTML='<div class="notice">ДТЕК ще не опублікував графік на цей період.</div>';return}
@@ -3912,6 +3912,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const [point,id]=await Promise.all([locateTown(town),getPointId()]);
    if(!point)throw new Error('Не вдалося визначити приблизний центр населеного пункту.');
    if(selectedGroup!==group)throw new Error('Основну групу змінено. Введіть адресу ще раз для нової групи.');
+   const alreadyLinked=state.points.some(p=>p.id===id&&p.group===group);
    const response=await fetch(pointsApi,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({id,group,town:town.name,lat:point.lat,lon:point.lon})});
    const data=await response.json();
    if(!response.ok||!data.ok)throw new Error(data.error||'Не вдалося зберегти точку.');
@@ -3921,7 +3922,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const address=[town.name,street.name,house.number+(house.corp?' корп. '+house.corp:'')].join(' · ');
    $('personalAddressSelected').textContent='Обрана адреса: '+address+' · основна група '+group;
    $('personalAddressSelected').hidden=false;
-   status('Адресу прив’язано до групи '+group+'. Точка збережена на спільній карті; точна вулиця й будинок залишилися на цьому пристрої.','good');
+   status(alreadyLinked?'Ця адреса вже була прив’язана до групи '+group+'. Повторний запис не створено.':'Адресу прив’язано до групи '+group+'. Точка збережена на спільній карті; точна вулиця й будинок залишилися на цьому пристрої.','good');
   }catch(e){status(e.message||'Не вдалося зберегти адресу.','error');}
  }
  function chooseHouse(house){

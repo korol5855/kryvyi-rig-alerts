@@ -4285,5 +4285,30 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{font-siz
  #dailySchedulePage .daily-groups-list .daily-group-period b{font-size:clamp(12px,2.6vw,17px)!important;letter-spacing:-.6px!important}
 }
 </style>
+
+<style id="desktop-group-time-readable-final">
+/* Великий час у картках повного розкладу на ПК. */
+@media (min-width:701px){
+  #dailySchedulePage .daily-groups-list .daily-group-row .daily-group-period,
+  #dailySchedulePage .daily-groups-list .daily-group-period{
+    min-height:58px!important;
+    padding:9px 7px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  #dailySchedulePage .daily-groups-list .daily-group-row .daily-group-period b,
+  #dailySchedulePage .daily-groups-list .daily-group-period b{
+    display:block!important;
+    width:100%!important;
+    font-size:clamp(25px,2.15vw,34px)!important;
+    line-height:1.15!important;
+    font-weight:900!important;
+    letter-spacing:-1.1px!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+    font-variant-numeric:tabular-nums!important;
+  }
+}
 </body>
 </html>

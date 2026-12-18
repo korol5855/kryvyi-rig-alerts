@@ -3651,6 +3651,14 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  if(tabs&&switcher&&tomorrow&&switcher.parentElement!==tabs)tabs.insertBefore(switcher,tomorrow);
 })();
 </script>
+
+<style id="plain-view-option-lists">
+/* View selectors: keep the popup as one clean list, not a stack of glass buttons. */
+#dashViewMenu button,#dailyViewMenu button{display:block!important;width:100%!important;min-height:0!important;margin:0!important;padding:10px 12px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#d9e8f5!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-align:left!important;font:600 12px/1.35 Manrope,system-ui,sans-serif!important;}
+#dashViewMenu button+button,#dailyViewMenu button+button{border-top:1px solid rgba(160,195,225,.10)!important;}
+#dashViewMenu button[aria-checked=true],#dailyViewMenu button[aria-checked=true]{background:rgba(53,157,195,.12)!important;color:#8fe4ff!important;}
+#dashViewMenu button:active,#dailyViewMenu button:active{transform:none!important;box-shadow:none!important;}
+</style>
 </body></html>
 
 <style id="daily-groups-two-column-layout">

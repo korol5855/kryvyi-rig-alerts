@@ -1,4 +1,4 @@
-const CACHE_NAME = "krr-alerts-app-shell-v3";
+const CACHE_NAME = "krr-alerts-app-shell-v4";
 const APP_URL = new URL("./", self.registration.scope).href;
 const LOGO_URL = new URL("./assets/logo.png", self.registration.scope).href;
 const ICON_URL = new URL("./assets/app-icon.svg", self.registration.scope).href;
@@ -10,7 +10,9 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME)
       // The app shell is required; optional images must not block SW installation.
       .then(async (cache) => {
-        await cache.add(APP_URL);
+        const shellResponse = await fetch(APP_URL, { cache: "no-store", credentials: "same-origin" });
+        if (!shellResponse.ok) throw new Error("Не вдалося оновити оболонку застосунку");
+        await cache.put(APP_URL, shellResponse);
         await Promise.allSettled([
           LOGO_URL,
           ICON_URL,
@@ -75,7 +77,8 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      // Always bypass the browser HTTP cache for page navigations.
+      fetch(request, { cache: "no-store" })
         .then((response) => {
           if (!response.ok) return response;
           const copy = response.clone();

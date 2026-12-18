@@ -875,10 +875,10 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 
 </style>
 <style id="agenda-header-layout">
-/* Vertical schedule: centered group label and compact status badge in the top-right. */
+/* Vertical schedule: centered group label and compact status badge in the top-left. */
 #dashHero[data-view-mode="agenda"]{position:relative;padding:14px 20px 18px!important}
 #dashHero[data-view-mode="agenda"]>.dash-state{
-  position:absolute;top:12px;right:14px;z-index:2;
+  position:absolute;top:12px;left:14px;right:auto;z-index:2;
   display:block;padding:6px 10px;border:1px solid color-mix(in srgb,var(--dash-state,var(--cyan)) 48%,transparent);
   border-radius:8px;background:color-mix(in srgb,var(--dash-state,var(--cyan)) 13%,#080d16);
   color:var(--dash-state,var(--cyan));font:800 10px/1.1 Manrope,sans-serif;letter-spacing:.035em;white-space:nowrap
@@ -890,7 +890,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 }
 @media(max-width:680px){
   #dashHero[data-view-mode="agenda"]{padding:12px 14px 16px!important}
-  #dashHero[data-view-mode="agenda"]>.dash-state{top:10px;right:12px;padding:5px 8px;font-size:9px}
+  #dashHero[data-view-mode="agenda"]>.dash-state{top:10px;left:12px;right:auto;padding:5px 8px;font-size:9px}
   #dashHero[data-view-mode="agenda"]>.dash-view-group-label{margin-bottom:0;font-size:13px}
 }
 #dashHero[data-view-mode="agenda"]>.dash-view-group-label{margin-bottom:0}

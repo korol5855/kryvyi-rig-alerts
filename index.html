@@ -4233,6 +4233,23 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{font-siz
 #secondaryInfoPage .push-settings-copy p,
 #secondaryInfoPage .unique-visitor-counter small{font-size:10px!important}
 #secondaryInfoPage .push-settings-controls .btn{font-size:10px!important}
+
+/* Improve readability of time ranges in the full per-group schedule. */
+body.krr-daily-groups-view #dailySchedulePage .daily-group-period b{
+ font-size:14px!important;
+ line-height:1.25!important;
+ font-weight:800!important;
+ letter-spacing:.01em!important;
+ font-variant-numeric:tabular-nums!important;
+}
+body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
+ font-size:10px!important;
+ line-height:1.2!important;
+}
+@media(max-width:600px){
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-period b{font-size:12px!important}
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{font-size:9px!important}
+}
 </style>
 </body>
 </html>

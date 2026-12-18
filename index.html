@@ -2006,7 +2006,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
   // Blend every boundary between different states directly on the circular ring.
   const dialColor=p=>active===p?(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
-  const blendDialBoundary=(boundary,colorA,colorB,id,opacity,r=baseR,w=15)=>{
+  const blendDialBoundary=(boundary,colorA,colorB,id,opacity,r=baseR,w=10)=>{
    const angle=boundary/1440*Math.PI*2-Math.PI/2,half=(w/2)/r;
    const pointAt=a=>({x:112+r*Math.cos(a),y:112+r*Math.sin(a)});
    const p1=pointAt(angle-half),p2=pointAt(angle+half);
@@ -2280,10 +2280,10 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   });
   // Blend adjacent state colors along the 12-hour dial; preserve the raised outage ring.
   const blendTwelveBoundary=(boundary,colorA,colorB,id,opacity,r)=>{
-   const angle=((boundary-half)/720)*Math.PI*2-Math.PI/2,halfAngle=(17/2)/r;
+   const angle=((boundary-half)/720)*Math.PI*2-Math.PI/2,halfAngle=(10/2)/r;
    const pointAt=a=>({x:150+r*Math.cos(a),y:150+r*Math.sin(a)});
    const p1=pointAt(angle-halfAngle),p2=pointAt(angle+halfAngle);
-   arcs+='<defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+p1.x.toFixed(3)+'" y1="'+p1.y.toFixed(3)+'" x2="'+p2.x.toFixed(3)+'" y2="'+p2.y.toFixed(3)+'"><stop offset="0" stop-color="'+colorA+'"/><stop offset="1" stop-color="'+colorB+'"/></linearGradient></defs><path d="M '+p1.x.toFixed(3)+' '+p1.y.toFixed(3)+' A '+r+' '+r+' 0 0 1 '+p2.x.toFixed(3)+' '+p2.y.toFixed(3)+'" fill="none" stroke="url(#'+id+')" stroke-width="17" stroke-linecap="butt" stroke-opacity="'+opacity+'"/>';
+   arcs+='<defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+p1.x.toFixed(3)+'" y1="'+p1.y.toFixed(3)+'" x2="'+p2.x.toFixed(3)+'" y2="'+p2.y.toFixed(3)+'"><stop offset="0" stop-color="'+colorA+'"/><stop offset="1" stop-color="'+colorB+'"/></linearGradient></defs><path d="M '+p1.x.toFixed(3)+' '+p1.y.toFixed(3)+' A '+r+' '+r+' 0 0 1 '+p2.x.toFixed(3)+' '+p2.y.toFixed(3)+'" fill="none" stroke="url(#'+id+')" stroke-width="10" stroke-linecap="butt" stroke-opacity="'+opacity+'"/>';
   };
   for(let i=0;i<visibleSlots.length-1;i++){
    const prev=visibleSlots[i],next=visibleSlots[i+1];
@@ -4140,7 +4140,7 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
 /* Page 1 only: blend adjoining power-state colors instead of showing a hard seam. */
 #dashHero .dash-segment+.dash-segment::before,
 #dashHero .dash-scale-segment+.dash-scale-segment::before{
- content:"";position:absolute;top:0;bottom:0;left:-7px;width:14px;z-index:4;
+ content:"";position:absolute;top:0;bottom:0;left:-5px;width:10px;z-index:4;
  pointer-events:none;border-radius:3px;
 }
 #dashHero .dash-segment.on+.dash-segment.off::before,

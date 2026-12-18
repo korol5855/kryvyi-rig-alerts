@@ -3919,10 +3919,11 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const record=data.point||{id,group,town:town.name,lat:point.lat,lon:point.lon};
    state.points=state.points.filter(p=>!(p.id===id&&p.group===group)).concat(record);
    renderMap();
+   if(selectedGroup!==group)return;
    const address=[town.name,street.name,house.number+(house.corp?' корп. '+house.corp:'')].join(' · ');
    $('personalAddressSelected').textContent='Обрана адреса: '+address+' · основна група '+group;
    $('personalAddressSelected').hidden=false;
-   status(alreadyLinked?'Ця адреса вже була прив’язана до групи '+group+'. Повторний запис не створено.':'Адресу прив’язано до групи '+group+'. Точка збережена на спільній карті; точна вулиця й будинок залишилися на цьому пристрої.','good');
+   status(data.existing||alreadyLinked?'Ця адреса вже була прив’язана до групи '+group+'. Повторний запис не створено.':'Адресу прив’язано до групи '+group+'. Точка збережена на спільній карті; точна вулиця й будинок залишилися на цьому пристрої.','good');
   }catch(e){status(e.message||'Не вдалося зберегти адресу.','error');}
  }
  function chooseHouse(house){

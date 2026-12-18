@@ -1,4 +1,3 @@
-const PREFIX = "address_point_v1:";
 const GROUP_RE = /^(?:[1-9]|1[0-8])\.1$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -13,8 +12,15 @@ function cleanTown(value) {
   return typeof value === "string" ? value.trim().replace(/[<>\u0000-\u001f]/g, "").slice(0, 100) : "";
 }
 
-function parseRecord(key, value) {
-  if (!key.startsWith(PREFIX)) return null;
+function prefixFor(request) {
+  const host = new URL(request.url).hostname;
+  return host === "test-responsive-layout.kryvyi-rig-alerts.pages.dev"
+    ? "address_point_test_v1:"
+    : "address_point_v1:";
+}
+
+function parseRecord(key, value, prefix) {
+  if (!key.startsWith(prefix)) return null;
   try {
     const row = JSON.parse(value);
     if (!row || !UUID_RE.test(row.id) || !GROUP_RE.test(row.group) ||
@@ -33,15 +39,29 @@ function parseRecord(key, value) {
   }
 }
 
-export async function onRequestGet({ env }) {
-  if (!env.PUSH_DB) return json({ error: "address_storage_not_configured" }, 503);
+export async function onRequestGet({ request, env }) {
+  const prefix = prefixFor(request);
+  if (!env.PUSH_DB && !env.PUSH_SUBSCRIPTIONS) return json({ error: "address_storage_not_configured" }, 503);
   try {
-    const result = await env.PUSH_DB.prepare(
-      "SELECT key, value FROM push_meta WHERE key LIKE ?1 ORDER BY key LIMIT 5000"
-    ).bind(PREFIX + "%").all();
-    const points = (result.results || [])
-      .map(row => parseRecord(row.key, row.value))
-      .filter(Boolean);
+    let rows = [];
+    if (env.PUSH_DB) {
+      const result = await env.PUSH_DB.prepare(
+        "SELECT key, value FROM push_meta WHERE key LIKE ?1 ORDER BY key LIMIT 5000"
+      ).bind(prefix + "%").all();
+      rows = result.results || [];
+    } else {
+      let cursor;
+      do {
+        const page = await env.PUSH_SUBSCRIPTIONS.list({ prefix, cursor, limit: 1000 });
+        const values = await Promise.all(page.keys.map(async item => ({
+          key: item.name,
+          value: await env.PUSH_SUBSCRIPTIONS.get(item.name)
+        })));
+        rows.push(...values);
+        cursor = page.list_complete ? undefined : page.cursor;
+      } while (cursor && rows.length < 5000);
+    }
+    const points = rows.map(row => parseRecord(row.key, row.value, prefix)).filter(Boolean);
     return json({ ok: true, points });
   } catch (error) {
     console.error("Address point list failed:", String(error));
@@ -50,7 +70,8 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.PUSH_DB) return json({ error: "address_storage_not_configured" }, 503);
+  const prefix = prefixFor(request);
+  if (!env.PUSH_DB && !env.PUSH_SUBSCRIPTIONS) return json({ error: "address_storage_not_configured" }, 503);
   try {
     const body = await request.json();
     const id = typeof body?.id === "string" ? body.id.toLowerCase() : "";
@@ -74,11 +95,15 @@ export async function onRequestPost({ request, env }) {
       lon: Math.round(lon * 10000) / 10000,
       updatedAt: new Date().toISOString()
     };
-    const key = PREFIX + id + ":" + group;
-    await env.PUSH_DB.prepare(
-      "INSERT INTO push_meta (key, value) VALUES (?1, ?2) " +
-      "ON CONFLICT(key) DO UPDATE SET value = excluded.value"
-    ).bind(key, JSON.stringify(record)).run();
+    const key = prefix + id + ":" + group;
+    if (env.PUSH_DB) {
+      await env.PUSH_DB.prepare(
+        "INSERT INTO push_meta (key, value) VALUES (?1, ?2) " +
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+      ).bind(key, JSON.stringify(record)).run();
+    } else {
+      await env.PUSH_SUBSCRIPTIONS.put(key, JSON.stringify(record));
+    }
 
     return json({ ok: true, point: record });
   } catch (error) {

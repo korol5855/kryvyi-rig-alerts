@@ -3247,7 +3247,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const now=new Date();
   const date=now.toLocaleDateString("uk-UA");
   const time=now.toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit",hour12:false});
-  return "💡 Ситуація по світлу станом на "+date+" "+time+" !\\nАктуальний графік відключень для всіх груп Кривого Рогу.\\n\\n🔎 Детально: svitlo.krrigalerts.pp.ua";
+  return [
+   "💡 Ситуація по світлу станом на "+date+" "+time+" !",
+   "Актуальний графік відключень для всіх груп Кривого Рогу.",
+   "",
+   "🔎 Детально: svitlo.krrigalerts.pp.ua"
+  ].join("\n");
  }
  function activeGraph(){
   const root=document.querySelector("#dailySchedulePage #dashTimeline");

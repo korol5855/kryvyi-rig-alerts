@@ -1114,17 +1114,6 @@ body>.wrap>.panel,#dailySchedulePage,#secondaryInfoPage,
 .daily-heat-group.selected{background:#176071!important;color:#d6fbff!important}
 .daily-interval.is-current{border-color:#ffd166!important}
 
-/* Keep destructive action distinct and compact; it is not a primary turquoise control. */
-.group-choice-actions .group-remove-btn{
-  flex:0 0 auto!important;
-  min-height:34px!important;
-  padding:6px 10px!important;
-  background:linear-gradient(180deg,#ef8585,#c94d60)!important;
-  border-color:#ff9aa5!important;
-  color:#fff!important;
-  box-shadow:0 0 9px rgba(239,91,110,.2),inset 0 1px 0 rgba(255,255,255,.2)!important;
-  font-size:11px!important;
-}
 /* Current-time marker stays yellow in the 18-group views and the hourly heatmap. */
 .dtek18-now{
   background:#ffd166!important;
@@ -3636,26 +3625,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 }
 </style>
 
-<style id="compact-group-choice-controls">
-/* One source of truth: independent, equally rounded group action buttons. */
-#groupChoiceActions{display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:8px!important;margin:0 auto 10px!important;max-width:460px!important}
-#groupChoiceActions button[hidden]{display:none!important}
-#groupChoiceActions button#changePrimaryGroup,
-#groupChoiceActions button#changeSecondaryGroup,
-#groupChoiceActions button#removeSecondaryGroup{
- display:inline-flex;align-items:center;justify-content:center;flex:1 1 0!important;
- min-width:0!important;height:42px!important;min-height:42px!important;margin:0!important;
- padding:6px 7px!important;border-radius:12px!important;
- border:1px solid rgba(160,190,210,.32)!important;
- font-size:clamp(9px,2.4vw,11px)!important;line-height:1.15!important;
- font-weight:800!important;white-space:normal!important;text-align:center!important;box-sizing:border-box!important
-}
-#groupChoiceActions button#removeSecondaryGroup{
- background:#922f3b!important;background-image:linear-gradient(180deg,#a83b4b 0%,#762635 100%)!important;
- border-color:#c45a68!important;color:#fff!important
-}
-@media(max-width:380px){#groupChoiceActions{gap:6px!important}#groupChoiceActions button{font-size:9px!important;padding:5px 4px!important}}
-</style>
+
 
 <style id="main-day-group-inline-layout">
 /* Keep day tabs and the two selected-group tabs on one horizontal row. */
@@ -3736,10 +3706,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 <style id="compact-primary-group-controls">
 .group-picker-section{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
 .group-picker-summary{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:max-content!important;max-width:100%;margin:0 auto 9px!important;padding:0!important;border:0!important;background:transparent!important;color:#aebfd0!important;font:650 12px/1.3 Manrope,system-ui,sans-serif!important;text-align:center!important;white-space:normal!important}
-.group-choice-actions{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;margin:0 auto 10px!important;max-width:460px}
-.group-choice-actions .btn{flex:1 1 0!important;min-width:0!important;min-height:38px!important;padding:8px 9px!important;border-radius:11px!important;font-size:11px!important;white-space:nowrap}
-.group-choice-actions .group-remove-btn{flex:0 0 auto!important}
-@media(max-width:380px){.group-choice-actions{gap:6px!important}.group-choice-actions .btn{padding:8px 6px!important;font-size:10px!important}}
+
 </style>
 
 <style id="hide-redundant-group-summary">
@@ -3794,67 +3761,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{grid-column:auto!important;font-size:25px!important;line-height:1.05!important;text-align:center!important}
 </style>
 
-<style id="uniform-group-action-buttons">
-/* All group actions share the same dimensions and shape; removal stays red. */
-.group-choice-actions{
- display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;
- gap:8px!important;margin:0 auto 10px!important;max-width:460px!important;
-}
-.group-choice-actions .btn{
- display:inline-flex!important;align-items:center!important;justify-content:center!important;
- flex:1 1 0!important;min-width:0!important;min-height:42px!important;height:42px!important;
- padding:6px 7px!important;margin:0!important;border-radius:11px!important;
- font-size:clamp(9px,2.4vw,11px)!important;line-height:1.15!important;
- font-weight:800!important;white-space:normal!important;text-align:center!important;
- box-sizing:border-box!important;
-}
-.group-choice-actions .group-remove-btn{
- flex:1 1 0!important;min-height:42px!important;height:42px!important;
- padding:6px 7px!important;border-radius:11px!important;
- background:linear-gradient(180deg,#a83b4b,#762635)!important;
- border:1px solid #c45a68!important;color:#fff!important;
-}
-@media(max-width:380px){
- .group-choice-actions{gap:6px!important}
- .group-choice-actions .btn{font-size:9px!important;padding:5px 4px!important}
-}
-</style>
-<style id="group-action-button-final-fix">
-/* Explicitly override joined-button legacy rules for all group-action states. */
-#groupChoiceActions #changePrimaryGroup,
-#groupChoiceActions #changeSecondaryGroup,
-#groupChoiceActions #removeSecondaryGroup{
-  border-radius:11px!important;
-  border:1px solid rgba(160,190,210,.32)!important;
-}
-#groupChoiceActions #removeSecondaryGroup{
-  background:#922f3b!important;
-  background-image:linear-gradient(180deg,#a83b4b,#762635)!important;
-  border-color:#c45a68!important;
-  color:#fff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
-}
-</style>
 
-<style id="group-controls-state-fix">
-/* Keep the two-group control states correct and visually consistent. */
-html body #groupChoiceActions button[hidden]{
-  display:none!important;
-}
-html body #groupChoiceActions button#changePrimaryGroup,
-html body #groupChoiceActions button#changeSecondaryGroup,
-html body #groupChoiceActions button#removeSecondaryGroup{
-  border-radius:12px!important;
-  border:1px solid rgba(160,190,210,.32)!important;
-}
-html body #groupChoiceActions button#removeSecondaryGroup{
-  background-color:#922f3b!important;
-  background-image:linear-gradient(180deg,#a83b4b 0%,#762635 100%)!important;
-  border-color:#c45a68!important;
-  color:#fff!important;
-}
-</style>
-</body></html>
+
+
 
 <style id="daily-groups-two-column-layout">
 /* Three compact vertical group columns for the per-group schedule only. */
@@ -4162,20 +4071,25 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
 @media(max-width:430px){#dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout{gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading h2{font-size:13px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status{min-height:30px;gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status strong{font-size:12px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font-size:14px}}
 </style>
 
-<style id="group-controls-absolute-final">
-/* Final override after every legacy style block. */
+<style id="compact-group-choice-controls">
+/* One source of truth: independent, equally rounded group action buttons. */
+#groupChoiceActions{display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:8px!important;margin:0 auto 10px!important;max-width:460px!important}
 #groupChoiceActions button[hidden]{display:none!important}
-#groupChoiceActions #changePrimaryGroup,
-#groupChoiceActions #changeSecondaryGroup,
-#groupChoiceActions #removeSecondaryGroup{
-  border-radius:12px!important;
-  border:1px solid rgba(160,190,210,.32)!important;
+#groupChoiceActions button#changePrimaryGroup,
+#groupChoiceActions button#changeSecondaryGroup,
+#groupChoiceActions button#removeSecondaryGroup{
+ display:inline-flex;align-items:center;justify-content:center;flex:1 1 0!important;
+ min-width:0!important;height:42px!important;min-height:42px!important;margin:0!important;
+ padding:6px 7px!important;border-radius:12px!important;
+ border:1px solid rgba(160,190,210,.32)!important;
+ font-size:clamp(9px,2.4vw,11px)!important;line-height:1.15!important;
+ font-weight:800!important;white-space:normal!important;text-align:center!important;box-sizing:border-box!important
 }
-#groupChoiceActions #removeSecondaryGroup{
-  background:#922f3b!important;
-  background-image:linear-gradient(180deg,#a83b4b 0%,#762635 100%)!important;
-  border-color:#c45a68!important;
-  color:#fff!important;
+#groupChoiceActions button#removeSecondaryGroup{
+ background:#922f3b!important;background-image:linear-gradient(180deg,#a83b4b 0%,#762635 100%)!important;
+ border-color:#c45a68!important;color:#fff!important
 }
+@media(max-width:380px){#groupChoiceActions{gap:6px!important}#groupChoiceActions button{font-size:9px!important;padding:5px 4px!important}}
 </style>
-</body></html>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1927">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="Кривий Ріг Alerts — графіки відключень ДТЕК Дніпровські електромережі">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/logo-original.png" type="image/png">
@@ -571,9 +571,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 @media(prefers-reduced-motion:reduce){.dash-hand{transition:none}.dash-arc-current{animation:none}}
 </style>
 <style id="krr-launch-intro">
- #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:hidden;background:#0a1927!important;color:#edf7ff;opacity:1;transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
+ #krrIntro{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;box-sizing:border-box;min-height:100vh;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));overflow:hidden;background:#000000!important;color:#edf7ff;opacity:1;transition:opacity 1.35s cubic-bezier(.22,.61,.36,1)}
  #krrIntro .intro-hanging-lamp{position:absolute;z-index:2;left:50%;top:7vh;width:1px;height:0;pointer-events:none}
-#krrIntro .intro-hanging-lamp:before{content:"";position:absolute;left:-1px;top:-50vh;width:2px;height:50vh;background:linear-gradient(to bottom,#02070b 0%,#050b10 78%,#111b20 100%);box-shadow:0 0 2px #000}
+#krrIntro .intro-hanging-lamp:before{content:"";position:absolute;left:-1px;top:-50vh;width:2px;height:50vh;background:linear-gradient(to bottom,#252b30 0%,#59636a 48%,#7a858c 82%,#3d464c 100%);box-shadow:0 0 3px #aeb9c055}
 #krrIntro .intro-hanging-lamp:after{content:"";position:fixed;z-index:-1;left:50%;top:7vh;width:min(94vw,760px);height:58vh;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,rgba(255,226,160,.055) 0%,rgba(255,211,130,.025) 18%,rgba(117,202,232,.012) 38%,transparent 62%);opacity:0;filter:blur(10px)}
 #krrIntro .intro-lamp-socket{position:absolute;z-index:5;left:50%;top:-1px;width:22px;height:17px;transform:translateX(-50%);border:1px solid #27313a;border-radius:4px 4px 3px 3px;background:linear-gradient(90deg,#111820 0%,#39434a 24%,#151d24 52%,#414b52 78%,#111820 100%);box-shadow:0 2px 4px #000b,inset 0 1px 2px #8b969b55}
 #krrIntro .intro-lamp-socket:after{content:"";position:absolute;left:-3px;right:-3px;bottom:-2px;height:3px;border-radius:2px;background:linear-gradient(90deg,#10171d,#68747a 45%,#151d24);box-shadow:0 1px 2px #000}
@@ -590,10 +590,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-brand{font:800 16px/1 Manrope,system-ui,sans-serif;letter-spacing:.045em;color:#d9edf7;text-shadow:0 1px 12px #0008}
  #krrIntro .intro-system{display:flex;align-items:center;gap:7px;font:700 9px/1 Manrope,system-ui,sans-serif;letter-spacing:.09em;color:#79b99f;white-space:nowrap}
  #krrIntro .intro-system i{display:block;width:6px;height:6px;border-radius:50%;background:#43e49b;box-shadow:0 0 9px #43e49b88}
- #krrIntro .intro-radar{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;opacity:.72}
+ #krrIntro .intro-radar{position:absolute;z-index:0;inset:0;overflow:hidden;pointer-events:none;opacity:.82}
  #krrIntro .intro-radar-grid{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);transform:translate(-50%,-50%);overflow:visible}
- #krrIntro .intro-rings{fill:none;stroke:#4ba7c2;stroke-width:1.1;opacity:.19}
- #krrIntro .intro-radar-origin{fill:#69dfff;opacity:.3}
+ #krrIntro .intro-rings{fill:none;stroke:#78a9bb;stroke-width:1.25;opacity:.34}
+ #krrIntro .intro-radar-origin{fill:#8be2ff;opacity:.72}
  #krrIntro .intro-radar-mark{fill:none;stroke-width:1.8;opacity:0;animation:intro-radar-detect .65s ease-out forwards!important}
  #krrIntro .intro-radar-mark-1{animation-delay:.2s!important}
  #krrIntro .intro-radar-mark-2{animation-delay:.6s!important}
@@ -611,17 +611,17 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
  #krrIntro .intro-radar-mark-14{animation-delay:2.35s!important}
  #krrIntro .intro-radar-mark-15{animation-delay:2.75s!important}
  #krrIntro .intro-radar-mark-16{animation-delay:3.15s!important}
- #krrIntro .intro-radar-mark circle{fill:#0a1927;fill-opacity:.48}
+ #krrIntro .intro-radar-mark circle{fill:#111820;fill-opacity:.88;stroke:#78909b;stroke-width:1;stroke-opacity:.42}
  #krrIntro .intro-radar-mark path{stroke-linecap:round;stroke-linejoin:round;stroke-width:2.4}
  #krrIntro .intro-radar-mark.mark-on{color:#ffd34e;stroke:#ffd34e;filter:drop-shadow(0 0 5px #ffd34e77)}
  #krrIntro .intro-radar-mark.mark-off{color:#8b98a5;stroke:#8b98a5}
  #krrIntro .intro-radar-mark .bulb{stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
  #krrIntro .intro-radar-mark .bulb{stroke-width:3.3;transform:scale(1.16);transform-box:fill-box;transform-origin:center}#krrIntro .intro-radar-mark .cross{stroke:#aab2bb;stroke-width:3.8;stroke-linecap:round}
- #krrIntro .intro-radar-sweep{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);transform:translate(-50%,-50%);pointer-events:none} #krrIntro .intro-radar-beam{position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 50%,transparent 0deg 300deg,rgba(75,205,235,.015) 316deg,rgba(75,205,235,.12) 338deg,rgba(75,205,235,.42) 358deg,transparent 360deg);-webkit-mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);transform:rotate(0deg);transform-origin:50% 50%;will-change:transform}
+ #krrIntro .intro-radar-sweep{position:absolute;left:50%;top:50%;width:min(94vmin,760px);height:min(94vmin,760px);transform:translate(-50%,-50%);pointer-events:none} #krrIntro .intro-radar-beam{position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 50%,transparent 0deg 300deg,rgba(75,205,235,.035) 316deg,rgba(75,205,235,.2) 338deg,rgba(75,205,235,.56) 358deg,transparent 360deg);-webkit-mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);mask-image:radial-gradient(circle at center,transparent 0 8%,#000 14% 75%,transparent 100%);transform:rotate(0deg);transform-origin:50% 50%;will-change:transform}
  #krrIntro.is-ready .intro-radar-beam{animation:intro-radar-rotate 5s linear infinite!important}
  @keyframes intro-radar-rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
  @keyframes intro-radar-detect{0%{opacity:0}45%{opacity:1}100%{opacity:.78}}
- @media(max-width:480px){#krrIntro .intro-brand{font-size:14px}#krrIntro .intro-system{font-size:8px;letter-spacing:.07em}#krrIntro .intro-radar{opacity:.58}#krrIntro .intro-radar-mark text{font-size:12px}}
+ @media(max-width:480px){#krrIntro .intro-brand{font-size:14px}#krrIntro .intro-system{font-size:8px;letter-spacing:.07em}#krrIntro .intro-radar{opacity:.68}#krrIntro .intro-radar-mark text{font-size:12px}}
  @media(prefers-reduced-motion:reduce){#krrIntro .intro-radar-beam{animation:intro-radar-rotate 3.2s linear infinite!important}#krrIntro .intro-radar-mark{animation:intro-radar-detect .65s ease-out forwards!important}}
  
  #krrIntro .intro-stage{position:relative;width:min(90vw,560px);transform:translateY(-8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}

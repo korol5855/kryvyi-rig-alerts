@@ -3810,7 +3810,23 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  $('personalAddressOpen').addEventListener('click',async()=>{
   $('personalAddressWizard').hidden=false;$('personalAddressOpen').hidden=true;
-  try{await loadTowns();$('personalTownSearch').focus();}catch(e){$('personalTownHint').textContent=e.message;status('Не вдалося завантажити адресний довідник. Спробуйте пізніше.');}
+  try{
+   await loadTowns();
+   let saved=null;try{saved=JSON.parse(localStorage.getItem('krr_personal_address_v1')||'null')}catch(e){}
+   if(saved&&saved.townId){
+    const town=state.towns.find(x=>x.id===String(saved.townId));
+    if(town){
+     await chooseTown(town);
+     const street=state.streets.find(x=>x.id===String(saved.streetId));
+     if(street){
+      chooseStreet(street);
+      const house=state.houses.find(x=>x.number===String(saved.house)&&String(x.corp||'')===String(saved.corp||''));
+      if(house)chooseHouse(house);
+     }
+    }
+   }
+   $('personalTownSearch').focus();
+  }catch(e){$('personalTownHint').textContent=e.message;status('Не вдалося завантажити адресний довідник. Спробуйте пізніше.');}
   initMap();if(state.map)setTimeout(()=>state.map.invalidateSize(),150);
  });
  $('personalTownSearch').addEventListener('input',e=>{
@@ -3832,6 +3848,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  });
  $('personalAddressClear').addEventListener('click',()=>{
   try{localStorage.removeItem('krr_personal_address_v1')}catch(e){}
+  $('personalAddressOpen').textContent='＋ Додати мою адресу';
   state.town=null;state.street=null;state.house=null;
   $('personalAddressWizard').hidden=true;$('personalAddressOpen').hidden=false;
   $('personalAddressSelected').hidden=true;$('personalStreetStep').hidden=true;$('personalHouseStep').hidden=true;

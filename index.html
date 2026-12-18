@@ -926,18 +926,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
   #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event{padding:4px 7px;font-size:9px}
 }
 </style>
-<style id="timeline-status-badge-corner-fix">
-/* Anchor the timeline status badge to the hero card, opposite the View button. */
-#dashHero[data-view-mode="timeline"]{position:relative!important}
-#dashHero[data-view-mode="timeline"] .dash-alt-view{position:static!important}
-#dashHero[data-view-mode="timeline"] .dash-alt-state{
-  position:absolute!important;top:12px!important;left:13px!important;right:auto!important;
-  transform:none!important;display:flex;align-items:center;line-height:1;z-index:9;
-}
-@media(max-width:680px){
-  #dashHero[data-view-mode="timeline"] .dash-alt-state{top:12px!important;left:13px!important}
-}
-</style>
+
 <style id="twelve-hour-view-style">
 .dash-twelve-view{width:100%;min-width:0}
 #dashHero[data-view-mode="twelve"]{display:block;padding:62px 20px 18px!important;overflow:hidden}

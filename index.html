@@ -873,6 +873,25 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 .group-picker-section{position:relative!important;display:flow-root;margin:26px 0 0!important;padding-top:0!important;clear:both;z-index:1;transform:none!important}
 .group-picker-summary{position:relative!important;display:block;width:100%;box-sizing:border-box;margin:0 0 12px!important;white-space:normal;overflow-wrap:anywhere;text-align:left}
 </style>
+<style id="timeline-header-layout-fix">
+/* Timeline mode: replace the legacy oversized state with the compact top-right badge. */
+#dashHero[data-view-mode="timeline"]{padding:14px 20px 18px!important}
+#dashHero[data-view-mode="timeline"]>.dash-state{display:none!important}
+#dashHero[data-view-mode="timeline"] .dash-alt-view{
+  position:relative;margin:0 auto 12px;padding:0 2px 8px
+}
+#dashHero[data-view-mode="timeline"] .dash-alt-topline{
+  min-height:30px;margin:0 0 8px
+}
+#dashHero[data-view-mode="timeline"] .dash-alt-state{
+  top:0;right:0;transform:none
+}
+@media(max-width:680px){
+  #dashHero[data-view-mode="timeline"]{padding:12px 14px 16px!important}
+  #dashHero[data-view-mode="timeline"] .dash-alt-view{margin-top:0;padding-left:0;padding-right:0}
+  #dashHero[data-view-mode="timeline"] .dash-alt-topline{min-height:28px;margin-bottom:7px}
+}
+</style>
 <style id="twelve-hour-view-style">
 .dash-twelve-view{width:100%;min-width:0}
 #dashHero[data-view-mode="twelve"]{display:block;padding:62px 20px 18px!important;overflow:hidden}

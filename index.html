@@ -3375,8 +3375,15 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline .daily-group-row{grid-template-columns:130px minmax(0,1fr)!important;gap:18px!important;padding:22px!important;border-radius:16px!important;break-inside:avoid!important}
      #dashTimeline .daily-group-number{min-height:68px!important;font-size:28px!important;border-radius:11px!important}
      #dashTimeline .daily-group-periods{gap:10px!important}
-     #dashTimeline .daily-group-period{min-width:170px!important;padding:15px 17px!important;border-radius:10px!important}
+     #dashTimeline .daily-group-period{min-width:170px!important;padding:15px 17px!important;border-radius:10px!important;box-shadow:none!important;filter:none!important;opacity:1!important;transform:none!important;background-image:none!important}
      #dashTimeline .daily-group-period b{font-size:22px!important}
+     #dashTimeline .daily-group-period:not(.on):not(.off){border:1px solid #34516d!important;background:#142b40!important}
+     #dashTimeline .daily-group-period.off{border:1px solid #874450!important;background:#321e2a!important;box-shadow:none!important}
+     #dashTimeline .daily-group-period.on{border:1px solid #286b59!important;background:#102d2a!important;box-shadow:none!important}
+     #dashTimeline .daily-group-row{border:1px solid #29435c!important;background:linear-gradient(145deg,#102237,#0b1726)!important;box-shadow:none!important}
+     #dashTimeline .daily-group-row.selected{border:1px solid #36c9f2!important;box-shadow:none!important}
+     #dashTimeline .daily-group-number{border:1px solid #34516d!important;background:#142b40!important;color:#ffe082!important;box-shadow:none!important}
+     #dashTimeline .daily-group-row.selected .daily-group-number{color:var(--cyan,#58dfff)!important}
      #dashTimeline .daily-group-no-data{font-size:20px!important}
      /* Upcoming changes and outage intervals: larger stacked event cards and group chips. */
      #dashTimeline .daily-upcoming-event,#dashTimeline .daily-interval{padding:28px 30px!important;margin:0 0 18px!important;border-radius:18px!important;break-inside:avoid!important}

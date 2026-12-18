@@ -3472,6 +3472,21 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dailySchedulePage .daily-view-tools{margin:0 0 14px!important}
 #dailySchedulePage .dash-timeline-scroll{margin-top:0!important}
 </style>
+
+<style id="daily-legend-single-colored-frame">
+/* Keep the colored outer frame; remove the old inner legend frame. */
+#dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
+ display:block!important;box-sizing:border-box!important;width:100%!important;
+ padding:9px 12px!important;margin:0 0 12px!important;
+ border:1px solid transparent!important;border-radius:12px!important;
+ background:linear-gradient(110deg,rgba(25,91,67,.20) 0%,rgba(66,43,52,.22) 52%,rgba(75,91,111,.22) 100%) padding-box,linear-gradient(100deg,#398d6c 0%,#8a3d4b 50%,#71839b 100%) border-box!important;
+ box-shadow:none!important;
+}
+#dailySchedulePage .dash-section-head:has(.dash-timeline-legend) .dash-timeline-legend{
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+</style>
 </body></html>
 
 <style id="daily-groups-two-column-layout">

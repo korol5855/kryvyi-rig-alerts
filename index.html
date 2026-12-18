@@ -4105,24 +4105,17 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
 @media(max-width:380px){#groupChoiceActions{gap:6px!important}#groupChoiceActions button{font-size:9px!important;padding:5px 4px!important}}
 </style>
 <style id="page-one-soft-color-transitions">
-/* Page 1: blend adjoining power-state colors instead of showing a hard seam. */
-.dash-segment+.dash-segment::before,
-.dash-scale-segment+.dash-scale-segment::before{
+/* Page 1 only: blend adjoining power-state colors instead of showing a hard seam. */
+#dashHero .dash-scale-segment+.dash-scale-segment::before{
  content:"";position:absolute;top:0;bottom:0;left:-7px;width:14px;z-index:4;
  pointer-events:none;border-radius:3px;
 }
-.dash-segment.on+.dash-segment.off::before,
-.dash-scale-segment.on+.dash-scale-segment.off::before{background:linear-gradient(90deg,#2ba875,#a83c50)}
-.dash-segment.off+.dash-segment.on::before,
-.dash-scale-segment.off+.dash-scale-segment.on::before{background:linear-gradient(90deg,#a83c50,#2ba875)}
-.dash-segment.on+.dash-segment.unknown::before,
-.dash-scale-segment.on+.dash-scale-segment.unknown::before{background:linear-gradient(90deg,#2ba875,#647b91)}
-.dash-segment.unknown+.dash-segment.on::before,
-.dash-scale-segment.unknown+.dash-scale-segment.on::before{background:linear-gradient(90deg,#647b91,#2ba875)}
-.dash-segment.off+.dash-segment.unknown::before,
-.dash-scale-segment.off+.dash-scale-segment.unknown::before{background:linear-gradient(90deg,#a83c50,#647b91)}
-.dash-segment.unknown+.dash-segment.off::before,
-.dash-scale-segment.unknown+.dash-scale-segment.off::before{background:linear-gradient(90deg,#647b91,#a83c50)}
+#dashHero .dash-scale-segment.on+.dash-scale-segment.off::before{background:linear-gradient(90deg,#2ba875,#a83c50)}
+#dashHero .dash-scale-segment.off+.dash-scale-segment.on::before{background:linear-gradient(90deg,#a83c50,#2ba875)}
+#dashHero .dash-scale-segment.on+.dash-scale-segment.unknown::before{background:linear-gradient(90deg,#2ba875,#647b91)}
+#dashHero .dash-scale-segment.unknown+.dash-scale-segment.on::before{background:linear-gradient(90deg,#647b91,#2ba875)}
+#dashHero .dash-scale-segment.off+.dash-scale-segment.unknown::before{background:linear-gradient(90deg,#a83c50,#647b91)}
+#dashHero .dash-scale-segment.unknown+.dash-scale-segment.off::before{background:linear-gradient(90deg,#647b91,#a83c50)}
 </style>
 </body>
 </html>

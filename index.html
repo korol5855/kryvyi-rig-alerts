@@ -926,6 +926,16 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
   #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event{padding:4px 7px;font-size:9px}
 }
 </style>
+<style id="timeline-status-badge-corner-fix">
+/* Keep the status badge and bulb aligned in the upper-left corner of the timeline card. */
+#dashHero[data-view-mode="timeline"] .dash-alt-state{
+  top:-6px;left:0;right:auto;transform:none;
+  display:flex;align-items:center;line-height:1;
+}
+@media(max-width:680px){
+  #dashHero[data-view-mode="timeline"] .dash-alt-state{top:-5px;left:0}
+}
+</style>
 <style id="twelve-hour-view-style">
 .dash-twelve-view{width:100%;min-width:0}
 #dashHero[data-view-mode="twelve"]{display:block;padding:62px 20px 18px!important;overflow:hidden}

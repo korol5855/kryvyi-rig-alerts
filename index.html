@@ -927,13 +927,15 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 }
 </style>
 <style id="timeline-status-badge-corner-fix">
-/* Keep the status badge and bulb aligned in the upper-left corner of the timeline card. */
+/* Anchor the timeline status badge to the hero card, opposite the View button. */
+#dashHero[data-view-mode="timeline"]{position:relative!important}
+#dashHero[data-view-mode="timeline"] .dash-alt-view{position:static!important}
 #dashHero[data-view-mode="timeline"] .dash-alt-state{
-  top:-6px;left:0;right:auto;transform:none;
-  display:flex;align-items:center;line-height:1;
+  position:absolute!important;top:12px!important;left:20px!important;right:auto!important;
+  transform:none!important;display:flex;align-items:center;line-height:1;z-index:9;
 }
 @media(max-width:680px){
-  #dashHero[data-view-mode="timeline"] .dash-alt-state{top:-5px;left:0}
+  #dashHero[data-view-mode="timeline"] .dash-alt-state{top:12px!important;left:14px!important}
 }
 </style>
 <style id="twelve-hour-view-style">

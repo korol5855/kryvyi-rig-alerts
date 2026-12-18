@@ -3677,3 +3677,45 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
 }
 #dailySchedulePage .dash-timeline-scroll{margin-top:0!important}
 </style>
+
+<style id="home-header-compact-approved">
+/* Approved compact header only. No other home-page layout changes. */
+body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .top{
+ align-items:center;
+ gap:14px;
+ padding-bottom:14px;
+ margin-bottom:18px;
+ border-bottom:1px solid rgba(112,151,184,.16);
+}
+body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .top .mark{
+ width:clamp(48px,8vw,68px);
+ height:clamp(48px,8vw,68px);
+ flex:0 0 clamp(48px,8vw,68px);
+}
+body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .brand{
+ font-size:clamp(12px,1.6vw,15px);
+ letter-spacing:.075em;
+ line-height:1.25;
+}
+body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .brand small{
+ margin-top:4px;
+ color:#829bb2;
+ font-size:9px;
+ letter-spacing:.11em;
+}
+body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .support-link{
+ min-height:36px;
+ padding:8px 12px;
+ border-radius:10px;
+ box-shadow:none;
+}
+@media(max-width:600px){
+ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .top{gap:9px;margin-bottom:15px}
+ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .top .mark{width:44px;height:44px;flex-basis:44px}
+ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .brand{font-size:11px}
+ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .brand small{font-size:7px;letter-spacing:.075em}
+ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .support-weather{gap:3px}
+ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .support-link{min-height:32px;padding:7px 9px;font-size:10px}
+ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{font-size:9px}
+}
+</style>

@@ -3538,23 +3538,41 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  font-size:12px!important;
 }
 
-/* Compact day controls, especially when two group tabs share the row. */
-.main-daytabs{justify-content:space-between!important}
+/* Three balanced zones: day / compact group switch / day. */
+.main-daytabs{
+ display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+ justify-content:space-between!important;gap:7px!important;
+ width:100%!important;min-width:0!important;
+}
 .main-daytabs>[data-day]{
- flex:0 1 120px!important;max-width:120px!important;
- min-height:36px!important;padding:6px 8px!important;
- font-size:12px!important;line-height:1.1!important;
- border-radius:9px!important;
+ flex:1 1 0!important;min-width:0!important;max-width:none!important;
+ height:36px!important;min-height:36px!important;
+ padding:0 8px!important;border-radius:9px!important;
+ font-size:12px!important;line-height:1!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ white-space:nowrap!important;
 }
-.main-daytabs:has(#dashGroupSwitch:not([hidden]))>[data-day]{
- flex:0 1 86px!important;max-width:92px!important;
- min-height:32px!important;padding:5px 4px!important;
- font-size:11px!important;
+.main-daytabs #dashGroupSwitch{
+ flex:0 0 auto!important;gap:2px!important;
+ padding:3px!important;border:1px solid rgba(120,155,185,.2)!important;
+ border-radius:10px!important;background:rgba(8,18,29,.72)!important;
 }
+.main-daytabs #dashGroupSwitch[hidden]{display:none!important}
 .main-daytabs .dash-group-tab{
- min-width:30px!important;min-height:30px!important;
- padding:4px 5px!important;font-size:11px!important;
- border-radius:7px!important;
+ min-width:34px!important;width:34px!important;
+ height:30px!important;min-height:30px!important;
+ padding:0 3px!important;border:0!important;border-radius:7px!important;
+ background:transparent!important;box-shadow:none!important;
+ font-size:11px!important;line-height:1!important;
+}
+.main-daytabs .dash-group-tab[aria-pressed=true]{
+ background:#17394c!important;color:#8fe4ff!important;
+ box-shadow:inset 0 0 0 1px rgba(83,211,255,.38)!important;
+}
+@media(max-width:360px){
+ .main-daytabs{gap:4px!important}
+ .main-daytabs>[data-day]{font-size:11px!important;padding:0 4px!important}
+ .main-daytabs .dash-group-tab{min-width:30px!important;width:30px!important}
 }
 </style>
 <script id="main-day-group-inline-layout">

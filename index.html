@@ -891,9 +891,14 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
   #dashHero[data-view-mode="timeline"] .dash-alt-view{margin-top:0;padding-left:0;padding-right:0}
   #dashHero[data-view-mode="timeline"] .dash-alt-topline{min-height:28px;margin-bottom:7px}
 }
-#dashHero[data-view-mode="timeline"] .dash-alt-details{display:flex;flex-direction:column;gap:10px;width:100%;margin:0 0 12px}
-#dashHero[data-view-mode="timeline"] .dash-alt-details .dash-progress{height:5px;margin:0 4px}
-#dashHero[data-view-mode="timeline"] .dash-alt-details .dash-events{margin-top:0}
+#dashHero[data-view-mode="timeline"] .dash-alt-details{display:flex;flex-direction:column;gap:6px;width:100%;box-sizing:border-box;padding-top:18px;margin:0 0 8px}
+#dashHero[data-view-mode="timeline"] .dash-alt-details .dash-progress{height:3px;margin:0 8px}
+#dashHero[data-view-mode="timeline"] .dash-alt-details .dash-events{gap:5px;margin-top:0}
+#dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event{padding:5px 8px;font-size:10px;line-height:1.2}
+@media(max-width:680px){
+  #dashHero[data-view-mode="timeline"] .dash-alt-details{padding-top:16px;gap:5px}
+  #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event{padding:4px 7px;font-size:9px}
+}
 </style>
 <style id="twelve-hour-view-style">
 .dash-twelve-view{width:100%;min-width:0}

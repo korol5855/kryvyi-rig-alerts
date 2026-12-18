@@ -4393,5 +4393,28 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{font-siz
  }
 }
 </style>
+
+<style id="daily-group-time-adaptive-cell">
+/* Розмір часу масштабується від фактичної ширини кожної комірки. */
+#dailySchedulePage .daily-groups-list .daily-group-period{
+ container-type:inline-size!important;
+}
+#dailySchedulePage .daily-groups-list .daily-group-period b{
+ display:block!important;
+ max-width:100%!important;
+ font-size:clamp(9px,8cqi,14px)!important;
+ line-height:1.1!important;
+ letter-spacing:clamp(-.35px,.1cqi,0px)!important;
+ white-space:nowrap!important;
+ font-variant-numeric:tabular-nums!important;
+ overflow:hidden!important;
+ text-overflow:clip!important;
+}
+@media(max-width:700px){
+ #dailySchedulePage .daily-groups-list .daily-group-period b{
+  font-size:clamp(8px,8.5cqi,12px)!important;
+ }
+}
+</style>
 </body>
 </html>

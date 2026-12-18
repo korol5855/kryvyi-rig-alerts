@@ -891,8 +891,11 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 @media(max-width:680px){
   #dashHero[data-view-mode="agenda"]{padding:12px 14px 16px!important}
   #dashHero[data-view-mode="agenda"]>.dash-state{top:10px;right:12px;padding:5px 8px;font-size:9px}
-  #dashHero[data-view-mode="agenda"]>.dash-view-group-label{margin-bottom:10px;font-size:13px}
+  #dashHero[data-view-mode="agenda"]>.dash-view-group-label{margin-bottom:0;font-size:13px}
 }
+#dashHero[data-view-mode="agenda"]>.dash-view-group-label{margin-bottom:0}
+#dashHero[data-view-mode="agenda"] .dash-agenda-view{margin-top:0}
+#dashHero[data-view-mode="agenda"] .dash-agenda-countdown{margin-top:0}
 </style>
 <style id="timeline-header-layout-fix">
 /* Timeline mode: replace the legacy oversized state with the compact top-right badge. */

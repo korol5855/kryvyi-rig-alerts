@@ -3211,6 +3211,155 @@ body.krr-secondary-view #secondaryInfoPage .push-settings-panel{display:block!im
  .settings-community-link small{font-size:7px}
  .app-page-nav button .nav-number{display:none}
 }
+
+
+/* Refined third-page layout: full-width slim rows; only Telegram links share a group. */
+#secondaryInfoPage .push-settings-panel{
+ padding:9px 12px!important;
+ margin:0 0 10px!important;
+ border-radius:12px!important;
+ box-shadow:none!important;
+}
+#secondaryInfoPage .push-settings-main{
+ grid-template-columns:minmax(0,1fr) auto!important;
+ gap:10px!important;
+ min-height:34px;
+}
+#secondaryInfoPage .push-settings-symbol,
+#secondaryInfoPage .push-settings-copy p,
+#secondaryInfoPage .push-group-label{display:none!important}
+#secondaryInfoPage .push-settings-copy h2{
+ margin:0!important;
+ font-size:13px!important;
+ line-height:1.2!important;
+ font-weight:750!important;
+}
+#secondaryInfoPage .push-settings-controls{flex-direction:row!important;gap:6px!important}
+#secondaryInfoPage .push-settings-controls .btn{
+ min-height:30px!important;
+ padding:5px 12px!important;
+ font-size:10px!important;
+ border-radius:8px!important;
+}
+#secondaryInfoPage .push-settings-status{
+ margin:5px 0 0!important;
+ padding:5px 0 0!important;
+ border-top:1px solid #20364a!important;
+ font-size:9px!important;
+}
+#secondaryInfoPage .secondary-actions{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:0!important;
+ margin:0 0 12px!important;
+ border:1px solid #29465e;
+ border-radius:12px;
+ overflow:hidden;
+ background:linear-gradient(145deg,#101f30,#0b1725);
+}
+#secondaryInfoPage .secondary-action-button{
+ display:grid!important;
+ grid-template-columns:27px minmax(0,1fr) 12px!important;
+ gap:9px!important;
+ align-items:center!important;
+ width:100%!important;
+ min-height:46px!important;
+ padding:7px 11px!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#secondaryInfoPage .secondary-action-button+ .secondary-action-button{
+ border-top:1px solid #23394e!important;
+}
+#secondaryInfoPage .secondary-action-button:hover{
+ background:#12283a!important;
+}
+#secondaryInfoPage .secondary-action-icon{
+ width:25px!important;
+ height:25px!important;
+ border-radius:8px!important;
+ font-size:16px!important;
+}
+#secondaryInfoPage .secondary-action-copy{gap:0!important}
+#secondaryInfoPage .secondary-action-copy strong{font-size:11px!important}
+#secondaryInfoPage .secondary-action-copy small{display:none!important}
+#secondaryInfoPage .secondary-action-arrow{font-size:19px!important}
+#secondaryInfoPage .settings-community{
+ margin:0 0 10px!important;
+ padding:0!important;
+ border:1px solid #1c5878;
+ border-radius:12px;
+ overflow:hidden;
+ background:linear-gradient(145deg,#0d263a,#091827);
+}
+#secondaryInfoPage .settings-community-heading{
+ margin:0!important;
+ padding:8px 11px!important;
+ font-size:9px!important;
+ letter-spacing:1.5px!important;
+ background:rgba(20,53,76,.45);
+}
+#secondaryInfoPage .settings-community-links{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:0!important;
+}
+#secondaryInfoPage .settings-community-link{
+ display:grid!important;
+ grid-template-columns:29px minmax(0,1fr) 12px!important;
+ gap:9px!important;
+ align-items:center!important;
+ width:100%!important;
+ min-height:45px!important;
+ padding:7px 11px!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#secondaryInfoPage .settings-community-link+ .settings-community-link{
+ border-top:1px solid #1c3a50!important;
+}
+#secondaryInfoPage .settings-community-link:active,
+#secondaryInfoPage .settings-community-link:hover{background:#102d43!important}
+#secondaryInfoPage .community-link-icon{
+ width:25px!important;
+ height:25px!important;
+ border-radius:8px!important;
+ font-size:17px!important;
+}
+#secondaryInfoPage .community-chat-icon{font-size:10px!important}
+#secondaryInfoPage .settings-community-link strong{font-size:10px!important}
+#secondaryInfoPage .settings-community-link small{font-size:8px!important;margin-top:2px!important}
+#secondaryInfoPage .community-link-arrow{font-size:15px!important}
+#secondaryInfoPage .unique-visitor-counter{
+ margin:2px 0 0 auto!important;
+ padding:3px 8px!important;
+ gap:6px!important;
+}
+#secondaryInfoPage .unique-visitor-counter .info-card-icon{
+ flex-basis:18px!important;
+ width:18px!important;
+ height:18px!important;
+}
+#secondaryInfoPage .unique-visitor-counter .pigeon-counter-icon svg{
+ width:18px!important;
+ height:18px!important;
+}
+#secondaryInfoPage .unique-visitor-counter strong{font-size:11px!important}
+#secondaryInfoPage .unique-visitor-counter small{font-size:8px!important}
+@media(max-width:600px){
+ #secondaryInfoPage .push-settings-panel{padding:8px 10px!important;margin-bottom:9px!important}
+ #secondaryInfoPage .push-settings-main{grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important}
+ #secondaryInfoPage .push-settings-controls{flex-direction:row!important;align-items:center!important}
+ #secondaryInfoPage .push-settings-controls .btn{min-height:29px!important;padding:5px 9px!important;font-size:9px!important}
+ #secondaryInfoPage .secondary-actions{margin-bottom:10px!important}
+ #secondaryInfoPage .secondary-action-button{min-height:43px!important;padding:6px 10px!important}
+ #secondaryInfoPage .settings-community-heading{padding:7px 10px!important}
+ #secondaryInfoPage .settings-community-link{min-height:42px!important;padding:6px 10px!important}
+}
 </style>
 </body></html>
 

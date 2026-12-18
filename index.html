@@ -3358,13 +3358,13 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline .dayweather-hour i{font-size:18px!important;line-height:1!important;font-weight:900!important;padding:4px 6px!important;opacity:1!important;text-shadow:none!important}
      #dashTimeline .dayweather-weather em{font-size:16px!important;font-weight:850!important;color:#ffffff!important;text-shadow:none!important;filter:none!important;opacity:1!important}
      /* DTEK 18: preserve the native DTEK chart — one group per row and all 24 hours left-to-right. */
-     #dashTimeline .dtek18-grid{width:100%!important;max-width:none!important;margin:0!important;padding-top:42px!important;overflow:visible!important}
-     #dashTimeline .dtek18-rows{display:flex!important;flex-direction:column!important;gap:10px!important;align-items:stretch!important}
-     #dashTimeline .dtek18-row{display:grid!important;grid-template-columns:132px minmax(0,1fr)!important;flex-direction:initial!important;align-items:stretch!important;gap:12px!important;margin:0!important;padding:8px!important;min-height:76px!important;border:1px solid #31516d!important;border-radius:11px!important;background:#102b40!important;break-inside:avoid!important}
-     #dashTimeline .dtek18-row.selected{margin:0!important;padding:8px!important;border:1px solid rgba(107,220,255,.8)!important;border-radius:11px!important}
-     #dashTimeline .dtek18-group{align-self:stretch!important;min-width:0!important;min-height:58px!important;padding:0 12px!important;border-radius:8px!important;font-size:25px!important}
-     #dashTimeline .dtek18-hours{display:grid!important;grid-template-columns:repeat(24,minmax(0,1fr))!important;gap:4px!important;min-width:0!important}
-     #dashTimeline .dtek18-cell{min-width:0!important;min-height:58px!important;padding:0!important;border-radius:6px!important;font-size:20px!important;letter-spacing:0!important;overflow:visible!important}
+     #dashTimeline .dtek18-grid{width:calc(100% + 28px)!important;max-width:none!important;margin:0 -14px!important;padding-top:32px!important;overflow:visible!important}
+     #dashTimeline .dtek18-rows{display:flex!important;flex-direction:column!important;gap:7px!important;align-items:stretch!important}
+     #dashTimeline .dtek18-row{display:grid!important;grid-template-columns:132px minmax(0,1fr)!important;flex-direction:initial!important;align-items:stretch!important;gap:10px!important;margin:0!important;padding:6px!important;min-height:84px!important;border:1px solid #31516d!important;border-radius:11px!important;background:#102b40!important;break-inside:avoid!important}
+     #dashTimeline .dtek18-row.selected{margin:0!important;padding:6px!important;border:1px solid rgba(107,220,255,.8)!important;border-radius:11px!important}
+     #dashTimeline .dtek18-group{align-self:stretch!important;min-width:0!important;min-height:68px!important;padding:0 12px!important;border-radius:8px!important;font-size:28px!important}
+     #dashTimeline .dtek18-hours{display:grid!important;grid-template-columns:repeat(24,minmax(0,1fr))!important;gap:3px!important;min-width:0!important}
+     #dashTimeline .dtek18-cell{min-width:0!important;min-height:68px!important;padding:0!important;border-radius:6px!important;font-size:23px!important;letter-spacing:0!important;overflow:visible!important}
      #dashTimeline .dtek18-now{top:36px!important;bottom:0!important;width:3px!important}
      #dashTimeline .dtek18-now-label{display:block!important;top:0!important;font-size:17px!important;padding:6px 10px!important;border-radius:8px!important}
      /* Heatmap: one legible cell for every hour/group pair, without color overlays or filters. */

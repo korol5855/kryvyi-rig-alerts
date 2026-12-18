@@ -1084,6 +1084,251 @@ body.krr-daily-heatmap-view .daily-heat-cell.selected-col{
 @media(max-width:430px){#dashHero[data-view-mode="dayweather"]{padding:50px 10px 12px!important}.dayweather-grid{gap:5px}.dayweather-hour{min-height:57px;padding:6px 2px}.dayweather-hour b{font-size:13px}.dayweather-hour span{font-size:11px}.dayweather-total{padding:10px 8px}}
 @media(max-width:350px){.dayweather-grid{gap:4px}.dayweather-hour{min-height:53px}}
 </style>
+<style id="settings-page-refresh">
+/* Third page: compact, grouped settings and community links */
+#secondaryInfoPage{display:none}
+body.krr-secondary-view #secondaryInfoPage{display:block!important}
+body.krr-secondary-view #secondaryInfoPage .push-settings-panel{display:block!important}
+#secondaryInfoPage .push-settings-panel{padding:13px 15px;margin:0 0 15px;border:1px solid #294a65;border-radius:17px;background:linear-gradient(135deg,rgba(16,34,52,.98),rgba(9,22,36,.98));box-shadow:0 8px 22px #0003}
+.push-settings-main{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:11px}
+.push-settings-symbol{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#123c55,#0c263b);border:1px solid #28617e;color:#55d7ff;font-size:23px}
+.push-settings-copy h2{margin:0 0 3px;font-size:15px;line-height:1.25}
+.push-settings-copy p{margin:0;color:#91a7bd;font-size:11px;line-height:1.35}
+.push-group-label{display:block;margin-top:5px;color:#c4d9ea;font-size:10px;font-weight:700}
+.push-settings-controls{display:flex;gap:6px;align-items:center}
+.push-settings-controls .btn{min-height:34px;padding:7px 11px;font-size:11px;white-space:nowrap}
+.push-settings-status{margin:8px 0 0!important;padding-top:7px;border-top:1px solid #263d52;color:#9db0c3;font-size:10px!important;line-height:1.35}
+.secondary-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.secondary-action-button{display:grid;grid-template-columns:38px minmax(0,1fr) 15px;align-items:center;justify-content:initial;gap:10px;min-height:68px;padding:10px 12px;border:1px solid #29465e;border-radius:15px;background:linear-gradient(145deg,#11263a,#0b1928);color:#e7f3ff;text-align:left;text-decoration:none;box-shadow:0 5px 15px #0002}
+.secondary-action-button:hover{border-color:#43bfe9;background:linear-gradient(145deg,#14334b,#0d2032);color:#fff}
+.secondary-action-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:#12334a;color:#55d5ff;font-size:22px}
+.secondary-action-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.secondary-action-copy strong{font-size:12px;line-height:1.2}
+.secondary-action-copy small{color:#8fa7bd;font-size:9px;line-height:1.25;font-weight:500}
+.secondary-action-arrow{color:#4ccbf4;font-size:24px;line-height:1}
+.settings-community{margin:0 0 15px}
+.settings-community-heading{display:flex;align-items:center;gap:10px;margin:0 2px 10px;color:#71d9fa;font-size:10px;font-weight:800;letter-spacing:2px;white-space:nowrap}
+.settings-community-heading span{height:1px;flex:1;background:linear-gradient(90deg,transparent,#28516a)}
+.settings-community-heading span:last-child{background:linear-gradient(90deg,#28516a,transparent)}
+.settings-community-links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.settings-community-link{display:grid;grid-template-columns:34px minmax(0,1fr) 12px;align-items:center;gap:8px;min-height:66px;padding:10px;border:1px solid #1c6288;border-radius:14px;background:linear-gradient(145deg,#0d2940,#091a2b);color:#e8f5ff;text-decoration:none;box-shadow:0 4px 14px #0002}
+.settings-community-link:active{background:#12344c}
+.community-link-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#0b4566;color:#49cfff;font-size:23px;font-weight:800}
+.community-chat-icon{font-size:13px;letter-spacing:1px;border:1px solid #278bb5}
+.settings-community-link strong{display:block;font-size:11px;line-height:1.2}
+.settings-community-link small{display:block;margin-top:4px;color:#8ebbd0;font-size:9px;line-height:1.2}
+.community-link-arrow{color:#50cffa;font-size:17px}
+.unique-visitor-counter{display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;margin:2px 0 0 auto;padding:6px 11px;border:1px solid #253f56;border-radius:999px;background:rgba(12,27,42,.56)}
+.unique-visitor-counter .info-card-icon{flex:0 0 26px;width:26px;height:26px}
+.unique-visitor-counter .pigeon-counter-icon svg{width:25px;height:25px}
+.pigeon-counter-copy{display:flex;align-items:baseline;gap:5px}
+.unique-visitor-counter strong{display:inline;color:#dcecff;font-size:14px}
+.unique-visitor-counter small{display:inline;margin:0;color:#8fa5ba;font-size:9px}
+.pigeon-thanks{display:none}
+.app-page-nav{display:flex;gap:7px;width:100%;max-width:430px;padding:6px;border-radius:15px;background:rgba(9,20,33,.96);border:1px solid rgba(90,145,180,.3)}
+.app-page-nav button{flex:1;width:auto;height:42px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;font:700 11px Manrope,system-ui,sans-serif}
+.app-page-nav button .nav-number{font:700 9px "IBM Plex Mono",monospace;color:#6f91aa;opacity:.9}
+.app-page-nav button .nav-label{color:#aebfd0}
+.app-page-nav button[aria-current="page"]{border-color:#46c8f1;background:linear-gradient(135deg,#123b53,#102b40);box-shadow:0 0 0 1px #46c8f133,0 0 15px #26bce522}
+.app-page-nav button[aria-current="page"] .nav-number,.app-page-nav button[aria-current="page"] .nav-label{color:#a8eaff}
+@media(max-width:600px){
+ #secondaryInfoPage .push-settings-panel{padding:11px 12px;margin-bottom:13px}
+ .push-settings-main{grid-template-columns:34px minmax(0,1fr) auto;gap:8px}
+ .push-settings-symbol{width:33px;height:33px;font-size:19px;border-radius:10px}
+ .push-settings-copy h2{font-size:13px}
+ .push-settings-copy p{font-size:9px}
+ .push-group-label{font-size:9px}
+ .push-settings-controls{flex-direction:column;align-items:stretch;gap:4px}
+ .push-settings-controls .btn{min-height:29px;padding:5px 8px;font-size:9px}
+ .push-settings-status{margin-top:6px!important;padding-top:6px;font-size:9px!important}
+ .secondary-actions{gap:8px;margin-bottom:15px}
+ .secondary-action-button{grid-template-columns:29px minmax(0,1fr) 10px;gap:7px;min-height:61px;padding:8px;border-radius:12px}
+ .secondary-action-icon{width:28px;height:28px;font-size:18px;border-radius:9px}
+ .secondary-action-copy strong{font-size:10px}
+ .secondary-action-copy small{font-size:8px}
+ .secondary-action-arrow{font-size:20px}
+ .settings-community{margin-bottom:12px}
+ .settings-community-heading{font-size:9px;letter-spacing:1.5px;margin-bottom:8px}
+ .settings-community-links{gap:7px}
+ .settings-community-link{grid-template-columns:27px minmax(0,1fr) 9px;gap:6px;min-height:58px;padding:7px;border-radius:11px}
+ .community-link-icon{width:26px;height:26px;font-size:19px;border-radius:8px}
+ .community-chat-icon{font-size:10px}
+ .settings-community-link strong{font-size:9px}
+ .settings-community-link small{font-size:7px;margin-top:3px}
+ .community-link-arrow{font-size:14px}
+ .unique-visitor-counter{margin:2px 0 0 auto;padding:5px 9px;gap:7px}
+ .unique-visitor-counter .info-card-icon{flex-basis:22px;width:22px;height:22px}
+ .unique-visitor-counter .pigeon-counter-icon svg{width:21px;height:21px}
+ .unique-visitor-counter strong{font-size:12px}
+ .unique-visitor-counter small{font-size:8px}
+ .app-page-nav{margin:19px auto 14px;gap:5px;padding:5px}
+ .app-page-nav button{height:39px;gap:5px;font-size:10px}
+ .app-page-nav button .nav-number{font-size:8px}
+}
+@media(max-width:360px){
+ .push-settings-main{grid-template-columns:30px minmax(0,1fr) auto;gap:6px}
+ .push-settings-symbol{width:29px;height:29px;font-size:17px}
+ .push-settings-copy h2{font-size:12px}
+ .push-settings-copy p{font-size:8px}
+ .push-settings-controls .btn{font-size:8px;padding:4px 6px}
+ .secondary-action-button{grid-template-columns:25px minmax(0,1fr) 8px;gap:5px;padding:7px}
+ .secondary-action-copy strong{font-size:9px}
+ .settings-community-link{grid-template-columns:23px minmax(0,1fr) 8px;gap:5px;padding:6px}
+ .community-link-icon{width:22px;height:22px;font-size:16px}
+ .settings-community-link strong{font-size:8px}
+ .settings-community-link small{font-size:7px}
+ .app-page-nav button .nav-number{display:none}
+}
+
+
+/* Refined third-page layout: full-width slim rows; only Telegram links share a group. */
+#secondaryInfoPage .push-settings-panel{
+ padding:9px 12px!important;
+ margin:0 0 10px!important;
+ border-radius:12px!important;
+ box-shadow:none!important;
+}
+#secondaryInfoPage .push-settings-main{
+ grid-template-columns:minmax(0,1fr) auto!important;
+ gap:10px!important;
+ min-height:34px;
+}
+#secondaryInfoPage .push-settings-symbol,
+#secondaryInfoPage .push-settings-copy p,
+#secondaryInfoPage .push-group-label{display:none!important}
+#secondaryInfoPage .push-settings-copy h2{
+ margin:0!important;
+ font-size:13px!important;
+ line-height:1.2!important;
+ font-weight:750!important;
+}
+#secondaryInfoPage .push-settings-controls{flex-direction:row!important;gap:6px!important}
+#secondaryInfoPage .push-settings-controls .btn{
+ min-height:30px!important;
+ padding:5px 12px!important;
+ font-size:10px!important;
+ border-radius:8px!important;
+}
+#secondaryInfoPage .push-settings-status{
+ margin:5px 0 0!important;
+ padding:5px 0 0!important;
+ border-top:1px solid #20364a!important;
+ font-size:9px!important;
+}
+#secondaryInfoPage .secondary-actions{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:0!important;
+ margin:0 0 12px!important;
+ border:1px solid #29465e;
+ border-radius:12px;
+ overflow:hidden;
+ background:linear-gradient(145deg,#101f30,#0b1725);
+}
+#secondaryInfoPage .secondary-action-button{
+ display:grid!important;
+ grid-template-columns:27px minmax(0,1fr) 12px!important;
+ gap:9px!important;
+ align-items:center!important;
+ width:100%!important;
+ min-height:46px!important;
+ padding:7px 11px!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#secondaryInfoPage .secondary-action-button+ .secondary-action-button{
+ border-top:1px solid #23394e!important;
+}
+#secondaryInfoPage .secondary-action-button:hover{
+ background:#12283a!important;
+}
+#secondaryInfoPage .secondary-action-icon{
+ width:25px!important;
+ height:25px!important;
+ border-radius:8px!important;
+ font-size:16px!important;
+}
+#secondaryInfoPage .secondary-action-copy{gap:0!important}
+#secondaryInfoPage .secondary-action-copy strong{font-size:11px!important}
+#secondaryInfoPage .secondary-action-copy small{display:none!important}
+#secondaryInfoPage .secondary-action-arrow{font-size:19px!important}
+#secondaryInfoPage .settings-community{
+ margin:0 0 10px!important;
+ padding:0!important;
+ border:1px solid #1c5878;
+ border-radius:12px;
+ overflow:hidden;
+ background:linear-gradient(145deg,#0d263a,#091827);
+}
+#secondaryInfoPage .settings-community-heading{
+ margin:0!important;
+ padding:8px 11px!important;
+ font-size:9px!important;
+ letter-spacing:1.5px!important;
+ background:rgba(20,53,76,.45);
+}
+#secondaryInfoPage .settings-community-links{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:0!important;
+}
+#secondaryInfoPage .settings-community-link{
+ display:grid!important;
+ grid-template-columns:29px minmax(0,1fr) 12px!important;
+ gap:9px!important;
+ align-items:center!important;
+ width:100%!important;
+ min-height:45px!important;
+ padding:7px 11px!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#secondaryInfoPage .settings-community-link+ .settings-community-link{
+ border-top:1px solid #1c3a50!important;
+}
+#secondaryInfoPage .settings-community-link:active,
+#secondaryInfoPage .settings-community-link:hover{background:#102d43!important}
+#secondaryInfoPage .community-link-icon{
+ width:25px!important;
+ height:25px!important;
+ border-radius:8px!important;
+ font-size:17px!important;
+}
+#secondaryInfoPage .community-chat-icon{font-size:10px!important}
+#secondaryInfoPage .settings-community-link strong{font-size:10px!important}
+#secondaryInfoPage .settings-community-link small{font-size:8px!important;margin-top:2px!important}
+#secondaryInfoPage .community-link-arrow{font-size:15px!important}
+#secondaryInfoPage .unique-visitor-counter{
+ margin:2px 0 0 auto!important;
+ padding:3px 8px!important;
+ gap:6px!important;
+}
+#secondaryInfoPage .unique-visitor-counter .info-card-icon{
+ flex-basis:18px!important;
+ width:18px!important;
+ height:18px!important;
+}
+#secondaryInfoPage .unique-visitor-counter .pigeon-counter-icon svg{
+ width:18px!important;
+ height:18px!important;
+}
+#secondaryInfoPage .unique-visitor-counter strong{font-size:11px!important}
+#secondaryInfoPage .unique-visitor-counter small{font-size:8px!important}
+@media(max-width:600px){
+ #secondaryInfoPage .push-settings-panel{padding:8px 10px!important;margin-bottom:9px!important}
+ #secondaryInfoPage .push-settings-main{grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important}
+ #secondaryInfoPage .push-settings-controls{flex-direction:row!important;align-items:center!important}
+ #secondaryInfoPage .push-settings-controls .btn{min-height:29px!important;padding:5px 9px!important;font-size:9px!important}
+ #secondaryInfoPage .secondary-actions{margin-bottom:10px!important}
+ #secondaryInfoPage .secondary-action-button{min-height:43px!important;padding:6px 10px!important}
+ #secondaryInfoPage .settings-community-heading{padding:7px 10px!important}
+ #secondaryInfoPage .settings-community-link{min-height:42px!important;padding:6px 10px!important}
+}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -1138,33 +1383,56 @@ body.krr-daily-heatmap-view .daily-heat-cell.selected-col{
 
 <section id="secondaryInfoPage" aria-label="Налаштування">
 <section class="dash-section push-settings-panel" aria-labelledby="pushSettingsTitle">
- <div class="dash-section-head">
-  <div><h2 id="pushSettingsTitle">Сповіщення на телефон</h2><p>Отримуйте повідомлення, коли змінюється графік саме вашої групи.</p></div>
- </div>
- <div class="push-settings-row">
-  <span id="pushGroupLabel">Ваша група: не обрана</span>
-  <button class="btn" id="pushEnableButton" type="button">🔔 Увімкнути сповіщення</button>
-  <button class="btn" id="pushDisableButton" type="button" hidden>Вимкнути</button>
+ <div class="push-settings-main">
+  <div class="push-settings-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></div>
+  <div class="push-settings-copy">
+   <h2 id="pushSettingsTitle">Сповіщення на телефон</h2>
+   <p>Отримуйте повідомлення про зміни графіка саме вашої групи.</p>
+   <span class="push-group-label" id="pushGroupLabel">Ваша група: не обрана</span>
+  </div>
+  <div class="push-settings-controls">
+   <button class="btn" id="pushEnableButton" type="button">Увімкнути</button>
+   <button class="btn" id="pushDisableButton" type="button" hidden>Вимкнути</button>
+  </div>
  </div>
  <p class="push-settings-status" id="pushSettingsStatus" aria-live="polite">Оберіть групу відключень і дозвольте сповіщення.</p>
 </section>
 
+<div class="settings-community" aria-label="Наші спільноти">
+ 
+ <div class="settings-community-links">
+  <a class="settings-community-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">
+   <span class="community-link-icon" aria-hidden="true">➤</span>
+   <span><strong>Telegram-канал</strong><small>Актуальні новини</small></span>
+   <span class="community-link-arrow" aria-hidden="true">↗</span>
+  </a>
+  <a class="settings-community-link" href="https://t.me/chatik_krrig_alerts" target="_blank" rel="noopener">
+   <span class="community-link-icon community-chat-icon" aria-hidden="true">•••</span>
+   <span><strong>Чат спільноти</strong><small>Обговорення та підтримка</small></span>
+   <span class="community-link-arrow" aria-hidden="true">↗</span>
+  </a>
+ </div>
+</div>
+
 <div class="secondary-actions" aria-label="Додаткові розділи">
- <button class="secondary-action-button" id="openInfoPage" type="button"><span aria-hidden="true">ⓘ</span> Інформація</button>
- <a class="secondary-action-button" href="/admin/"><span aria-hidden="true">⚙</span> Адміністрація</a>
+ <button class="secondary-action-button" id="openInfoPage" type="button">
+  <span class="secondary-action-icon" aria-hidden="true">ⓘ</span>
+  <span class="secondary-action-copy"><strong>Інформація</strong><small>Про сервіс та його роботу</small></span>
+  <span class="secondary-action-arrow" aria-hidden="true">›</span>
+ </button>
+ <a class="secondary-action-button" href="/admin/">
+  <span class="secondary-action-icon" aria-hidden="true">⚙</span>
+  <span class="secondary-action-copy"><strong>Адміністрація</strong><small>Керування та налаштування</small></span>
+  <span class="secondary-action-arrow" aria-hidden="true">›</span>
+ </a>
 </div>
 
-<div class="info-telegram settings-telegram" aria-label="Наші спільноти">
- <a href="https://t.me/krrig_alerts" target="_blank" rel="noopener">Telegram-канал ↗</a>
- <a href="https://t.me/chatik_krrig_alerts" target="_blank" rel="noopener">Чат спільноти ↗</a>
+<div class="unique-visitor-counter" aria-live="polite">
+ <div class="info-card-icon pigeon-counter-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" xmlns="http://www.w3.org/2000/svg"><path d="M5 27.5 2.5 23l8 2.2c2.5-5.2 7.5-8.4 13.4-8.4 1.1-5.2 4.1-8.1 8.2-7.4 3.3.6 4.8 3.5 4.1 6.8l7.3 2.1-7 2.4c-.5 8.3-6.8 14.1-15.6 14.1-5.9 0-10.6-2.1-13.9-6.3l-2 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <div class="pigeon-counter-copy"><strong id="uniqueVisitorCount">—</strong><small id="uniqueVisitorLabel">унікальних голубів</small></div>
+ <span class="pigeon-thanks">Дякуємо, що з нами! <b>♥</b></span>
 </div>
-
- <div class="unique-visitor-counter" aria-live="polite">
-   <div class="info-card-icon pigeon-counter-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" xmlns="http://www.w3.org/2000/svg"><path d="M5 27.5 2.5 23l8 2.2c2.5-5.2 7.5-8.4 13.4-8.4 1.1-5.2 4.1-8.1 8.2-7.4 3.3.6 4.8 3.5 4.1 6.8l7.3 2.1-7 2.4c-.5 8.3-6.8 14.1-15.6 14.1-5.9 0-10.6-2.1-13.9-6.3l-2 5.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-   <div><strong id="uniqueVisitorCount">—</strong><small id="uniqueVisitorLabel">унікальних голубів</small></div>
-  </div>
-
- </section>
+</section>
 <section class="dash-section dash-timeline-section" id="dailySchedulePage" aria-label="Графік на добу">
  <div class="timeline-toolbar">
   <div class="daily-page-title"><h2>Графік на добу</h2><p id="dashTimelineDate">Розклад за даними ДТЕК</p></div>

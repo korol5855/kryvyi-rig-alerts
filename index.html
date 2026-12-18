@@ -3842,6 +3842,25 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
 }
 </style>
+
+<style id="group-controls-state-fix">
+/* Keep the two-group control states correct and visually consistent. */
+html body #groupChoiceActions button[hidden]{
+  display:none!important;
+}
+html body #groupChoiceActions button#changePrimaryGroup,
+html body #groupChoiceActions button#changeSecondaryGroup,
+html body #groupChoiceActions button#removeSecondaryGroup{
+  border-radius:12px!important;
+  border:1px solid rgba(160,190,210,.32)!important;
+}
+html body #groupChoiceActions button#removeSecondaryGroup{
+  background-color:#922f3b!important;
+  background-image:linear-gradient(180deg,#a83b4b 0%,#762635 100%)!important;
+  border-color:#c45a68!important;
+  color:#fff!important;
+}
+</style>
 </body></html>
 
 <style id="daily-groups-two-column-layout">
@@ -4148,42 +4167,4 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer small{font-size:8px;line-height:1;color:#91a4ba;text-align:right}
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font:700 16px/1.1 "IBM Plex Mono",monospace;text-align:right;color:#edf5ff}
 @media(max-width:430px){#dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout{gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading h2{font-size:13px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status{min-height:30px;gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status strong{font-size:12px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font-size:14px}}
-</style>
-
-<style id="remove-secondary-button-last-override">
-html body #groupChoiceActions button#removeSecondaryGroup.group-remove-btn{
-  border-radius:12px!important;
-  border-top-left-radius:12px!important;
-  border-bottom-left-radius:12px!important;
-  border-top-right-radius:12px!important;
-  border-bottom-right-radius:12px!important;
-  background:#922f3b!important;
-  background-image:linear-gradient(180deg,#a83b4b 0%,#762635 100%)!important;
-  border:1px solid #c45a68!important;
-  color:#ffffff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
-}
-</style>
-
-<style id="group-controls-state-fix">
-/* State-aware group controls: hidden really means hidden. */
-html body #groupChoiceActions button[hidden]{
-  display:none!important;
-}
-html body #groupChoiceActions button#changePrimaryGroup,
-html body #groupChoiceActions button#changeSecondaryGroup,
-html body #groupChoiceActions button#removeSecondaryGroup{
-  border-radius:12px!important;
-  border-top-left-radius:12px!important;
-  border-top-right-radius:12px!important;
-  border-bottom-left-radius:12px!important;
-  border-bottom-right-radius:12px!important;
-  border:1px solid rgba(160,190,210,.32)!important;
-}
-html body #groupChoiceActions button#removeSecondaryGroup{
-  background:#922f3b!important;
-  background-image:linear-gradient(180deg,#a83b4b 0%,#762635 100%)!important;
-  border-color:#c45a68!important;
-  color:#fff!important;
-}
 </style>

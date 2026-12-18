@@ -41,10 +41,11 @@ function parseRecord(key, value, prefix) {
 
 export async function onRequestGet({ request, env }) {
   const prefix = prefixFor(request);
-  if (!env.PUSH_DB && !env.PUSH_SUBSCRIPTIONS) return json({ error: "address_storage_not_configured" }, 503);
+  const useKV = prefix === "address_point_test_v1:" || !env.PUSH_DB;
+  if (useKV ? !env.PUSH_SUBSCRIPTIONS : !env.PUSH_DB) return json({ error: "address_storage_not_configured" }, 503);
   try {
     let rows = [];
-    if (env.PUSH_DB) {
+    if (!useKV) {
       const result = await env.PUSH_DB.prepare(
         "SELECT key, value FROM push_meta WHERE key LIKE ?1 ORDER BY key LIMIT 5000"
       ).bind(prefix + "%").all();
@@ -71,7 +72,8 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   const prefix = prefixFor(request);
-  if (!env.PUSH_DB && !env.PUSH_SUBSCRIPTIONS) return json({ error: "address_storage_not_configured" }, 503);
+  const useKV = prefix === "address_point_test_v1:" || !env.PUSH_DB;
+  if (useKV ? !env.PUSH_SUBSCRIPTIONS : !env.PUSH_DB) return json({ error: "address_storage_not_configured" }, 503);
   try {
     const body = await request.json();
     const id = typeof body?.id === "string" ? body.id.toLowerCase() : "";
@@ -97,7 +99,7 @@ export async function onRequestPost({ request, env }) {
     };
     const key = prefix + id + ":" + group;
     let existing = false;
-    if (env.PUSH_DB) {
+    if (!useKV) {
       existing = Boolean(await env.PUSH_DB.prepare(
         "SELECT key FROM push_meta WHERE key = ?1"
       ).bind(key).first());

@@ -3406,6 +3406,27 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     `;
     clonedDocument.head.appendChild(style);
     clonedRoot.style.overflow="visible";
+    // Recalculate the DTEK current-time marker in the export clone.
+    // Its live-page coordinate is invalid after the export layout widens to 1800px.
+    const dtekGrid=clonedRoot.querySelector(".dtek18-grid");
+    const dtekHours=dtekGrid&&dtekGrid.querySelector(".dtek18-hours");
+    const dtekLine=dtekGrid&&dtekGrid.querySelector(".dtek18-now");
+    const dtekLabel=dtekGrid&&dtekGrid.querySelector(".dtek18-now-label");
+    if(dtekGrid&&dtekHours&&dtekLine){
+     const kyivParts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+     const kyivHour=Number(kyivParts.find(part=>part.type==="hour")?.value||0);
+     const kyivMinute=Number(kyivParts.find(part=>part.type==="minute")?.value||0);
+     const progress=(kyivHour*60+kyivMinute)/1440;
+     const gridRect=dtekGrid.getBoundingClientRect(),hoursRect=dtekHours.getBoundingClientRect();
+     const markerX=hoursRect.left-gridRect.left+hoursRect.width*progress;
+     dtekLine.style.left=markerX+"px";
+     if(dtekLabel){
+      dtekLabel.style.left=markerX+"px";
+      const showRight=progress<=0.5;
+      dtekLabel.style.transform=showRight?"translateX(0)":"translateX(-100%)";
+      dtekLabel.style.marginLeft=showRight?"5px":"-5px";
+     }
+    }
    }
   });
   const context=canvas.getContext("2d");

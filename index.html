@@ -3546,3 +3546,21 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
 .daily-count-off{justify-self:end!important;text-align:right!important}
 @media(max-width:380px){.daily-current-count{padding-left:7px!important;padding-right:7px!important}.daily-count-on,.daily-count-off{font-size:10px!important;letter-spacing:-.35px!important}}
 </style>
+
+<style id="matte-legend-frame-gradient">
+/* Legend frame blends the three status colors from left to right. */
+#dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
+  display:block!important;
+  padding:9px 12px!important;
+  margin:0 0 13px!important;
+  border:1px solid transparent!important;
+  border-radius:12px!important;
+  background:
+    linear-gradient(110deg,rgba(25,91,67,.20) 0%,rgba(66,43,52,.22) 52%,rgba(75,91,111,.22) 100%) padding-box,
+    linear-gradient(100deg,#398d6c 0%,#8a3d4b 50%,#71839b 100%) border-box!important;
+  box-shadow:none!important;
+}
+#dailySchedulePage .dash-section-head:has(.dash-timeline-legend) .dash-timeline-legend{
+  margin:0!important;
+}
+</style>

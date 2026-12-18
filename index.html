@@ -3608,3 +3608,16 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
   margin-right:0!important;
 }
 </style>
+
+<style id="daily-toolbar-correct-order">
+/* Desired order: group counts, four controls, then the daily timeline. */
+#dailySchedulePage{
+ display:flex!important;
+ flex-direction:column!important;
+}
+#dailySchedulePage>.timeline-toolbar{order:1!important}
+#dailySchedulePage>.daily-current-count{order:2!important}
+#dailySchedulePage>.daily-view-tools{order:3!important}
+#dailySchedulePage>.dash-section-head{order:4!important}
+#dailySchedulePage>.dash-timeline-scroll{order:5!important}
+</style>

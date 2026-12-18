@@ -3540,9 +3540,9 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{
 
 
 <style id="daily-count-edge-alignment">
-.daily-current-count{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;text-align:initial!important;padding:8px 0!important}
-.daily-count-on,.daily-count-off{display:block!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;white-space:nowrap!important}
-.daily-count-on{text-align:left!important;margin-right:auto!important}
-.daily-count-off{text-align:right!important;margin-left:auto!important}
-@media(max-width:360px){.daily-current-count{font-size:11px!important;letter-spacing:-.25px!important;gap:2px!important}.daily-count-on,.daily-count-off{font-size:10px!important}}
+.daily-current-count{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center!important;justify-content:stretch!important;column-gap:0!important;row-gap:0!important;box-sizing:border-box!important;width:100%!important;padding:8px 10px!important}
+.daily-count-on,.daily-count-off{display:block!important;min-width:0!important;width:auto!important;margin:0!important;white-space:nowrap!important;font-size:12px!important;letter-spacing:-.2px!important}
+.daily-count-on{justify-self:start!important;text-align:left!important}
+.daily-count-off{justify-self:end!important;text-align:right!important}
+@media(max-width:380px){.daily-current-count{padding-left:7px!important;padding-right:7px!important}.daily-count-on,.daily-count-off{font-size:10px!important;letter-spacing:-.35px!important}}
 </style>

@@ -3740,8 +3740,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const regionId=textOf(region,'Region_Id');
   const atos=await getXml({op:'settlements',regionId});
   const all=children(atos,'ATO').map(n=>({id:textOf(n,'ATO_Id'),name:textOf(n,'ATO_Name'),district:textOf(n,'ATO_Raj'),community:textOf(n,'ATO_Rad')})).filter(x=>x.id&&x.name);
-  state.towns=all.filter(x=>/криворізьк/i.test(x.district+' '+x.community));
-  if(!state.towns.length)throw new Error('Довідник відповів, але населені пункти Криворізького району не визначилися. Не підміняємо їх випадковим списком.');
+  // The city of Kryvyi Rih is outside the district's settlement hierarchy,
+  // so include it explicitly alongside all ATOs assigned to Kryvyi Rih district/communities.
+  state.towns=all.filter(x=>/криворізьк|кривий\s+ріг/i.test(x.district+' '+x.community+' '+x.name));
+  if(!state.towns.length)throw new Error('Довідник відповів, але не повернув населених пунктів Криворізького району. Перевірте доступність офіційного довідника.');
   state.loaded=true;
   $('personalTownHint').textContent='Знайдено населених пунктів: '+state.towns.length+'. Введіть кілька літер для пошуку.';
  }
@@ -3829,10 +3831,14 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   }catch(e){$('personalTownHint').textContent=e.message;status('Не вдалося завантажити адресний довідник. Спробуйте пізніше.');}
   initMap();if(state.map)setTimeout(()=>state.map.invalidateSize(),150);
  });
- $('personalTownSearch').addEventListener('input',e=>{
-  const count=showResults('personalTownResults',state.towns,x=>x.name,x=>chooseTown(x),e.target.value);
-  if(state.loaded)$('personalTownHint').textContent=count?'Збігів: '+count+'. Оберіть населений пункт із зазначеним районом.':'Збігів не знайдено.';
- });
+ const townLabel=x=>[x.name,x.district,x.community].filter(Boolean).join(' · ');
+ const updateTownResults=()=>{
+  const query=$('personalTownSearch').value;
+  const count=showResults('personalTownResults',state.towns,townLabel,x=>chooseTown(x),query);
+  if(state.loaded)$('personalTownHint').textContent=count?'Збігів: '+count+'. Оберіть населений пункт зі списку нижче.':'За таким запитом населених пунктів не знайдено.';
+ };
+ $('personalTownSearch').addEventListener('input',updateTownResults);
+ $('personalTownSearch').addEventListener('focus',updateTownResults);
  $('personalStreetSearch').addEventListener('input',e=>{
   const count=showResults('personalStreetResults',state.streets,x=>x.name,x=>chooseStreet(x),e.target.value);
   $('personalStreetHint').textContent=count?'Збігів: '+count+'.':'Вулиць із таким фрагментом назви не знайдено.';

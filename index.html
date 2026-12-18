@@ -4133,3 +4133,25 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font:700 16px/1.1 "IBM Plex Mono",monospace;text-align:right;color:#edf5ff}
 @media(max-width:430px){#dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout{gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading h2{font-size:13px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status{min-height:30px;gap:8px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-status strong{font-size:12px}#dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{font-size:14px}}
 </style>
+
+
+<style id="group-action-button-final-fix">
+/* Keep each group action as a separate fully rounded button. */
+.group-choice-actions{
+  gap:8px!important;
+}
+.group-choice-actions .btn,
+.group-choice-actions #changePrimaryGroup,
+.group-choice-actions #changeSecondaryGroup,
+.group-choice-actions #removeSecondaryGroup{
+  border-radius:11px!important;
+  border:1px solid rgba(160,190,210,.28)!important;
+  overflow:hidden!important;
+}
+.group-choice-actions #removeSecondaryGroup{
+  background:linear-gradient(180deg,#a83b4b,#762635)!important;
+  border-color:#c45a68!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+</style>

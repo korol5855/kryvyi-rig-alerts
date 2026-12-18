@@ -3487,6 +3487,26 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  background:transparent!important;box-shadow:none!important;
 }
 </style>
+
+<style id="compact-group-choice-controls">
+/* Two compact, joined actions; both remain independent buttons. */
+.group-choice-actions{gap:0!important;align-items:stretch;margin-bottom:10px!important}
+.group-choice-actions .btn:not(.group-remove-btn){
+ flex:1 1 0!important;
+ min-width:0!important;
+ min-height:34px!important;
+ padding:6px 7px!important;
+ border-radius:0!important;
+ font-size:clamp(9px,2.5vw,11px)!important;
+ line-height:1.15!important;
+ white-space:nowrap!important;
+ box-shadow:none!important;
+}
+.group-choice-actions #changePrimaryGroup{border-radius:9px 0 0 9px!important}
+.group-choice-actions #changeSecondaryGroup{border-radius:0 9px 9px 0!important}
+.group-choice-actions #changePrimaryGroup:not([hidden]) + #changeSecondaryGroup:not([hidden]){border-left:0!important}
+.group-choice-actions .group-remove-btn{margin-left:8px!important}
+</style>
 </body></html>
 
 <style id="daily-groups-two-column-layout">

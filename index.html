@@ -1329,8 +1329,33 @@ body.krr-secondary-view #secondaryInfoPage .push-settings-panel{display:block!im
 }
 </style>
 <style id="matte-black-canvas">
-html,body{background:#000!important;background-color:#000!important;background-image:none!important}
-body::before,body::after{content:none!important;display:none!important;background:none!important;background-image:none!important;opacity:0!important;filter:none!important}
+/* True OLED-style black for the page canvas only. Keep cards, charts and controls unchanged. */
+:root,html{
+  min-height:100%!important;
+  background:#000!important;
+  background-color:#000!important;
+  background-image:none!important;
+  color-scheme:dark;
+}
+html body{
+  min-height:100vh!important;
+  background:#000!important;
+  background-color:#000!important;
+  background-image:none!important;
+}
+body::before,body::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  background-image:none!important;
+  opacity:0!important;
+  filter:none!important;
+}
+body>.wrap{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
 </style>
 </head>
 <body class="krr-intro-running">

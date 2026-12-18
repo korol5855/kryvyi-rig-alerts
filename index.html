@@ -2116,7 +2116,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
      const current=dayKey==='today'&&Math.floor(sec/3600)===h;
      return '<div class="dayweather-hour no-weather '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
-    return '<div class="dayweather-layout dayweather-no-weather"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div></div>';
+    return '<div class="dayweather-layout dayweather-no-weather"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
    }).join('');
    return '<div class="daily-forecast18-list">'+cards+'</div>';
   }

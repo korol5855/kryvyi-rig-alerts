@@ -3525,15 +3525,30 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.fillStyle="#70dfff";c.font="800 72px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY,(W-pad*2)*.38);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
- async function handleShare(){const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";
-  try{const blob=await makeUniversalBlob();const text=shareText();const file=new File([blob],filename,{type:"image/png"});
-   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:"Графік відключень · Кривий Ріг",text,files:[file]});if(status())status().textContent="Графік передано у вікно поширення."}
-   else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);try{await navigator.clipboard.writeText(text);if(status())status().textContent="PNG завантажено, текст графіка скопійовано — встав його в Telegram."}catch(e){if(status())status().textContent="PNG завантажено. Буфер обміну недоступний у цьому браузері."}}
-  }catch(e){
-   if(e?.name==="AbortError"){if(status())status().textContent="Поширення скасовано."}
-   else{const message=e?.message||"Не вдалося поділитися графіком.";if(status())status().textContent=message;window.alert(message)}
+ let preparedShareFile=null,preparedShareText="";
+ async function handleShare(){
+  if(!preparedShareFile){
+   const original=button.textContent;button.disabled=true;button.textContent="Готуємо PNG…";
+   try{
+    const blob=await makeUniversalBlob();preparedShareFile=new File([blob],filename,{type:"image/png"});preparedShareText=shareText();
+    button.textContent="Поділитися PNG";
+    if(status())status().textContent="PNG готовий. Натисни «Поділитися PNG» ще раз, щоб відкрити меню поширення.";
+   }catch(e){
+    const message=e?.message||"Не вдалося сформувати PNG.";if(status())status().textContent=message;window.alert(message);
+   }finally{button.disabled=false;if(!preparedShareFile)button.textContent=original}
+   return;
   }
-  finally{button.disabled=false;button.textContent=original}
+  const file=preparedShareFile;
+  // Invoke share synchronously in this second, fresh user gesture — before any await.
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{const pending=navigator.share({title:"Графік відключень · Кривий Ріг",text:preparedShareText,files:[file]});preparedShareFile=null;await pending;if(status())status().textContent="Графік передано у вікно поширення."}
+   catch(e){if(e?.name==="AbortError"){if(status())status().textContent="Поширення скасовано."}else{if(status())status().textContent=e?.message||"Не вдалося відкрити поширення."}}
+   return;
+  }
+  const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
+  preparedShareFile=null;
+  try{await navigator.clipboard.writeText(preparedShareText);if(status())status().textContent="PNG завантажено, текст графіка скопійовано — встав його в Telegram."}
+  catch(e){if(status())status().textContent="PNG завантажено. Буфер обміну недоступний у цьому браузері."}
  }
  button.addEventListener("click",handleShare);
 })();

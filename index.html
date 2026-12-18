@@ -3826,6 +3826,22 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  .group-choice-actions .btn{font-size:9px!important;padding:5px 4px!important}
 }
 </style>
+<style id="group-action-button-final-fix">
+/* Explicitly override joined-button legacy rules for all group-action states. */
+#groupChoiceActions #changePrimaryGroup,
+#groupChoiceActions #changeSecondaryGroup,
+#groupChoiceActions #removeSecondaryGroup{
+  border-radius:11px!important;
+  border:1px solid rgba(160,190,210,.32)!important;
+}
+#groupChoiceActions #removeSecondaryGroup{
+  background:#922f3b!important;
+  background-image:linear-gradient(180deg,#a83b4b,#762635)!important;
+  border-color:#c45a68!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+</style>
 </body></html>
 
 <style id="daily-groups-two-column-layout">
@@ -4135,23 +4151,4 @@ body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .header-weather{transf
 </style>
 
 
-<style id="group-action-button-final-fix">
-/* Keep each group action as a separate fully rounded button. */
-.group-choice-actions{
-  gap:8px!important;
-}
-.group-choice-actions .btn,
-.group-choice-actions #changePrimaryGroup,
-.group-choice-actions #changeSecondaryGroup,
-.group-choice-actions #removeSecondaryGroup{
-  border-radius:11px!important;
-  border:1px solid rgba(160,190,210,.28)!important;
-  overflow:hidden!important;
-}
-.group-choice-actions #removeSecondaryGroup{
-  background:linear-gradient(180deg,#a83b4b,#762635)!important;
-  border-color:#c45a68!important;
-  color:#fff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
-}
-</style>
+

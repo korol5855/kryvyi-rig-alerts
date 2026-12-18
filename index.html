@@ -2346,7 +2346,17 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
     return '<span class="dtek18-cell '+cls+'" style="background:linear-gradient(90deg,'+stops+')" title="'+label+':00 · '+detail+'">'+label+'</span>';
    }).join('');
-   return '<div class="dtek18-row '+(key===activeGroup?'selected':'')+'"><span class="dtek18-group">'+displayGroup(key)+'</span><div class="dtek18-hours">'+cells+'</div></div>';
+   const exportRanges=[];let exportCursor=0;
+   slots.forEach(slot=>{
+    const start=Math.max(0,Math.min(1440,slot.a)),end=Math.max(0,Math.min(1440,slot.b));
+    if(end<=start)return;
+    if(start>exportCursor)exportRanges.push({a:exportCursor,b:start,type:'unknown'});
+    const last=exportRanges[exportRanges.length-1];
+    if(last&&last.type===slot.type&&last.b===start)last.b=end;else exportRanges.push({a:start,b:end,type:slot.type});
+    exportCursor=end;
+   });
+   if(exportCursor<1440)exportRanges.push({a:exportCursor,b:1440,type:'unknown'});
+   return '<div class="dtek18-row '+(key===activeGroup?'selected':'')+'" data-export-intervals="'+encodeURIComponent(JSON.stringify(exportRanges))+'"><span class="dtek18-group">'+displayGroup(key)+'</span><div class="dtek18-hours">'+cells+'</div></div>';
   }).join('');
   return '<div class="dtek18-grid" id="dtek18Grid"><div class="dtek18-now-label" id="dtek18NowLabel" aria-live="off"></div><div class="dtek18-rows">'+rows+'</div><i class="dtek18-now" id="dtek18Now" aria-hidden="true"></i></div>';
  }
@@ -3303,6 +3313,25 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     if(exportParent){exportParent.style.width="1500px";exportParent.style.minWidth="1500px";exportParent.style.maxWidth="none";exportParent.style.overflow="visible";exportParent.style.boxSizing="border-box";}
     clonedRoot.querySelectorAll(".dtek18-grid").forEach(node=>{node.style.width="100%";node.style.maxWidth="none";node.style.margin="0";node.style.boxSizing="border-box";});
     clonedRoot.querySelectorAll(".dtek18-rows,.dtek18-row,.dtek18-hours").forEach(node=>{node.style.width="100%";node.style.minWidth="0";});
+    clonedRoot.querySelectorAll(".dtek18-row[data-export-intervals]").forEach(row=>{
+     let ranges=[];
+     try{ranges=JSON.parse(decodeURIComponent(row.getAttribute("data-export-intervals")||"[]"));}catch(error){ranges=[];}
+     const track=row.querySelector(".dtek18-hours");if(!track||!ranges.length)return;
+     track.innerHTML="";
+     track.style.display="flex";track.style.gap="3px";track.style.width="100%";track.style.minWidth="0";track.style.height="48px";track.style.overflow="hidden";
+     ranges.forEach(range=>{
+      const duration=Math.max(0,range.b-range.a);if(!duration)return;
+      const block=clonedDocument.createElement("div"),type=range.type;
+      const start=String(Math.floor(range.a/60)).padStart(2,"0")+":"+String(range.a%60).padStart(2,"0");
+      const end=String(Math.floor(range.b/60)).padStart(2,"0")+":"+String(range.b%60).padStart(2,"0");
+      const label=type==="on"?"СВІТЛО Є":type==="off"?"НЕМАЄ СВІТЛА":"НЕМАЄ ДАНИХ";
+      const bg=type==="on"?"linear-gradient(145deg,#087c5b,#12bd88 55%,#087451)":type==="off"?"linear-gradient(145deg,#812d43,#c94d65 55%,#76263c)":"linear-gradient(145deg,#354b60,#62778b)";
+      block.style.cssText="flex:"+duration+" 1 0%;min-width:0;box-sizing:border-box;border-radius:7px;border:1px solid "+(type==="on"?"#67f4c2":type==="off"?"#ff9bab":"#9aabba")+";background:"+bg+";display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:3px 2px;color:#fff;text-align:center;overflow:hidden;text-shadow:0 1px 2px #001522;box-shadow:inset 0 1px 0 #ffffff35,0 2px 5px #0005";
+      const name=clonedDocument.createElement("strong");name.textContent=label;name.style.cssText="font:800 13px/1 Arial,sans-serif;letter-spacing:.2px;white-space:nowrap";
+      const time=clonedDocument.createElement("span");time.textContent=start+" – "+end;time.style.cssText="font:800 17px/1 Arial,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums";
+      block.append(name,time);track.append(block);
+     });
+    });
     const dtekGrid=clonedRoot.querySelector("#dtek18Grid"),dtekHours=dtekGrid?.querySelector(".dtek18-hours"),dtekLine=dtekGrid?.querySelector("#dtek18Now"),dtekLabel=dtekGrid?.querySelector("#dtek18NowLabel");
     if(dtekGrid&&dtekHours&&dtekLine){
      const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());

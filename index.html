@@ -1357,6 +1357,44 @@ body>.wrap{
   background-image:none!important;
 }
 </style>
+
+<style id="muted-matte-blue-theme">
+/* Muted matte blue theme for the test version; preserve schedule/status colors. */
+html,body{
+  background-color:#101b2a!important;
+  background-image:radial-gradient(ellipse 90% 42% at 50% 0%,rgba(75,119,157,.20) 0%,rgba(44,78,111,.10) 42%,transparent 76%),linear-gradient(180deg,#142438 0%,#101b2a 48%,#0d1724 100%)!important;
+  color-scheme:dark;
+}
+body::before,body::after{background-image:none!important}
+.top{border-color:rgba(147,180,210,.16)!important}
+.utility-bar,.panel,body>.wrap>.panel,#dailySchedulePage,#secondaryInfoPage,#infoPage,
+.dash-status-card,.dash-timeline-section,.group-picker-section,.info-card{
+  background-color:rgba(23,42,62,.88)!important;
+  border-color:rgba(133,169,201,.20)!important;
+  box-shadow:0 10px 28px rgba(2,9,18,.20)!important;
+}
+.dash-hero{
+  background:linear-gradient(125deg,#203a53 0%,#1a3047 54%,#24445a 100%)!important;
+  border-color:rgba(151,188,218,.24)!important;
+  box-shadow:0 16px 38px rgba(2,9,18,.24)!important;
+}
+.dash-status-card.is-on{background:linear-gradient(145deg,#17372f,#142b2b)!important}
+.dash-status-card.is-off{background:linear-gradient(145deg,#3a222d,#281c2a)!important}
+.dash-timeline-section{background:linear-gradient(145deg,#1b3045,#17283b)!important}
+.group,.daily-group-row,.daily-interval-group{
+  background-color:rgba(20,37,55,.88)!important;
+  border-color:rgba(132,169,201,.18)!important;
+}
+.btn,.tab,.dash-view-button,.dash-group-tab{
+  background-color:rgba(43,68,91,.58);
+  border-color:rgba(151,188,218,.24);
+}
+.tab.active,.dash-group-tab[aria-pressed=true]{
+  background-color:rgba(72,117,151,.38)!important;
+  border-color:rgba(133,190,222,.48)!important;
+}
+</style>
+
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">

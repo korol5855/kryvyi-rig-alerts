@@ -2667,7 +2667,11 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
 // the page already keeps its last validated schedule in localStorage.
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js", {
+      scope: "./",
+      // Do not let the browser HTTP cache hide a newly published worker script.
+      updateViaCache: "none"
+    }).then((registration) => registration.update()).catch(() => {});
   });
 }
 </script>

@@ -2067,8 +2067,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   ordered.forEach(x=>{const last=merged[merged.length-1];if(last&&last.b===x.a&&last.type===x.type)last.b=x.b;else merged.push({...x})});
   const ev=[];
   for(let i=1;i<merged.length;i++){const prev=merged[i-1],next=merged[i];if(prev.b!==next.a||prev.type===next.type||!['off','on'].includes(next.type))continue;if(next.a>=eventDayStart&&next.a<1440)ev.push({t:next.a,k:next.type})}
-  const upcoming=ev.slice(0,3),eventTitle=dayKey==='today'?'Найближчі зміни сьогодні':'Часові зміни завтра',eventIntro=dayKey==='today'?'Це час, коли за графіком ДТЕК зміниться стан електропостачання для вашої групи.':'Це заплановані переходи між періодами зі світлом та без світла.';
-  return '<div class="dash-events-heading"><strong>'+eventTitle+'</strong><span>'+eventIntro+'</span></div>'+(upcoming.length?upcoming.map(x=>'<div class="dash-event '+x.k+'"><b>'+clockFormat(x.t)+'</b><span>'+(x.k==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div>').join(''):'<div class="dash-event empty">Більше змін за графіком на цю добу немає.</div>');
+  const upcoming=ev.slice(0,3),eventTitle=dayKey==='today'?'Найближчі зміни сьогодні':'Часові зміни завтра';
+  return '<div class="dash-events-heading"><strong>'+eventTitle+'</strong></div>'+(upcoming.length?upcoming.map(x=>'<div class="dash-event '+x.k+'"><b>'+clockFormat(x.t)+'</b><span>'+(x.k==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div>').join(''):'<div class="dash-event empty">Більше змін за графіком на цю добу немає.</div>');
  }
  function tick(sec){if(dayKey!=='today')return;tickOne(activeGroup,'',sec);if(viewMode==='compare')tickCompare(sec);if(viewMode==='twelve')tickTwelve(sec);}
  function dailyIntervalsMarkup(keys){

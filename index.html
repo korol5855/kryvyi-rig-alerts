@@ -4469,9 +4469,13 @@ body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather b{
 body.krr-daily-forecast18-view #dailySchedulePage .dayweather-legend{gap:8px;margin-top:8px}
 body.krr-daily-forecast18-view #dailySchedulePage .dayweather-legend span{font-size:9px}
 @media(max-width:680px){
- body.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list{grid-template-columns:minmax(0,1fr);gap:13px}
- body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather{min-height:51px}
- body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather b{font-size:12px}
+ body.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body.krr-daily-forecast18-view #dailySchedulePage .dayweather-group-label{margin:0 0 6px;font-size:12px;letter-spacing:.06em}
+ body.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{padding:6px}
+ body.krr-daily-forecast18-view #dailySchedulePage .dayweather-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather{min-height:43px;padding:5px 0;border-radius:7px}
+ body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather b{font-size:clamp(9px,2.7vw,12px)}
+ body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.current i{font-size:6px;padding:2px 3px}
 }
 </style>
 

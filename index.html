@@ -898,7 +898,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 #dashHero[data-view-mode="agenda"] .dash-agenda-countdown{margin-top:0}
 </style>
 <style id="timeline-header-layout-fix">
-/* Timeline mode: replace the legacy oversized state with the compact top-right badge. */
+/* Timeline mode: compact state badge in the top-left corner. */
 #dashHero[data-view-mode="timeline"]{padding:14px 20px 18px!important}
 #dashHero[data-view-mode="timeline"]>.dash-state{display:none!important}
 #dashHero[data-view-mode="timeline"] .dash-alt-view{
@@ -908,7 +908,7 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
   min-height:30px;margin:0 0 8px
 }
 #dashHero[data-view-mode="timeline"] .dash-alt-state{
-  top:0;right:0;transform:none
+  top:0;left:0;right:auto;transform:none
 }
 @media(max-width:680px){
   #dashHero[data-view-mode="timeline"]{padding:12px 14px 16px!important}

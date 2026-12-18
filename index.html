@@ -2080,7 +2080,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function scaleMarkup(e,sec){const slots=parts(e),elapsed=dayKey==='today'?Math.max(0,Math.min(1440,sec/60)):0;let html='';slots.forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,elapsed)):x.a;if(dayKey==='today'&&split>x.a)html+='<i class="dash-scale-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+'–'+clockFormat(split)+' · Минув"></i>';if(x.b>split)html+='<i class="dash-scale-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+'–'+clockFormat(x.b)+'"></i>';});if(dayKey==='today')html+='<i class="dash-scale-now" id="dashScaleNow" style="left:'+(sec/86400*100)+'%"></i>';return html||'<span class="hint">Немає даних для шкали часу</span>';}
  function smoothColorStops(stops){
    if(!Array.isArray(stops)||stops.length<4)return stops;
-   const read=value=>{const m=String(value).match(/^(.*?)\\s+(-?\\d+(?:\\.\\d+)?)%$/);return m?{color:m[1],position:Number(m[2])}:null};
+   const read=value=>{const m=String(value).match(/^(.*?)\s+(-?\d+(?:\.\d+)?)%$/);return m?{color:m[1],position:Number(m[2])}:null};
    const out=[stops[0]];
    for(let i=1;i<stops.length;i++){
     const prev=read(stops[i-1]),next=read(stops[i]);

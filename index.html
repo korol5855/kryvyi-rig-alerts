@@ -3515,6 +3515,37 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  font-size:clamp(8px,2.2vw,10px)!important;
 }
 </style>
+
+<style id="main-day-group-inline-layout">
+/* Keep day tabs and the two selected-group tabs on one horizontal row. */
+.main-daytabs{
+ display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+ gap:5px!important;width:100%;min-width:0;
+}
+.main-daytabs>[data-day]{
+ flex:1 1 0!important;min-width:0!important;
+ padding-left:5px!important;padding-right:5px!important;
+ white-space:nowrap!important;
+}
+.main-daytabs #dashGroupSwitch{
+ display:flex;flex:0 0 auto;align-items:center;justify-content:center;
+ gap:3px!important;margin:0!important;padding:0!important;
+}
+.main-daytabs #dashGroupSwitch[hidden]{display:none!important}
+.main-daytabs .dash-group-tab{
+ min-width:34px!important;min-height:34px!important;
+ padding:5px 7px!important;border-radius:8px!important;
+ font-size:12px!important;
+}
+</style>
+<script id="main-day-group-inline-layout">
+(function(){
+ const tabs=document.querySelector('.main-daytabs');
+ const switcher=document.getElementById('dashGroupSwitch');
+ const tomorrow=tabs&&tabs.querySelector('[data-day="tomorrow"]');
+ if(tabs&&switcher&&tomorrow&&switcher.parentElement!==tabs)tabs.insertBefore(switcher,tomorrow);
+})();
+</script>
 </body></html>
 
 <style id="daily-groups-two-column-layout">

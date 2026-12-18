@@ -4164,3 +4164,26 @@ html body #groupChoiceActions button#removeSecondaryGroup.group-remove-btn{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
 }
 </style>
+
+<style id="group-controls-state-fix">
+/* State-aware group controls: hidden really means hidden. */
+html body #groupChoiceActions button[hidden]{
+  display:none!important;
+}
+html body #groupChoiceActions button#changePrimaryGroup,
+html body #groupChoiceActions button#changeSecondaryGroup,
+html body #groupChoiceActions button#removeSecondaryGroup{
+  border-radius:12px!important;
+  border-top-left-radius:12px!important;
+  border-top-right-radius:12px!important;
+  border-bottom-left-radius:12px!important;
+  border-bottom-right-radius:12px!important;
+  border:1px solid rgba(160,190,210,.32)!important;
+}
+html body #groupChoiceActions button#removeSecondaryGroup{
+  background:#922f3b!important;
+  background-image:linear-gradient(180deg,#a83b4b 0%,#762635 100%)!important;
+  border-color:#c45a68!important;
+  color:#fff!important;
+}
+</style>

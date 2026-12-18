@@ -3335,46 +3335,56 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     const style=clonedDocument.createElement("style");
     style.textContent=`
      #dashTimeline{width:1800px!important;min-width:1800px!important;max-width:none!important;overflow:visible!important}
-     #dashTimeline .daily-forecast18-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px!important;align-items:start!important}
-     #dashTimeline .dayweather-layout{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:18px!important;border:1px solid #294761!important;border-radius:16px!important;background:#0b1c2c!important;break-inside:avoid!important}
-     #dashTimeline .dayweather-group-label{font-size:22px!important;margin:0 0 14px!important}
-     #dashTimeline .dayweather-card{padding:12px!important}
-     #dashTimeline .dayweather-grid{display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:7px!important}
-     #dashTimeline .dayweather-hour{height:58px!important;min-height:58px!important;border-radius:8px!important}
-     #dashTimeline .dayweather-hour b{font-size:18px!important}
-     #dashTimeline .dayweather-hour i{font-size:10px!important}
-     /* DTEK 18: each group becomes a tall, self-contained card with two rows of hours. */
-     #dashTimeline .dtek18-rows{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:stretch!important}
-     #dashTimeline .dtek18-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:18px!important;min-height:0!important;border:1px solid #31516d!important;border-radius:15px!important;background:linear-gradient(145deg,#102b40,#0b1b2a)!important;break-inside:avoid!important}
-     #dashTimeline .dtek18-group{align-self:flex-start!important;min-width:110px!important;min-height:42px!important;padding:0 18px!important;border-radius:9px!important;font-size:22px!important}
-     #dashTimeline .dtek18-hours{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important}
-     #dashTimeline .dtek18-cell{min-height:48px!important;border-radius:7px!important;font-size:17px!important;letter-spacing:0!important}
+     /* Timeline: export at full readable scale; retain the original CSS colors without dimming elapsed segments. */
+     #dashTimeline .dash-hours,#dashTimeline .dash-row{display:grid!important;grid-template-columns:140px minmax(0,1fr)!important;gap:16px!important;min-height:76px!important;align-items:center!important}
+     #dashTimeline .dash-row-label{width:128px!important;min-width:128px!important;height:58px!important;font-size:26px!important}
+     #dashTimeline .dash-track{height:54px!important;min-height:54px!important;border-radius:10px!important}
+     #dashTimeline .dash-segment{top:1px!important;bottom:1px!important;filter:none!important;opacity:1!important}
+     #dashTimeline .dash-segment.elapsed{opacity:1!important;filter:none!important}
+     #dashTimeline .dash-hour-track span{font-size:19px!important}
+     #dashTimeline .daily-forecast18-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:24px!important;align-items:start!important}
+     #dashTimeline .dayweather-layout{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:24px!important;border:1px solid #294761!important;border-radius:18px!important;background:#0b1c2c!important;break-inside:avoid!important}
+     #dashTimeline .dayweather-group-label{font-size:30px!important;margin:0 0 18px!important}
+     #dashTimeline .dayweather-card{padding:18px!important}
+     #dashTimeline .dayweather-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:9px!important}
+     #dashTimeline .dayweather-hour{height:82px!important;min-height:82px!important;border-radius:10px!important}
+     #dashTimeline .dayweather-hour b{font-size:25px!important}
+     #dashTimeline .dayweather-hour i{font-size:14px!important}
+     /* DTEK 18: larger six-column hour cells inside three columns of group cards. */
+     #dashTimeline .dtek18-rows{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px!important;align-items:stretch!important}
+     #dashTimeline .dtek18-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;padding:22px!important;min-height:0!important;border:1px solid #31516d!important;border-radius:17px!important;background:#102b40!important;break-inside:avoid!important}
+     #dashTimeline .dtek18-group{align-self:flex-start!important;min-width:130px!important;min-height:52px!important;padding:0 20px!important;border-radius:10px!important;font-size:27px!important}
+     #dashTimeline .dtek18-hours{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important}
+     #dashTimeline .dtek18-cell{min-height:66px!important;border-radius:8px!important;font-size:22px!important;letter-spacing:0!important}
      #dashTimeline .dtek18-now,#dashTimeline .dtek18-now-label{display:none!important}
-     /* Heatmap: keep all 18 groups, but give every hour row enough vertical breathing room. */
-     #dashTimeline .daily-heat-grid-vertical{gap:7px!important}
-     #dashTimeline .daily-heat-head,#dashTimeline .daily-heat-hour-row{grid-template-columns:100px repeat(var(--heat-groups),minmax(0,1fr))!important;gap:5px!important}
-     #dashTimeline .daily-heat-group{min-height:46px!important;font-size:15px!important;border-radius:7px!important}
-     #dashTimeline .daily-heat-hour-label{font-size:17px!important}
-     #dashTimeline .daily-heat-hour-row{min-height:48px!important}
-     #dashTimeline .daily-heat-cell{height:38px!important;border-radius:6px!important}
-     #dashTimeline .daily-heat-intro strong{font-size:25px!important}
-     #dashTimeline .daily-heat-intro span{font-size:16px!important}
-     #dashTimeline .daily-heat-legend{gap:18px!important;font-size:16px!important;margin:18px 0!important}
-     /* Per-group interval schedule: one full-width card per group, with readable time chips. */
-     #dashTimeline .daily-groups-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
-     #dashTimeline .daily-group-row{grid-template-columns:100px minmax(0,1fr)!important;gap:14px!important;padding:18px!important;border-radius:14px!important;break-inside:avoid!important}
-     #dashTimeline .daily-group-number{min-height:54px!important;font-size:22px!important;border-radius:9px!important}
-     #dashTimeline .daily-group-periods{gap:8px!important}
-     #dashTimeline .daily-group-period{min-width:150px!important;padding:11px 13px!important;border-radius:9px!important}
-     #dashTimeline .daily-group-period b{font-size:17px!important}
-     #dashTimeline .daily-group-no-data{font-size:16px!important}
+     /* Heatmap: one legible cell for every hour/group pair, without color overlays or filters. */
+     #dashTimeline .daily-heat-grid-vertical{gap:9px!important}
+     #dashTimeline .daily-heat-head,#dashTimeline .daily-heat-hour-row{grid-template-columns:112px repeat(var(--heat-groups),minmax(0,1fr))!important;gap:6px!important}
+     #dashTimeline .daily-heat-group{min-height:58px!important;font-size:21px!important;border-radius:8px!important}
+     #dashTimeline .daily-heat-hour-label{font-size:21px!important}
+     #dashTimeline .daily-heat-hour-row{min-height:64px!important}
+     #dashTimeline .daily-heat-cell{height:54px!important;border-radius:7px!important}
+     #dashTimeline .daily-heat-intro strong{font-size:31px!important}
+     #dashTimeline .daily-heat-intro span{font-size:21px!important}
+     #dashTimeline .daily-heat-legend{gap:22px!important;font-size:20px!important;margin:22px 0!important}
+     /* Per-group schedule: two broad columns with large group labels and time ranges. */
+     #dashTimeline .daily-groups-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}
+     #dashTimeline .daily-group-row{grid-template-columns:130px minmax(0,1fr)!important;gap:18px!important;padding:22px!important;border-radius:16px!important;break-inside:avoid!important}
+     #dashTimeline .daily-group-number{min-height:68px!important;font-size:28px!important;border-radius:11px!important}
+     #dashTimeline .daily-group-periods{gap:10px!important}
+     #dashTimeline .daily-group-period{min-width:170px!important;padding:15px 17px!important;border-radius:10px!important}
+     #dashTimeline .daily-group-period b{font-size:22px!important}
+     #dashTimeline .daily-group-no-data{font-size:20px!important}
      /* Upcoming changes and outage intervals: larger stacked event cards and group chips. */
-     #dashTimeline .daily-upcoming-event,#dashTimeline .daily-interval{padding:22px 24px!important;margin:0 0 14px!important;border-radius:16px!important;break-inside:avoid!important}
-     #dashTimeline .daily-upcoming-event-head strong,#dashTimeline .daily-interval-top strong{font-size:28px!important}
-     #dashTimeline .daily-upcoming-event-head span,#dashTimeline .daily-interval-top small,#dashTimeline .daily-interval-top em{font-size:17px!important}
-     #dashTimeline .daily-upcoming-group,#dashTimeline .daily-interval-group{min-width:76px!important;min-height:52px!important;padding:12px 16px!important;font-size:19px!important;border-radius:10px!important}
-     #dashTimeline .daily-upcoming-intro strong,#dashTimeline .daily-intervals-intro strong{font-size:25px!important}
-     #dashTimeline .daily-upcoming-intro span,#dashTimeline .daily-intervals-intro span{font-size:16px!important}
+     #dashTimeline .daily-upcoming-event,#dashTimeline .daily-interval{padding:28px 30px!important;margin:0 0 18px!important;border-radius:18px!important;break-inside:avoid!important}
+     #dashTimeline .daily-upcoming-event-head strong,#dashTimeline .daily-interval-top strong{font-size:36px!important}
+     #dashTimeline .daily-upcoming-event-head span,#dashTimeline .daily-interval-top small,#dashTimeline .daily-interval-top em{font-size:22px!important}
+     #dashTimeline .daily-upcoming-group,#dashTimeline .daily-interval-group{min-width:92px!important;min-height:64px!important;padding:15px 20px!important;font-size:25px!important;border-radius:12px!important}
+     #dashTimeline .daily-upcoming-intro strong,#dashTimeline .daily-intervals-intro strong{font-size:31px!important}
+     #dashTimeline .daily-upcoming-intro span,#dashTimeline .daily-intervals-intro span{font-size:21px!important}
+     /* Do not recolor, brighten, darken, blend, or fade status tiles in exported artwork. */
+     #dashTimeline .dayweather-hour,#dashTimeline .dtek18-cell,#dashTimeline .daily-heat-cell,#dashTimeline .daily-group-period,#dashTimeline .dash-segment{filter:none!important;mix-blend-mode:normal!important;background-blend-mode:normal!important;opacity:1!important}
+     #dashTimeline .dayweather-hour:after{display:none!important}
      #dashTimeline *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     `;
     clonedDocument.head.appendChild(style);
@@ -3498,7 +3508,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  async function handleShare(){const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";
-  try{const timelineMode=!!document.querySelector('#dailyViewMenu [data-daily-view="timeline"][aria-checked="true"]');const timelineRows=timelineMode?Array.from(document.querySelectorAll("#dailySchedulePage #dashTimeline .dash-row")):[];const blob=timelineMode?await makeLegacyTimelineBlob(timelineRows):await makeUniversalBlob();const text=shareText();const file=new File([blob],filename,{type:"image/png"});
+  try{const blob=await makeUniversalBlob();const text=shareText();const file=new File([blob],filename,{type:"image/png"});
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:"Графік відключень · Кривий Ріг",text,files:[file]});if(status())status().textContent="Графік передано у вікно поширення."}
    else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);try{await navigator.clipboard.writeText(text);if(status())status().textContent="PNG завантажено, текст графіка скопійовано — встав його в Telegram."}catch(e){if(status())status().textContent="PNG завантажено. Буфер обміну недоступний у цьому браузері."}}
   }catch(e){

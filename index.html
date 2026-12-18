@@ -4354,5 +4354,44 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-period small{font-siz
   }
 }
 </style>
+
+<style id="daily-groups-six-column-desktop">
+/* На широкому ПК: 18 груп компактно у 6 колонок та 3 рядки. */
+@media(min-width:1200px){
+ body.krr-daily-groups-view #dailySchedulePage .daily-groups-list{
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:8px!important;
+  align-items:start!important;
+ }
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-row{
+  min-width:0!important;
+  padding:5px!important;
+  gap:4px!important;
+  border-radius:9px!important;
+ }
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-number{
+  min-height:32px!important;
+  padding:4px 3px!important;
+  border-radius:7px!important;
+  font-size:17px!important;
+ }
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-periods{gap:3px!important}
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-period{
+  min-height:27px!important;
+  padding:4px 2px!important;
+  border-radius:6px!important;
+ }
+ body.krr-daily-groups-view #dailySchedulePage .daily-group-period b{
+  font-size:clamp(10px,.82vw,13px)!important;
+  line-height:1.1!important;
+  letter-spacing:-.35px!important;
+ }
+}
+@media(min-width:701px) and (max-width:1199px){
+ body.krr-daily-groups-view #dailySchedulePage .daily-groups-list{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ }
+}
+</style>
 </body>
 </html>

@@ -41,7 +41,7 @@ function parseRecord(key, value, prefix) {
 
 export async function onRequestGet({ request, env }) {
   const prefix = prefixFor(request);
-  const useKV = prefix === "address_point_test_v1:" || !env.PUSH_DB;
+  const useKV = (prefix === "address_point_test_v1:" && Boolean(env.PUSH_SUBSCRIPTIONS)) || !env.PUSH_DB;
   if (useKV ? !env.PUSH_SUBSCRIPTIONS : !env.PUSH_DB) return json({ error: "address_storage_not_configured" }, 503);
   try {
     let rows = [];
@@ -72,7 +72,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   const prefix = prefixFor(request);
-  const useKV = prefix === "address_point_test_v1:" || !env.PUSH_DB;
+  const useKV = (prefix === "address_point_test_v1:" && Boolean(env.PUSH_SUBSCRIPTIONS)) || !env.PUSH_DB;
   if (useKV ? !env.PUSH_SUBSCRIPTIONS : !env.PUSH_DB) return json({ error: "address_storage_not_configured" }, 503);
   try {
     const body = await request.json();

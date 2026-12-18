@@ -927,6 +927,18 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 }
 </style>
 
+<style id="timeline-status-opposite-view-control">
+/* Keep the timeline status badge on the exact top row of the View control. */
+#dashHero[data-view-mode="timeline"]{position:relative!important}
+#dashHero[data-view-mode="timeline"] .dash-alt-view,
+#dashHero[data-view-mode="timeline"] .dash-alt-topline{position:static!important}
+#dashHero[data-view-mode="timeline"] .dash-alt-state{
+  position:absolute!important;
+  top:12px!important;left:13px!important;right:auto!important;
+  transform:none!important;z-index:9;
+}
+</style>
+
 <style id="twelve-hour-view-style">
 .dash-twelve-view{width:100%;min-width:0}
 #dashHero[data-view-mode="twelve"]{display:block;padding:62px 20px 18px!important;overflow:hidden}

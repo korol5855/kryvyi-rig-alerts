@@ -3763,6 +3763,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  display:block;margin-top:4px;color:#91a4ba;font-size:10px;line-height:1.4
 }
 #krr-pwa-install-banner .krr-pwa-help[hidden]{display:none}
+#krr-pwa-install-banner .krr-pwa-actions{display:flex;flex-direction:row;align-items:stretch;gap:8px;width:100%}
 #krr-pwa-install-banner button{
  box-sizing:border-box;flex:1 1 0;min-width:0;
  border:1px solid #287da0;border-radius:9px;
@@ -3816,9 +3817,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const title=android?'Оберіть спосіб встановлення KR Alerts':iosSafari?'Додайте Кривий Ріг Alerts на головний екран':'Встановлення на iPhone';
   const description=android?'Повноцінний Android-застосунок або вебзастосунок — обирайте зручний варіант.':iosSafari?'Швидкий доступ до графіків прямо з екрана iPhone':'Щоб встановити вебзастосунок, відкрийте цю сторінку в Safari';
   if(android){
-   banner.innerHTML='<div class="krr-pwa-copy"><strong>'+title+'</strong><small>'+description+'</small><small class="krr-pwa-help" hidden></small></div><button type="button" class="krr-native-install">Android-застосунок</button><button type="button" class="krr-pwa-install">Вебзастосунок</button><button type="button" class="krr-pwa-close" aria-label="Закрити">×</button>';
+   banner.innerHTML='<div class="krr-pwa-copy"><strong>'+title+'</strong><small>'+description+'</small><small class="krr-pwa-help" hidden></small></div><div class="krr-pwa-actions"><button type="button" class="krr-native-install">Android-застосунок</button><button type="button" class="krr-pwa-install">Вебзастосунок</button></div><button type="button" class="krr-pwa-close" aria-label="Закрити">×</button>';
   }else{
-   banner.innerHTML='<div class="krr-pwa-copy"><strong>'+title+'</strong><small>'+description+'</small><small class="krr-pwa-help" hidden></small></div><button type="button" class="krr-pwa-install">'+(iosSafari?'Як додати?':'Як встановити')+'</button><button type="button" class="krr-pwa-close" aria-label="Закрити">×</button>';
+   banner.innerHTML='<div class="krr-pwa-copy"><strong>'+title+'</strong><small>'+description+'</small><small class="krr-pwa-help" hidden></small></div><div class="krr-pwa-actions"><button type="button" class="krr-pwa-install">'+(iosSafari?'Як додати?':'Як встановити')+'</button></div><button type="button" class="krr-pwa-close" aria-label="Закрити">×</button>';
   }
   wrap.insertBefore(banner,wrap.firstChild);
   if(android){

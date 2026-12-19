@@ -3409,6 +3409,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline .daily-upcoming-group,#dashTimeline .daily-interval-group{min-width:92px!important;min-height:64px!important;padding:15px 20px!important;font-size:25px!important;border-radius:12px!important}
      #dashTimeline .daily-upcoming-intro strong,#dashTimeline .daily-intervals-intro strong{font-size:31px!important}
      #dashTimeline .daily-upcoming-intro span,#dashTimeline .daily-intervals-intro span{font-size:21px!important}
+     /* Final heatmap label sizing for the shared PNG only. */
+     #dashTimeline .daily-heat-head,#dashTimeline .daily-heat-hour-row{grid-template-columns:150px repeat(var(--heat-groups),minmax(0,1fr))!important;gap:7px!important}
+     #dashTimeline .daily-heat-group{min-height:68px!important;padding:7px 3px!important;font-size:32px!important;line-height:1!important;font-weight:950!important;letter-spacing:-.6px!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;background:#18364f!important;border:2px solid #6d91ad!important;border-radius:9px!important;text-shadow:0 2px 3px #000!important}
+     #dashTimeline .daily-heat-hour-label{font-size:32px!important;line-height:1!important;font-weight:950!important;letter-spacing:0!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;text-shadow:0 2px 3px #000!important}
+     #dashTimeline .daily-heat-head{min-height:72px!important}
+     #dashTimeline .daily-heat-hour-row{min-height:68px!important}
      /* Do not recolor, brighten, darken, blend, or fade status tiles in exported artwork. */
      #dashTimeline .dayweather-hour,#dashTimeline .dtek18-cell,#dashTimeline .daily-heat-cell,#dashTimeline .daily-group-period,#dashTimeline .dash-segment{filter:none!important;mix-blend-mode:normal!important;background-blend-mode:normal!important;opacity:1!important}
      #dashTimeline .dayweather-hour:after{display:none!important}

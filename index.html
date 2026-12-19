@@ -2292,7 +2292,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    }).join('');
    return '<div class="daily-heat-hour-row"><span class="daily-heat-hour-label">'+String(h).padStart(2,'0')+':00</span>'+cells+'</div>';
   }).join('');
-  return '<div class="daily-heat-intro"><strong>Стан електропостачання протягом доби</strong><span>Час — зверху вниз, групи — у колонках. Блакитним контуром позначено поточну годину вибраної групи.</span></div><div class="daily-heat-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="mixed"></i>Змішаний період</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-heat-grid-vertical" style="--heat-groups:'+keys.length+'"><div class="daily-heat-head"><span class="daily-heat-corner">ЧАС</span>'+groupHeaders+'</div>'+rows+'</div>';
+  return '<div class="daily-heat-intro"><strong>Стан електропостачання протягом доби</strong><span>Час — зверху вниз, групи — у колонках. Жовтим контуром позначено поточну годину вибраної групи.</span></div><div class="daily-heat-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="mixed"></i>Змішаний період</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-heat-grid-vertical" style="--heat-groups:'+keys.length+'"><div class="daily-heat-head"><span class="daily-heat-corner">ЧАС</span>'+groupHeaders+'</div>'+rows+'</div>';
  }
 
 

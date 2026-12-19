@@ -1,4 +1,5 @@
 import { ensurePushStorageReady } from "../../_push-storage.js";
+import { sendAndroidFcm } from "../../_android-fcm.js";
 
 const encoder = new TextEncoder();
 const GROUP_RE = /^(?:[1-9]|1[0-8])\.1$/;
@@ -269,6 +270,73 @@ export async function onRequestPost({ request, env }) {
             results.skipped++;
           }
         }
+      }
+    }
+
+    if (env.ANDROID_FCM_SERVICE_ACCOUNT) {
+      try {
+        await env.PUSH_DB.prepare(
+          "CREATE TABLE IF NOT EXISTS android_push_tokens (token TEXT PRIMARY KEY NOT NULL, groups_json TEXT NOT NULL, updated_at TEXT NOT NULL)"
+        ).run();
+        const androidRows = await env.PUSH_DB.prepare(
+          "SELECT token, groups_json FROM android_push_tokens"
+        ).all();
+        for (const change of notifications) {
+          const kind = change.kind || "schedule_changed";
+          const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
+          const reminder = ["reminder_outage", "reminder_power"].includes(kind);
+          if ((!scheduleChange && !reminder) || typeof change.hash !== "string" ||
+              !/^[a-f0-9]{64}$/i.test(change.hash) || !Array.isArray(change.groups)) continue;
+          const affected = new Set(change.groups.filter((group) => GROUP_RE.test(group)));
+          for (const row of androidRows.results || []) {
+            let selected;
+            try { selected = JSON.parse(row.groups_json); } catch { continue; }
+            if (!Array.isArray(selected)) continue;
+            const matching = selected.filter((group) => GROUP_RE.test(group) && affected.has(group));
+            if (!matching.length) continue;
+            const deliveries = scheduleChange ? [{ group: "", suffix: "all" }] :
+              matching.map((group) => ({ group, suffix: group }));
+            for (const delivery of deliveries) {
+              const marker = "android:" + kind + ":" + change.hash + ":" +
+                (await crypto.subtle.digest("SHA-256", new TextEncoder().encode(row.token))
+                  .then((hash) => Array.from(new Uint8Array(hash)).map((byte) => byte.toString(16).padStart(2, "0")).join(""))) +
+                ":" + delivery.suffix;
+              const already = await env.PUSH_DB.prepare(
+                "SELECT marker FROM push_notification_sends WHERE marker = ?1"
+              ).bind(marker).first();
+              if (already) { results.skipped++; continue; }
+              let title = kind === "tomorrow_schedule" ? "📅 Графік на завтра доступний" : "🔄 Графік оновлено";
+              let body = kind === "tomorrow_schedule" ? "Перегляньте актуальний розклад." : "Перегляньте новий графік.";
+              if (kind === "reminder_outage") {
+                title = "⚠️ За 30 хвилин вимкнуть світло";
+                body = "Група " + delivery.group + ": відключення о " + change.time + ".";
+              } else if (kind === "reminder_power") {
+                title = "💡 За 30 хвилин буде світло";
+                body = "Група " + delivery.group + ": відновлення о " + change.time + ".";
+              }
+              try {
+                const sent = await sendAndroidFcm(env, row.token, { title, body, kind, group: delivery.group });
+                if (sent === "expired") {
+                  await env.PUSH_DB.prepare("DELETE FROM android_push_tokens WHERE token = ?1").bind(row.token).run();
+                  results.expired++;
+                } else if (sent === "sent") {
+                  await env.PUSH_DB.prepare(
+                    "INSERT OR IGNORE INTO push_notification_sends (marker, sent_at) VALUES (?1, ?2)"
+                  ).bind(marker, new Date().toISOString()).run();
+                  results.sent++;
+                } else {
+                  results.skipped++;
+                }
+              } catch (error) {
+                results.failed++;
+                console.error("Android FCM delivery failed:", String(error));
+              }
+            }
+          }
+        }
+      } catch (error) {
+        results.failed++;
+        console.error("Android FCM processing failed:", String(error));
       }
     }
 

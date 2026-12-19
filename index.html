@@ -2601,6 +2601,9 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  const disableButton=document.getElementById("pushDisableButton");
  const STORAGE_KEY="krr_alerts_push_subscription_ids_v2";
  const LEGACY_KEY="krr_alerts_push_subscription_id_v1";
+ // The native Android app uses Firebase Cloud Messaging through its Kotlin bridge.
+ // Do not offer browser Web Push controls inside that app's WebView.
+ const isNativeAndroidApp=!!(window.AndroidPushBridge&&typeof window.AndroidPushBridge.updateGroups==="function");
  let configPromise=null;
 
  function setStatus(message,isError){
@@ -2635,6 +2638,12 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  function updateButtons(){
   const groups=activeGroups(),ids=readIds();
   const configured=groups.filter(group=>!!ids[group]);
+  if(isNativeAndroidApp){
+   if(enableButton)enableButton.hidden=true;
+   if(disableButton)disableButton.hidden=true;
+   if(groupLabel)groupLabel.textContent=groupSummary(groups);
+   return;
+  }
   if(enableButton)enableButton.hidden=!groups.length||configured.length===groups.length;
   if(disableButton)disableButton.hidden=!configured.length;
   if(groupLabel)groupLabel.textContent=groupSummary(groups);
@@ -2666,6 +2675,11 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   });
  }
  async function refreshPushGroup(){
+  if(isNativeAndroidApp){
+   updateButtons();
+   setStatus("Android-сповіщення налаштовуються автоматично для вибраних груп.");
+   return;
+  }
   let ids=readIds();
   const legacy=localStorage.getItem(LEGACY_KEY)||"";
   if(legacy&&selectedGroup&&!ids[selectedGroup]){ids[selectedGroup]=legacy;localStorage.removeItem(LEGACY_KEY);writeIds(ids)}
@@ -2692,6 +2706,10 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   }catch(error){setStatus(error.message||"Не вдалося оновити налаштування сповіщень.",true)}
  }
  async function enablePush(){
+  if(isNativeAndroidApp){
+   setStatus("Android-сповіщення налаштовуються автоматично для вибраних груп.");
+   return;
+  }
   const groups=activeGroups();
   if(!groups.length){setStatus("Спочатку оберіть свою групу відключень.",true);return}
   if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window)){
@@ -2745,6 +2763,11 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  if(enableButton)enableButton.addEventListener("click",enablePush);
  if(disableButton)disableButton.addEventListener("click",disablePush);
  updateButtons();
+ if(isNativeAndroidApp){
+  setStatus("Android-сповіщення налаштовуються автоматично для вибраних груп.");
+  refreshPushGroup();
+  return;
+ }
  const ids=readIds(),legacy=localStorage.getItem(LEGACY_KEY)||"";
  if(Object.keys(ids).length||legacy){
   setStatus("Оновлюємо налаштування для вибраних груп…");

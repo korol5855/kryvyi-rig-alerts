@@ -2603,7 +2603,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  const LEGACY_KEY="krr_alerts_push_subscription_id_v1";
  // The native Android app uses Firebase Cloud Messaging through its Kotlin bridge.
  // Do not offer browser Web Push controls inside that app's WebView.
- const isNativeAndroidApp=!!(window.AndroidPushBridge&&typeof window.AndroidPushBridge.updateGroups==="function");
+ const isNativeAndroidApp=!!(window.KRAlertsNative&&typeof window.KRAlertsNative.updateGroups==="function");
  let configPromise=null;
 
  function setStatus(message,isError){

@@ -30,6 +30,15 @@
     {
       "platform": "play",
       "id": "ua.kralerts.app"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://kryvyi-rig-alerts.pages.dev/manifest.webmanifest",
+      "id": "https://kryvyi-rig-alerts.pages.dev/"
+    },
+    {
+      "platform": "play",
+      "id": "ua.kralerts.app"
     }
   ]
 }

@@ -3758,12 +3758,14 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 (function(){
  let deferredPrompt=null;
  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+ const isNativeAndroidApp=()=>!!(window.KRAlertsNative&&typeof window.KRAlertsNative.updateGroups==='function');
+ const isAnyAppInstalled=async()=>{if(isStandalone()||isNativeAndroidApp())return true;if(typeof navigator.getInstalledRelatedApps==='function'){try{const apps=await navigator.getInstalledRelatedApps();if(apps&&apps.length)return true}catch(e){}}return false;}
  const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const isSafari=()=>/safari/i.test(navigator.userAgent)&&!/crios|fxios|edgios|opios|chrome|android/i.test(navigator.userAgent);
  const isAndroid=()=>/android/i.test(navigator.userAgent);
  const alreadyDismissed=()=>{try{return sessionStorage.getItem('krr-pwa-install-dismissed')==='1'}catch(e){return false}};
  const createBanner=(mode)=>{
-  if(isStandalone()||alreadyDismissed())return;
+  if(alreadyDismissed())return;
   const wrap=document.querySelector('.wrap');
   if(!wrap)return;
   document.getElementById('krr-pwa-install-banner')?.remove();
@@ -3814,25 +3816,14 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   });
   banner.style.display='flex';
  };
- if(isStandalone())return;
  if(isIOS()){
-  const mode=isSafari()?'ios-safari':'ios-other';
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>createBanner(mode),{once:true});
-  else createBanner(mode);
+  isAnyAppInstalled().then(installed=>{if(!installed){const mode=isSafari()?'ios-safari':'ios-other';if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>createBanner(mode),{once:true});else createBanner(mode)}});
   return;
  }
  if(isAndroid()){
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>createBanner('android'),{once:true});
-  else createBanner('android');
-  window.addEventListener('beforeinstallprompt',event=>{
-   event.preventDefault();
-   if(isStandalone())return;
-   deferredPrompt=event;
-  });
-  window.addEventListener('appinstalled',()=>{
-   deferredPrompt=null;
-   document.getElementById('krr-pwa-install-banner')?.remove();
-  });
+  isAnyAppInstalled().then(installed=>{if(!installed){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>createBanner('android'),{once:true});else createBanner('android')}});
+  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event});
+  window.addEventListener('appinstalled',()=>{deferredPrompt=null;document.getElementById('krr-pwa-install-banner')?.remove()});
  }
 })();
 </script>

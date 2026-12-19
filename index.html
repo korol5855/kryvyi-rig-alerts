@@ -3452,6 +3452,22 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     `;
     clonedDocument.head.appendChild(style);
+    // Apply interval-export sizing directly to the cloned nodes. This avoids
+    // mobile/inline computed styles winning during html2canvas rasterization.
+    if(clonedDocument.body.classList.contains("krr-daily-intervals-view")){
+     const important=(node,values)=>Object.entries(values).forEach(([name,value])=>node.style.setProperty(name,value,"important"));
+     clonedRoot.querySelectorAll(".daily-intervals-intro").forEach(node=>important(node,{display:"flex","flex-direction":"column",gap:"18px",margin:"12px 0 30px"}));
+     clonedRoot.querySelectorAll(".daily-intervals-intro strong").forEach(node=>important(node,{"font-size":"64px","line-height":"1.15"}));
+     clonedRoot.querySelectorAll(".daily-intervals-intro span").forEach(node=>important(node,{"font-size":"38px","line-height":"1.3"}));
+     clonedRoot.querySelectorAll(".daily-interval").forEach(node=>important(node,{display:"grid","grid-template-columns":"minmax(0,0.9fr) minmax(0,1.1fr)","grid-template-areas":'"groups time"',gap:"34px",padding:"38px 44px",margin:"0 0 26px", "border-radius":"26px","border-width":"3px","align-items":"center","box-sizing":"border-box","break-inside":"avoid"}));
+     clonedRoot.querySelectorAll(".daily-interval-groups").forEach(node=>important(node,{"grid-area":"groups",gap:"16px","align-content":"center","justify-content":"flex-start"}));
+     clonedRoot.querySelectorAll(".daily-interval-group").forEach(node=>important(node,{"min-width":"160px","min-height":"116px",padding:"26px 32px","border-width":"3px","border-radius":"20px","font-size":"46px","line-height":"1.1","text-align":"center"}));
+     clonedRoot.querySelectorAll(".daily-interval-top").forEach(node=>important(node,{"grid-area":"time",display:"flex","flex-wrap":"wrap","align-items":"center",gap:"24px",margin:"0"}));
+     clonedRoot.querySelectorAll(".daily-interval-top strong").forEach(node=>important(node,{"font-size":"64px","line-height":"1.15","font-weight":"900"}));
+     clonedRoot.querySelectorAll(".daily-interval-top small").forEach(node=>important(node,{"font-size":"38px","line-height":"1.2","font-weight":"900"}));
+     clonedRoot.querySelectorAll(".daily-interval-top em").forEach(node=>important(node,{padding:"14px 20px","border-radius":"14px","font-size":"36px","line-height":"1.2"}));
+     clonedRoot.querySelectorAll(".daily-intervals-empty").forEach(node=>important(node,{padding:"44px","font-size":"36px","line-height":"1.35"}));
+    }
     clonedRoot.style.overflow="visible";
     // Recalculate the DTEK current-time marker in the export clone.
     // Its live-page coordinate is invalid after the export layout widens to 1800px.

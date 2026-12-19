@@ -63,4 +63,7 @@ jobs:
             exit 0
           fi
           git commit -m "chore(state): persist power reminder markers"
+          # The schedule publisher also writes to schedule-state. Rebase before
+          # pushing so concurrent state updates are preserved.
+          git pull --rebase origin schedule-state
           git push origin HEAD:schedule-state

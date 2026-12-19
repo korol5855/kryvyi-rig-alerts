@@ -3320,12 +3320,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   });
   return window.__krrHtml2CanvasPromise;
  }
- async function captureGraph(root){
+ async function captureGraph(root,transparentBackground=false){
   const render=await loadHtml2Canvas();
   // Rebuild the selected view on a wide export-only canvas. The live page and its data remain untouched.
   const exportWidth=1800;
   const canvas=await render(root,{
-   backgroundColor:"#102b40",
+   backgroundColor:transparentBackground?null:"#102b40",
    scale:3,
    width:exportWidth,
    windowWidth:exportWidth,
@@ -3338,6 +3338,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     const style=clonedDocument.createElement("style");
     style.textContent=`
      #dashTimeline{width:1800px!important;min-width:1800px!important;max-width:none!important;overflow:visible!important}
+     ${transparentBackground?"#dashTimeline{background:transparent!important}":""}
      /* Timeline: export at full readable scale; retain the original CSS colors without dimming elapsed segments. */
      #dashTimeline .dash-hours,#dashTimeline .dash-row{display:grid!important;grid-template-columns:140px minmax(0,1fr)!important;gap:16px!important;min-height:76px!important;align-items:center!important}
      #dashTimeline .dash-row-label{width:128px!important;min-width:128px!important;height:58px!important;font-size:26px!important}
@@ -3560,27 +3561,40 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   return "ГРАФІК НА 24 ГОДИНИ";
  }
  async function makeUniversalBlob(){
-  const root=activeGraph(),capture=await captureGraph(root);
-  // captureGraph is already rendered at 2x. Use its CSS-sized dimensions here so the final 2x canvas places source pixels 1:1 instead of enlarging them again.
-  const pad=120,contentX=pad,contentY=300,contentW=capture.width/3,contentH=capture.height/3,footer=190,W=contentW+pad*2,H=contentY+contentH+footer;
+  const nightMode=document.body.classList.contains("krr-daily-forecast18-view")||document.body.classList.contains("krr-daily-dtek18-view");
+  const root=activeGraph(),capture=await captureGraph(root,nightMode);
+  // The 18-group manual exports use the clean night-city artwork as a background.
+  const pad=120,contentX=pad,contentY=300,contentW=capture.width/3,contentH=capture.height/3,footer=nightMode?120:190,W=contentW+pad*2,H=contentY+contentH+footer;
   if(W>16000||H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
-  // Render the complete composition at 2x, including every text label and the frame.
   const outputScale=3,canvas=document.createElement("canvas");canvas.width=W*outputScale;canvas.height=H*outputScale;
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
   c.scale(outputScale,outputScale);
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
-  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#091724");bg.addColorStop(1,"#0c1c2b");c.fillStyle=bg;c.fillRect(0,0,W,H);
-  round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,"#102b40");panel.addColorStop(1,"#10283b");c.fillStyle=panel;c.strokeStyle="rgba(160,207,238,.16)";c.lineWidth=1;c.fill();c.stroke();
-  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.045;c.fillStyle="#a9c9df";c.font="800 44px Arial";
-  for(let y=-H;y<H;y+=250)for(let x=-W;x<W;x+=700)c.fillText("@krrig_alerts",x,y);
-  c.restore();
-  const title=activeModeTitle(),subtitle=(dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#ffffff";c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
-  c.fillStyle="#c5d6e5";c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
-  c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle="#102b40";c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
-  const footerY=H-100;c.strokeStyle="rgba(135,190,220,.28)";c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-54);c.lineTo(W-pad,footerY-54);c.stroke();
-  c.textBaseline="middle";c.fillStyle="#c0d0df";c.font="600 30px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY,(W-pad*2)*.58);
-  c.fillStyle="#70dfff";c.font="800 30px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY,(W-pad*2)*.38);
+  if(nightMode){
+   const background=new Image();
+   background.src=new URL("assets/schedule-template.png",document.baseURI).href;
+   await new Promise((resolve,reject)=>{background.onload=resolve;background.onerror=()=>reject(new Error("Не вдалося завантажити нічний фон для PNG."))});
+   c.fillStyle="#06101d";c.fillRect(0,0,W,H);
+   const fit=Math.min(W/background.naturalWidth,H/background.naturalHeight),bw=background.naturalWidth*fit,bh=background.naturalHeight*fit;
+   c.drawImage(background,(W-bw)/2,(H-bh)/2,bw,bh);
+   c.fillStyle="rgba(3,12,24,.16)";c.fillRect(0,0,W,H);
+   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#d7e8f5";c.font="600 32px Arial";
+   c.fillText((dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText(),pad,260,W-pad*2);
+   c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);
+  }else{
+   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#091724");bg.addColorStop(1,"#0c1c2b");c.fillStyle=bg;c.fillRect(0,0,W,H);
+   round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,"#102b40");panel.addColorStop(1,"#10283b");c.fillStyle=panel;c.strokeStyle="rgba(160,207,238,.16)";c.lineWidth=1;c.fill();c.stroke();
+   c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.045;c.fillStyle="#a9c9df";c.font="800 44px Arial";
+   for(let y=-H;y<H;y+=250)for(let x=-W;x<W;x+=700)c.fillText("@krrig_alerts",x,y);
+   c.restore();
+   const title=activeModeTitle(),subtitle=(dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText();
+   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#ffffff";c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
+   c.fillStyle="#c5d6e5";c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
+   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle="#102b40";c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
+   const footerY=H-100;c.strokeStyle="rgba(135,190,220,.28)";c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-54);c.lineTo(W-pad,footerY-54);c.stroke();
+   c.textBaseline="middle";c.fillStyle="#c0d0df";c.font="600 30px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY,(W-pad*2)*.58);
+   c.fillStyle="#70dfff";c.font="800 30px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY,(W-pad*2)*.38);
+  }
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  let preparedShareFile=null,preparedShareText="";

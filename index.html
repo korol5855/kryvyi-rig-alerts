@@ -2397,16 +2397,21 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const grid=$('dtek18Grid'),line=$('dtek18Now'),label=$('dtek18NowLabel'),hours=grid&&grid.querySelector('.dtek18-hours');
   if(!grid||!line||!hours)return;
   const progress=Math.max(0,Math.min(1,minute/1440));
-  const x=hours.offsetLeft+hours.offsetWidth*progress;
+  // Measure relative to the chart, not the row that contains the hour cells.
+  const gridRect=grid.getBoundingClientRect(),hoursRect=hours.getBoundingClientRect();
+  const x=hoursRect.left-gridRect.left+hoursRect.width*progress;
   line.style.left=x+'px';
+  line.style.width='1.5px';
   if(label){
    const now=new Date(),time=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
    label.textContent=time;
    label.style.left=x+'px';
    label.style.display='block';
+   label.style.fontSize='8px';
+   label.style.padding='2px 5px';
    const showRight=progress<=0.5;
    label.style.transform=showRight?'translateX(0)':'translateX(-100%)';
-   label.style.marginLeft=showRight?'5px':'-5px';
+   label.style.marginLeft=showRight?'4px':'-4px';
   }
  }
  function syncTimelineNowMarker(){

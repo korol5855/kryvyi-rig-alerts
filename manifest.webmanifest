@@ -26,6 +26,10 @@
       "platform": "webapp",
       "url": "https://svitlo.krrigalerts.pp.ua/manifest.webmanifest",
       "id": "https://svitlo.krrigalerts.pp.ua/"
+    },
+    {
+      "platform": "play",
+      "id": "ua.kralerts.app"
     }
   ]
 }

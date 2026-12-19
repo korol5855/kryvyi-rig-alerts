@@ -3345,6 +3345,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline .dash-segment{top:1px!important;bottom:1px!important;filter:none!important;opacity:1!important}
      #dashTimeline .dash-segment.elapsed{opacity:1!important;filter:none!important}
      #dashTimeline .dash-hour-track span{font-size:19px!important}
+     /* Heatmap: keep the explanatory heading and legend on the live page, but omit them from the shared PNG. */
+     #dashTimeline .daily-heat-intro,#dashTimeline .daily-heat-legend{display:none!important}
      /* Daily forecast: reduce the outer frame and give the 24 hourly tiles more room. */
      #dashTimeline .daily-forecast18-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:start!important}
      #dashTimeline .dayweather-layout{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:10px!important;border:1px solid #294761!important;border-radius:13px!important;background:#0b1c2c!important;break-inside:avoid!important;box-shadow:none!important}

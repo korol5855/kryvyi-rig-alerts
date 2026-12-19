@@ -2639,8 +2639,9 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   const groups=activeGroups(),ids=readIds();
   const configured=groups.filter(group=>!!ids[group]);
   if(isNativeAndroidApp){
-   if(enableButton)enableButton.hidden=true;
-   if(disableButton)disableButton.hidden=true;
+   const enabled=window.KRAlertsNative.getNotificationsEnabled();
+   if(enableButton)enableButton.hidden=enabled;
+   if(disableButton)disableButton.hidden=!enabled;
    if(groupLabel)groupLabel.textContent=groupSummary(groups);
    return;
   }
@@ -2677,7 +2678,9 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  async function refreshPushGroup(){
   if(isNativeAndroidApp){
    updateButtons();
-   setStatus("Android-сповіщення налаштовуються автоматично для вибраних груп.");
+   setStatus(window.KRAlertsNative.getNotificationsEnabled()
+    ?"Сповіщення увімкнено для вибраних груп."
+    :"Сповіщення вимкнено. Вибрані групи збережено.");
    return;
   }
   let ids=readIds();
@@ -2707,7 +2710,11 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  }
  async function enablePush(){
   if(isNativeAndroidApp){
-   setStatus("Android-сповіщення налаштовуються автоматично для вибраних груп.");
+   const groups=activeGroups();
+   if(!groups.length){setStatus("Спочатку оберіть свою групу відключень.",true);return}
+   const ok=window.KRAlertsNative.setNotificationsEnabled(true);
+   updateButtons();
+   setStatus(ok?"Сповіщення увімкнено для груп: "+groups.join(", ")+".":"Не вдалося ввімкнути сповіщення.",!ok);
    return;
   }
   const groups=activeGroups();
@@ -2741,6 +2748,12 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   }finally{enableButton.disabled=false}
  }
  async function disablePush(){
+  if(isNativeAndroidApp){
+   const ok=window.KRAlertsNative.setNotificationsEnabled(false);
+   updateButtons();
+   setStatus(ok?"Сповіщення вимкнено. Вибрані групи збережено.":"Не вдалося вимкнути сповіщення.",!ok);
+   return;
+  }
   disableButton.disabled=true;
   try{
    const ids=readIds();
@@ -2764,7 +2777,6 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  if(disableButton)disableButton.addEventListener("click",disablePush);
  updateButtons();
  if(isNativeAndroidApp){
-  setStatus("Android-сповіщення налаштовуються автоматично для вибраних груп.");
   refreshPushGroup();
   return;
  }

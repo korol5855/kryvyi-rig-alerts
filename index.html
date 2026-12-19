@@ -3424,6 +3424,17 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dailySchedulePage #dashTimeline .daily-heat-hour-row{min-height:70px!important}
      /* Do not recolor, brighten, darken, blend, or fade status tiles in exported artwork. */
      #dashTimeline .dayweather-hour,#dashTimeline .dtek18-cell,#dashTimeline .daily-heat-cell,#dashTimeline .daily-group-period,#dashTimeline .dash-segment{filter:none!important;mix-blend-mode:normal!important;background-blend-mode:normal!important;opacity:1!important}
+     /* Upcoming changes: enlarge typography and group chips in the PNG clone only. */
+     #dashTimeline .daily-upcoming-intro{gap:10px!important;margin:8px 0 16px!important}
+     #dashTimeline .daily-upcoming-intro strong{font-size:46px!important;line-height:1.15!important}
+     #dashTimeline .daily-upcoming-intro span{font-size:30px!important;line-height:1.3!important}
+     #dashTimeline .daily-upcoming-event{padding:38px 42px!important;margin:0 0 24px!important;border-radius:24px!important;border-left-width:8px!important;break-inside:avoid!important}
+     #dashTimeline .daily-upcoming-event-head{gap:24px!important;margin-bottom:22px!important}
+     #dashTimeline .daily-upcoming-event-head strong{font-size:54px!important;line-height:1.2!important}
+     #dashTimeline .daily-upcoming-event-head span{font-size:34px!important;line-height:1.25!important}
+     #dashTimeline .daily-upcoming-groups{gap:14px!important}
+     #dashTimeline .daily-upcoming-group{min-width:126px!important;min-height:88px!important;padding:20px 25px!important;border-width:2px!important;border-radius:16px!important;font-size:36px!important;line-height:1.1!important}
+     #dashTimeline .daily-upcoming-empty{padding:38px!important;font-size:32px!important;line-height:1.35!important}
      #dashTimeline .dayweather-hour:after{display:none!important}
      #dashTimeline *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     `;
@@ -4592,33 +4603,6 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 </style>
 
 
-<style id="daily-upcoming-export-large">
-/* Великий формат картки «Найближчі зміни» лише під час експорту зображення. */
-#dashTimeline .daily-upcoming-intro{gap:10px!important;margin:8px 0 16px!important}
-#dashTimeline .daily-upcoming-intro strong{font-size:46px!important;line-height:1.15!important}
-#dashTimeline .daily-upcoming-intro span{font-size:30px!important;line-height:1.3!important}
-#dashTimeline .daily-upcoming-event{
-  padding:38px 42px!important;
-  margin:0 0 24px!important;
-  border-radius:24px!important;
-  border-left-width:8px!important;
-  break-inside:avoid!important;
-}
-#dashTimeline .daily-upcoming-event-head{gap:24px!important;margin-bottom:22px!important}
-#dashTimeline .daily-upcoming-event-head strong{font-size:54px!important;line-height:1.2!important}
-#dashTimeline .daily-upcoming-event-head span{font-size:34px!important;line-height:1.25!important}
-#dashTimeline .daily-upcoming-groups{gap:14px!important}
-#dashTimeline .daily-upcoming-group{
-  min-width:126px!important;
-  min-height:88px!important;
-  padding:20px 25px!important;
-  border-width:2px!important;
-  border-radius:16px!important;
-  font-size:36px!important;
-  line-height:1.1!important;
-}
-#dashTimeline .daily-upcoming-empty{padding:38px!important;font-size:32px!important;line-height:1.35!important}
-</style>
 
 </body>
 </html>

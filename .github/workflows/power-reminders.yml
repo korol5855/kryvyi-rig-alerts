@@ -47,7 +47,6 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ steps.settings.outputs.chat_id || secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/send_power_reminders.py
       - name: Send group-specific app push reminders
-        continue-on-error: true
         env:
           PUSH_NOTIFY_SECRET: ${{ secrets.PUSH_NOTIFY_SECRET }}
         run: python scripts/send_push_reminders.py

@@ -2604,6 +2604,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  // The native Android app uses Firebase Cloud Messaging through its Kotlin bridge.
  // Do not offer browser Web Push controls inside that app's WebView.
  const isNativeAndroidApp=!!(window.KRAlertsNative&&typeof window.KRAlertsNative.updateGroups==="function");
+ const hasNativePushControls=isNativeAndroidApp&&typeof window.KRAlertsNative.getNotificationsEnabled==="function"&&typeof window.KRAlertsNative.setNotificationsEnabled==="function";
  let configPromise=null;
 
  function setStatus(message,isError){
@@ -2639,9 +2640,9 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   const groups=activeGroups(),ids=readIds();
   const configured=groups.filter(group=>!!ids[group]);
   if(isNativeAndroidApp){
-   const enabled=window.KRAlertsNative.getNotificationsEnabled();
-   if(enableButton)enableButton.hidden=enabled;
-   if(disableButton)disableButton.hidden=!enabled;
+   const enabled=hasNativePushControls?window.KRAlertsNative.getNotificationsEnabled():null;
+   if(enableButton)enableButton.hidden=!hasNativePushControls||enabled;
+   if(disableButton)disableButton.hidden=!hasNativePushControls||!enabled;
    if(groupLabel)groupLabel.textContent=groupSummary(groups);
    return;
   }
@@ -2678,9 +2679,9 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  async function refreshPushGroup(){
   if(isNativeAndroidApp){
    updateButtons();
-   setStatus(window.KRAlertsNative.getNotificationsEnabled()
-    ?"Сповіщення увімкнено для вибраних груп."
-    :"Сповіщення вимкнено. Вибрані групи збережено.");
+   setStatus(hasNativePushControls
+    ?(window.KRAlertsNative.getNotificationsEnabled()?"Сповіщення увімкнено для вибраних груп.":"Сповіщення вимкнено. Вибрані групи збережено.")
+    :"Оновіть KR Alerts до останньої версії, щоб керувати сповіщеннями.");
    return;
   }
   let ids=readIds();
@@ -2710,6 +2711,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  }
  async function enablePush(){
   if(isNativeAndroidApp){
+   if(!hasNativePushControls){setStatus("Оновіть KR Alerts до останньої версії, щоб керувати сповіщеннями.",true);return}
    const groups=activeGroups();
    if(!groups.length){setStatus("Спочатку оберіть свою групу відключень.",true);return}
    const ok=window.KRAlertsNative.setNotificationsEnabled(true);
@@ -2749,6 +2751,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
  }
  async function disablePush(){
   if(isNativeAndroidApp){
+   if(!hasNativePushControls){setStatus("Оновіть KR Alerts до останньої версії, щоб керувати сповіщеннями.",true);return}
    const ok=window.KRAlertsNative.setNotificationsEnabled(false);
    updateButtons();
    setStatus(ok?"Сповіщення вимкнено. Вибрані групи збережено.":"Не вдалося вимкнути сповіщення.",!ok);

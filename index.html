@@ -3435,6 +3435,19 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline .daily-upcoming-groups{gap:14px!important}
      #dashTimeline .daily-upcoming-group{min-width:150px!important;min-height:108px!important;padding:24px 30px!important;border-width:3px!important;border-radius:18px!important;font-size:42px!important;line-height:1.1!important}
      #dashTimeline .daily-upcoming-empty{padding:38px!important;font-size:32px!important;line-height:1.35!important}
+     /* Outage intervals: larger group tiles on the left, clearer time/status text on the right.
+        These rules apply only to the cloned PNG export, not to the live page. */
+     #dashTimeline .daily-intervals-intro{gap:10px!important;margin:8px 0 22px!important}
+     #dashTimeline .daily-intervals-intro strong{font-size:46px!important;line-height:1.15!important}
+     #dashTimeline .daily-intervals-intro span{font-size:30px!important;line-height:1.3!important}
+     #dashTimeline .daily-interval{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(620px,1.15fr)!important;grid-template-areas:"groups time"!important;align-items:center!important;gap:28px!important;padding:34px 40px!important;margin:0 0 22px!important;border-radius:24px!important;border-width:3px!important;break-inside:avoid!important}
+     #dashTimeline .daily-interval-groups{grid-area:groups!important;gap:14px!important;align-content:center!important}
+     #dashTimeline .daily-interval-group{min-width:150px!important;min-height:108px!important;padding:24px 30px!important;border-width:3px!important;border-radius:18px!important;font-size:42px!important;line-height:1.1!important}
+     #dashTimeline .daily-interval-top{grid-area:time!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:22px!important;margin:0!important}
+     #dashTimeline .daily-interval-top strong{font-size:58px!important;line-height:1.15!important;font-weight:900!important}
+     #dashTimeline .daily-interval-top small{font-size:34px!important;line-height:1.2!important;font-weight:900!important}
+     #dashTimeline .daily-interval-top em{padding:12px 18px!important;border-radius:12px!important;font-size:32px!important;line-height:1.2!important}
+     #dashTimeline .daily-intervals-empty{padding:38px!important;font-size:32px!important;line-height:1.35!important}
      #dashTimeline .dayweather-hour:after{display:none!important}
      #dashTimeline *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     `;

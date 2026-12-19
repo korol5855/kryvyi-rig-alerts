@@ -13,7 +13,7 @@ API = "https://api.telegram.org/bot"
 STATE_PATH = Path(".runtime-state/telegram-posts.json")
 
 
-def telegram(method: str, fields: dict, photo: Path | None = None) -> dict:
+def telegram(method: str, fields: dict, document: Path | None = None) -> dict:
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     boundary = "----KRRIGAlertsTelegramBoundary"
     body = bytearray()
@@ -26,11 +26,11 @@ def telegram(method: str, fields: dict, photo: Path | None = None) -> dict:
 
     for key, value in fields.items():
         add_field(key, str(value))
-    if photo is not None:
+    if document is not None:
         body.extend(f"--{boundary}\r\n".encode())
-        body.extend(f'Content-Disposition: form-data; name="photo"; filename="{photo.name}"\r\n'.encode())
+        body.extend(f'Content-Disposition: form-data; name="document"; filename="{document.name}"\r\n'.encode())
         body.extend(b"Content-Type: image/png\r\n\r\n")
-        body.extend(photo.read_bytes())
+        body.extend(document.read_bytes())
         body.extend(b"\r\n")
     body.extend(f"--{boundary}--\r\n".encode())
     request = urllib.request.Request(
@@ -63,7 +63,8 @@ def main() -> None:
         raise SystemExit(f"PNG not found or empty: {image}")
     # Every confirmed schedule update is a new Telegram post.
     # Do not edit the previous post: subscribers must see a fresh notification.
-    published = telegram("sendPhoto", {"chat_id": chat_id, "caption": caption}, image)
+    # sendDocument preserves the original PNG; sendPhoto recompresses and resizes it.
+    published = telegram("sendDocument", {"chat_id": chat_id, "caption": caption}, image)
     print(f"Created new Telegram post for {date}: message_id={published['message_id']}")
 
 

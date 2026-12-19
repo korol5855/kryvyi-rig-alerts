@@ -1051,6 +1051,17 @@ body.tomorrow-static .dash-compare-card.on{
  @media(max-width:430px){#dashHero[data-view-mode="dtekgrid"]{padding:50px 10px 12px!important}.dtek-grid-hours{gap:6px}.dtek-grid-hour{min-height:56px;padding:7px 5px}.dtek-grid-hour span,.dtek-grid-hour b{font-size:10px}}
  </style>
 
+<style id="dtek-grid-now-badge-fix">
+ /* Page 1 DTEK grid: keep the NOW badge small and centered above the hour labels. */
+ #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour{padding:17px 5px 6px!important;box-sizing:border-box}
+ #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour i,
+ #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour.current.second-half i{
+  top:4px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  margin:0!important;padding:1px 4px!important;border-radius:3px!important;
+  font-size:6px!important;line-height:1!important;letter-spacing:0!important;
+ }
+ </style>
+
 <style id="dtekgrid-group-countdown-stack">
 /* Page 1 DTEK view: group first, countdown directly beneath it. */
 #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading{justify-content:center;margin:0}

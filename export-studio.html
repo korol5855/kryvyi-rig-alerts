@@ -403,9 +403,8 @@ async function publishLatestSchedule(){
   if(scheduleSimulation)throw new Error('Спочатку натисни «Показати реальний графік», щоб не відправити тестові зміни.');
   if(!githubReady){button.textContent='Перевірка доступу сервера…';await connectGithub();}
   const chatId=$('telegramChatId').value.trim();
-  if(!chatId)throw new Error('Вкажи ID Telegram-групи та збережи налаштування.');
   const config=buildExportConfig();
-  if(!config.telegram.chatId)throw new Error('Не вказано Telegram-групу.');
+  // An empty field intentionally falls back to TELEGRAM_CHAT_ID stored in GitHub Secrets.
   button.textContent='Збереження налаштувань у GitHub…';
   await saveExportConfigToGitHub(config,'chore: save Export Studio settings before manual Telegram publication');
   const day=$('simulationDay').value==='tomorrow'?'tomorrow':'today';
@@ -413,7 +412,7 @@ async function publishLatestSchedule(){
   await githubRequest('https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/actions/workflows/update-schedule.yml/dispatches',{
    method:'POST',headers:githubHeaders(),body:JSON.stringify({ref:GITHUB_BRANCH,inputs:{send_day:day}})
   });
-  $('telegramPublicationStatus').textContent='Запуск створено. GitHub Actions оновить дані ДТЕК, згенерує PNG за збереженими налаштуваннями та надішле його в '+chatId+'.';
+  $('telegramPublicationStatus').textContent='Запуск створено. GitHub Actions оновить дані ДТЕК, згенерує PNG за збереженими налаштуваннями та надішле його в '+(chatId||'чат із секрету TELEGRAM_CHAT_ID GitHub')+'.';
   status('Ручну публікацію запущено для графіка: '+(day==='today'?'сьогодні':'завтра')+'. Перевірка відправлення — у GitHub Actions.');
  }catch(error){
   status('Не вдалося запустити публікацію: '+error.message,true);

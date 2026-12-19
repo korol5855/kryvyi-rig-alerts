@@ -3415,6 +3415,13 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline .daily-heat-hour-label{font-size:32px!important;line-height:1!important;font-weight:950!important;letter-spacing:0!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;text-shadow:0 2px 3px #000!important}
      #dashTimeline .daily-heat-head{min-height:72px!important}
      #dashTimeline .daily-heat-hour-row{min-height:68px!important}
+     /* Force readable heatmap labels in the PNG clone; override mobile page typography. */
+     #dailySchedulePage #dashTimeline .daily-heat-head,
+     #dailySchedulePage #dashTimeline .daily-heat-hour-row{grid-template-columns:190px repeat(var(--heat-groups),minmax(0,1fr))!important;gap:7px!important}
+     #dailySchedulePage #dashTimeline .daily-heat-group{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:76px!important;padding:8px 4px!important;font-family:Arial,sans-serif!important;font-size:42px!important;line-height:1!important;font-weight:900!important;letter-spacing:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:#18364f!important;border:2px solid #8eb4d0!important;border-radius:10px!important;text-shadow:0 2px 3px #000!important;visibility:visible!important;opacity:1!important}
+     #dailySchedulePage #dashTimeline .daily-heat-hour-label{display:flex!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;padding-left:4px!important;font-family:Arial,sans-serif!important;font-size:42px!important;line-height:1!important;font-weight:900!important;letter-spacing:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 3px #000!important;visibility:visible!important;opacity:1!important}
+     #dailySchedulePage #dashTimeline .daily-heat-head{min-height:80px!important}
+     #dailySchedulePage #dashTimeline .daily-heat-hour-row{min-height:70px!important}
      /* Do not recolor, brighten, darken, blend, or fade status tiles in exported artwork. */
      #dashTimeline .dayweather-hour,#dashTimeline .dtek18-cell,#dashTimeline .daily-heat-cell,#dashTimeline .daily-group-period,#dashTimeline .dash-segment{filter:none!important;mix-blend-mode:normal!important;background-blend-mode:normal!important;opacity:1!important}
      #dashTimeline .dayweather-hour:after{display:none!important}

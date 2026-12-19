@@ -1052,14 +1052,14 @@ body.tomorrow-static .dash-compare-card.on{
  </style>
 
 <style id="dtek-grid-now-badge-fix">
- /* Page 1 DTEK grid: keep the NOW badge small and centered above the hour labels. */
- #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour{padding:17px 5px 6px!important;box-sizing:border-box}
- #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour i,
- #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour.current.second-half i{
-  top:4px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;
-  margin:0!important;padding:1px 4px!important;border-radius:3px!important;
+ /* Keep NOW anchored to the matching half-hour label; only reduce badge size. */
+ #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour{padding:7px 5px!important;box-sizing:border-box}
+ #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour i{
+  top:4px!important;padding:1px 4px!important;border-radius:3px!important;
   font-size:6px!important;line-height:1!important;letter-spacing:0!important;
  }
+ #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour.current:not(.second-half) i{left:4px!important;right:auto!important}
+ #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour.current.second-half i{left:auto!important;right:4px!important}
  </style>
 
 <style id="dtekgrid-group-countdown-stack">

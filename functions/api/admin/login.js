@@ -19,10 +19,11 @@ export async function onRequestPost({ request, env }) {
     if (raw.length > 2048) return Response.json({ error: "invalid_request" }, { status: 400 });
     const body = JSON.parse(raw);
     const password = typeof body.password === "string" ? body.password : "";
+    const remember = body.remember === true;
     if (!constantTimeEqual(password, env.ADMIN_PASSWORD)) {
       return Response.json({ error: "invalid_credentials" }, { status: 401, headers: { "Cache-Control": "no-store" } });
     }
-    const cookie = await createAdminCookie(env);
+    const cookie = await createAdminCookie(env, remember);
     return Response.json({ ok: true }, {
       headers: { "Set-Cookie": cookie, "Cache-Control": "no-store", "Pragma": "no-cache" }
     });

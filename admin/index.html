@@ -29,6 +29,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
   <form id="loginForm">
    <label for="password">Пароль адміністратора</label>
    <input id="password" type="password" autocomplete="current-password" required maxlength="256">
+   <label style="display:flex;align-items:center;gap:9px;margin-top:13px;font-weight:500"><input id="remember" type="checkbox" style="width:18px;height:18px;margin:0"> Залишатися в системі адміном</label>
    <button id="submit" type="submit">Увійти</button>
   </form>
   <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -53,7 +54,7 @@ async function checkSession(){
 document.getElementById("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();submit.disabled=true;statusEl.className="status";statusEl.textContent="Перевіряємо доступ…";
  try{
-  const r=await fetch("../api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});
+  const r=await fetch("../api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({password:document.getElementById("password").value,remember:document.getElementById("remember").checked})});
   const d=await r.json();
   if(!r.ok||!d.ok){throw new Error(r.status===503?"Адміністративний доступ ще не налаштовано на сервері.":r.status===401?"Неправильний пароль.":"Не вдалося виконати вхід.");}
   document.getElementById("password").value="";login.style.display="none";tools.style.display="block";runSystemCheck();
@@ -61,7 +62,7 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
  finally{submit.disabled=false}
 });
 document.getElementById("logout").addEventListener("click",async()=>{
- await fetch("../api/admin/logout",{method:"POST"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
+ await fetch("../api/admin/logout",{method:"POST",credentials:"include"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
 });
 document.getElementById("checkSystem").addEventListener("click",runSystemCheck);
 document.getElementById("checkWorkflows").addEventListener("click",runWorkflowCheck);

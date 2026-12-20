@@ -47,6 +47,14 @@ export async function onRequestGet({ request, env }) {
       "FROM push_subscriptions"
     ).first();
     const campaign = await env.PUSH_DB.prepare("SELECT value FROM push_meta WHERE key = ?1").bind("android_install_campaign_v1").first();
+    const campaignDigest = await crypto.subtle.digest(
+      "SHA-256", new TextEncoder().encode("KR Alerts Android install campaign v1")
+    );
+    const campaignHash = Array.from(new Uint8Array(campaignDigest))
+      .map((byte) => byte.toString(16).padStart(2, "0")).join("");
+    const campaignAccepted = await env.PUSH_DB.prepare(
+      "SELECT COUNT(*) AS total FROM push_notification_sends WHERE marker LIKE ?1"
+    ).bind("sent:install_campaign:" + campaignHash + ":%").first();
     return Response.json({
       android: {
         registered_tokens: Number(android?.total || 0),
@@ -65,7 +73,8 @@ export async function onRequestGet({ request, env }) {
       },
       install_campaign: {
         ready: campaign?.value !== "done",
-        sent: campaign?.value === "done"
+        sent: campaign?.value === "done",
+        accepted_by_push_service: Number(campaignAccepted?.total || 0)
       },
       checked_at: new Date().toISOString()
     }, { headers: { "Cache-Control": "no-store", "Pragma": "no-cache" } });

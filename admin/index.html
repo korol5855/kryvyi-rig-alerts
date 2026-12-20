@@ -36,27 +36,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
  <section class="tools" id="tools">
   <h1>Доступ підтверджено</h1>
   <p class="muted">Адміністративна сесія активна.</p>
-  <section class="status-panel" id="systemStatus">
-   <div class="status-head"><h2>Стан системи</h2><button id="checkSystem" type="button">Перевірити</button></div>
-   <div class="status-grid">
-    <article class="status-item"><span>Графік · API</span><strong id="stApi">Перевіряємо…</strong><small id="stApiInfo">schedule.json</small></article>
-    <article class="status-item"><span>Повнота даних</span><strong id="stGroups">Перевіряємо…</strong><small id="stGroupsInfo">18 груп · сьогодні та завтра</small></article>
-    <article class="status-item"><span>Оновлення графіка</span><strong id="stUpdated">Перевіряємо…</strong><small id="stUpdatedInfo">Час останнього оновлення у файлі</small></article>
-    <article class="status-item"><span>Інтернет пристрою</span><strong id="stNetwork">Перевіряємо…</strong><small id="stNetworkInfo">Стан мережі адміністратора</small></article>
-    <article class="status-item"><span>Service Worker</span><strong id="stWorker">Перевіряємо…</strong><small id="stWorkerInfo">Оболонка сайту</small></article>
-   </div>
-   <p class="status" id="stChecked">Перевірку ще не виконано.</p>
-   <p class="muted" style="margin:8px 0 0">Це перевірка доступності сайту й опублікованих даних. Статус Telegram-публікації та фонових завдань буде додано окремо після підключення серверного журналу.</p>
-  </section>
-  <section class="status-panel" id="workflowStatus">
-   <div class="status-head"><h2>Фонові процеси</h2><button id="checkWorkflows" type="button">Оновити</button></div>
-   <div class="status-grid">
-    <article class="status-item"><span>Автоматичне оновлення графіка</span><strong id="wfSchedule">Перевіряємо…</strong><small id="wfScheduleInfo">GitHub Actions · update-schedule</small></article>
-    <article class="status-item"><span>Telegram · нагадування</span><strong id="wfTelegram">Перевіряємо…</strong><small id="wfTelegramInfo">GitHub Actions · power-reminders</small></article>
-   </div>
-   <p class="muted" style="margin:10px 0 0">Тут показано результат останнього запуску фонового процесу. Успішний запуск не є окремим підтвердженням доставки повідомлення в Telegram.</p>
-   <p class="status" id="wfChecked">Перевірку ще не виконано.</p>
-  </section>
+  <a class="link" href="./diagnostics.html">Відкрити центр діагностики</a>
   <a class="link" href="../export-studio.html">Відкрити Export Studio</a>
   <button id="logout" type="button">Вийти з адміністрації</button>
   <p class="status" id="toolStatus" role="status"></p>

@@ -6175,6 +6175,18 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 
 
 
+<style id="krr-snow-twelve-dial-segment-colors">
+/* Preserve schedule colors: the broad SVG circle rule must not gray out the red/green interval arcs. */
+:root[data-krr-theme="kr-snow"] #dashHero .twelve-dial svg circle[stroke="#c94757"] {
+  stroke: #c94757 !important;
+  opacity: 1 !important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero .twelve-dial svg circle[stroke="#16845f"] {
+  stroke: #16845f !important;
+  opacity: 1 !important;
+}
+</style>
+
 <style id="krr-snow-twelve-current-state-colors">
 /* KR Snow: the current-status card itself reflects the live on/off state. */
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current {

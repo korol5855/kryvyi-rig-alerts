@@ -6184,19 +6184,33 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 
 
 
-<style id="krr-snow-twelve-current-white-card">
-/* KR Snow: keep the 12-hour current-status card clean white; preserve live state text colors. */
+<style id="krr-snow-twelve-current-state-colors">
+/* KR Snow: the current-status card itself reflects the live on/off state. */
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current {
-  background: #ffffff !important;
-  background-color: #ffffff !important;
+  background: #eaf5fa !important;
+  background-color: #eaf5fa !important;
   background-image: none !important;
-  border: 1px solid #c8dce8 !important;
-  border-left: 3px solid #9bbdce !important;
+  border: 1px solid #b9d9e8 !important;
+  border-left: 3px solid #8eb8ca !important;
   box-shadow: none !important;
 }
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current.on {
+  background: #d8f1e7 !important;
+  background-color: #d8f1e7 !important;
+  background-image: none !important;
+  border-color: #9ed8c1 !important;
+  border-left-color: #55b98d !important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current.off {
+  background: #fbe4e7 !important;
+  background-color: #fbe4e7 !important;
+  background-image: none !important;
+  border-color: #e8aeb7 !important;
+  border-left-color: #dc7787 !important;
+}
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current span {
-  color: #60788d !important;
-  -webkit-text-fill-color: #60788d !important;
+  color: #526779 !important;
+  -webkit-text-fill-color: #526779 !important;
 }
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current.on strong {
   color: #08734f !important;

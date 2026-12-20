@@ -23,7 +23,9 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 .panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}.status-panel{margin:0;padding:18px}
 @media(max-width:680px){.panels{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.top a{width:100%;text-align:center}}</style>
 </head><body><main class="page">
-<header class="top"><div><h1>Центр діагностики</h1><p>Системний стан і фонові процеси</p></div><a href="./">← До адмінки</a></header>
+<section id="login" hidden><form id="loginForm"><input id="password"><button id="submit" type="submit">Увійти</button></form><p id="status"></p></section>
+<section class="tools" id="tools">
+<header class="top"><div><h1>Центр діагностики</h1><p>Системний стан і фонові процеси</p></div><div><a href="./">← До адмінки</a> <button id="logout" type="button">Вийти</button></div></header>
 <div class="panels">
   <section class="status-panel" id="systemStatus">
    <div class="status-head"><h2>Стан системи</h2><button id="checkSystem" type="button">Перевірити</button></div>
@@ -47,7 +49,9 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
    <p class="status" id="wfChecked">Перевірку ще не виконано.</p>
   </section>
 
-</div></main>
+</div></section>
+</main>
+<a id="backToClock" href="../" hidden>Назад</a>
 <script>
 const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
 document.getElementById("backToClock").addEventListener("click",event=>{if(history.length>1){event.preventDefault();history.back();}});

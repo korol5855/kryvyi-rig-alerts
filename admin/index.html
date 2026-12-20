@@ -86,11 +86,12 @@ async function runSystemCheck(){
   const ids=Array.from({length:18},(_,i)=>(i+1)+".1");
   const complete=ids.filter(id=>["today","tomorrow"].every(day=>data[id]?.[day]&&Array.isArray(data[id][day].slots)&&data[id][day].slots.length>0));
   set("stGroups",complete.length+" із 18 груп",complete.length===18?"ok":"bad","stGroupsInfo",complete.length===18?"Для обох днів є дані в усіх групах":"Відсутні або неповні дані: "+ids.filter(id=>!complete.includes(id)).join(", "));
-  const stamp=data.updatedOn?new Date(data.updatedOn):null;
+  const updatedValue=data.updatedOn||data["1.1"]?.updatedOn||data["1.1"]?.today?.sourceUpdatedOn||data["1.1"]?.tomorrow?.sourceUpdatedOn;
+  const stamp=updatedValue?new Date(updatedValue):null;
   const valid=stamp&&!Number.isNaN(stamp.getTime());
   const age=valid?Date.now()-stamp.getTime():Infinity;
   const fresh=valid&&age>=-300000&&age<6*60*60*1000;
-  set("stUpdated",valid?stamp.toLocaleString("uk-UA"):"Немає часу",fresh?"ok":"warn","stUpdatedInfo",valid?(fresh?"Оновлено нещодавно":"Дані старші за 6 годин або час у майбутньому"):"У schedule.json немає коректного updatedOn");
+  set("stUpdated",valid?stamp.toLocaleString("uk-UA"):"Немає часу",fresh?"ok":"warn","stUpdatedInfo",valid?(fresh?"Оновлено нещодавно":"Дані старші за 6 годин або час у майбутньому"):"Час оновлення не знайдено ні в загальному полі, ні в даних групи 1.1");
  }catch(error){set("stApi","Помилка доступу","bad","stApiInfo",String(error.message||error));set("stGroups","Не перевірено","warn","stGroupsInfo","API графіка недоступний");set("stUpdated","Не перевірено","warn","stUpdatedInfo","Немає відповіді від schedule.json")}
  try{const reg=await navigator.serviceWorker.getRegistration("../");set("stWorker",reg&&reg.active?"Працює":"Не активний",reg&&reg.active?"ok":"warn","stWorkerInfo",reg&&reg.active?"Service Worker активний":"Активну оболонку не знайдено")}catch(e){set("stWorker","Недоступний","warn","stWorkerInfo","Не вдалося перевірити Service Worker")}
  document.getElementById("stChecked").textContent="Перевірено: "+new Date().toLocaleTimeString("uk-UA");

@@ -37,7 +37,8 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
  <section class="tools" id="tools">
   <h1>Доступ підтверджено</h1>
   <p class="muted">Адміністративна сесія активна.</p>
-  <section class="status-panel" id="pushAudience">
+  <button id="togglePushAudience" type="button" aria-expanded="false">Контроль голубів</button>
+  <section class="status-panel" id="pushAudience" hidden>
    <div class="status-head"><h2>Аудиторія сповіщень</h2><button id="refreshAudience" type="button">Оновити</button></div>
    <div class="status-grid">
     <div class="status-item"><span>Android · встановлено</span><strong id="audAndroid">—</strong><small>Зареєстровані застосунки</small></div>
@@ -60,7 +61,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
 
 async function checkSession(){
- try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";loadPushAudience()}}
+ try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block"}}
  catch{}
 }
 document.getElementById("loginForm").addEventListener("submit",async event=>{
@@ -69,7 +70,7 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
   const r=await fetch("../api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({password:document.getElementById("password").value,remember:document.getElementById("remember").checked})});
   const d=await r.json();
   if(!r.ok||!d.ok){throw new Error(r.status===503?"Адміністративний доступ ще не налаштовано на сервері.":r.status===401?"Неправильний пароль.":"Не вдалося виконати вхід.");}
-  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";loadPushAudience();
+  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";
  }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
  finally{submit.disabled=false}
 });
@@ -98,6 +99,14 @@ async function loadPushAudience(){
  }finally{if(btn)btn.disabled=false}
 }
 document.getElementById("refreshAudience")?.addEventListener("click",loadPushAudience);
+document.getElementById("togglePushAudience")?.addEventListener("click",()=>{
+ const panel=document.getElementById("pushAudience");
+ const button=document.getElementById("togglePushAudience");
+ const opening=panel.hidden;
+ panel.hidden=!opening;
+ button.setAttribute("aria-expanded",String(opening));
+ if(opening)loadPushAudience();
+});
 document.getElementById("checkSystem")?.addEventListener("click",runSystemCheck);
 document.getElementById("checkWorkflows")?.addEventListener("click",runWorkflowCheck);
 async function runWorkflowCheck(){

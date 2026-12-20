@@ -1615,7 +1615,7 @@ body>.wrap{
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on"><i class="daily-count-dot"></i>— зі світлом</span><span class="daily-count-off">— без світла<i class="daily-count-dot"></i></span></div>
- <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Підготувати графік для відправлення">Підготувати</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button><button type="button" data-daily-view="forecast18" role="menuitemradio" aria-checked="false">Добовий прогноз · 18 груп</button></div></div>
+ <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Підготувати графік для відправлення">Підготувати</button><button type="button" class="dash-view-button daily-hide-groups-button" id="dailyHideGroupsButton" aria-pressed="false" title="Приховати підсвічування вибраних груп">Сховати групи</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button><button type="button" data-daily-view="forecast18" role="menuitemradio" aria-checked="false">Добовий прогноз · 18 груп</button></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 
@@ -3294,6 +3294,25 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dailySchedulePage .dash-corner-label{height:27px!important;align-self:center}
 @media(max-width:760px){#dailySchedulePage .dash-hours{height:32px!important;padding:3px 4px!important}#dailySchedulePage .dash-hour-track span{padding:2px 3px!important;font-size:8px!important}}
 </style>
+<script id="daily-hide-groups-toggle">
+(function(){
+ const page=document.getElementById("dailySchedulePage");
+ const button=document.getElementById("dailyHideGroupsButton");
+ if(!page||!button||button.dataset.hideBound==="1")return;
+ button.dataset.hideBound="1";
+ button.addEventListener("click",()=>{
+  const hidden=page.classList.toggle("krr-hide-pinned-groups");
+  button.setAttribute("aria-pressed",String(hidden));
+  button.textContent=hidden?"Показати групи":"Сховати групи";
+  button.title=hidden?"Показати підсвічування вибраних груп":"Приховати підсвічування вибраних груп";
+  const share=document.getElementById("dailyShareButton");
+  if(share&&share.textContent.trim()==="Відправити")share.textContent="Підготувати";
+  if(share)share.dataset.preparedInvalid="1";
+  const status=document.getElementById("scheduleStatus");
+  if(status)status.textContent=hidden?"Підсвічування вибраних груп приховано. Сам вибір груп не змінено.":"Підсвічування вибраних груп відновлено.";
+ });
+})();
+</script>
 <script id="daily-share-working-handler">
 (function(){
  const button=document.getElementById("dailyShareButton");
@@ -3643,6 +3662,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  let preparedShareFile=null,preparedShareText="";
  async function handleShare(){
+  if(button.dataset.preparedInvalid==="1"){preparedShareFile=null;button.dataset.preparedInvalid="";}
   if(!preparedShareFile){
    const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";
    try{
@@ -4745,6 +4765,22 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 <script id="krr-system-status-controller">
 </script>
 
+<style id="selected-groups-hide-toggle">
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected{background:transparent!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-row-label{background:#0f1b29!important;border-color:transparent!important;color:#c9d8e8!important;box-shadow:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-track{outline:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment{box-shadow:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-group.selected{background:#0c263d!important;color:#c8eaf0!important;border-color:#34516d!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-cell.selected-col{box-shadow:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-row.selected{border-color:transparent!important;box-shadow:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-row.selected .daily-group-number{background:#0c263d!important;color:#c8eaf0!important;border-color:#34516d!important;box-shadow:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-row.selected{margin:0!important;padding:0!important;border-color:transparent!important;box-shadow:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-row.selected .dtek18-group{background:#102b40!important;color:#dceafa!important;border-color:#34516d!important;box-shadow:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-interval-group.selected-group,
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-upcoming-group.selected-group{background:#0c263d!important;color:#c8eaf0!important;border-color:#34516d!important;box-shadow:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dayweather-layout.selected-group-card{border-color:transparent!important;box-shadow:none!important}
+.daily-hide-groups-button[aria-pressed="true"]{border-color:#ffd166!important;background:#4b3c20!important;color:#fff1c2!important}
+</style>
 <style id="selected-groups-all-views">
 /* Одночасно виділяємо основну й додаткову групи у всіх форматах сторінки графіка. */
 #dailySchedulePage .daily-interval-group.selected-group,

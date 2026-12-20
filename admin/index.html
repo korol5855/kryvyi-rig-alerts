@@ -58,7 +58,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
 document.getElementById("backToClock").addEventListener("click",event=>{if(history.length>1){event.preventDefault();history.back();}});
 async function checkSession(){
- try{const r=await fetch("../api/admin/session",{cache:"no-store"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block"}}
+ try{const r=await fetch("../api/admin/session",{cache:"no-store"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";runSystemCheck()}}
  catch{}
 }
 document.getElementById("loginForm").addEventListener("submit",async event=>{
@@ -67,7 +67,7 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
   const r=await fetch("../api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});
   const d=await r.json();
   if(!r.ok||!d.ok){throw new Error(r.status===503?"Адміністративний доступ ще не налаштовано на сервері.":r.status===401?"Неправильний пароль.":"Не вдалося виконати вхід.");}
-  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";
+  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";runSystemCheck();
  }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
  finally{submit.disabled=false}
 });

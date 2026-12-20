@@ -61,7 +61,7 @@ document.getElementById("sendInstallCampaign").addEventListener("click",async()=
  try{
   const response=await fetch("../api/admin/push-install-campaign",{method:"POST",credentials:"include",cache:"no-store"});
   const data=await response.json();
-  if(response.status===409){status.textContent="Цю кампанію вже було надіслано.";button.textContent="Розсилку вже виконано";return}
+  if(response.status===409){status.textContent=data.already_sent?"Цю кампанію вже було надіслано.":"Розсилка вже виконується в іншій сесії.";button.disabled=!!data.already_sent;button.textContent=data.already_sent?"Розсилку вже виконано":"Розсилка виконується…";return}
   if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
   const d=data.delivery||{};status.textContent="Завершено. Надіслано: "+(d.sent||0)+" · прострочених: "+(d.expired||0)+" · пропущено: "+(d.skipped||0)+".";
   button.textContent="Розсилку вже виконано";await loadPushAudience();

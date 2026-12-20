@@ -37,19 +37,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
  <section class="tools" id="tools">
   <h1>Доступ підтверджено</h1>
   <p class="muted">Адміністративна сесія активна.</p>
-  <button id="togglePushAudience" type="button" aria-expanded="false">Контроль голубів</button>
-  <section class="status-panel" id="pushAudience" hidden>
-   <div class="status-head"><h2>Аудиторія сповіщень</h2><button id="refreshAudience" type="button">Оновити</button></div>
-   <div class="status-grid">
-    <div class="status-item"><span>Android · встановлено</span><strong id="audAndroid">—</strong><small>Зареєстровані застосунки</small></div>
-    <div class="status-item"><span>Android · сповіщення доступні</span><strong id="audEnabled">—</strong><small>Дозвіл застосунку й Android</small></div>
-    <div class="status-item"><span>Сповіщення вимкнені в застосунку</span><strong id="audAppOff">—</strong><small>Застосунок залишається визначеним</small></div>
-    <div class="status-item"><span>Заборонені Android</span><strong id="audPermissionOff">—</strong><small>Системний дозвіл відсутній</small></div>
-    <div class="status-item"><span>Браузерні підписки</span><strong id="audBrowser">—</strong><small id="audBrowserInfo">Android · iPhone · комп’ютери · невідомо</small></div>
-    <div class="status-item"><span>Запрошення встановити</span><strong id="audCampaign">Поки не готово</strong><small id="audCampaignInfo">Потрібно зв’язати браузер із застосунком</small></div>
-   </div>
-   <p class="status" id="audChecked" role="status">Статистику ще не завантажено.</p>
-  </section>
+  <a class="link" href="./push-audience.html">Контроль голубів</a>
   <a class="link" href="./diagnostics.html">Відкрити центр діагностики</a>
   <a class="link" href="../export-studio.html">Відкрити Export Studio</a>
   <button id="logout" type="button">Вийти з адміністрації</button>
@@ -76,36 +64,6 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
 });
 document.getElementById("logout").addEventListener("click",async()=>{
  await fetch("../api/admin/logout",{method:"POST",credentials:"include"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
-});
-async function loadPushAudience(){
- const btn=document.getElementById("refreshAudience");
- if(btn)btn.disabled=true;
- const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
- try{
-  const response=await fetch("../api/admin/push-audience?check="+Date.now(),{cache:"no-store",credentials:"include"});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
-  set("audAndroid",data.android.installations+" ("+data.android.registered_tokens+" токенів)");
-  set("audEnabled",data.android.push_enabled);
-  set("audAppOff",data.android.app_notifications_off);
-  set("audPermissionOff",data.android.os_permission_off);
-  set("audBrowser",data.browser.subscriptions);
-  set("audBrowserInfo","Android: "+data.browser.android+" · iPhone: "+data.browser.ios+" · ПК: "+data.browser.desktop+" · невідомо: "+data.browser.unknown+"; "+data.browser.groups_count+" груп(и)");
-  set("audCampaign","Не готово");
-  set("audCampaignInfo",data.install_campaign.reason);
-  set("audChecked","Оновлено: "+new Date(data.checked_at).toLocaleString("uk-UA"));
- }catch(error){
-  set("audChecked","Помилка: "+String(error.message||error));
- }finally{if(btn)btn.disabled=false}
-}
-document.getElementById("refreshAudience")?.addEventListener("click",loadPushAudience);
-document.getElementById("togglePushAudience")?.addEventListener("click",()=>{
- const panel=document.getElementById("pushAudience");
- const button=document.getElementById("togglePushAudience");
- const opening=panel.hidden;
- panel.hidden=!opening;
- button.setAttribute("aria-expanded",String(opening));
- if(opening)loadPushAudience();
 });
 document.getElementById("checkSystem")?.addEventListener("click",runSystemCheck);
 document.getElementById("checkWorkflows")?.addEventListener("click",runWorkflowCheck);

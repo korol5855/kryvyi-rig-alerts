@@ -6157,3 +6157,27 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   -webkit-text-fill-color: var(--dash-state, #247da8) !important;
 }
 </style>
+
+
+<style id="krr-snow-main-status-pill-solid-state">
+/* Explicit state-based capsule fills, keyed to the status icon rendered inside the pill. */
+:root[data-krr-theme="kr-snow"] #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.on) {
+  background: #d8f1e7 !important;
+  background-color: #d8f1e7 !important;
+  background-image: none !important;
+  border: 1px solid #9ed8c1 !important;
+  color: #176a4c !important;
+  -webkit-text-fill-color: #176a4c !important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.off) {
+  background: #fbe4e7 !important;
+  background-color: #fbe4e7 !important;
+  background-image: none !important;
+  border: 1px solid #e8aeb7 !important;
+  color: #922d3d !important;
+  -webkit-text-fill-color: #922d3d !important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb-wrap) {
+  box-shadow: none !important;
+}
+</style>

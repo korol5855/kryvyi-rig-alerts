@@ -70,7 +70,7 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
  finally{submit.disabled=false}
 });
 document.getElementById("logout").addEventListener("click",async()=>{
- await fetch("../api/admin/logout",{method:"POST"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
+ await fetch("../api/admin/logout",{method:"POST",credentials:"include"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
 });
 document.getElementById("checkSystem").addEventListener("click",runSystemCheck);
 document.getElementById("checkWorkflows").addEventListener("click",runWorkflowCheck);

@@ -44,8 +44,8 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
     <div class="status-item"><span>Android · сповіщення доступні</span><strong id="audEnabled">—</strong><small>Дозвіл застосунку й Android</small></div>
     <div class="status-item"><span>Сповіщення вимкнені в застосунку</span><strong id="audAppOff">—</strong><small>Застосунок залишається визначеним</small></div>
     <div class="status-item"><span>Заборонені Android</span><strong id="audPermissionOff">—</strong><small>Системний дозвіл відсутній</small></div>
-    <div class="status-item"><span>Браузерні підписки</span><strong id="audBrowser">—</strong><small id="audBrowserInfo">Платформа поки невідома</small></div>
-    <div class="status-item"><span>Запрошення встановити</span><strong id="audCampaign">Поки не готово</strong><small id="audCampaignInfo">Потрібно розпізнати платформу браузера</small></div>
+    <div class="status-item"><span>Браузерні підписки</span><strong id="audBrowser">—</strong><small id="audBrowserInfo">Android · iPhone · комп’ютери · невідомо</small></div>
+    <div class="status-item"><span>Запрошення встановити</span><strong id="audCampaign">Поки не готово</strong><small id="audCampaignInfo">Потрібно зв’язати браузер із застосунком</small></div>
    </div>
    <p class="status" id="audChecked" role="status">Статистику ще не завантажено.</p>
   </section>
@@ -89,7 +89,7 @@ async function loadPushAudience(){
   set("audAppOff",data.android.app_notifications_off);
   set("audPermissionOff",data.android.os_permission_off);
   set("audBrowser",data.browser.subscriptions);
-  set("audBrowserInfo","Підписок · "+data.browser.groups_count+" груп(и); платформа не визначена");
+  set("audBrowserInfo","Android: "+data.browser.android+" · iPhone: "+data.browser.ios+" · ПК: "+data.browser.desktop+" · невідомо: "+data.browser.unknown+"; "+data.browser.groups_count+" груп(и)");
   set("audCampaign","Не готово");
   set("audCampaignInfo",data.install_campaign.reason);
   set("audChecked","Оновлено: "+new Date(data.checked_at).toLocaleString("uk-UA"));

@@ -1,5 +1,5 @@
 const COOKIE_NAME = "__Host-krr_admin";
-const SESSION_SECONDS = 8 * 60 * 60;
+const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const encoder = new TextEncoder();
 
 function toBase64Url(bytes) {

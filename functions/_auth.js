@@ -1,5 +1,6 @@
 const COOKIE_NAME = "__Host-krr_admin";
-const SESSION_SECONDS = 7 * 24 * 60 * 60;
+const SESSION_SECONDS = 8 * 60 * 60;
+const REMEMBER_SECONDS = 365 * 24 * 60 * 60;
 const encoder = new TextEncoder();
 
 function toBase64Url(bytes) {
@@ -32,16 +33,17 @@ export function cookieOptions(maxAge = SESSION_SECONDS) {
   return COOKIE_NAME + "=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" + maxAge;
 }
 
-export async function createAdminCookie(env) {
+export async function createAdminCookie(env, remember = false) {
+  const lifetime = remember ? REMEMBER_SECONDS : SESSION_SECONDS;
   if (!env.ADMIN_SESSION_SECRET || env.ADMIN_SESSION_SECRET.length < 32) {
     throw new Error("ADMIN_SESSION_SECRET must contain at least 32 characters");
   }
   const payload = toBase64Url(encoder.encode(JSON.stringify({
     role: "admin",
-    exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS
+    exp: Math.floor(Date.now() / 1000) + lifetime
   })));
   const signed = payload + "." + await signature(payload, env.ADMIN_SESSION_SECRET);
-  return COOKIE_NAME + "=" + signed + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" + SESSION_SECONDS;
+  return COOKIE_NAME + "=" + signed + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" + lifetime;
 }
 
 export async function isAdminRequest(request, env) {

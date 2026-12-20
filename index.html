@@ -5045,6 +5045,22 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
   if(prop==="color-scheme")return "light";
   if(Object.prototype.hasOwnProperty.call(VARS,prop))return VARS[prop];
   if(prop==="mask-image"||prop==="-webkit-mask-image")return value;
+  const p=prop.toLowerCase();
+  const role=p==="color"||p==="fill"||p==="stroke"||p.includes("text")?"text":
+   (p.startsWith("border")||p==="outline"||p==="outline-color"||p==="column-rule-color")?"line":
+   (p.includes("shadow")||p==="filter")?"glow":"surface";
+  const semantic={
+   "--cyan":{text:"#087fa8",surface:"#e1f3f8",line:"#b8dce8",glow:"rgba(8,127,168,.16)"},
+   "--green":{text:"#16845c",surface:"#e3f4eb",line:"#b9dfcb",glow:"rgba(22,132,92,.16)"},
+   "--red":{text:"#c74754",surface:"#fbeaec",line:"#edc2c8",glow:"rgba(199,71,84,.16)"},
+   "--gold":{text:"#a66b12",surface:"#fbf2df",line:"#ead7aa",glow:"rgba(166,107,18,.16)"}
+  };
+  value=value.replace(/var\\(\\s*(--cyan|--green|--red|--gold)\\s*\\)/g,(whole,name)=>semantic[name][role]);
+  const stateFallback=role==="text"?"color-mix(in srgb,var(--dash-state,var(--cyan)) 78%,#1b2a39)":
+   role==="line"?"color-mix(in srgb,var(--dash-state,var(--cyan)) 34%,#d3dde6)":
+   role==="glow"?"color-mix(in srgb,var(--dash-state,var(--cyan)) 22%,transparent)":
+   "color-mix(in srgb,var(--dash-state,var(--cyan)) 13%,#ffffff)";
+  value=value.replace(/var\\(\\s*--dash-state\\s*,\\s*var\\(\\s*--cyan\\s*\\)\\s*\\)/g,stateFallback);
   if(prop==="scrollbar-color"){
    let index=0;return value.replace(COLOR_RE,token=>convertToken(token,index++===0?"color":"border",selector));
   }

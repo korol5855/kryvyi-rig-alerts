@@ -2194,18 +2194,18 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    return svg('cloud',cloud);
   }
   function dayWeatherMarkup(e,sec,key){
-   const slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),temps=(window.krrHourlyTemps&&window.krrHourlyTemps[dayKey])||[],codes=(window.krrHourlyCodes&&window.krrHourlyCodes[dayKey])||[],days=(window.krrHourlyIsDay&&window.krrHourlyIsDay[dayKey])||[],segments=[];let on=0,off=0,unknown=0;
+   const slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),snowTheme=document.documentElement.dataset.krrTheme==='kr-snow',temps=(window.krrHourlyTemps&&window.krrHourlyTemps[dayKey])||[],codes=(window.krrHourlyCodes&&window.krrHourlyCodes[dayKey])||[],days=(window.krrHourlyIsDay&&window.krrHourlyIsDay[dayKey])||[],segments=[];let on=0,off=0,unknown=0;
    if(e?.status==='NoOutages'){on=1440;for(let h=0;h<24;h++)segments.push({type:'on',from:0,to:60})}
    else if(valid){let cursor=0;slots.forEach(x=>{if(x.a>cursor){on+=x.a-cursor;segments.push({from:cursor,to:x.a,type:'on'})}const a=Math.max(cursor,x.a),b=Math.min(1440,x.b);if(b>a){if(x.type==='off')off+=b-a;else if(x.type==='on')on+=b-a;else unknown+=b-a;segments.push({from:a,to:b,type:x.type})}cursor=Math.max(cursor,b)});if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}}
    else unknown=1440;
    const total=(m)=>Math.floor(m/60)+' год '+(m%60)+' хв',summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
-   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?'#176c4c':x.type==='off'?'#922f3b':'#52677e';colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456',t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;return '<div class="dayweather-hour '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
+   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(snowTheme?'#cdebdc':'#176c4c'):x.type==='off'?(snowTheme?'#f3d2d7':'#922f3b'):(snowTheme?'#e5edf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(snowTheme?'#e5edf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;return '<div class="dayweather-hour '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
    return '<div class="dayweather-layout '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div><p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
   }
 
   function dailyForecast18Markup(keys,sec){
    const cards=keys.map(key=>{
-    const e=entryFor(key),slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),segments=[];
+    const e=entryFor(key),slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),snowTheme=document.documentElement.dataset.krrTheme==='kr-snow',segments=[];
     let on=0,off=0;
     if(e?.status==='NoOutages'){on=1440;segments.push({from:0,to:1440,type:'on'})}
     else if(valid){
@@ -2225,10 +2225,10 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const tiles=Array.from({length:24},(_,h)=>{
      const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];
      inside.forEach(x=>{
-      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?'#176c4c':x.type==='off'?'#922f3b':'#52677e';
+      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(snowTheme?'#cdebdc':'#176c4c'):x.type==='off'?(snowTheme?'#f3d2d7':'#922f3b'):(snowTheme?'#e5edf2':'#52677e');
       colors.push(color+' '+left+'%',color+' '+right+'%');
      });
-     const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456';
+     const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(snowTheme?'#e5edf2':'#344456');
      const current=dayKey==='today'&&Math.floor(sec/3600)===h;
      return '<div class="dayweather-hour no-weather '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
@@ -2238,12 +2238,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
 
   function dtekGridMarkup(e,sec,key){
-   const slots=parts(e).sort((a,b)=>a.a-b.a),minute=dayKey==='today'?sec/60:0;
+   const slots=parts(e).sort((a,b)=>a.a-b.a),snowTheme=document.documentElement.dataset.krrTheme==='kr-snow',minute=dayKey==='today'?sec/60:0;
    const tiles=Array.from({length:24},(_,hour)=>{
     const from=hour*60,to=from+60,partsInHour=[];let cursor=from;
     slots.forEach(x=>{const a=Math.max(from,x.a),b=Math.min(to,x.b);if(b<=a)return;if(a>cursor)partsInHour.push({a:cursor,b:a,type:'unknown'});partsInHour.push({a,b,type:x.type==='on'?'on':x.type==='off'?'off':'unknown'});cursor=Math.max(cursor,b)});
     if(cursor<to)partsInHour.push({a:cursor,b:to,type:'unknown'});
-    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?'#47d69a':p.type==='off'?'#ef8585':'#52677e';stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
+    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(snowTheme?'#cdebdc':'#47d69a'):p.type==='off'?(snowTheme?'#f3d2d7':'#ef8585'):(snowTheme?'#e5edf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
     const current=dayKey==='today'&&hour===Math.floor(minute/60),secondHalf=minute%60>=30;
     const title=partsInHour.map(p=>clockFormat(p.a)+'–'+clockFormat(p.b)+' '+(p.type==='on'?'Світло':p.type==='off'?'Відключення':'Немає даних')).join(' · ');
     return '<div class="dtek-grid-hour '+(current?'current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:linear-gradient(90deg,'+smoothColorStops(stops).join(',')+')" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
@@ -5292,6 +5292,133 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] #krrIntro .intro-system i{background:#16845f!important}
 :root[data-krr-theme="kr-snow"] #krrIntro .intro-rings{stroke:#b6cbd6!important}
 :root[data-krr-theme="kr-snow"] #krrIntro .intro-radar-origin{fill:#247da8!important}
+</style>
+
+
+<style id="krr-kr-snow-detail-audit">
+/* KR Snow: explicit light-theme counterparts for every legacy group-card element. */
+:root[data-krr-theme="kr-snow"] .group{
+ background:linear-gradient(145deg,#fff,#f3f8fb)!important;
+ border-color:#c8d8e4!important;
+ color:#1b3044!important;
+ box-shadow:0 4px 14px rgba(42,76,103,.07)!important;
+}
+:root[data-krr-theme="kr-snow"] .gnum{
+ color:#17658c!important;
+ -webkit-text-fill-color:#17658c!important;
+ text-shadow:none!important;
+ -webkit-text-stroke:0!important;
+}
+:root[data-krr-theme="kr-snow"] .tag{
+ color:#60788d!important;
+ border-color:#c8d8e4!important;
+ background:#f4f8fb!important;
+}
+:root[data-krr-theme="kr-snow"] .line{
+ color:#1b3044!important;
+ text-shadow:none!important;
+ -webkit-text-stroke:0!important;
+}
+:root[data-krr-theme="kr-snow"] .line.off{
+ background:#fbe4e7!important;
+ color:#922d3d!important;
+ border:1px solid #e8aeb7!important;
+}
+:root[data-krr-theme="kr-snow"] .line.on{
+ background:#d8f1e7!important;
+ color:#075d43!important;
+ border:1px solid #9ed8c1!important;
+}
+:root[data-krr-theme="kr-snow"] .line.na{
+ background:#e9eff4!important;
+ color:#526779!important;
+ border:1px solid #d2dee7!important;
+}
+:root[data-krr-theme="kr-snow"] .line b{
+ color:inherit!important;
+ -webkit-text-fill-color:currentColor!important;
+ text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .line .old-time{
+ color:#c94757!important;
+ -webkit-text-fill-color:#c94757!important;
+}
+:root[data-krr-theme="kr-snow"] .line .new-time{
+ color:#17658c!important;
+ -webkit-text-fill-color:#17658c!important;
+ text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .line .unchanged-time{
+ color:#1b3044!important;
+ -webkit-text-fill-color:#1b3044!important;
+}
+:root[data-krr-theme="kr-snow"] .led{background:#9aaab6!important;box-shadow:0 0 0 3px rgba(82,103,121,.12)!important}
+:root[data-krr-theme="kr-snow"] .led.on{background:#16845f!important;box-shadow:0 0 0 3px rgba(22,132,95,.14)!important}
+:root[data-krr-theme="kr-snow"] .led.off{background:#c94757!important;box-shadow:0 0 0 3px rgba(201,71,87,.14)!important}
+:root[data-krr-theme="kr-snow"] .group-selectable:hover,
+:root[data-krr-theme="kr-snow"] .group-selectable:focus-visible{
+ border-color:#75a9c7!important;
+ background:#f2f8fc!important;
+ outline-color:#75a9c7!important;
+}
+:root[data-krr-theme="kr-snow"] .group-choice{
+ background:linear-gradient(145deg,#fff,#f1f6fa)!important;
+ border-color:#c8d8e4!important;
+ color:#1b3044!important;
+ box-shadow:0 3px 10px rgba(42,76,103,.06)!important;
+}
+:root[data-krr-theme="kr-snow"] .group-choice:after{color:#8295a5!important}
+:root[data-krr-theme="kr-snow"] .group-choice strong{color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] .group-choice small{color:#60788d!important;-webkit-text-fill-color:#60788d!important}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="on"]{
+ background:linear-gradient(145deg,#e6f5ed,#d8eee4)!important;
+ border-color:#9ed8c1!important;
+}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="on"] strong,
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="on"] .choice-current{color:#075d43!important;-webkit-text-fill-color:#075d43!important}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="off"]{
+ background:linear-gradient(145deg,#fbeaec,#f5dfe3)!important;
+ border-color:#e8aeb7!important;
+}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="off"] strong,
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="off"] .choice-current{color:#922d3d!important;-webkit-text-fill-color:#922d3d!important}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="unknown"]{
+ background:linear-gradient(145deg,#f0f4f7,#e6edf2)!important;
+ border-color:#d2dee7!important;
+}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="unknown"] strong,
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="unknown"] .choice-current{color:#526779!important;-webkit-text-fill-color:#526779!important}
+:root[data-krr-theme="kr-snow"] .group-choice[aria-pressed="true"]{
+ outline:2px solid #75a9c7!important;
+ outline-offset:2px!important;
+ box-shadow:0 0 0 4px rgba(117,169,199,.14)!important;
+}
+:root[data-krr-theme="kr-snow"] .group-mode-switch{
+ background:#f1f6fa!important;border-color:#c8d8e4!important;
+}
+:root[data-krr-theme="kr-snow"] .group-mode-switch button{background:transparent!important;color:#60788d!important}
+:root[data-krr-theme="kr-snow"] .group-mode-switch button[aria-pressed="true"]{
+ background:#dceef8!important;color:#104f70!important;border-color:#75a9c7!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-group-tab{
+ background:#fff!important;color:#28516c!important;border-color:#bfd1df!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-group-tab.active{
+ background:#dceef8!important;color:#104f70!important;border-color:#75a9c7!important;
+}
+:root[data-krr-theme="kr-snow"] .dayweather-hour{
+ color:#1b3044!important;-webkit-text-fill-color:#1b3044!important;
+ border-color:#c8d8e4!important;text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .dayweather-hour:before{
+ background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02))!important;
+}
+:root[data-krr-theme="kr-snow"] .dayweather-hour i{
+ background:#fff0c5!important;color:#543b0b!important;border-color:#c99b3d!important;
+}
+:root[data-krr-theme="kr-snow"] .dayweather-hour :is(b,span,em){color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] .dayweather-hour .dayweather-weather{color:#526779!important}
+:root[data-krr-theme="kr-snow"] .dayweather-hour .dayweather-weather svg{color:#526779!important}
 </style>
 
 <style id="krr-kr-arctic-graphite-palette">

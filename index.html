@@ -5067,11 +5067,52 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
    clones.push(clone);
   });
  }
+ function processSvgNode(root){
+  if(!root||root.nodeType!==1)return;
+  const nodes=[root,...(root.querySelectorAll?root.querySelectorAll("[fill],[stroke]"):[])];
+  for(const el of nodes){
+   for(const attr of ["fill","stroke"]){
+    if(!el.hasAttribute(attr))continue;
+    const origKey="krrOriginal"+attr,lastKey="krrLast"+attr,current=el.getAttribute(attr);
+    const original=el.dataset[origKey],last=el.dataset[lastKey];
+    if(current!==last&&current!==original)el.dataset[origKey]=current;
+    const base=el.dataset[origKey]??current;
+    if(document.documentElement.dataset.krrTheme==="snow"){
+     const next=convertValue(attr,base,el.tagName.toLowerCase());
+     if(current!==next)el.setAttribute(attr,next);
+     el.dataset[lastKey]=next;
+    }else{
+     if(current===last&&current!==base)el.setAttribute(attr,base);
+     el.dataset[lastKey]=base;
+    }
+   }
+  }
+ }
+ function processHourFill(root){
+  if(!root||root.nodeType!==1)return;
+  const nodes=[root,...(root.querySelectorAll?root.querySelectorAll("[style]"):[])];
+  for(const el of nodes){
+   if(!el.style||!el.style.getPropertyValue("--hour-fill"))continue;
+   const current=el.style.getPropertyValue("--hour-fill"),original=el.dataset.krrOriginalHourFill,last=el.dataset.krrLastHourFill;
+   if(current!==last&&current!==original)el.dataset.krrOriginalHourFill=current;
+   const base=el.dataset.krrOriginalHourFill??current;
+   if(document.documentElement.dataset.krrTheme==="snow"){
+    const next=convertValue("background-image",base,".daily-heat-hour");
+    if(current!==next)el.style.setProperty("--hour-fill",next);
+    el.dataset.krrLastHourFill=next;
+   }else{
+    if(current===last&&current!==base)el.style.setProperty("--hour-fill",base);
+    el.dataset.krrLastHourFill=base;
+   }
+  }
+ }
  function setTheme(theme){
   const snow=theme===SNOW;
   originals.forEach(el=>{el.disabled=snow});
   clones.forEach(el=>{el.disabled=!snow});
   document.documentElement.dataset.krrTheme=snow?"snow":"original";
+  processSvgNode(document.documentElement);
+  processHourFill(document.documentElement);
   const button=document.getElementById("krrThemeButton");
   if(button){button.setAttribute("aria-pressed",snow?"true":"false");button.title=snow?"Оформлення · KR Snow":"Оформлення · KR Original";button.setAttribute("aria-label",button.title)}
   const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=snow?"#f3f6f9":"#000000";
@@ -5087,8 +5128,15 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
   }
   let saved="original";try{saved=localStorage.getItem(KEY)||"original"}catch(e){}
   setTheme(saved===SNOW?SNOW:"original");
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
+  const observer=new MutationObserver(records=>{
+   for(const record of records){
+    if(record.type==="childList")record.addedNodes.forEach(node=>{processSvgNode(node);processHourFill(node)});
+    else if(record.type==="attributes"){processSvgNode(record.target);processHourFill(record.target)}
+   }
+  });
+  observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["fill","stroke","style"]});
+ } 
+ boot();
 })();
 </script>
 </body>

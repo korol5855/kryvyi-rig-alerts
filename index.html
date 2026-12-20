@@ -2424,13 +2424,13 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(label){
    const now=new Date(),time=new Intl.DateTimeFormat('uk-UA',{timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
    label.textContent=time;
-   label.style.left=x+'px';
+   label.style.setProperty('left',x+'px','important');
    label.style.display='block';
    label.style.fontSize='8px';
    label.style.padding='2px 5px';
    const showRight=progress<=0.5;
-   label.style.transform=showRight?'translateX(0)':'translateX(-100%)';
-   label.style.marginLeft=showRight?'4px':'-4px';
+   label.style.setProperty('transform',showRight?'translateX(0)':'translateX(-100%)','important');
+   label.style.setProperty('margin-left',showRight?'4px':'-4px','important');
   }
  }
  function syncTimelineNowMarker(){
@@ -2444,9 +2444,10 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(label){
    label.textContent=clockFormat(Math.floor(secondsNow()/60))+' ЗАРАЗ';
    const showRight=progress<=0.5;
-   label.style.left=showRight?'4px':'-4px';
-   label.style.transform=showRight?'translateX(0)':'translateX(-100%)';
-   label.style.marginLeft='0';
+   label.style.setProperty('left',showRight?'4px':'-4px','important');
+   label.style.setProperty('right','auto','important');
+   label.style.setProperty('transform',showRight?'translateX(0)':'translateX(-100%)','important');
+   label.style.setProperty('margin-left','0','important');
   }
  }
  window.addEventListener('resize',syncTimelineNowMarker,{passive:true});
@@ -4838,6 +4839,17 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   outline:2px solid #ffd166!important;
   outline-offset:-2px!important;
   box-shadow:inset 0 0 0 2px #ffd166,0 0 8px rgba(255,209,102,.78)!important;
+}
+</style>
+<style id="live-marker-yellow-side-fix">
+/* Both live time badges: yellow, positioned on the correct side of the line. */
+#dailySchedulePage .dash-now span{
+  background:linear-gradient(180deg,#ffe9a6,#ffc247)!important;
+  border:1px solid #ffd166!important;
+  color:#302000!important;
+}
+#dailySchedulePage .dtek18-now-label{
+  transform:translateX(-100%);
 }
 </style>
 </body>

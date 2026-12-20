@@ -2097,7 +2097,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    else unknown=1440;
    const total=(m)=>Math.floor(m/60)+' год '+(m%60)+' хв',summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
    const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?'#176c4c':x.type==='off'?'#922f3b':'#52677e';colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456',t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;return '<div class="dayweather-hour '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
-   return '<div class="dayweather-layout"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div><p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
+   return '<div class="dayweather-layout '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div><p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
   }
 
   function dailyForecast18Markup(keys,sec){
@@ -2129,7 +2129,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
      const current=dayKey==='today'&&Math.floor(sec/3600)===h;
      return '<div class="dayweather-hour no-weather '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
-    return '<div class="dayweather-layout dayweather-no-weather"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
+    return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
    }).join('');
    return '<div class="daily-forecast18-list">'+cards+'</div>';
   }
@@ -2238,7 +2238,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(!intervals.length)return '<div class="daily-intervals-empty">'+(groupsWithData?'За графіком на цю добу відключень не передбачено.':'Очікуємо графік ДТЕК для відображення.')+'</div>';
   return '<div class="daily-intervals-intro"><strong>Проміжки без електроенергії</strong><span>Групи згруповані за однаковим часом відключення.</span></div>'+intervals.map(item=>{
    const current=dayKey==='today'&&currentMinute>=item.a&&currentMinute<item.b;
-   return '<article class="daily-interval '+(current?'is-current':'')+'"><div class="daily-interval-top"><strong>'+clockFormat(item.a)+'–'+clockFormat(item.b)+'</strong>'+(current?'<em>ЗАРАЗ</em>':'<small>БЕЗ СВІТЛА</small>')+'</div><div class="daily-interval-groups">'+item.groups.map(key=>'<button type="button" class="daily-interval-group" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>';
+   return '<article class="daily-interval '+(current?'is-current':'')+'"><div class="daily-interval-top"><strong>'+clockFormat(item.a)+'–'+clockFormat(item.b)+'</strong>'+(current?'<em>ЗАРАЗ</em>':'<small>БЕЗ СВІТЛА</small>')+'</div><div class="daily-interval-groups">'+item.groups.map(key=>'<button type="button" class="daily-interval-group '+(isPinnedGroup(key)?'selected-group':'')+'" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>';
   }).join('');
  }
  function dailyUpcomingMarkup(keys){
@@ -2268,7 +2268,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   });
   const events=[...grouped.values()].sort((a,b)=>a.t-b.t||(a.type==='off'?-1:1));
   if(!events.length)return '<div class="daily-upcoming-empty">'+(groupsWithData?(dayKey==='today'?'На сьогодні та завтра більше не заплановано змін стану електропостачання.':'На цю добу більше не заплановано змін стану електропостачання.'):'Очікуємо графік ДТЕК для відображення.')+'</div>';
-  return '<div class="daily-upcoming-intro"><strong>'+(dayKey==='today'?'Найближчі зміни сьогодні та завтра':'Заплановані зміни завтра')+'</strong><span>Усі групи · події згруповані за однаковим часом.</span></div>'+events.map(item=>'<article class="daily-upcoming-event '+item.type+'"><div class="daily-upcoming-event-head"><strong>'+(dayKey==='today'&&item.t>=1440?'Завтра · '+clockFormat(item.t-1440):clockFormat(item.t))+'</strong><span>'+(item.type==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div><div class="daily-upcoming-groups">'+item.groups.map(key=>'<button type="button" class="daily-upcoming-group" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>').join('');
+  return '<div class="daily-upcoming-intro"><strong>'+(dayKey==='today'?'Найближчі зміни сьогодні та завтра':'Заплановані зміни завтра')+'</strong><span>Усі групи · події згруповані за однаковим часом.</span></div>'+events.map(item=>'<article class="daily-upcoming-event '+item.type+'"><div class="daily-upcoming-event-head"><strong>'+(dayKey==='today'&&item.t>=1440?'Завтра · '+clockFormat(item.t-1440):clockFormat(item.t))+'</strong><span>'+(item.type==='off'?'Світло вимкнуть':'Світло увімкнуть')+'</span></div><div class="daily-upcoming-groups">'+item.groups.map(key=>'<button type="button" class="daily-upcoming-group '+(isPinnedGroup(key)?'selected-group':'')+'" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('')+'</div></article>').join('');
  }
  function dailyHeatmapMarkup(keys){
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
@@ -2295,7 +2295,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    }).join('');
    return '<div class="daily-heat-hour-row"><span class="daily-heat-hour-label">'+String(h).padStart(2,'0')+':00</span>'+cells+'</div>';
   }).join('');
-  return '<div class="daily-heat-intro"><strong>Стан електропостачання протягом доби</strong><span>Час — зверху вниз, групи — у колонках. Жовтим контуром позначено поточну годину вибраної групи.</span></div><div class="daily-heat-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="mixed"></i>Змішаний період</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-heat-grid-vertical" style="--heat-groups:'+keys.length+'"><div class="daily-heat-head"><span class="daily-heat-corner">ЧАС</span>'+groupHeaders+'</div>'+rows+'</div>';
+  return '<div class="daily-heat-intro"><strong>Стан електропостачання протягом доби</strong><span>Час — зверху вниз, групи — у колонках. Жовтим контуром позначено обидві вибрані групи.</span></div><div class="daily-heat-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="mixed"></i>Змішаний період</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-heat-grid-vertical" style="--heat-groups:'+keys.length+'"><div class="daily-heat-head"><span class="daily-heat-corner">ЧАС</span>'+groupHeaders+'</div>'+rows+'</div>';
  }
 
 
@@ -4744,5 +4744,5 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 
 <script id="krr-system-status-controller">
 </script>
-</body>
+\n<style id="selected-groups-all-views">\n/* Одночасно виділяємо основну й додаткову групи у всіх форматах сторінки графіка. */\n#dailySchedulePage .daily-interval-group.selected-group,\n#dailySchedulePage .daily-upcoming-group.selected-group{border-color:#ffd166!important;background:linear-gradient(180deg,#80652b 0%,#4b3c20 100%)!important;color:#fff4ca!important;box-shadow:0 0 0 1px rgba(255,209,102,.28),0 0 9px rgba(255,209,102,.16)!important}\n#dailySchedulePage .dayweather-layout.selected-group-card{border:1px solid #ffd166!important;border-radius:13px!important;box-shadow:0 0 0 1px rgba(255,209,102,.24),0 0 12px rgba(255,209,102,.12)!important}\n</style>\n</body>
 </html>

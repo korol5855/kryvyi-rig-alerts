@@ -5055,17 +5055,17 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
    "--red":{text:"#c74754",surface:"#fbeaec",line:"#edc2c8",glow:"rgba(199,71,84,.16)"},
    "--gold":{text:"#a66b12",surface:"#fbf2df",line:"#ead7aa",glow:"rgba(166,107,18,.16)"}
   };
-  value=value.replace(/var\\(\\s*(--cyan|--green|--red|--gold)\\s*\\)/g,(whole,name)=>semantic[name][role]);
+  value=value.replace(/var\(\s*(--cyan|--green|--red|--gold)\s*\)/g,(whole,name)=>semantic[name][role]);
   const stateFallback=role==="text"?"color-mix(in srgb,var(--dash-state,var(--cyan)) 48%,#1b2a39)":
    role==="line"?"color-mix(in srgb,var(--dash-state,var(--cyan)) 34%,#d3dde6)":
    role==="glow"?"color-mix(in srgb,var(--dash-state,var(--cyan)) 22%,transparent)":
    "color-mix(in srgb,var(--dash-state,var(--cyan)) 13%,#ffffff)";
-  value=value.replace(/var\\(\\s*--dash-state\\s*,\\s*var\\(\\s*--cyan\\s*\\)\\s*\\)/g,stateFallback);
+  value=value.replace(/var\(\s*--dash-state\s*,\s*var\(\s*--cyan\s*\)\s*\)/g,stateFallback);
   const plainState=role==="text"?"color-mix(in srgb,var(--dash-state) 48%,#1b2a39)":
    role==="line"?"color-mix(in srgb,var(--dash-state) 34%,#d3dde6)":
    role==="glow"?"color-mix(in srgb,var(--dash-state) 22%,transparent)":
    "color-mix(in srgb,var(--dash-state) 13%,#ffffff)";
-  value=value.replace(/var\\(\\s*--dash-state\\s*\\)/g,plainState);
+  value=value.replace(/var\(\s*--dash-state\s*\)/g,plainState);
   if(prop==="scrollbar-color"){
    let index=0;return value.replace(COLOR_RE,token=>convertToken(token,index++===0?"color":"border",selector));
   }

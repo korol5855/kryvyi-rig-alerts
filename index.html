@@ -2422,7 +2422,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const polar=(r,a)=>({x:150+r*Math.cos(a),y:150+r*Math.sin(a)}),radius=101,circ=2*Math.PI*radius;
   let arcs='';
   const point=(m,r)=>{const a=((m-half)/720)*Math.PI*2-Math.PI/2;return {x:150+r*Math.cos(a),y:150+r*Math.sin(a)}};
-  const visibleSlots=active?[{slot:active,start:Math.max(half,active.a),end:Math.min(halfEnd,active.b),color:state==='off'?'#c94757':state==='on'?'#16845f':'#9aaabd',r:radius}].filter(x=>x.end>x.start):[];
+  const visibleSlots=slots.map(slot=>({slot,start:Math.max(half,slot.a),end:Math.min(halfEnd,slot.b),color:slot.type==='off'?'#c94757':slot.type==='on'?'#16845f':'#9aaabd',r:radius})).filter(x=>x.end>x.start);
   visibleSlots.forEach(({slot:x,start,end,color, r:ringRadius})=>{
    const ringCirc=2*Math.PI*ringRadius;
    const drawPart=(a,b,opacity)=>{

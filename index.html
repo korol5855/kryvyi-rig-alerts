@@ -27,7 +27,7 @@
 (function(){
   var theme="kr-original";
   try { theme=localStorage.getItem("krr_alerts_theme_v1")||theme; } catch(e) {}
-  if(theme!=="kr-original") theme="kr-original";
+  if(theme!=="kr-original" && theme!=="kr-snow") theme="kr-original";
   document.documentElement.setAttribute("data-krr-theme",theme);
 })();
 </script>
@@ -48,6 +48,54 @@ body{background-color:var(--kr-bg);color:var(--kr-text)}
 #krrIntro .intro-system{color:#79b99f}
 #krrIntro .intro-system i{background:var(--kr-intro-active);box-shadow:0 0 9px color-mix(in srgb,var(--kr-intro-active) 55%,transparent)}
 #krrIntro .intro-hanging-bulb{filter:drop-shadow(0 0 0 transparent)}
+:root[data-krr-theme="kr-snow"]{
+ color-scheme:light;
+ --bg:#edf4fa;--panel:#ffffff;--line:#c7d9e8;--cyan:#247da8;--text:#1b3044;--muted:#60788d;--green:#159b70;--red:#d94e60;--gold:#a87519;
+ --kr-bg:#edf4fa;--kr-panel:#ffffff;--kr-panel-deep:#e4eef6;--kr-line:#c7d9e8;
+ --kr-accent:#247da8;--kr-text:#1b3044;--kr-muted:#60788d;
+ --kr-on:#159b70;--kr-off:#d94e60;--kr-warning:#a87519;
+ --kr-intro-bg:#eaf3fa;--kr-intro-text:#19354b;--kr-intro-grid:#8bb4cf;
+ --kr-intro-scan:#2b8db8;--kr-intro-lamp:#e5b85b;--kr-intro-glow:#d9a43d;
+ --kr-intro-active:#159b70;
+}
+:root[data-krr-theme="kr-snow"] body{
+ background:radial-gradient(ellipse at 50% -20%,#d3e8f6 0,transparent 48%),var(--bg)!important;
+ color:var(--text)!important;
+}
+:root[data-krr-theme="kr-snow"] .panel,
+:root[data-krr-theme="kr-snow"] .card,
+:root[data-krr-theme="kr-snow"] .settings-card,
+:root[data-krr-theme="kr-snow"] .schedule-card{
+ background:linear-gradient(145deg,#ffffff,#f4f9fd)!important;
+ border-color:#c7d9e8!important;color:#1b3044!important;
+ box-shadow:0 5px 18px rgba(48,89,120,.08)!important;
+}
+:root[data-krr-theme="kr-snow"] .tab,
+:root[data-krr-theme="kr-snow"] .dash-view-button,
+:root[data-krr-theme="kr-snow"] .header-settings-button,
+:root[data-krr-theme="kr-snow"] .header-theme-button{
+ background:#e5eff7!important;border-color:#bfd2e2!important;color:#31566f!important;
+}
+:root[data-krr-theme="kr-snow"] .tab.active,
+:root[data-krr-theme="kr-snow"] button[aria-pressed="true"]{
+ background:#d8ebf7!important;border-color:#5b9fc3!important;color:#155d83!important;
+}
+:root[data-krr-theme="kr-snow"] input,
+:root[data-krr-theme="kr-snow"] select,
+:root[data-krr-theme="kr-snow"] textarea{
+ background:#fff!important;color:#1b3044!important;border-color:#c7d9e8!important;
+}
+:root[data-krr-theme="kr-snow"] #krrIntro{
+ background:var(--kr-intro-bg)!important;color:var(--kr-intro-text)!important;
+}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-rings{stroke:var(--kr-intro-grid)}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-radar-origin{fill:var(--kr-intro-scan)}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-system{color:#477b98}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-system i{background:var(--kr-intro-active);box-shadow:0 0 9px rgba(21,155,112,.4)}
+:root[data-krr-theme="kr-snow"] .kr-theme-picker{background:linear-gradient(145deg,#ffffff,#eaf3fa);border-color:#bfd2e2;color:#1b3044}
+:root[data-krr-theme="kr-snow"] .kr-theme-choice{background:#f2f8fc;border-color:#b8d4e6;color:#1b3044}
+:root[data-krr-theme="kr-snow"] .kr-theme-choice-copy small,
+:root[data-krr-theme="kr-snow"] .kr-theme-picker-note{color:#60788d}
 </style>
 <style id="krr-reload-no-splash">
 html.krr-skip-intro #krrIntro{display:none!important}
@@ -5002,52 +5050,61 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   if(!button||window.__krrThemePickerReady)return;
   window.__krrThemePickerReady=true;
   var menu=document.createElement("section");
-  menu.className="kr-theme-picker";
-  menu.id="krThemePicker";
-  menu.hidden=true;
-  menu.setAttribute("role","dialog");
-  menu.setAttribute("aria-label","Оформлення");
+  menu.className="kr-theme-picker";menu.id="krThemePicker";menu.hidden=true;
+  menu.setAttribute("role","dialog");menu.setAttribute("aria-label","Оформлення");
   menu.innerHTML='<div class="kr-theme-picker-title">Кольорова тема</div>'+
-    '<button class="kr-theme-choice" type="button" aria-pressed="true">'+
+    '<button class="kr-theme-choice" type="button" data-theme="kr-original">'+
     '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#080d16"></i><i style="background:#26384d"></i><i style="background:#53d3ff"></i><i style="background:#34e3a4"></i><i style="background:#ff5a6a"></i></span>'+
-    '<span class="kr-theme-choice-copy">KR Original<small>Фірмова палітра KR Alerts</small></span><span class="kr-theme-check">✓</span></button>'+
-    '<p class="kr-theme-picker-note">Це перша тестова тема. Наступні палітри додаватимемо окремо.</p>';
+    '<span class="kr-theme-choice-copy">KR Original (Рекомендуємо)<small>Базове фірмове оформлення</small></span><span class="kr-theme-check">✓</span></button>'+
+    '<button class="kr-theme-choice" type="button" data-theme="kr-snow">'+
+    '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#edf4fa"></i><i style="background:#c7d9e8"></i><i style="background:#247da8"></i><i style="background:#159b70"></i><i style="background:#d94e60"></i></span>'+
+    '<span class="kr-theme-choice-copy">KR Snow<small>Світла біло-блакитна палітра</small></span><span class="kr-theme-check">✓</span></button>'+
+    '<p class="kr-theme-picker-note">Тестові палітри. Оформлення змінює кольори, не структуру сторінок.</p>';
   document.body.appendChild(menu);
-  function applyOriginal(){
-    root.setAttribute("data-krr-theme","kr-original");
-    try{localStorage.setItem("krr_alerts_theme_v1","kr-original")}catch(e){}
-    var meta=document.querySelector('meta[name="theme-color"]');
-    if(meta)meta.setAttribute("content","#080d16");
+  var palettes={
+    "kr-original":{color:"#080d16",intro:["#000000","#edf7ff","#78a9bb","#8be2ff","#43e49b"]},
+    "kr-snow":{color:"#edf4fa",intro:["#eaf3fa","#19354b","#8bb4cf","#2b8db8","#159b70"]}
+  };
+  function applyTheme(name){
+    if(!palettes[name])name="kr-original";
+    root.setAttribute("data-krr-theme",name);
+    try{localStorage.setItem("krr_alerts_theme_v1",name)}catch(e){}
+    var p=palettes[name],meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.setAttribute("content",p.color);
     var intro=document.getElementById("krrIntro");
     if(intro){
-      intro.style.setProperty("--kr-intro-bg","#000000");
-      intro.style.setProperty("--kr-intro-text","#edf7ff");
-      intro.style.setProperty("--kr-intro-grid","#78a9bb");
-      intro.style.setProperty("--kr-intro-scan","#8be2ff");
-      intro.style.setProperty("--kr-intro-active","#43e49b");
+      intro.style.setProperty("--kr-intro-bg",p.intro[0]);
+      intro.style.setProperty("--kr-intro-text",p.intro[1]);
+      intro.style.setProperty("--kr-intro-grid",p.intro[2]);
+      intro.style.setProperty("--kr-intro-scan",p.intro[3]);
+      intro.style.setProperty("--kr-intro-active",p.intro[4]);
     }
-    menu.querySelector(".kr-theme-choice").setAttribute("aria-pressed","true");
+    menu.querySelectorAll(".kr-theme-choice").forEach(function(choice){
+      var active=choice.getAttribute("data-theme")===name;
+      choice.setAttribute("aria-pressed",String(active));
+      var check=choice.querySelector(".kr-theme-check");
+      if(check)check.style.visibility=active?"visible":"hidden";
+    });
   }
   button.setAttribute("aria-expanded","false");
   button.addEventListener("click",function(event){
-    event.stopPropagation();
-    menu.hidden=!menu.hidden;
+    event.stopPropagation();menu.hidden=!menu.hidden;
     button.setAttribute("aria-expanded",String(!menu.hidden));
   });
-  menu.querySelector(".kr-theme-choice").addEventListener("click",function(){
-    applyOriginal();
-    menu.hidden=true;
-    button.setAttribute("aria-expanded","false");
+  menu.querySelectorAll(".kr-theme-choice").forEach(function(choice){
+    choice.addEventListener("click",function(){
+      applyTheme(choice.getAttribute("data-theme"));
+      menu.hidden=true;button.setAttribute("aria-expanded","false");
+    });
   });
   document.addEventListener("pointerdown",function(event){
-    if(menu.hidden)return;
-    if(menu.contains(event.target)||button.contains(event.target))return;
+    if(menu.hidden||menu.contains(event.target)||button.contains(event.target))return;
     menu.hidden=true;button.setAttribute("aria-expanded","false");
   });
   document.addEventListener("keydown",function(event){
     if(event.key==="Escape"){menu.hidden=true;button.setAttribute("aria-expanded","false")}
   });
-  applyOriginal();
+  applyTheme(root.getAttribute("data-krr-theme")||"kr-original");
 })();
 </script>
 </body>

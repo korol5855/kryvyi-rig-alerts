@@ -5201,6 +5201,42 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] :is(.dayweather-hour b,.dayweather-hour span,.dtek-grid-hour span,.dtek-grid-hour b){color:inherit!important;-webkit-text-fill-color:currentColor!important}
 :root[data-krr-theme="kr-snow"] :is(.dayweather-total strong,.daily-count-on){color:#08734f!important}
 :root[data-krr-theme="kr-snow"] :is(.dayweather-total.off strong,.daily-count-off){color:#b83245!important}
+/* Explicit counterparts for the original DTEK grid and time-scale surfaces. */
+:root[data-krr-theme="kr-snow"] :is(.dtek-grid-status,.dtek-grid-card,.dtek18-grid,.dtek18-rows){background:#f7fafc!important;color:#1b3044!important;border-color:#c8d8e4!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-status{background:linear-gradient(145deg,#fff,#edf4f8)!important;border-color:#c8d8e4!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-status :is(strong,b){color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-status small{color:#60788d!important;-webkit-text-fill-color:#60788d!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-status.on strong{color:#08734f!important;-webkit-text-fill-color:#08734f!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-status.off strong{color:#b83245!important;-webkit-text-fill-color:#b83245!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-hour{border-color:#c4d4df!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-hour:before{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.24))!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-hour :is(span,b){color:#19354b!important;-webkit-text-fill-color:#19354b!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-hour.current{outline-color:#b98527!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-hour i{background:#fff0c5!important;border-color:#c99b3d!important;color:#543b0b!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-legend i{background:#c8d6e0!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-legend i.on{background:#16845f!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-legend i.off{background:#c94757!important}
+:root[data-krr-theme="kr-snow"] .dtek18-row{background:#fff!important;border-color:#d5e0e8!important}
+:root[data-krr-theme="kr-snow"] .dtek18-row.selected{background:#fff8e7!important;border-color:#d6a94c!important}
+:root[data-krr-theme="kr-snow"] .dtek18-group{background:#eaf1f6!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important}
+:root[data-krr-theme="kr-snow"] .dtek18-row.selected .dtek18-group{background:#fff0c8!important;color:#563c0d!important;-webkit-text-fill-color:#563c0d!important}
+:root[data-krr-theme="kr-snow"] .dtek18-cell{background-color:#e9eff4!important;color:#344f62!important;-webkit-text-fill-color:#344f62!important;border-color:#d2dee7!important}
+:root[data-krr-theme="kr-snow"] .dtek18-cell.on{background:#d8f1e7!important;color:#075d43!important;-webkit-text-fill-color:#075d43!important;border-color:#9ed8c1!important}
+:root[data-krr-theme="kr-snow"] .dtek18-cell.off{background:#fbe4e7!important;color:#922d3d!important;-webkit-text-fill-color:#922d3d!important;border-color:#e8aeb7!important}
+:root[data-krr-theme="kr-snow"] .dtek18-cell.unknown{background:#e9eff4!important;color:#526779!important;-webkit-text-fill-color:#526779!important;border-color:#d2dee7!important}
+:root[data-krr-theme="kr-snow"] .dtek18-cell.mixed{background:#e7edf2!important;color:#344f62!important;-webkit-text-fill-color:#344f62!important;border-color:#c8d8e4!important}
+:root[data-krr-theme="kr-snow"] .dtek18-now{background:#b98527!important;box-shadow:0 0 5px rgba(185,133,39,.35)!important}
+:root[data-krr-theme="kr-snow"] .dtek18-now-label{background:#fff0c5!important;border-color:#c99b3d!important;color:#543b0b!important;-webkit-text-fill-color:#543b0b!important;text-shadow:none!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dash-hours{background:linear-gradient(180deg,#f8fbfd,#e9f1f6)!important;border-color:#c8d8e4!important;box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(42,76,103,.07)!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dash-hour-track{border-bottom-color:#8bb8cf!important;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(4.166667% - 1px),#c6d9e5 calc(4.166667% - 1px),#c6d9e5 4.166667%)!important;box-shadow:0 2px 7px rgba(36,125,168,.12)!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dash-hour-track span{background:linear-gradient(180deg,#fff,#e5eff6)!important;border-color:#c2d5e2!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;box-shadow:inset 0 1px #fff,0 2px 5px rgba(42,76,103,.08)!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dash-corner-label{color:#60788d!important;-webkit-text-fill-color:#60788d!important}
+:root[data-krr-theme="kr-snow"] .app-page-tabs{background:#e8f0f5!important;border-color:#c8d8e4!important;box-shadow:inset 0 1px 0 #fff!important}
+:root[data-krr-theme="kr-snow"] .app-page-tabs button{background:transparent!important;color:#526a79!important;border-color:transparent!important}
+:root[data-krr-theme="kr-snow"] .app-page-tabs button[aria-current="page"]{background:linear-gradient(180deg,#dceef8,#cde4f1)!important;color:#174e6b!important;border-color:#75a9c7!important;box-shadow:0 0 0 1px rgba(83,145,180,.08),inset 0 1px 0 #fff!important}
+:root[data-krr-theme="kr-snow"] .app-page-nav button[data-app-page="settings"],:root[data-krr-theme="kr-snow"] .header-settings-button{background:linear-gradient(180deg,#fff,#eaf2f7)!important;color:#28516c!important;border-color:#bfd1df!important}
+:root[data-krr-theme="kr-snow"] .app-page-nav button[data-app-page="settings"]:active,:root[data-krr-theme="kr-snow"] .header-settings-button:active{background:#dceef8!important;color:#104f70!important;border-color:#75a9c7!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-view-tools button{background:#fff!important;color:#28516c!important;border-color:#bfd1df!important}
 /* Settings page corrected as a single light surface family. */
 :root[data-krr-theme="kr-snow"] #secondaryInfoPage{background:transparent!important;color:#1b3044!important}
 :root[data-krr-theme="kr-snow"] #secondaryInfoPage .push-settings-panel{background:linear-gradient(145deg,#fff,#f3f8fb)!important;color:#1b3044!important;border:1px solid #c9d8e4!important;box-shadow:0 5px 18px rgba(42,76,103,.08)!important}

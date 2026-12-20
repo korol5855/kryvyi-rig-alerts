@@ -2,6 +2,24 @@ import { ensurePushStorageReady } from "../../_push-storage.js";
 
 const GROUP_RE = /^(?:[1-9]|1[0-8])\.1$/;
 
+function detectPlatform(request) {
+  const ua = (request.headers.get("User-Agent") || "").slice(0, 1000);
+  const platformHint = (request.headers.get("Sec-CH-UA-Platform") || "").toLowerCase();
+  if (/Android/i.test(ua) || platformHint.includes("android")) return "android";
+  if (/(iPhone|iPad|iPod)/i.test(ua) || platformHint.includes("ios") ||
+      (/Macintosh/i.test(ua) && request.headers.get("Sec-CH-UA-Mobile") === "?1")) return "ios";
+  if (/Windows|Macintosh|X11|Linux|CrOS/i.test(ua)) return "desktop";
+  return "unknown";
+}
+
+async function ensureBrowserPlatformColumn(db) {
+  const columns = await db.prepare("PRAGMA table_info(push_subscriptions)").all();
+  const names = new Set((columns.results || []).map((column) => column.name));
+  if (!names.has("platform")) await db.prepare(
+    "ALTER TABLE push_subscriptions ADD COLUMN platform TEXT NOT NULL DEFAULT 'unknown'"
+  ).run();
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.PUSH_DB) {
     return Response.json({ error: "push_storage_not_configured" }, { status: 503 });
@@ -28,6 +46,10 @@ export async function onRequestPost({ request, env }) {
     stage = "storage_migration";
     await ensurePushStorageReady(env);
 
+    stage = "db_schema";
+    await ensureBrowserPlatformColumn(env.PUSH_DB);
+    const platform = detectPlatform(request);
+
     stage = "db_lookup";
     let id = typeof body.id === "string" && /^[a-f0-9-]{36}$/i.test(body.id) ? body.id : "";
     if (id) {
@@ -40,9 +62,9 @@ export async function onRequestPost({ request, env }) {
 
     stage = "db_write";
     await env.PUSH_DB.prepare(
-      "INSERT INTO push_subscriptions (id, group_id, subscription_json, created_at) VALUES (?1, ?2, ?3, ?4) " +
-      "ON CONFLICT(id) DO UPDATE SET group_id = excluded.group_id, subscription_json = excluded.subscription_json, created_at = excluded.created_at"
-    ).bind(id, group, JSON.stringify(subscription), new Date().toISOString()).run();
+      "INSERT INTO push_subscriptions (id, group_id, subscription_json, created_at, platform) VALUES (?1, ?2, ?3, ?4, ?5) " +
+      "ON CONFLICT(id) DO UPDATE SET group_id = excluded.group_id, subscription_json = excluded.subscription_json, created_at = excluded.created_at, platform = excluded.platform"
+    ).bind(id, group, JSON.stringify(subscription), new Date().toISOString(), platform).run();
 
     return Response.json({ ok: true, id }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

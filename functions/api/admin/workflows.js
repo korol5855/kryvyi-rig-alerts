@@ -16,6 +16,7 @@ export async function onRequestGet({ request, env }) {
 
   const headers = {
     Accept: "application/vnd.github+json",
+    "User-Agent": "Kryvyi-Rih-Alerts-Admin",
     "X-GitHub-Api-Version": "2022-11-28"
   };
   if (env.GITHUB_API_TOKEN) {

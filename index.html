@@ -5107,6 +5107,88 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   applyTheme(root.getAttribute("data-krr-theme")||"kr-original");
 })();
 </script>
+
+<style id="krr-kr-snow-contrast-audit">
+/* KR Snow contrast audit: chart labels and dense schedule text. */
+:root[data-krr-theme="kr-snow"] :is(
+ .dash-hours,.dash-scale-hours,.dash-hour-track span,.dash-row-label,
+ .daily-heat-hour-label,.daily-heat-group,.daily-heat-corner,
+ .daily-heat-legend,.dash-timeline-legend,.time-change-legend,
+ .dtek18-group,.dtek18-hours,.dtek-grid-title,.dtek-grid-heading,
+ .dtek-grid-legend,.dtek-grid-hour span,.dtek-grid-hour b,
+ .dayweather-group-label,.dayweather-legend span,
+ .dayweather-hour span,.dayweather-hour b,
+ .twelve-group-label,.twelve-interval-heading,.twelve-interval-list span
+){
+ color:#344f62!important;
+ -webkit-text-fill-color:#344f62!important;
+ text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] :is(
+ .dash-hour-track span,.dash-scale-hours span,.dash-hours span,
+ .daily-heat-hour-label:not(.current-time-hour),
+ .daily-heat-group,.daily-heat-corner,.dtek18-group,
+ .dtek-grid-hour span,.dtek-grid-hour b,
+ .dayweather-hour span,.dayweather-hour b
+){
+ opacity:1!important;
+}
+:root[data-krr-theme="kr-snow"] :is(
+ .dash-timeline-scroll,.dash-timeline-legend,.daily-heat-grid-vertical,
+ .daily-heat-legend,.dtek18-grid,.dtek-grid-layout,.dtek-grid-legend,
+ .dayweather-card,.dayweather-legend,.twelve-intervals
+){
+ background-color:#f5f8fa!important;
+ border-color:#c6d5df!important;
+}
+:root[data-krr-theme="kr-snow"] :is(
+ .dash-track,.dash-scale-track
+){
+ background-color:#dce6ed!important;
+}
+:root[data-krr-theme="kr-snow"] :is(
+ .dash-row-label,.daily-heat-group,.dtek18-group,
+ .daily-group-number,.dash-view-group-label
+){
+ background-color:#e8f0f5!important;
+ border-color:#bdceda!important;
+ color:#29485e!important;
+ -webkit-text-fill-color:#29485e!important;
+}
+:root[data-krr-theme="kr-snow"] :is(
+ .dash-caption,.dash-eyebrow,.dash-section-head p,
+ .daily-heat-legend,.dayweather-note,.dayweather-legend span,
+ .dtek-grid-heading small,.dtek-grid-title span,
+ .twelve-current span,.twelve-countdown small,
+ .twelve-countdown em,.twelve-totals span
+){
+ color:#526a79!important;
+ -webkit-text-fill-color:#526a79!important;
+}
+:root[data-krr-theme="kr-snow"] :is(
+ .dash-state,.dash-timer,.dash-alt-countdown b,
+ .dash-agenda-countdown b,.dash-minimal-countdown,
+ .twelve-countdown b
+){
+ -webkit-text-fill-color:currentColor!important;
+ opacity:1!important;
+}
+:root[data-krr-theme="kr-snow"] .daily-heat-hour-label.current-time-hour{
+ color:#563d0b!important;
+ -webkit-text-fill-color:#563d0b!important;
+ background:#ffe9b2!important;
+ border-color:#c99b3d!important;
+}
+:root[data-krr-theme="kr-snow"] :is(
+ .dash-segment.on,.daily-heat-cell.on,.dtek18-cell.on,
+ .dtek-grid-hour.on,.dayweather-hour.on
+){border-color:#79b99b!important}
+:root[data-krr-theme="kr-snow"] :is(
+ .dash-segment.off,.daily-heat-cell.off,.dtek18-cell.off,
+ .dtek-grid-hour.off,.dayweather-hour.off
+){border-color:#d38a96!important}
+</style>
+
 </body>
 <style id="krr-kr-snow-full-surface-pass">
 /* KR Snow: actual application surfaces and components. Keep layout and behavior unchanged. */

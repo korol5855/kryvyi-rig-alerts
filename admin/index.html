@@ -47,7 +47,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
 document.getElementById("backToClock").addEventListener("click",event=>{if(history.length>1){event.preventDefault();history.back();}});
 async function checkSession(){
- try{const r=await fetch("../api/admin/session",{cache:"no-store"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";runSystemCheck()}}
+ try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"same-origin"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";runSystemCheck()}}
  catch{}
 }
 document.getElementById("loginForm").addEventListener("submit",async event=>{

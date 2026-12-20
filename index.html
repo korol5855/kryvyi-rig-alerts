@@ -27,11 +27,11 @@
 html.krr-skip-intro #krrIntro{display:none!important}
 html.krr-app-booting body .wrap{opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important}
 
-/* Live timeline: no static hour header; the moving time badge follows DTEK edge logic. */
+/* Standard timeline: live marker only, with DTEK-style badge placement. */
 #dashTimeline.dash-live-marker-only{padding-top:30px!important}
 #dashTimeline.dash-live-marker-only .dash-hours{display:none!important}
 #dashTimeline.dash-live-marker-only .dash-now{top:30px!important}
-#dashTimeline.dash-live-marker-only .dash-now span{top:-25px!important;left:4px;transform:translateX(0);margin:0;padding:4px 8px;border-radius:7px;font:700 11px/1.2 "IBM Plex Mono",monospace;white-space:nowrap;letter-spacing:.1px;box-shadow:0 3px 12px #0007}
+#dashTimeline.dash-live-marker-only .dash-now span{top:-25px!important;left:4px;transform:translateX(0);margin:0;padding:4px 8px;border-radius:7px;font:700 11px/1.2 "IBM Plex Mono",monospace;white-space:nowrap;box-shadow:0 3px 12px #0007}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2286,7 +2286,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     slots.forEach(slot=>{const overlap=Math.max(0,Math.min(end,slot.b)-Math.max(start,slot.a));if(overlap)totals[slot.type]+=overlap});
     const known=totals.on+totals.off,klass=known===0?'unknown':totals.on>0&&totals.off>0?'mixed':totals.off>0?'off':totals.on>0?'on':'unknown';
     const label=klass==='on'?'Світло є':klass==='off'?'Без світла':klass==='mixed'?'Змішаний період':'Немає даних';
-    const currentClass=isPinnedGroup(key)&&h===currentHour?' selected-col selected-current-hour':'';
+    const currentClass=isPinnedGroup(key)&&h===currentHour?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
      const colors={on:'#38c998',off:'#e66b79',unknown:'#64748b'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a);
@@ -2434,38 +2434,46 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
  }
  function syncTimelineNowMarker(){
-   const timeline=$('dashTimeline'),line=timeline&&timeline.querySelector('.dash-now'),track=timeline&&timeline.querySelector('.dash-track');
-   if(!line||!track)return;
-   /* Match DTEK positioning: measure the real track and keep the time badge inside the chart. */
-   const timelineRect=timeline.getBoundingClientRect(),trackRect=track.getBoundingClientRect();
-   const progress=Math.max(0,Math.min(1,secondsNow()/86400));
-   const x=trackRect.left-timelineRect.left+trackRect.width*progress;
-   line.style.left=x+'px';
-   const label=line.querySelector('span');
-   if(label){
-    label.textContent=clockFormat(Math.floor(secondsNow()/60))+' ЗАРАЗ';
-    const showRight=progress<=0.5;
-    label.style.left=showRight?'4px':'-4px';
-    label.style.transform=showRight?'translateX(0)':'translateX(-100%)';
-    label.style.marginLeft='0';
-   }
+  const timeline=$('dashTimeline'),line=timeline&&timeline.querySelector('.dash-now'),track=timeline&&timeline.querySelector('.dash-track');
+  if(!line||!track)return;
+  const timelineRect=timeline.getBoundingClientRect(),trackRect=track.getBoundingClientRect();
+  const progress=Math.max(0,Math.min(1,secondsNow()/86400));
+  const x=trackRect.left-timelineRect.left+trackRect.width*progress;
+  line.style.left=x+'px';
+  const label=line.querySelector('span');
+  if(label){
+   label.textContent=clockFormat(Math.floor(secondsNow()/60))+' ЗАРАЗ';
+   const showRight=progress<=0.5;
+   label.style.left=showRight?'4px':'-4px';
+   label.style.transform=showRight?'translateX(0)':'translateX(-100%)';
+   label.style.marginLeft='0';
   }
-  window.addEventListener('resize',syncTimelineNowMarker,{passive:true});
-  function render(){
-   document.body.classList.toggle('tomorrow-static',dayKey==='tomorrow');
-   const hero=$('dashHero');if(!hero)return;
-   const sec0=secondsNow(),sig=dayKey+'|'+activeGroup+'|'+Math.floor(sec0/60);
-   if(sig===lastSig&&schedule===lastSchedule){tick(sec0);return}
-   lastSig=sig;lastSchedule=schedule;
-   const keys=Object.keys(schedule||{}).filter(k=>/^\\d+\\.\\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
-   keys.forEach(k=>{const todayEntry=entryForExpectedDate(k,'today',localDateKey());const st=currentIndicator(todayEntry,'today');if(st.cls==='on')on.push(k);else if(st.cls==='off')off.push(k)});
-   const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.innerHTML='<span class="daily-count-on"><i class="daily-count-dot"></i>'+on.length+' '+(on.length===1?'група зі світлом':'груп зі світлом')+'</span><span class="daily-count-off">'+off.length+' без світла<i class="daily-count-dot"></i></span>';
+ }
+ window.addEventListener('resize',syncTimelineNowMarker,{passive:true});
+ function render(){
+  document.body.classList.toggle('tomorrow-static',dayKey==='tomorrow');
+  const hero=$('dashHero');if(!hero)return;
+  const sec0=secondsNow(),sig=dayKey+'|'+activeGroup+'|'+Math.floor(sec0/60);
+  if(sig===lastSig&&schedule===lastSchedule){tick(sec0);return}
+  lastSig=sig;lastSchedule=schedule;
+  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
+  keys.forEach(k=>{const todayEntry=entryForExpectedDate(k,'today',localDateKey());const s=currentIndicator(todayEntry,'today');if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
+  const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.innerHTML='<span class="daily-count-on"><i class="daily-count-dot"></i>'+on.length+' '+(on.length===1?'група зі світлом':'груп зі світлом')+'</span><span class="daily-count-off">'+off.length+' без світла<i class="daily-count-dot"></i></span>';
+  const e=activeGroup?entryFor(activeGroup):null,p=e?period(e,sec,activeGroup):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);const viewGroupLabel=$('dashViewGroupLabel');if(viewGroupLabel){viewGroupLabel.textContent=activeGroup?'ГРУПА '+displayGroup(activeGroup):'';viewGroupLabel.hidden=!activeGroup||viewMode!=='agenda'}
+  if(viewMode==='compare')$('dashCompareView').innerHTML=compareMarkup(sec);if(viewMode==='twelve')$('dashTwelveView').innerHTML=e?twelveMarkup(e,sec,activeGroup):'<div class="dash-compare-empty"><strong>Оберіть свою групу</strong><span>Циферблат покаже графік і статистику для вибраної групи.</span></div>';if(viewMode==='dtekgrid')$('dashDtekGridView').innerHTML=e?dtekGridMarkup(e,sec,activeGroup):'<div class="dtek-empty">Оберіть групу для графіка DTEK.</div>';if(viewMode==='dayweather')$('dashDayWeatherView').innerHTML=e?dayWeatherMarkup(e,sec,activeGroup):'<div class="dtek-empty">Оберіть свою групу, щоб побачити добовий прогноз.</div>';
+  if(!e){$('dashDial').innerHTML='';$('dashScaleTrack').innerHTML='';$('dashAgendaView').innerHTML='<div class="dash-agenda-empty">Оберіть групу, щоб побачити розклад.</div>';$('dashAltGroup').textContent='ГРУПА —';$('dashAltState').textContent='СТАН НЕВІДОМИЙ';$('dashAltCountdown').textContent='--:--:--';$('dashAltLabel').textContent='До наступної зміни';$('dashAltNext').textContent='Оберіть групу';$('dashState').textContent='Оберіть свою групу';$('dashCaption').textContent='Натисніть на номер групи нижче';$('dashMinimalGroup').textContent='ГРУПА —';$('dashMinimalState').textContent='ОБЕРІТЬ ГРУПУ';$('dashMinimalLabel').textContent='До наступної зміни';$('dashMinimalCountdown').textContent='--:--:--';$('dashMinimalNext').textContent='Оберіть групу';$('dashMinimalEvents').innerHTML='';$('dashProgress').style.width='0';$('dashEvents').innerHTML=''}
+  else{$('dashDial').innerHTML=dial(e,sec,activeGroup);$('dashScaleTrack').innerHTML=scaleMarkup(e,sec);$('dashAgendaView').innerHTML=agendaMarkup(e,sec);$('dashState').innerHTML=statusBulbMarkup(dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ',dayKey==='today'?s.cls:null);$('dashAltGroup').textContent='ГРУПА '+displayGroup(activeGroup);$('dashAltState').innerHTML=statusBulbMarkup(dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ',dayKey==='today'?s.cls:null);$('dashMinimalGroup').textContent='ГРУПА '+displayGroup(activeGroup);$('dashMinimalState').innerHTML=statusBulbMarkup(s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'БЕЗ СВІТЛА':'СТАН НЕВІДОМИЙ',s.cls);$('dashMinimalEvents').innerHTML=minimalEventsMarkup(e,minute);
+   if(p&&(p.state==='off'||p.state==='on')){$('dashCaption').textContent='';$('dashProgress').style.width=Math.min(100,Math.max(0,(minute-p.a)/Math.max(1,p.b-p.a)*100))+'%'}
+   else{$('dashCaption').textContent='';$('dashProgress').style.width='0'}
+   $('dashEvents').innerHTML=eventsMarkup(e,minute);
+
+  }
   $('dashTimelineDate').textContent=(dayKey==='today'?'Сьогодні · ':'Завтра · ')+$('scheduleDate').textContent;
   let out='';
   keys.forEach(k=>{out+='<div class="dash-row '+(isPinnedGroup(k)?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+displayGroup(k)+'">'+displayGroup(k)+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+' ЗАРАЗ</span></div>';
   $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-forecast18-view')?dailyForecast18Markup(keys,sec):document.body.classList.contains('krr-daily-dtek18-view')?dailyDtek18Markup(keys,minute):document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
-  $('dashTimeline').classList.toggle('dash-live-marker-only',!['krr-daily-forecast18-view','krr-daily-dtek18-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-upcoming-view','krr-daily-intervals-view'].some(c=>document.body.classList.contains(c)));
+   $('dashTimeline').classList.toggle('dash-live-marker-only',!['krr-daily-forecast18-view','krr-daily-dtek18-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-upcoming-view','krr-daily-intervals-view'].some(c=>document.body.classList.contains(c)));
   if(document.body.classList.contains('krr-daily-dtek18-view')&&dayKey==='today')positionDtek18Now(minute);
   // Align the NOW marker to the actual timeline track.
   requestAnimationFrame(syncTimelineNowMarker);
@@ -3178,7 +3186,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 </style>
 
 <style id="daily-timeline-neon-reference">
-/* Reference-matched 24-hour timeline: luminous power, striped outage, gold now marker. */
+/* Reference-matched 24-hour timeline: luminous power, striped outage, cyan now marker. */
 #dailySchedulePage .dash-track{background:repeating-linear-gradient(90deg,#14283a 0,#14283a calc(4.1667% - 1px),#294157 calc(4.1667% - 1px),#294157 4.1667%)!important;border:1px solid #29465c!important;border-radius:7px!important;overflow:hidden!important}
 #dailySchedulePage .dash-segment{top:1px!important;bottom:1px!important;border-radius:6px!important;overflow:hidden;box-sizing:border-box}
 #dailySchedulePage .dash-segment.on{background:linear-gradient(180deg,#8bffd0 0%,#22e99b 25%,#00bd78 70%,#078b60 100%)!important;border:1px solid #64ffc0!important;box-shadow:0 0 5px #00ff9d,0 0 13px #00e99599,inset 0 1px 2px #ffffffd9,inset 0 -2px 4px #006d4b!important;opacity:1!important;filter:none!important}
@@ -3187,11 +3195,11 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dailySchedulePage .dash-segment.unknown{background:repeating-linear-gradient(135deg,#34485c 0 4px,#647b91 4px 8px)!important;border:1px solid #8ca3b8!important;box-shadow:inset 0 1px 2px #ffffff40!important}
 #dailySchedulePage .dash-segment.elapsed{opacity:.92!important}
 #dailySchedulePage .dash-segment.elapsed.on{filter:brightness(.88)!important}
-#dailySchedulePage .dash-now{top:30px!important;bottom:0!important;width:2px!important;background:linear-gradient(180deg,#fff1b8 0%,#ffd166 18%,#f2a900 100%)!important;box-shadow:0 0 4px #ffd166,0 0 11px #ffc247,0 0 22px #ffb52a99!important;z-index:20!important;transform:translateX(-50%)}
-#dailySchedulePage .dash-now::before,#dailySchedulePage .dash-now::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#fff1b8;box-shadow:0 0 7px #ffd166,0 0 16px #ffb52a}
+#dailySchedulePage .dash-now{top:30px!important;bottom:0!important;width:2px!important;background:linear-gradient(180deg,#baf7ff 0%,#31dfff 18%,#00bfff 100%)!important;box-shadow:0 0 4px #00d9ff,0 0 11px #00bfff,0 0 22px #00bfff99!important;z-index:20!important;transform:translateX(-50%)}
+#dailySchedulePage .dash-now::before,#dailySchedulePage .dash-now::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#e6fdff;box-shadow:0 0 7px #00dfff,0 0 16px #00bfff}
 #dailySchedulePage .dash-now::before{top:-4px}
 #dailySchedulePage .dash-now::after{bottom:-4px}
-#dailySchedulePage .dash-now span{top:-42px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap;padding:5px 10px!important;border:1px solid #ffe08a!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe9a6,#ffc247)!important;color:#302000!important;font:900 10px/1.2 "IBM Plex Mono",monospace!important;letter-spacing:.04em;box-shadow:0 0 8px #ffd166,0 0 20px #ffb52a88!important}
+#dailySchedulePage .dash-now span{top:-30px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap;padding:5px 10px!important;border:1px solid #7ceeff!important;border-radius:999px!important;background:linear-gradient(180deg,#b8f7ff,#48dfff)!important;color:#052438!important;font:900 10px/1.2 "IBM Plex Mono",monospace!important;letter-spacing:.04em;box-shadow:0 0 8px #00dfff,0 0 20px #00bfff88!important}
 #dailySchedulePage .dash-hour-track span{z-index:1}
 #dailySchedulePage .dash-row.selected .dash-track{outline:1px solid #69eaff!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#dailySchedulePage .dash-segment.on::after{filter:none}}
@@ -4783,12 +4791,6 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment.on,
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment.off{box-shadow:none!important}
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-group.selected{background:#0c263d!important;color:#c8eaf0!important;border-color:#34516d!important}
-/* Emphasize the current-hour cell for each selected group. */
-body.krr-daily-heatmap-view #dailySchedulePage #dashTimeline .daily-heat-cell.selected-current-hour{
- position:relative!important;z-index:3!important;
- outline:2px solid #ffd166!important;outline-offset:0!important;
- box-shadow:inset 0 0 0 2px #ffd166,0 0 9px rgba(255,209,102,.9)!important;
-}
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-cell.selected-col{box-shadow:none!important}
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-row.selected{border-color:transparent!important;box-shadow:none!important}
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-row.selected .daily-group-number{background:#0c263d!important;color:#c8eaf0!important;border-color:#34516d!important;box-shadow:none!important}

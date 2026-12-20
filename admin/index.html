@@ -48,6 +48,15 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
    <p class="status" id="stChecked">Перевірку ще не виконано.</p>
    <p class="muted" style="margin:8px 0 0">Це перевірка доступності сайту й опублікованих даних. Статус Telegram-публікації та фонових завдань буде додано окремо після підключення серверного журналу.</p>
   </section>
+  <section class="status-panel" id="workflowStatus">
+   <div class="status-head"><h2>Фонові процеси</h2><button id="checkWorkflows" type="button">Оновити</button></div>
+   <div class="status-grid">
+    <article class="status-item"><span>Автоматичне оновлення графіка</span><strong id="wfSchedule">Перевіряємо…</strong><small id="wfScheduleInfo">GitHub Actions · update-schedule</small></article>
+    <article class="status-item"><span>Telegram · нагадування</span><strong id="wfTelegram">Перевіряємо…</strong><small id="wfTelegramInfo">GitHub Actions · power-reminders</small></article>
+   </div>
+   <p class="muted" style="margin:10px 0 0">Тут показано результат останнього запуску фонового процесу. Успішний запуск не є окремим підтвердженням доставки повідомлення в Telegram.</p>
+   <p class="status" id="wfChecked">Перевірку ще не виконано.</p>
+  </section>
   <a class="link" href="../export-studio.html">Відкрити Export Studio</a>
   <button id="logout" type="button">Вийти з адміністрації</button>
   <p class="status" id="toolStatus" role="status"></p>
@@ -75,6 +84,41 @@ document.getElementById("logout").addEventListener("click",async()=>{
  await fetch("../api/admin/logout",{method:"POST"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
 });
 document.getElementById("checkSystem").addEventListener("click",runSystemCheck);
+document.getElementById("checkWorkflows").addEventListener("click",runWorkflowCheck);
+async function runWorkflowCheck(){
+ const btn=document.getElementById("checkWorkflows");
+ if(btn)btn.disabled=true;
+ const setWorkflow=(id,value,cls,info)=>{const e=document.getElementById(id);if(e){e.textContent=value;e.className=cls||""}const small=document.getElementById(id+"Info");if(small&&info!==undefined)small.textContent=info};
+ try{
+  const response=await fetch("../api/admin/workflows?check="+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  const byId=Object.fromEntries((data.workflows||[]).map(item=>[item.id,item]));
+  const render=(id,target)=>{
+   const item=byId[id];
+   if(!item||!item.ok){setWorkflow(target,"Недоступний","warn",item?.error||"Немає даних від GitHub");return}
+   if(item.status==="none"){setWorkflow(target,"Ще не запускався","warn","Для цього процесу ще немає запусків");return}
+   let label="У черзі",cls="warn";
+   if(item.status==="in_progress"){label="Виконується";cls="warn"}
+   else if(item.status==="completed"){
+    if(item.conclusion==="success"){label="Успішно";cls="ok"}
+    else if(item.conclusion==="cancelled"){label="Скасовано";cls="warn"}
+    else{label="Помилка";cls="bad"}
+   }
+   const when=item.updated_at||item.created_at;
+   const details=(when?new Date(when).toLocaleString("uk-UA"):"Час невідомий")+(item.display_title?" · "+item.display_title:"");
+   setWorkflow(target,label,cls,details);
+  };
+  render("update-schedule.yml","wfSchedule");
+  render("power-reminders.yml","wfTelegram");
+  document.getElementById("wfChecked").textContent="Перевірено: "+new Date().toLocaleTimeString("uk-UA");
+ }catch(error){
+  setWorkflow("wfSchedule","Не вдалося перевірити","warn",String(error.message||error));
+  setWorkflow("wfTelegram","Не вдалося перевірити","warn","Перевірте з'єднання з GitHub");
+  document.getElementById("wfChecked").textContent="Помилка перевірки.";
+ }
+ if(btn)btn.disabled=false;
+}
 async function runSystemCheck(){
  const btn=document.getElementById("checkSystem");if(btn)btn.disabled=true;
  const set=(id,value,cls,infoId,info)=>{const e=document.getElementById(id);if(e){e.textContent=value;e.className=cls||""}if(infoId&&info!==undefined)document.getElementById(infoId).textContent=info};
@@ -113,6 +157,7 @@ async function runSystemCheck(){
  try{const reg=await navigator.serviceWorker.getRegistration("../");set("stWorker",reg&&reg.active?"Працює":"Не активний",reg&&reg.active?"ok":"warn","stWorkerInfo",reg&&reg.active?"Service Worker активний":"Активну оболонку не знайдено")}catch(e){set("stWorker","Недоступний","warn","stWorkerInfo","Не вдалося перевірити Service Worker")}
  document.getElementById("stChecked").textContent="Перевірено: "+new Date().toLocaleTimeString("uk-UA");
  if(btn)btn.disabled=false;
+ runWorkflowCheck();
 }
 checkSession();
 setInterval(()=>{if(document.getElementById("tools").style.display==="block")runSystemCheck()},60000);

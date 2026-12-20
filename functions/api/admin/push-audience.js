@@ -33,8 +33,18 @@ export async function onRequestGet({ request, env }) {
       "SUM(CASE WHEN notification_permission = 0 THEN 1 ELSE 0 END) AS os_permission_off, " +
       "COUNT(DISTINCT install_id) AS installations FROM android_push_tokens"
     ).first();
+    const browserColumns = await env.PUSH_DB.prepare("PRAGMA table_info(push_subscriptions)").all();
+    const browserColumnNames = new Set((browserColumns.results || []).map((column) => column.name));
+    if (!browserColumnNames.has("platform")) await env.PUSH_DB.prepare(
+      "ALTER TABLE push_subscriptions ADD COLUMN platform TEXT NOT NULL DEFAULT 'unknown'"
+    ).run();
     const browser = await env.PUSH_DB.prepare(
-      "SELECT COUNT(*) AS total, COUNT(DISTINCT group_id) AS groups_count FROM push_subscriptions"
+      "SELECT COUNT(*) AS total, COUNT(DISTINCT group_id) AS groups_count, " +
+      "SUM(CASE WHEN platform = 'android' THEN 1 ELSE 0 END) AS android, " +
+      "SUM(CASE WHEN platform = 'ios' THEN 1 ELSE 0 END) AS ios, " +
+      "SUM(CASE WHEN platform = 'desktop' THEN 1 ELSE 0 END) AS desktop, " +
+      "SUM(CASE WHEN platform = 'unknown' OR platform IS NULL THEN 1 ELSE 0 END) AS unknown " +
+      "FROM push_subscriptions"
     ).first();
     return Response.json({
       android: {
@@ -47,11 +57,14 @@ export async function onRequestGet({ request, env }) {
       browser: {
         subscriptions: Number(browser?.total || 0),
         groups_count: Number(browser?.groups_count || 0),
-        platform: "unknown"
+        android: Number(browser?.android || 0),
+        ios: Number(browser?.ios || 0),
+        desktop: Number(browser?.desktop || 0),
+        unknown: Number(browser?.unknown || 0)
       },
       install_campaign: {
         ready: false,
-        reason: "Платформу браузерних підписок ще не визначено. Тому безпечний список Android-користувачів без застосунку поки не сформувати."
+        reason: "Android-браузери вже можна визначати, але без зв’язування браузера із встановленим застосунком не можна надійно виключити тих, хто вже має застосунок."
       },
       checked_at: new Date().toISOString()
     }, { headers: { "Cache-Control": "no-store", "Pragma": "no-cache" } });

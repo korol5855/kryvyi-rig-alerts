@@ -6137,3 +6137,23 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   box-shadow: none !important;
 }
 </style>
+
+
+<style id="krr-snow-main-status-pill-fills">
+/* Main-page status labels: softly tinted fill matching the live state, not white cards. */
+:root[data-krr-theme="kr-snow"] #dashHero .dash-state,
+:root[data-krr-theme="kr-snow"] #dashHero .dash-alt-state {
+  background: color-mix(in srgb, var(--dash-state, #247da8) 14%, #ffffff) !important;
+  border: 1px solid color-mix(in srgb, var(--dash-state, #247da8) 42%, #ffffff) !important;
+  color: var(--dash-state, #247da8) !important;
+  -webkit-text-fill-color: var(--dash-state, #247da8) !important;
+  box-shadow: none !important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero .dash-state:before {
+  background: var(--dash-state, #247da8) !important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero .dash-minimal-state {
+  color: var(--dash-state, #247da8) !important;
+  -webkit-text-fill-color: var(--dash-state, #247da8) !important;
+}
+</style>

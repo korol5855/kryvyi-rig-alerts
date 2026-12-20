@@ -23,6 +23,32 @@
  }catch(e){}
 })();
 </script>
+<script id="krr-theme-early">
+(function(){
+  var theme="kr-original";
+  try { theme=localStorage.getItem("krr_alerts_theme_v1")||theme; } catch(e) {}
+  if(theme!=="kr-original") theme="kr-original";
+  document.documentElement.setAttribute("data-krr-theme",theme);
+})();
+</script>
+<style id="krr-theme-tokens">
+:root[data-krr-theme="kr-original"]{
+ color-scheme:dark;
+ --kr-bg:#080d16;--kr-panel:#101a29;--kr-panel-deep:#0f1826;--kr-line:#26384d;
+ --kr-accent:#53d3ff;--kr-text:#edf5ff;--kr-muted:#91a4ba;
+ --kr-on:#34e3a4;--kr-off:#ff5a6a;--kr-warning:#ffb547;
+ --kr-intro-bg:#000000;--kr-intro-text:#edf7ff;--kr-intro-grid:#78a9bb;
+ --kr-intro-scan:#8be2ff;--kr-intro-lamp:#e8d5a0;--kr-intro-glow:#d9b85f;
+ --kr-intro-active:#43e49b;
+}
+body{background-color:var(--kr-bg);color:var(--kr-text)}
+#krrIntro{background:var(--kr-intro-bg)!important;color:var(--kr-intro-text)}
+#krrIntro .intro-rings{stroke:var(--kr-intro-grid)}
+#krrIntro .intro-radar-origin{fill:var(--kr-intro-scan)}
+#krrIntro .intro-system{color:#79b99f}
+#krrIntro .intro-system i{background:var(--kr-intro-active);box-shadow:0 0 9px color-mix(in srgb,var(--kr-intro-active) 55%,transparent)}
+#krrIntro .intro-hanging-bulb{filter:drop-shadow(0 0 0 transparent)}
+</style>
 <style id="krr-reload-no-splash">
 html.krr-skip-intro #krrIntro{display:none!important}
 html.krr-app-booting body .wrap{opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important}
@@ -1503,6 +1529,20 @@ body>.wrap{
 @media(max-width:600px){#dashHero.dash-hero{padding-top:56px!important}.main-view-tools{top:10px!important;right:12px!important}}
 </style>
 
+<style id="krr-theme-picker-style">
+.header-theme-button{flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(160,195,225,.25);border-radius:9px;background:rgba(18,34,52,.78);color:#a8eaff;font:17px/1 Arial,sans-serif;box-shadow:none;cursor:pointer}
+.header-theme-button:active,.header-theme-button[aria-expanded="true"]{border-color:#53d3ff;background:rgba(24,91,121,.48)}
+.kr-theme-picker{position:fixed;z-index:100100;top:calc(env(safe-area-inset-top) + 62px);right:12px;width:min(280px,calc(100vw - 24px));padding:13px;border:1px solid #29445e;border-radius:15px;background:linear-gradient(145deg,#142338,#0b1523);color:#edf5ff;box-shadow:0 16px 42px #0009;font:13px/1.4 Manrope,system-ui,sans-serif}
+.kr-theme-picker[hidden]{display:none!important}
+.kr-theme-picker-title{font-weight:800;font-size:14px;margin:0 0 10px}
+.kr-theme-choice{width:100%;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #53d3ff66;border-radius:11px;background:#102638;color:#edf5ff;text-align:left;font:700 13px Manrope,system-ui,sans-serif}
+.kr-theme-swatches{display:flex;gap:3px;flex:0 0 auto}
+.kr-theme-swatches i{display:block;width:12px;height:22px;border-radius:3px}
+.kr-theme-choice-copy{display:flex;flex:1;flex-direction:column;gap:2px}
+.kr-theme-choice-copy small{font-size:10px;font-weight:500;color:#91a4ba}
+.kr-theme-check{color:#53d3ff;font-size:16px}
+.kr-theme-picker-note{margin:9px 2px 0;color:#91a4ba;font-size:10px}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -1536,7 +1576,7 @@ body>.wrap{
  </div>
 </div>
 <main class="wrap">
-<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><button type="button" class="header-settings-button" data-app-page="settings" aria-label="Налаштування" title="Налаштування">⚙️</button><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
+<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><button type="button" class="header-settings-button" data-app-page="settings" aria-label="Налаштування" title="Налаштування">⚙️</button><button type="button" class="header-theme-button" id="headerThemeButton" aria-label="Оформлення" title="Оформлення">🎨</button><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 
 <div class="daytabs main-daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><div class="dash-schedule-pending tomorrow-pending-notice" id="mainTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
@@ -4955,6 +4995,61 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+<script id="krr-theme-picker">
+(function(){
+  var root=document.documentElement;
+  var button=document.getElementById("headerThemeButton");
+  if(!button||window.__krrThemePickerReady)return;
+  window.__krrThemePickerReady=true;
+  var menu=document.createElement("section");
+  menu.className="kr-theme-picker";
+  menu.id="krThemePicker";
+  menu.hidden=true;
+  menu.setAttribute("role","dialog");
+  menu.setAttribute("aria-label","Оформлення");
+  menu.innerHTML='<div class="kr-theme-picker-title">Кольорова тема</div>'+
+    '<button class="kr-theme-choice" type="button" aria-pressed="true">'+
+    '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#080d16"></i><i style="background:#26384d"></i><i style="background:#53d3ff"></i><i style="background:#34e3a4"></i><i style="background:#ff5a6a"></i></span>'+
+    '<span class="kr-theme-choice-copy">KR Original<small>Фірмова палітра KR Alerts</small></span><span class="kr-theme-check">✓</span></button>'+
+    '<p class="kr-theme-picker-note">Це перша тестова тема. Наступні палітри додаватимемо окремо.</p>';
+  document.body.appendChild(menu);
+  function applyOriginal(){
+    root.setAttribute("data-krr-theme","kr-original");
+    try{localStorage.setItem("krr_alerts_theme_v1","kr-original")}catch(e){}
+    var meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.setAttribute("content","#080d16");
+    var intro=document.getElementById("krrIntro");
+    if(intro){
+      intro.style.setProperty("--kr-intro-bg","#000000");
+      intro.style.setProperty("--kr-intro-text","#edf7ff");
+      intro.style.setProperty("--kr-intro-grid","#78a9bb");
+      intro.style.setProperty("--kr-intro-scan","#8be2ff");
+      intro.style.setProperty("--kr-intro-active","#43e49b");
+    }
+    menu.querySelector(".kr-theme-choice").setAttribute("aria-pressed","true");
+  }
+  button.setAttribute("aria-expanded","false");
+  button.addEventListener("click",function(event){
+    event.stopPropagation();
+    menu.hidden=!menu.hidden;
+    button.setAttribute("aria-expanded",String(!menu.hidden));
+  });
+  menu.querySelector(".kr-theme-choice").addEventListener("click",function(){
+    applyOriginal();
+    menu.hidden=true;
+    button.setAttribute("aria-expanded","false");
+  });
+  document.addEventListener("pointerdown",function(event){
+    if(menu.hidden)return;
+    if(menu.contains(event.target)||button.contains(event.target))return;
+    menu.hidden=true;button.setAttribute("aria-expanded","false");
+  });
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Escape"){menu.hidden=true;button.setAttribute("aria-expanded","false")}
+  });
+  applyOriginal();
+})();
+</script>
 </body>
 </html>
 

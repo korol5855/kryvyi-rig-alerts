@@ -25,7 +25,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 </head><body><main class="page">
 <section id="login" hidden><form id="loginForm"><input id="password"><button id="submit" type="submit">Увійти</button></form><p id="status"></p></section>
 <section class="tools" id="tools">
-<header class="top"><div><h1>Центр діагностики</h1><p>Системний стан і фонові процеси</p></div><div><a href="./">← До адмінки</a> <button id="logout" type="button">Вийти</button></div></header>
+<header class="top"><div><h1>Центр діагностики</h1><p>Системний стан і фонові процеси</p></div><div><a href="/admin/">← До адмінки</a> <button id="logout" type="button">Вийти</button></div></header>
 <div class="panels">
   <section class="status-panel" id="systemStatus">
    <div class="status-head"><h2>Стан системи</h2><button id="checkSystem" type="button">Перевірити</button></div>
@@ -54,9 +54,9 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 <a id="backToClock" href="../" hidden>Назад</a>
 <script>
 const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
-document.getElementById("backToClock").addEventListener("click",event=>{if(history.length>1){event.preventDefault();history.back();}});
+
 async function checkSession(){
- try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"same-origin"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";runSystemCheck()}}
+ try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";runSystemCheck()}}
  catch{}
 }
 document.getElementById("loginForm").addEventListener("submit",async event=>{

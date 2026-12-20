@@ -64,8 +64,8 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
 document.getElementById("logout").addEventListener("click",async()=>{
  await fetch("../api/admin/logout",{method:"POST",credentials:"include"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
 });
-document.getElementById("checkSystem").addEventListener("click",runSystemCheck);
-document.getElementById("checkWorkflows").addEventListener("click",runWorkflowCheck);
+document.getElementById("checkSystem")?.addEventListener("click",runSystemCheck);
+document.getElementById("checkWorkflows")?.addEventListener("click",runWorkflowCheck);
 async function runWorkflowCheck(){
  const btn=document.getElementById("checkWorkflows");
  if(btn)btn.disabled=true;

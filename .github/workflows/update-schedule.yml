@@ -42,6 +42,11 @@ on:
           - today
           - tomorrow
         default: today
+      export_config:
+        description: "Export Studio settings for this manual publication"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -76,17 +81,33 @@ jobs:
 
       - name: Activate saved design and detect design changes
         id: design_hash
+        env:
+          EXPORT_CONFIG: ${{ inputs.export_config }}
         run: |
           set -euo pipefail
           design_file=".export-design/export-settings.json"
-          if [ -s "$design_file" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ -n "${EXPORT_CONFIG:-}" ]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          raw = os.environ["EXPORT_CONFIG"]
+          data = json.loads(raw)
+          if not isinstance(data, dict) or not isinstance(data.get("settings"), dict):
+              raise SystemExit("Manual Export Studio configuration is invalid.")
+          Path("export-settings.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+          print("Using Export Studio settings supplied with this manual publication.")
+          PY
+          elif [ -s "$design_file" ]; then
             cp "$design_file" export-settings.json
-            current_hash="$(sha256sum export-settings.json | cut -d ' ' -f 1)"
-            echo "Saved Export Studio design loaded: $current_hash"
+            echo "Saved Export Studio design loaded."
           else
-            current_hash="default"
             rm -f export-settings.json
             echo "No saved Export Studio design found; using built-in default."
+          fi
+          if [ -s export-settings.json ]; then
+            current_hash="$(sha256sum export-settings.json | cut -d ' ' -f 1)"
+          else
+            current_hash="default"
           fi
           previous_hash=""
           if [ -f ".runtime-state/.export-settings.sha256" ]; then

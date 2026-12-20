@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d16">
+<meta name="robots" content="noindex,nofollow">
+<title>Контроль голубів — Кривий Ріг Alerts</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--line:#26384d;--cyan:#53d3ff;--text:#edf5ff;--muted:#91a4ba;--red:#ff8b98}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:clamp(12px,3vw,28px);background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.page{width:min(100%,760px);margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.top h1{font-size:clamp(22px,4vw,30px);margin:0}.muted{color:var(--muted);font-size:13px;margin:4px 0 0}
+a,button{display:inline-block;padding:9px 13px;border:1px solid #287da0;border-radius:10px;background:#123044;color:#9be8ff;font:700 13px system-ui;text-decoration:none;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+.panel{padding:18px;border:1px solid var(--line);border-radius:14px;background:#0b1724}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.head h2{font-size:18px;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item{min-width:0;padding:12px;border:1px solid #263d52;border-radius:10px;background:#091321}.item span,.item small{display:block;color:var(--muted);font-size:12px}.item strong{display:block;margin:5px 0;font-size:16px;overflow-wrap:anywhere}
+.status{min-height:22px;margin:12px 0 0;color:var(--muted);font-size:13px}.error{color:var(--red)}
+@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.top a{width:100%;text-align:center}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="page">
+<header class="top"><div><h1>Контроль голубів</h1><p class="muted">Аудиторія сповіщень · реєстрації та доступність push</p></div><a href="./">← До адмінки</a></header>
+<section class="panel">
+<div class="head"><h2>Аудиторія сповіщень</h2><button id="refreshAudience" type="button">Оновити</button></div>
+<div class="grid">
+<div class="item"><span>Android · встановлено</span><strong id="audAndroid">—</strong><small>Зареєстровані застосунки</small></div>
+<div class="item"><span>Android · сповіщення доступні</span><strong id="audEnabled">—</strong><small>Дозвіл застосунку й Android</small></div>
+<div class="item"><span>Сповіщення вимкнені в застосунку</span><strong id="audAppOff">—</strong><small>Застосунок залишається визначеним</small></div>
+<div class="item"><span>Заборонені Android</span><strong id="audPermissionOff">—</strong><small>Системний дозвіл відсутній</small></div>
+<div class="item"><span>Браузерні підписки</span><strong id="audBrowser">—</strong><small id="audBrowserInfo">Android · iPhone · комп’ютери · невідомо</small></div>
+<div class="item"><span>Запрошення встановити</span><strong id="audCampaign">Поки не готово</strong><small id="audCampaignInfo">Потрібно зв’язати браузер із застосунком</small></div>
+</div>
+<p class="status" id="audChecked" role="status">Статистику ще не завантажено.</p>
+</section></main>
+<script>
+async function checkSession(){
+ try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(!d.authenticated)location.replace("./");else loadPushAudience()}catch{location.replace("./")}
+}
+async function loadPushAudience(){
+ const btn=document.getElementById("refreshAudience");btn.disabled=true;
+ const set=(id,value)=>{document.getElementById(id).textContent=value};
+ try{
+  const response=await fetch("../api/admin/push-audience?check="+Date.now(),{cache:"no-store",credentials:"include"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  set("audAndroid",data.android.installations+" ("+data.android.registered_tokens+" токенів)");
+  set("audEnabled",data.android.push_enabled);set("audAppOff",data.android.app_notifications_off);set("audPermissionOff",data.android.os_permission_off);
+  set("audBrowser",data.browser.subscriptions);
+  set("audBrowserInfo","Android: "+data.browser.android+" · iPhone: "+data.browser.ios+" · ПК: "+data.browser.desktop+" · невідомо: "+data.browser.unknown+"; "+data.browser.groups_count+" груп(и)");
+  set("audCampaign","Не готово");set("audCampaignInfo",data.install_campaign.reason);
+  set("audChecked","Оновлено: "+new Date(data.checked_at).toLocaleString("uk-UA"));
+ }catch(error){set("audChecked","Помилка: "+String(error.message||error));document.getElementById("audChecked").className="status error"}
+ finally{btn.disabled=false}
+}
+document.getElementById("refreshAudience").addEventListener("click",loadPushAudience);
+checkSession();
+</script></body></html>

@@ -411,17 +411,15 @@ async function publishLatestSchedule(){
   if(!githubReady){button.textContent='Перевірка доступу сервера…';await connectGithub();}
   const chatId=$('telegramChatId').value.trim();
   const config=buildExportConfig();
-  // An empty field intentionally falls back to TELEGRAM_CHAT_ID stored in GitHub Secrets.
-  publicationStage='збереження export-settings.json у GitHub';
-  button.textContent='Збереження налаштувань у GitHub…';
-  await saveExportConfigToGitHub(config,'chore: save Export Studio settings before manual Telegram publication');
+  const configJson=JSON.stringify(config);
+  if(configJson.length>50000)throw new Error('Налаштування разом із зображеннями завеликі для прямого запуску (понад 50 000 символів). Прибери завантажений фон або логотип і спробуй ще раз.');
   const day=$('simulationDay').value==='tomorrow'?'tomorrow':'today';
-  publicationStage='запуск workflow update-schedule.yml';
+  publicationStage='передача налаштувань і запуск workflow update-schedule.yml';
   button.textContent='Запуск GitHub Actions…';
   await githubRequest('https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/actions/workflows/update-schedule.yml/dispatches',{
-   method:'POST',headers:githubHeaders(),body:JSON.stringify({ref:GITHUB_BRANCH,inputs:{send_day:day}})
+   method:'POST',headers:githubHeaders(),body:JSON.stringify({ref:GITHUB_BRANCH,inputs:{send_day:day,export_config:configJson}})
   });
-  $('telegramPublicationStatus').textContent='Запуск створено. GitHub Actions оновить дані ДТЕК, згенерує PNG за збереженими налаштуваннями та надішле його в '+(chatId||'чат із секрету TELEGRAM_CHAT_ID GitHub')+'.';
+  $('telegramPublicationStatus').textContent='Запуск створено. Налаштування цього макета передані безпосередньо в GitHub Actions — запис у export-settings.json не потрібен. GitHub Actions оновить дані ДТЕК, згенерує PNG та надішле його в '+(chatId||'чат із секрету TELEGRAM_CHAT_ID GitHub')+'.';
   status('Ручну публікацію запущено для графіка: '+(day==='today'?'сьогодні':'завтра')+'. Перевірка відправлення — у GitHub Actions.');
  }catch(error){
   const details='Етап: '+publicationStage+'. '+error.message;

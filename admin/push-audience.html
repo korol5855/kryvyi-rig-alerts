@@ -31,6 +31,16 @@ a,button{display:inline-block;padding:9px 13px;border:1px solid #287da0;border-r
 </div>
 <div class="campaign"><strong>Одноразове запрошення для браузерних підписок</strong><p>Надішле одне повідомлення на кожну активну браузерну підписку. Встановлені Android-застосунки не отримають це запрошення. Повторне надсилання після успіху заблоковане.</p><button id="sendInstallCampaign" type="button">Разова розсилка</button><p class="warning" id="campaignStatus" role="status">Ще не запускалася.</p></div>
 <p class="status" id="audChecked" role="status">Статистику ще не завантажено.</p>
+<section class="campaign" style="margin-top:14px">
+<strong>Діагностика браузерних підписок</strong>
+<p>Показує групу, платформу, час реєстрації, домен push-сервісу та короткий відбиток підписки. Повні адреси й ключі не відображаються.</p>
+<button id="refreshDevices" type="button">Перевірити підписки</button>
+<p class="status" id="devicesStatus" role="status">Дані ще не завантажено.</p>
+<div style="overflow-x:auto">
+<table style="width:100%;border-collapse:collapse;font-size:12px;min-width:620px">
+<thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Група</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Платформа</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Реєстрація</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Push-домен</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Відбиток</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Кампанія</th></tr></thead>
+<tbody id="deviceRows"><tr><td colspan="6" style="padding:10px;color:#91a4ba">Натисни «Перевірити підписки».</td></tr></tbody>
+</table></div></section>
 </section></main>
 <script>
 async function checkSession(){
@@ -53,6 +63,25 @@ async function loadPushAudience(){
  }catch(error){set("audChecked","Помилка: "+String(error.message||error));document.getElementById("audChecked").className="status error"}
  finally{btn.disabled=false}
 }
+async function loadPushDevices(){
+ const button=document.getElementById("refreshDevices"),status=document.getElementById("devicesStatus"),body=document.getElementById("deviceRows");
+ button.disabled=true;status.textContent="Завантаження…";
+ try{
+  const response=await fetch("../api/admin/push-audience-devices?check="+Date.now(),{cache:"no-store",credentials:"include"});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  body.replaceChildren();
+  for(const device of data.devices){
+   const tr=document.createElement("tr");
+   const values=[device.group,device.platform,new Date(device.registered_at).toLocaleString("uk-UA"),device.endpoint_host,device.fingerprint,device.campaign_accepted?"Прийнято push-сервісом":"Немає маркера"];
+   for(const value of values){const td=document.createElement("td");td.textContent=value;td.style.cssText="padding:8px;border-bottom:1px solid #26384d;overflow-wrap:anywhere";tr.appendChild(td)}
+   body.appendChild(tr);
+  }
+  if(!data.devices.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="Підписок не знайдено.";td.style.padding="10px";tr.appendChild(td);body.appendChild(tr)}
+  status.textContent="Знайдено записів: "+data.total+(data.truncated?" (показано перші 500)":"")+". Відбиток допоможе зіставити один браузер у різних групах.";
+ }catch(error){status.textContent="Помилка: "+String(error.message||error)}
+ finally{button.disabled=false}
+}
+document.getElementById("refreshDevices").addEventListener("click",loadPushDevices);
 document.getElementById("refreshAudience").addEventListener("click",loadPushAudience);
 document.getElementById("sendInstallCampaign").addEventListener("click",async()=>{
  const button=document.getElementById("sendInstallCampaign"),status=document.getElementById("campaignStatus");

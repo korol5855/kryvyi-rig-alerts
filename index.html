@@ -6181,3 +6181,29 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   box-shadow: none !important;
 }
 </style>
+
+
+
+<style id="krr-snow-twelve-current-white-card">
+/* KR Snow: keep the 12-hour current-status card clean white; preserve live state text colors. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #c8dce8 !important;
+  border-left: 3px solid #9bbdce !important;
+  box-shadow: none !important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current span {
+  color: #60788d !important;
+  -webkit-text-fill-color: #60788d !important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current.on strong {
+  color: #08734f !important;
+  -webkit-text-fill-color: #08734f !important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-current.off strong {
+  color: #b83245 !important;
+  -webkit-text-fill-color: #b83245 !important;
+}
+</style>

@@ -3796,20 +3796,22 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   // Render the complete composition at 2x, including every text label and the frame.
   const outputScale=3,canvas=document.createElement("canvas");canvas.width=W*outputScale;canvas.height=H*outputScale;
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
+  const snow=document.documentElement.dataset.krrTheme==="kr-snow";
+  const p=snow?{bg0:"#edf4fa",bg1:"#e4eef6",panel0:"#ffffff",panel1:"#f4f9fd",edge:"rgba(93,132,160,.25)",watermark:"#a9c4d7",title:"#1b3044",sub:"#60788d",footerLine:"rgba(112,151,177,.28)",footer:"#60788d",link:"#247da8"}:{bg0:"#091724",bg1:"#0c1c2b",panel0:"#102b40",panel1:"#10283b",edge:"rgba(160,207,238,.16)",watermark:"#a9c9df",title:"#ffffff",sub:"#c5d6e5",footerLine:"rgba(135,190,220,.28)",footer:"#c0d0df",link:"#70dfff"};
   c.scale(outputScale,outputScale);
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
-  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#091724");bg.addColorStop(1,"#0c1c2b");c.fillStyle=bg;c.fillRect(0,0,W,H);
-  round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,"#102b40");panel.addColorStop(1,"#10283b");c.fillStyle=panel;c.strokeStyle="rgba(160,207,238,.16)";c.lineWidth=1;c.fill();c.stroke();
-  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.045;c.fillStyle="#a9c9df";c.font="800 44px Arial";
+  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,p.bg0);bg.addColorStop(1,p.bg1);c.fillStyle=bg;c.fillRect(0,0,W,H);
+  round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,p.panel0);panel.addColorStop(1,p.panel1);c.fillStyle=panel;c.strokeStyle=p.edge;c.lineWidth=1;c.fill();c.stroke();
+  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.045;c.fillStyle=p.watermark;c.font="800 44px Arial";
   for(let y=-H;y<H;y+=250)for(let x=-W;x<W;x+=700)c.fillText("@krrig_alerts",x,y);
   c.restore();
   const title=activeModeTitle(),subtitle=(dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#ffffff";c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
-  c.fillStyle="#c5d6e5";c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
-  c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle="#102b40";c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
-  const footerY=H-100;c.strokeStyle="rgba(135,190,220,.28)";c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-54);c.lineTo(W-pad,footerY-54);c.stroke();
-  c.textBaseline="middle";c.fillStyle="#c0d0df";c.font="600 30px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY,(W-pad*2)*.58);
-  c.fillStyle="#70dfff";c.font="800 30px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY,(W-pad*2)*.38);
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
+  c.fillStyle=p.sub;c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
+  c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
+  const footerY=H-100;c.strokeStyle=p.footerLine;c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-54);c.lineTo(W-pad,footerY-54);c.stroke();
+  c.textBaseline="middle";c.fillStyle=p.footer;c.font="600 30px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY,(W-pad*2)*.58);
+  c.fillStyle=p.link;c.font="800 30px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY,(W-pad*2)*.38);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  let preparedShareFile=null,preparedShareText="";

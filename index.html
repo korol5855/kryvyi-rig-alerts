@@ -4708,5 +4708,28 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 }
 </style>
 
+
+<style id="krr-android-gpu-scroll-pass">
+@media (max-width: 800px) {
+ body.krr-schedule-tab-view #dailySchedulePage,
+ body.krr-schedule-tab-view #dailySchedulePage .schedule-details {
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+ }
+ body.krr-schedule-tab-view #dailySchedulePage .daily-interval,
+ body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event,
+ body.krr-schedule-tab-view #dailySchedulePage .daily-group-row,
+ body.krr-schedule-tab-view #dailySchedulePage .dayweather-layout,
+ body.krr-schedule-tab-view #dailySchedulePage .dayweather-card,
+ body.krr-schedule-tab-view #dailySchedulePage .dtek18-row,
+ body.krr-schedule-tab-view #dailySchedulePage .daily-heat-hour-row {
+  box-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  animation:none!important;
+ }
+}
+</style>
+
 </body>
 </html>

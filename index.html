@@ -2271,7 +2271,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function dailyHeatmapMarkup(keys){
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
-  const groupHeaders=keys.map(key=>'<button type="button" class="daily-heat-group '+(key===activeGroup?'selected':'')+'" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('');
+  const groupHeaders=keys.map(key=>'<button type="button" class="daily-heat-group '+(isPinnedGroup(key)?'selected':'')+'" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button>').join('');
   const currentHour=dayKey==='today'?new Date().getHours():-1;
   const rows=Array.from({length:24},(_,h)=>{
    const cells=keys.map(key=>{
@@ -2279,7 +2279,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     slots.forEach(slot=>{const overlap=Math.max(0,Math.min(end,slot.b)-Math.max(start,slot.a));if(overlap)totals[slot.type]+=overlap});
     const known=totals.on+totals.off,klass=known===0?'unknown':totals.on>0&&totals.off>0?'mixed':totals.off>0?'off':totals.on>0?'on':'unknown';
     const label=klass==='on'?'Світло є':klass==='off'?'Без світла':klass==='mixed'?'Змішаний період':'Немає даних';
-    const currentClass=key===activeGroup&&h===currentHour?' selected-col':'';
+    const currentClass=isPinnedGroup(key)&&h===currentHour?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
      const colors={on:'#38c998',off:'#e66b79',unknown:'#64748b'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a);
@@ -2307,7 +2307,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const type=slot.type==='on'?'on':slot.type==='off'?'off':'unknown';
     return '<span class="daily-group-period '+type+'"><b>'+clockFormat(slot.a)+'–'+clockFormat(slot.b)+'</b></span>';
    }).join(''):'<span class="daily-group-no-data">Немає даних</span>';
-   return '<article class="daily-group-row '+(key===activeGroup?'selected':'')+'"><button type="button" class="daily-group-number" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button><div class="daily-group-periods">'+items+'</div></article>';
+   return '<article class="daily-group-row '+(isPinnedGroup(key)?'selected':'')+'"><button type="button" class="daily-group-number" data-dash-group="'+key+'" aria-label="Обрати групу '+displayGroup(key)+'">'+displayGroup(key)+'</button><div class="daily-group-periods">'+items+'</div></article>';
   }).join('');
   return '<div class="daily-groups-list">'+rows+'</div>';
  }
@@ -2401,7 +2401,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     exportCursor=end;
    });
    if(exportCursor<1440)exportRanges.push({a:exportCursor,b:1440,type:'unknown'});
-   return '<div class="dtek18-row '+(key===activeGroup?'selected':'')+'" data-export-intervals="'+encodeURIComponent(JSON.stringify(exportRanges))+'"><span class="dtek18-group">'+displayGroup(key)+'</span><div class="dtek18-hours">'+cells+'</div></div>';
+   return '<div class="dtek18-row '+(isPinnedGroup(key)?'selected':'')+'" data-export-intervals="'+encodeURIComponent(JSON.stringify(exportRanges))+'"><span class="dtek18-group">'+displayGroup(key)+'</span><div class="dtek18-hours">'+cells+'</div></div>';
   }).join('');
   return '<div class="dtek18-grid" id="dtek18Grid"><div class="dtek18-now-label" id="dtek18NowLabel" aria-live="off"></div><div class="dtek18-rows">'+rows+'</div><i class="dtek18-now" id="dtek18Now" aria-hidden="true"></i></div>';
  }

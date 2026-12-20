@@ -140,9 +140,6 @@ async function sendOne(record, change, env) {
   let title = "🔄 Графік оновлено";
   let body = "Перегляньте новий графік.";
   if (kind === "install_campaign") {
-    title = "📲 KR Alerts — Android-застосунок";
-    body = "Завантажте застосунок KR Alerts. Натисніть, щоб встановити.";
-  } else if (kind === "install_campaign") {
     title = change.title;
     body = change.body;
   } else if (kind === "tomorrow_schedule") {

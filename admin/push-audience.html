@@ -7,94 +7,19 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Контроль голубів — Кривий Ріг Alerts</title>
 <style>
-:root{color-scheme:dark;--bg:#080d16;--line:#26384d;--cyan:#53d3ff;--text:#edf5ff;--muted:#91a4ba;--red:#ff8b98}
+:root{color-scheme:dark;--bg:#080d16;--line:#26384d;--text:#edf5ff;--muted:#91a4ba}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:clamp(12px,3vw,28px);background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 .page{width:min(100%,760px);margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.top h1{font-size:clamp(22px,4vw,30px);margin:0}.muted{color:var(--muted);font-size:13px;margin:4px 0 0}
-a,button{display:inline-block;padding:9px 13px;border:1px solid #287da0;border-radius:10px;background:#123044;color:#9be8ff;font:700 13px system-ui;text-decoration:none;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
-.panel{padding:18px;border:1px solid var(--line);border-radius:14px;background:#0b1724}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.head h2{font-size:18px;margin:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item{min-width:0;padding:12px;border:1px solid #263d52;border-radius:10px;background:#091321}.item span,.item small{display:block;color:var(--muted);font-size:12px}.item strong{display:block;margin:5px 0;font-size:16px;overflow-wrap:anywhere}
-.campaign{margin-top:14px;padding:14px;border:1px solid #35516a;border-radius:11px;background:#091321}.campaign p{margin:6px 0 12px;color:var(--muted);font-size:13px}.campaign button{background:#17405a;border-color:#3a9bc1}.campaign .warning{color:#ffcf91}.status{min-height:22px;margin:12px 0 0;color:var(--muted);font-size:13px}.error{color:var(--red)}
-@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.top a{width:100%;text-align:center}.grid{grid-template-columns:1fr}}
+a{display:inline-block;padding:9px 13px;border:1px solid #287da0;border-radius:10px;background:#123044;color:#9be8ff;font:700 13px system-ui;text-decoration:none}
+.panel{padding:18px;border:1px solid var(--line);border-radius:14px;background:#0b1724}.panel p{color:var(--muted);margin:8px 0}
+@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.top a{width:100%;text-align:center}}
 </style>
 </head>
 <body><main class="page">
-<header class="top"><div><h1>Контроль голубів</h1><p class="muted">Аудиторія сповіщень · реєстрації та доступність push</p></div><a href="./">← До адмінки</a></header>
+<header class="top"><div><h1>Контроль голубів</h1><p class="muted">Службова сторінка керування push-аудиторією</p></div><a href="./">← До адмінки</a></header>
 <section class="panel">
-<div class="head"><h2>Аудиторія сповіщень</h2><button id="refreshAudience" type="button">Оновити</button></div>
-<div class="grid">
-<div class="item"><span>Android · встановлено</span><strong id="audAndroid">—</strong><small>Зареєстровані застосунки</small></div>
-<div class="item"><span>Android · сповіщення доступні</span><strong id="audEnabled">—</strong><small>Дозвіл застосунку й Android</small></div>
-<div class="item"><span>Сповіщення вимкнені в застосунку</span><strong id="audAppOff">—</strong><small>Застосунок залишається визначеним</small></div>
-<div class="item"><span>Заборонені Android</span><strong id="audPermissionOff">—</strong><small>Системний дозвіл відсутній</small></div>
-<div class="item"><span>Браузерні підписки</span><strong id="audBrowser">—</strong><small id="audBrowserInfo">Android · iPhone · комп’ютери · невідомо</small></div>
-<div class="item"><span>Запрошення встановити</span><strong id="audCampaign">Поки не готово</strong><small id="audCampaignInfo">Потрібно зв’язати браузер із застосунком</small></div>
-</div>
-<div class="campaign"><strong>Одноразове запрошення для браузерних підписок</strong><p>Надішле одне повідомлення на кожну активну браузерну підписку. Встановлені Android-застосунки не отримають це запрошення. Повторне надсилання після успіху заблоковане.</p><button id="sendInstallCampaign" type="button">Разова розсилка</button><p class="warning" id="campaignStatus" role="status">Ще не запускалася.</p></div>
-<p class="status" id="audChecked" role="status">Статистику ще не завантажено.</p>
-<section class="campaign" style="margin-top:14px">
-<strong>Діагностика браузерних підписок</strong>
-<p>Показує групу, платформу, час реєстрації, домен push-сервісу та короткий відбиток підписки. Повні адреси й ключі не відображаються.</p>
-<button id="refreshDevices" type="button">Перевірити підписки</button>
-<p class="status" id="devicesStatus" role="status">Дані ще не завантажено.</p>
-<div style="overflow-x:auto">
-<table style="width:100%;border-collapse:collapse;font-size:12px;min-width:620px">
-<thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Група</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Платформа</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Реєстрація</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Push-домен</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Відбиток</th><th style="text-align:left;padding:8px;border-bottom:1px solid #26384d">Кампанія</th></tr></thead>
-<tbody id="deviceRows"><tr><td colspan="6" style="padding:10px;color:#91a4ba">Натисни «Перевірити підписки».</td></tr></tbody>
-</table></div></section>
+<strong>Одноразове запрошення для браузерних підписок</strong>
+<p>Кампанію вже виконано. Повторна розсилка заблокована.</p>
+<p>Лічильники аудиторії та поштучну діагностику вимкнено, щоб не створювати зайві запити до Worker і бази D1. Робота звичайних push-сповіщень не змінена.</p>
 </section></main>
-<script>
-async function checkSession(){
- try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(!d.authenticated)location.replace("./");else loadPushAudience()}catch{location.replace("./")}
-}
-async function loadPushAudience(){
- const btn=document.getElementById("refreshAudience");btn.disabled=true;
- const set=(id,value)=>{document.getElementById(id).textContent=value};
- try{
-  const response=await fetch("../api/admin/push-audience?check="+Date.now(),{cache:"no-store",credentials:"include"});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
-  set("audAndroid",data.android.installations+" ("+data.android.registered_tokens+" токенів)");
-  set("audEnabled",data.android.push_enabled);set("audAppOff",data.android.app_notifications_off);set("audPermissionOff",data.android.os_permission_off);
-  set("audBrowser",data.browser.subscriptions);
-  set("audBrowserInfo","Android: "+data.browser.android+" · iPhone: "+data.browser.ios+" · ПК: "+data.browser.desktop+" · невідомо: "+data.browser.unknown+"; "+data.browser.groups_count+" груп(и)");
-  set("audCampaign",data.install_campaign.sent ? "Надіслано" : "Готово до запуску");set("audCampaignInfo",data.install_campaign.sent ? "Одноразова кампанія вже виконана" : "Одна розсилка для браузерної аудиторії");
-  const campaignButton=document.getElementById("sendInstallCampaign");campaignButton.disabled=!!data.install_campaign.sent;campaignButton.textContent=data.install_campaign.sent?"Розсилку вже виконано":"Разова розсилка";
-  if(data.install_campaign.sent)document.getElementById("campaignStatus").textContent="Кампанію виконано. Push-сервіс прийняв: "+Number(data.install_campaign.accepted_by_push_service||0)+" сповіщень.";
-  set("audChecked","Оновлено: "+new Date(data.checked_at).toLocaleString("uk-UA"));
- }catch(error){set("audChecked","Помилка: "+String(error.message||error));document.getElementById("audChecked").className="status error"}
- finally{btn.disabled=false}
-}
-async function loadPushDevices(){
- const button=document.getElementById("refreshDevices"),status=document.getElementById("devicesStatus"),body=document.getElementById("deviceRows");
- button.disabled=true;status.textContent="Завантаження…";
- try{
-  const response=await fetch("../api/admin/push-audience-devices?check="+Date.now(),{cache:"no-store",credentials:"include"});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
-  body.replaceChildren();
-  for(const device of data.devices){
-   const tr=document.createElement("tr");
-   const values=[device.group,device.platform,new Date(device.registered_at).toLocaleString("uk-UA"),device.endpoint_host,device.fingerprint,device.campaign_accepted?"Прийнято push-сервісом":"Немає маркера"];
-   for(const value of values){const td=document.createElement("td");td.textContent=value;td.style.cssText="padding:8px;border-bottom:1px solid #26384d;overflow-wrap:anywhere";tr.appendChild(td)}
-   body.appendChild(tr);
-  }
-  if(!data.devices.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="Підписок не знайдено.";td.style.padding="10px";tr.appendChild(td);body.appendChild(tr)}
-  status.textContent="Знайдено записів: "+data.total+(data.truncated?" (показано перші 500)":"")+". Відбиток допоможе зіставити один браузер у різних групах.";
- }catch(error){status.textContent="Помилка: "+String(error.message||error)}
- finally{button.disabled=false}
-}
-document.getElementById("refreshDevices").addEventListener("click",loadPushDevices);
-document.getElementById("refreshAudience").addEventListener("click",loadPushAudience);
-document.getElementById("sendInstallCampaign").addEventListener("click",async()=>{
- const button=document.getElementById("sendInstallCampaign"),status=document.getElementById("campaignStatus");
- if(!confirm("Надіслати одноразове запрошення всім активним браузерним підпискам? Android-застосунки не отримають це повідомлення."))return;
- button.disabled=true;status.textContent="Виконується розсилка…";
- try{
-  const response=await fetch("../api/admin/push-install-campaign",{method:"POST",credentials:"include",cache:"no-store"});
-  const data=await response.json();
-  if(response.status===409){status.textContent=data.already_sent?"Цю кампанію вже було надіслано.":"Розсилка вже виконується в іншій сесії.";button.disabled=!!data.already_sent;button.textContent=data.already_sent?"Розсилку вже виконано":"Розсилка виконується…";return}
-  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
-  const d=data.delivery||{};status.textContent="Завершено. Надіслано: "+(d.sent||0)+" · прострочених: "+(d.expired||0)+" · пропущено: "+(d.skipped||0)+".";
-  button.textContent="Розсилку вже виконано";await loadPushAudience();
- }catch(error){status.textContent="Помилка: "+String(error.message||error);button.disabled=false}
-});
-checkSession();
-</script></body></html>
+</body></html>

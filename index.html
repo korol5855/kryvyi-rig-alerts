@@ -1571,6 +1571,16 @@ body>.wrap{
  <p class="push-settings-status" id="pushSettingsStatus" aria-live="polite">Оберіть групу відключень і дозвольте сповіщення.</p>
 </section>
 
+<section class="krr-system-status" aria-labelledby="krrSystemStatusTitle">
+ <div class="krr-system-status-head"><div><h2 id="krrSystemStatusTitle">Стан системи</h2><p>Діагностика роботи KR Alerts у реальному часі</p></div><button type="button" id="krrSystemStatusRefresh">Перевірити</button></div>
+ <div class="krr-system-status-grid">
+  <article class="krr-system-status-item"><span>Графік відключень</span><strong id="krrStatusSchedule">Перевіряємо…</strong><small id="krrStatusScheduleTime">Очікуйте</small></article>
+  <article class="krr-system-status-item"><span>Інтернет-з'єднання</span><strong id="krrStatusNetwork">Перевіряємо…</strong><small id="krrStatusNetworkDetail">Стан мережі пристрою</small></article>
+  <article class="krr-system-status-item"><span>Сповіщення</span><strong id="krrStatusPush">Перевіряємо…</strong><small id="krrStatusPushDetail">Дозволи та підписка</small></article>
+  <article class="krr-system-status-item"><span>Оболонка застосунку</span><strong id="krrStatusShell">Перевіряємо…</strong><small id="krrStatusShellDetail">Service Worker та кеш</small></article>
+ </div><p class="krr-system-status-foot" id="krrStatusCheckedAt" aria-live="polite">Діагностику ще не виконано.</p>
+</section>
+
 <div class="settings-community" aria-label="Наші спільноти">
  
  <div class="settings-community-links">
@@ -4731,5 +4741,45 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 }
 </style>
 
+
+<style id="krr-system-status-style">
+.krr-system-status{margin:0 0 17px;padding:15px;border:1px solid #294a65;border-radius:17px;background:linear-gradient(145deg,#101f30,#0b1724)}
+.krr-system-status-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.krr-system-status-head h2{margin:0 0 3px;font-size:16px;color:#eaf4ff}.krr-system-status-head p{margin:0;color:#91a7bd;font-size:11px}
+#krrSystemStatusRefresh{flex:none;min-height:34px;padding:7px 12px;border:1px solid #28617e;border-radius:9px;background:#12394e;color:#a8eaff;font-weight:750;font-size:11px}
+.krr-system-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.krr-system-status-item{min-width:0;padding:10px 11px;border:1px solid #263d52;border-radius:11px;background:#0b1724}
+.krr-system-status-item span,.krr-system-status-item small{display:block;color:#8fa6bc;font-size:10px;line-height:1.35}
+.krr-system-status-item strong{display:block;margin:4px 0;color:#dcecff;font-size:12px;overflow-wrap:anywhere}
+.krr-system-status-item strong.is-ok{color:#49e0a7}.krr-system-status-item strong.is-warn{color:#ffc36b}.krr-system-status-item strong.is-error{color:#ff8995}
+.krr-system-status-foot{margin:10px 0 0;color:#718ba4;font-size:10px}
+@media(max-width:420px){.krr-system-status{padding:12px}.krr-system-status-grid{gap:6px}.krr-system-status-item{padding:9px}.krr-system-status-item strong{font-size:11px}}
+</style>
+
+<script id="krr-system-status-controller">
+(function(){
+ const el=id=>document.getElementById(id);
+ const put=(id,value,state,detailId,detail)=>{const n=el(id);if(!n)return;n.textContent=value;n.classList.remove("is-ok","is-warn","is-error");if(state)n.classList.add(state);if(detailId&&el(detailId))el(detailId).textContent=detail||""};
+ async function refreshStatus(){
+  const button=el("krrSystemStatusRefresh");if(button)button.disabled=true;
+  try{
+   const loaded=typeof schedule!=="undefined"&&schedule&&schedule["1.1"]&&schedule["18.1"];
+   put("krrStatusNetwork",navigator.onLine?"Є з'єднання":"Немає з'єднання",navigator.onLine?"is-ok":"is-error","krrStatusNetworkDetail",navigator.onLine?"Мережа пристрою доступна":"Пристрій повідомляє про відсутність мережі");
+   if(typeof dataStale!=="undefined"&&dataStale)put("krrStatusSchedule","Помилка оновлення","is-error","krrStatusScheduleTime","Останні збережені дані можуть залишатися на екрані");
+   else if(loaded){const stamp=typeof lastLoadAt!=="undefined"&&lastLoadAt?new Date(lastLoadAt).toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit"}):"час невідомий";put("krrStatusSchedule","Дані завантажені","is-ok","krrStatusScheduleTime","Остання перевірка: "+stamp)}
+   else put("krrStatusSchedule","Очікуємо дані","is-warn","krrStatusScheduleTime","Графік ще не завантажено");
+   if(window.KRAlertsNative&&typeof window.KRAlertsNative.getNotificationsEnabled==="function"){const enabled=!!window.KRAlertsNative.getNotificationsEnabled();put("krrStatusPush",enabled?"Увімкнено":"Вимкнено",enabled?"is-ok":"is-warn","krrStatusPushDetail","Системні сповіщення Android")}
+   else if("Notification"in window){const permission=Notification.permission;if(permission==="granted"){let subscribed=false;try{const reg=await navigator.serviceWorker.ready;subscribed=!!(await reg.pushManager.getSubscription())}catch(e){}put("krrStatusPush",subscribed?"Підписка активна":"Дозвіл надано",subscribed?"is-ok":"is-warn","krrStatusPushDetail",subscribed?"Браузер має активну push-підписку":"Push-підписку ще не знайдено")}else put("krrStatusPush",permission==="denied"?"Заборонено":"Не налаштовано",permission==="denied"?"is-error":"is-warn","krrStatusPushDetail","Дозвіл браузера: "+permission)}
+   else put("krrStatusPush","Недоступно","is-warn","krrStatusPushDetail","Цей режим не надає браузерний Push API");
+   try{const reg=await navigator.serviceWorker.getRegistration();if(reg&&reg.active){let label="активна";if("caches"in window){const keys=await caches.keys();const shell=keys.find(k=>k.startsWith("krr-alerts-app-shell-"));if(shell)label=shell.replace("krr-alerts-app-shell-","версія ")}put("krrStatusShell","Працює","is-ok","krrStatusShellDetail","Service Worker · "+label)}else put("krrStatusShell","Не активний","is-warn","krrStatusShellDetail","Офлайн-оболонка ще не готова")}catch(e){put("krrStatusShell","Недоступно","is-warn","krrStatusShellDetail","Не вдалося прочитати стан Service Worker")}
+   const checked=el("krrStatusCheckedAt");if(checked)checked.textContent="Перевірено: "+new Date().toLocaleTimeString("uk-UA",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }finally{if(button)button.disabled=false}
+ }
+ el("krrSystemStatusRefresh")?.addEventListener("click",refreshStatus);
+ window.addEventListener("online",refreshStatus);window.addEventListener("offline",refreshStatus);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",refreshStatus,{once:true});else refreshStatus();
+ setInterval(refreshStatus,30000);
+})();
+</script>
 </body>
 </html>

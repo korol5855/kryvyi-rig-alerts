@@ -3303,7 +3303,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  button.addEventListener("click",()=>{
   const hidden=page.classList.toggle("krr-hide-pinned-groups");
   button.setAttribute("aria-pressed",String(hidden));
-  button.textContent=hidden?"Показати групи":"Сховати групи";
+  button.textContent=hidden?"Показати виділення":"Сховати групи";
   button.title=hidden?"Показати підсвічування вибраних груп":"Приховати підсвічування вибраних груп";
   const share=document.getElementById("dailyShareButton");
   if(share&&share.textContent.trim()==="Відправити")share.textContent="Підготувати";
@@ -4770,6 +4770,8 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-row-label{background:#0f1b29!important;border-color:transparent!important;color:#c9d8e8!important;box-shadow:none!important}
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-track{outline:none!important}
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment{box-shadow:none!important}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment.on,
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment.off{box-shadow:none!important}
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-group.selected{background:#0c263d!important;color:#c8eaf0!important;border-color:#34516d!important}
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-cell.selected-col{box-shadow:none!important}
 #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-row.selected{border-color:transparent!important;box-shadow:none!important}

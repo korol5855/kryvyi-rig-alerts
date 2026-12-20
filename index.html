@@ -2481,7 +2481,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   activeGroup=key;lastSig='';render();renderGroupSwitch();
  });
  window.addEventListener('krr-weather-updated',()=>{lastSig='';render()});
- applyView();renderGroups();setInterval(render,1000);
+ applyView();renderGroups();
+ // Keep the live dashboard timer idle while the user is reading the long schedule page or app info.
+ setInterval(()=>{if(document.hidden||document.body.classList.contains('krr-schedule-tab-view')||document.body.classList.contains('krr-secondary-view'))return;render()},1000);
 document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond'))document.getElementById('changeSecondaryGroup')?.click()});
 })();
 </script>
@@ -4681,6 +4683,30 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
  document.addEventListener('touchcancel',reset,{passive:true});
 })();
 </script>
+
+<style id="krr-android-scroll-performance">
+/* Let Chromium defer painting repeated off-screen schedule rows on Android WebView. */
+@media (max-width: 800px) {
+ body.krr-schedule-tab-view .dash-row,
+ body.krr-schedule-tab-view .daily-group-row,
+ body.krr-schedule-tab-view .daily-upcoming-event,
+ body.krr-schedule-tab-view .daily-interval,
+ body.krr-schedule-tab-view .dtek18-row,
+ body.krr-schedule-tab-view .dayweather-layout,
+ body.krr-schedule-tab-view .daily-forecast18-list > * {
+  content-visibility:auto;
+  contain-intrinsic-size:auto 42px;
+ }
+ body.krr-schedule-tab-view .daily-heat-hour-row {
+  content-visibility:auto;
+  contain-intrinsic-size:auto 30px;
+ }
+ body.krr-schedule-tab-view #dailySchedulePage,
+ body.krr-schedule-tab-view .dash-timeline-scroll {
+  -webkit-overflow-scrolling:touch;
+ }
+}
+</style>
 
 </body>
 </html>

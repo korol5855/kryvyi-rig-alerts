@@ -5213,6 +5213,31 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+
+<style id="krr-snow-white-canvas-blue-cards">
+:root[data-krr-theme="kr-snow"]{
+ --bg:#ffffff!important;--kr-bg:#ffffff!important;
+ --panel:#eaf5fa!important;--kr-panel:#eaf5fa!important;
+ --kr-panel-deep:#e2f1f7!important;
+}
+:root[data-krr-theme="kr-snow"] body{
+ background:#ffffff!important;color:#1b3044!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.panel,.card,.settings-card,.schedule-card,
+.dash-hero,.dash-status-card,.group-choice,.dash-timeline-section,
+.utility-bar,.group-picker-summary,#dashHero,#dailySchedulePage,
+.dayweather-card,.twelve-current,.twelve-countdown,.twelve-totals>div){
+ background:linear-gradient(145deg,#eaf6fb 0%,#e3f2f8 100%)!important;
+ border-color:#b9d9e8!important;color:#1b3044!important;
+ box-shadow:0 4px 15px rgba(49,112,143,.09)!important;
+}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="on"]{background:#e3f4eb!important}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="off"]{background:#fae9ec!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{background:#eaf6fb!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"]{background:#eaf6fb!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage{background:#eaf6fb!important}
+</style>
+
 </body>
 
 </html>

@@ -2489,7 +2489,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     overlap.forEach(slot=>{if(slot.a>cursor)ranges.push({a:cursor,b:slot.a,type:'unknown'});ranges.push(slot);cursor=Math.max(cursor,slot.b)});
     if(cursor<60)ranges.push({a:cursor,b:60,type:'unknown'});
     if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
-    const color=snowTheme?{on:'#c5e7d5',off:'#f0cbd1',unknown:'#e2eaf0'}:{on:'#27dca0',off:'#df596d',unknown:'#40556b'};
+    const color=snowTheme?{on:'#a9dfbf',off:'#e9a3ae',unknown:'#cbd8e1'}:{on:'#27dca0',off:'#df596d',unknown:'#40556b'};
     const stops=ranges.map(x=>color[x.type]+' '+(x.a/60*100).toFixed(2)+'% '+(x.b/60*100).toFixed(2)+'%').join(',');
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
     const label=String(hour).padStart(2,'0');
@@ -5135,6 +5135,83 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 </script>
 
 
+
+
+<style id="krr-kr-snow-real-dom-fixes-20261221">
+/* The daily forecast is rendered inside #dashHero, not #dailySchedulePage. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"]{
+ background:linear-gradient(145deg,#fff,#f3f8fc)!important;
+ border:1px solid #bfd4e2!important;color:#1b3044!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-heading :is(h2,small),
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-group-label{
+ color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-heading>span{
+ background:#e5f0f7!important;border-color:#bfd4e2!important;color:#245b7b!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-total{
+ background:#e1f2e8!important;border-color:#8dc9a9!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-total.off{
+ background:#f7e1e5!important;border-color:#df9aa5!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-total :is(small,strong){
+ color:#176a4c!important;-webkit-text-fill-color:#176a4c!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-total.off :is(small,strong){
+ color:#a63849!important;-webkit-text-fill-color:#a63849!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{
+ background:#edf4f8!important;border-color:#c4d7e3!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-hour{
+ color:#29485e!important;text-shadow:none!important;border-color:#c4d7e3!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-hour.on{
+ background:#a9dfbf!important;border-color:#68b98d!important;color:#145c43!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-hour.off{
+ background:#e9a3ae!important;border-color:#d77887!important;color:#812b3b!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-hour :is(b,span,em){
+ color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-hour:after{display:none!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-weather svg{filter:none!important;stroke:#526779!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-hour.current{outline-color:#247da8!important}
+
+/* DTEK uses inline background gradients; force palette through background-image. */
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dtek18-cell{
+ color:#29485e!important;-webkit-text-fill-color:#29485e!important;
+ text-shadow:none!important;border-color:#b9cbd7!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dtek18-cell.on{
+ background-image:linear-gradient(90deg,#a9dfbf,#a9dfbf)!important;
+ border-color:#68b98d!important;color:#145c43!important;-webkit-text-fill-color:#145c43!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dtek18-cell.off{
+ background-image:linear-gradient(90deg,#e9a3ae,#e9a3ae)!important;
+ border-color:#d77887!important;color:#812b3b!important;-webkit-text-fill-color:#812b3b!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dtek18-cell.unknown{
+ background-image:linear-gradient(90deg,#d5e0e7,#d5e0e7)!important;
+ border-color:#b9cbd7!important;color:#526779!important;-webkit-text-fill-color:#526779!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dtek18-cell.mixed{
+ border:1px solid #8da4b4!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;
+}
+
+/* Ensure schedule page action controls match Snow in both page modes. */
+:root[data-krr-theme="kr-snow"] body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage :is(button,.tab,.daily-back-button,.daily-share-button,.daily-hide-groups-button){
+ background:#e2eef5!important;border-color:#bfd4e2!important;color:#245b7b!important;
+ -webkit-text-fill-color:#245b7b!important;box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage :is(button[aria-pressed="true"],.tab.active){
+ background:#cfe5f2!important;border-color:#75aeca!important;color:#155d83!important;
+ -webkit-text-fill-color:#155d83!important;
+}
+</style>
 
 </body>
 

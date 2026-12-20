@@ -3694,7 +3694,25 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    return;
   }
   const file=preparedShareFile;
-  // Invoke share synchronously in this second, fresh user gesture — before any await.
+  // The Android WebView uses the native share sheet because it does not reliably support Web Share for files.
+  if(window.KRAlertsNative&&typeof window.KRAlertsNative.shareImage==="function"){
+   try{
+    const base64=await new Promise((resolve,reject)=>{
+     const reader=new FileReader();
+     reader.onload=()=>{const result=String(reader.result||"");const comma=result.indexOf(",");comma<0?reject(new Error("Не вдалося прочитати PNG.")):resolve(result.slice(comma+1))};
+     reader.onerror=()=>reject(new Error("Не вдалося прочитати PNG."));
+     reader.readAsDataURL(file);
+    });
+    const accepted=window.KRAlertsNative.shareImage(base64,filename,"Графік відключень · Кривий Ріг",preparedShareText);
+    if(!accepted)throw new Error("Android не зміг підготувати картинку для поширення.");
+    preparedShareFile=null;
+    if(status())status().textContent="Відкриваємо системне меню поширення…";
+   }catch(e){
+    if(status())status().textContent=e?.message||"Не вдалося відкрити поширення.";
+   }
+   return;
+  }
+  // Browser version keeps the native Web Share API.
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    try{const pending=navigator.share({title:"Графік відключень · Кривий Ріг",text:preparedShareText,files:[file]});preparedShareFile=null;await pending;if(status())status().textContent="Графік передано у вікно поширення."}
    catch(e){if(e?.name==="AbortError"){if(status())status().textContent="Поширення скасовано."}else{if(status())status().textContent=e?.message||"Не вдалося відкрити поширення."}}

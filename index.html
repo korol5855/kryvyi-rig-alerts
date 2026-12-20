@@ -5514,6 +5514,89 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] :is(.dash-progress i,.dash-agenda-progress i){background:var(--dash-state,#247da8)!important}
 :root[data-krr-theme="kr-snow"] :is(.dash-status-card h3,.dash-event,.dash-chip,.dash-compare-card,.info-page,.info-card,.info-warning,.schedule-details,.utility-bar){text-shadow:none!important}
 </style>
+
+<style id="krr-kr-snow-contrast-audit">
+/* KR Snow contrast pass: view-mode overlays, status copy, daily schedule details and install notices. */
+:root[data-krr-theme="kr-snow"] .dash-view-menu{
+ background:rgba(255,255,255,.98)!important;border:1px solid #bfd1df!important;
+ box-shadow:0 12px 28px rgba(35,74,103,.16)!important;backdrop-filter:blur(16px);
+}
+:root[data-krr-theme="kr-snow"] .dash-view-menu button{
+ background:transparent!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-view-menu button[aria-checked="true"]{
+ background:#dceef8!important;color:#104f70!important;-webkit-text-fill-color:#104f70!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.dash-events-heading strong,.dash-compare-heading strong,.dash-alt-group,.dash-minimal-group,.dash-minimal-label,.dash-minimal-next,.dash-agenda-empty,.dash-compare-empty strong,.dash-compare-empty span,.dash-caption,.dash-section-head,.dash-eyebrow,.dash-info,.dash-alt-countdown span,.dash-alt-countdown b,.dash-minimal-countdown){
+ color:#1b3044!important;-webkit-text-fill-color:#1b3044!important;text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.dash-events-heading span,.dash-alt-countdown span,.dash-alt-next,.dash-minimal-next,.dash-caption,.dash-eyebrow,.dash-info p,.dash-info small,.dash-agenda-empty,.dash-compare-heading span,.dash-compare-empty span){
+ color:#60788d!important;-webkit-text-fill-color:#60788d!important;text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.dash-alt-state,.dash-minimal-state){
+ background:#e5f0f6!important;border:1px solid #b9d0e0!important;color:#17658c!important;-webkit-text-fill-color:#17658c!important;text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-alt-countdown b,
+:root[data-krr-theme="kr-snow"] .dash-minimal-countdown{
+ color:#1b3044!important;-webkit-text-fill-color:#1b3044!important;text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.dash-events-heading,.dash-compare-heading,.dash-alt-view,.dash-agenda-view,.dash-minimal-view,.dash-info){
+ color:#1b3044!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-center-countdown{color:#17658c!important;-webkit-text-fill-color:#17658c!important;text-shadow:none!important}
+:root[data-krr-theme="kr-snow"] .dash-center-countdown.off{color:#b83245!important;-webkit-text-fill-color:#b83245!important}
+:root[data-krr-theme="kr-snow"] .dash-center-countdown.on{color:#08734f!important;-webkit-text-fill-color:#08734f!important}
+:root[data-krr-theme="kr-snow"] .dash-dial-center :is(strong,b,span,small){color:#1b3044!important;-webkit-text-fill-color:#1b3044!important;text-shadow:none!important}
+:root[data-krr-theme="kr-snow"] .dash-dial-center small{color:#60788d!important;-webkit-text-fill-color:#60788d!important}
+:root[data-krr-theme="kr-snow"] .dash-dial svg text{fill:#526779!important}
+:root[data-krr-theme="kr-snow"] .dash-dial svg .dash-hand{stroke:#247da8!important}
+:root[data-krr-theme="kr-snow"] .dash-dial svg .dash-track{stroke:#d5e2eb!important}
+:root[data-krr-theme="kr-snow"] .dash-dial svg .dash-progress{stroke:#247da8!important}
+:root[data-krr-theme="kr-snow"] :is(.dash-status-card h3,.dash-status-card h3 b,.dash-event b,.dash-event span,.dash-agenda-row,.dash-agenda-row time,.dash-agenda-row span,.dash-agenda-row small,.dash-minimal-event,.dash-minimal-event span,.dash-minimal-event b,.dash-compare-card,.dash-compare-card span,.dash-compare-card b){
+ text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-status-card h3{color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] .dash-event.empty{background:#f4f9fd!important;color:#60788d!important;border-color:#c7d9e8!important}
+:root[data-krr-theme="kr-snow"] .dash-event.on :is(b,span){color:#176a4c!important;-webkit-text-fill-color:#176a4c!important}
+:root[data-krr-theme="kr-snow"] .dash-event.off :is(b,span){color:#a63849!important;-webkit-text-fill-color:#a63849!important}
+:root[data-krr-theme="kr-snow"] :is(.notice,.error,.dash-schedule-pending,.tomorrow-pending-notice){
+ background:#fff8e9!important;border:1px solid #e5d2a5!important;border-left:3px solid #b98527!important;color:#684d18!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.notice,.error,.dash-schedule-pending,.tomorrow-pending-notice) :is(strong,b,span,p,small){
+ color:#684d18!important;-webkit-text-fill-color:#684d18!important;text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .error{background:#fff0f1!important;border-color:#e8b6bd!important;color:#922d3d!important}
+:root[data-krr-theme="kr-snow"] .error :is(strong,b,span,p,small){color:#922d3d!important;-webkit-text-fill-color:#922d3d!important}
+:root[data-krr-theme="kr-snow"] :is(.daily-interval-top strong,.daily-upcoming-event-head strong){color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] :is(.daily-interval-top small,.daily-upcoming-event-head span){color:#a63849!important;-webkit-text-fill-color:#a63849!important}
+:root[data-krr-theme="kr-snow"] :is(.daily-interval-top em,.daily-upcoming-event-head em){color:#176a4c!important;-webkit-text-fill-color:#176a4c!important}
+:root[data-krr-theme="kr-snow"] :is(.daily-interval-group,.daily-upcoming-group,.daily-group-number){
+ background:#eaf1f6!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;border-color:#bdceda!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.daily-interval-group.selected-group,.daily-upcoming-group.selected-group){
+ background:#fff0c8!important;color:#563c0d!important;-webkit-text-fill-color:#563c0d!important;border-color:#d6a94c!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.daily-heat-hour-row,.daily-heat-head,.daily-heat-hour-label,.daily-group-no-data,.daily-group-periods,.daily-intervals-empty,.daily-upcoming-empty){
+ color:#60788d!important;-webkit-text-fill-color:#60788d!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.daily-heat-hour-row span,.daily-heat-head span,.daily-heat-hour-label){color:#526779!important;-webkit-text-fill-color:#526779!important}
+:root[data-krr-theme="kr-snow"] .dayweather-summary{color:#1b3044!important;text-shadow:none!important}
+:root[data-krr-theme="kr-snow"] .dayweather-summary :is(strong,span,b){color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] :is(.twelve-info,.twelve-current,.twelve-countdown,.twelve-totals>div,.twelve-intervals){color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] :is(.twelve-current span,.twelve-countdown small,.twelve-boundary,.twelve-center span){color:#60788d!important;-webkit-text-fill-color:#60788d!important}
+:root[data-krr-theme="kr-snow"] .twelve-current strong{color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] .twelve-current.on strong{color:#08734f!important;-webkit-text-fill-color:#08734f!important}
+:root[data-krr-theme="kr-snow"] .twelve-current.off strong{color:#b83245!important;-webkit-text-fill-color:#b83245!important}
+:root[data-krr-theme="kr-snow"] .twelve-interval-list span{background:#fbe4e7!important;border-color:#e8aeb7!important;color:#922d3d!important;-webkit-text-fill-color:#922d3d!important}
+:root[data-krr-theme="kr-snow"] #krr-pwa-install-banner{background:linear-gradient(145deg,#fff,#edf5fa)!important;border-color:#bfd1df!important;box-shadow:0 6px 18px rgba(35,74,103,.1)!important;color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] #krr-pwa-install-banner :is(strong,b){color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] #krr-pwa-install-banner :is(small,.krr-pwa-help){color:#60788d!important;-webkit-text-fill-color:#60788d!important}
+:root[data-krr-theme="kr-snow"] #krr-pwa-install-banner :is(.krr-native-install,.krr-pwa-install){background:#dceef8!important;border-color:#75a9c7!important;color:#104f70!important;-webkit-text-fill-color:#104f70!important}
+:root[data-krr-theme="kr-snow"] #krr-pwa-install-banner .krr-pwa-close{background:transparent!important;border-color:transparent!important;color:#60788d!important}
+:root[data-krr-theme="kr-snow"] .header-weather-icon{color:#526779!important}
+:root[data-krr-theme="kr-snow"] .header-weather-temp{color:#1b3044!important}
+:root[data-krr-theme="kr-snow"] .header-weather-updated{color:#71879a!important}
+</style>
 <style id="krr-kr-arctic-graphite-palette">
 :root[data-krr-theme="kr-arctic"]{color-scheme:light;--bg:#0b1420;--panel:#111d2b;--line:#2b4056;--cyan:#63c8f2;--text:#e7f1fa;--muted:#91a5b9;--green:#35d7a1;--red:#ff6474;--gold:#e6b65b;--kr-bg:#0b1420;--kr-panel:#111d2b;--kr-panel-deep:#142235;--kr-line:#2b4056;--kr-accent:#63c8f2;--kr-text:#e7f1fa;--kr-muted:#91a5b9;--kr-on:#35d7a1;--kr-off:#ff6474;--kr-warning:#e6b65b;--glass:rgba(16,29,44,.92);--glass-strong:rgba(18,32,48,.98);--glass-stroke:rgba(117,160,190,.18);--glass-highlight:rgba(120,190,220,.06)}
 :root[data-krr-theme="kr-arctic"] body{color:#e7f1fa!important;background:radial-gradient(ellipse at 50% -18%,#172b3f 0,transparent 52%),linear-gradient(180deg,#0b1420,#101d2b 72%,#0e1825)!important}

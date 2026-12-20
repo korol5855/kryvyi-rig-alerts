@@ -4807,5 +4807,25 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 #dailySchedulePage .daily-upcoming-group.selected-group{border-color:#ffd166!important;background:linear-gradient(180deg,#80652b 0%,#4b3c20 100%)!important;color:#fff4ca!important;box-shadow:0 0 0 1px rgba(255,209,102,.28),0 0 9px rgba(255,209,102,.16)!important}
 #dailySchedulePage .dayweather-layout.selected-group-card{border:1px solid #ffd166!important;border-radius:13px!important;box-shadow:0 0 0 1px rgba(255,209,102,.24),0 0 12px rgba(255,209,102,.12)!important}
 </style>
+
+<style id="daily-selection-color-fix">
+/* Heatmap: current-hour cells stay clean, without an outline. */
+body.krr-daily-heatmap-view .daily-heat-cell.selected-col,
+body.krr-daily-heatmap-view .daily-heat-cell.selected-current-hour{
+  outline:0!important;
+  box-shadow:none!important;
+}
+/* Standard timeline: selected row and hour scale use the same warm yellow accent. */
+#dashTimeline .dash-row.selected .dash-track{
+  outline:2px solid #ffd166!important;
+  outline-offset:2px;
+}
+#dashTimeline .dash-row.selected .dash-row-label{
+  color:#ffd166!important;
+}
+#dashTimeline .dash-hours .dash-hour-track span{
+  color:#ffd166!important;
+}
+</style>
 </body>
 </html>

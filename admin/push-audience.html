@@ -13,7 +13,7 @@
 a,button{display:inline-block;padding:9px 13px;border:1px solid #287da0;border-radius:10px;background:#123044;color:#9be8ff;font:700 13px system-ui;text-decoration:none;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
 .panel{padding:18px;border:1px solid var(--line);border-radius:14px;background:#0b1724}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.head h2{font-size:18px;margin:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item{min-width:0;padding:12px;border:1px solid #263d52;border-radius:10px;background:#091321}.item span,.item small{display:block;color:var(--muted);font-size:12px}.item strong{display:block;margin:5px 0;font-size:16px;overflow-wrap:anywhere}
-.status{min-height:22px;margin:12px 0 0;color:var(--muted);font-size:13px}.error{color:var(--red)}
+.campaign{margin-top:14px;padding:14px;border:1px solid #35516a;border-radius:11px;background:#091321}.campaign p{margin:6px 0 12px;color:var(--muted);font-size:13px}.campaign button{background:#17405a;border-color:#3a9bc1}.campaign .warning{color:#ffcf91}.status{min-height:22px;margin:12px 0 0;color:var(--muted);font-size:13px}.error{color:var(--red)}
 @media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.top a{width:100%;text-align:center}.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -29,7 +29,7 @@ a,button{display:inline-block;padding:9px 13px;border:1px solid #287da0;border-r
 <div class="item"><span>Браузерні підписки</span><strong id="audBrowser">—</strong><small id="audBrowserInfo">Android · iPhone · комп’ютери · невідомо</small></div>
 <div class="item"><span>Запрошення встановити</span><strong id="audCampaign">Поки не готово</strong><small id="audCampaignInfo">Потрібно зв’язати браузер із застосунком</small></div>
 </div>
-<p class="status" id="audChecked" role="status">Статистику ще не завантажено.</p>
+<div class="campaign"><strong>Одноразове запрошення для браузерних підписок</strong><p>Надішле одне повідомлення на кожну активну браузерну підписку. Встановлені Android-застосунки не отримають це запрошення. Повторне надсилання після успіху заблоковане.</p><button id="sendInstallCampaign" type="button">Разова розсилка</button><p class="warning" id="campaignStatus" role="status">Ще не запускалася.</p></div>\n<p class="status" id="audChecked" role="status">Статистику ще не завантажено.</p>
 </section></main>
 <script>
 async function checkSession(){
@@ -45,11 +45,24 @@ async function loadPushAudience(){
   set("audEnabled",data.android.push_enabled);set("audAppOff",data.android.app_notifications_off);set("audPermissionOff",data.android.os_permission_off);
   set("audBrowser",data.browser.subscriptions);
   set("audBrowserInfo","Android: "+data.browser.android+" · iPhone: "+data.browser.ios+" · ПК: "+data.browser.desktop+" · невідомо: "+data.browser.unknown+"; "+data.browser.groups_count+" груп(и)");
-  set("audCampaign","Не готово");set("audCampaignInfo",data.install_campaign.reason);
+  set("audCampaign",data.install_campaign.sent ? "Надіслано" : "Готово до запуску");set("audCampaignInfo",data.install_campaign.sent ? "Одноразова кампанія вже виконана" : "Одна розсилка для браузерної аудиторії");\n  const campaignButton=document.getElementById("sendInstallCampaign");campaignButton.disabled=!!data.install_campaign.sent;campaignButton.textContent=data.install_campaign.sent?"Розсилку вже виконано":"Разова розсилка";
   set("audChecked","Оновлено: "+new Date(data.checked_at).toLocaleString("uk-UA"));
  }catch(error){set("audChecked","Помилка: "+String(error.message||error));document.getElementById("audChecked").className="status error"}
  finally{btn.disabled=false}
 }
 document.getElementById("refreshAudience").addEventListener("click",loadPushAudience);
+document.getElementById("sendInstallCampaign").addEventListener("click",async()=>{
+ const button=document.getElementById("sendInstallCampaign"),status=document.getElementById("campaignStatus");
+ if(!confirm("Надіслати одноразове запрошення всім активним браузерним підпискам? Android-застосунки не отримають це повідомлення."))return;
+ button.disabled=true;status.textContent="Виконується розсилка…";
+ try{
+  const response=await fetch("../api/admin/push-install-campaign",{method:"POST",credentials:"include",cache:"no-store"});
+  const data=await response.json();
+  if(response.status===409){status.textContent="Цю кампанію вже було надіслано.";button.textContent="Розсилку вже виконано";return}
+  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  const d=data.delivery||{};status.textContent="Завершено. Надіслано: "+(d.sent||0)+" · прострочених: "+(d.expired||0)+" · пропущено: "+(d.skipped||0)+".";
+  button.textContent="Розсилку вже виконано";await loadPushAudience();
+ }catch(error){status.textContent="Помилка: "+String(error.message||error);button.disabled=false}
+});
 checkSession();
 </script></body></html>

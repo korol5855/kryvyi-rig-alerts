@@ -4632,5 +4632,55 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 
 
 
+<style id="krr-pull-refresh-style">
+#krr-pull-indicator{position:fixed;z-index:99999;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-54px);opacity:0;pointer-events:none;padding:8px 14px;border:1px solid rgba(130,170,205,.22);border-radius:999px;background:rgba(10,19,30,.96);color:#d9e8f7;font:600 12px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);transition:transform .16s ease,opacity .16s ease}
+#krr-pull-indicator.visible{opacity:1}
+#krr-pull-indicator.refreshing{transform:translate(-50%,8px)}
+</style>
+<div id="krr-pull-indicator" role="status" aria-live="polite">Потягніть, щоб оновити</div>
+<script id="krr-pull-to-refresh">
+(function(){
+ if(!('ontouchstart' in window))return;
+ var indicator=document.getElementById('krr-pull-indicator');
+ if(!indicator)return;
+ var startY=0,delta=0,tracking=false,triggered=false;
+ var threshold=92;
+ function reset(){
+  tracking=false;delta=0;triggered=false;
+  indicator.classList.remove('visible','refreshing');
+  indicator.textContent='Потягніть, щоб оновити';
+ }
+ document.addEventListener('touchstart',function(e){
+  if(e.touches.length!==1||window.scrollY>2)return;
+  var t=e.target;
+  if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))return;
+  startY=e.touches[0].clientY;delta=0;tracking=true;triggered=false;
+ },{passive:true});
+ document.addEventListener('touchmove',function(e){
+  if(!tracking||e.touches.length!==1)return;
+  if(window.scrollY>2){reset();return;}
+  delta=Math.max(0,e.touches[0].clientY-startY);
+  if(delta<8)return;
+  indicator.classList.add('visible');
+  indicator.style.transform='translate(-50%,'+Math.min(8+delta*.42,52)+'px)';
+  indicator.textContent=delta>=threshold?'Відпустіть, щоб оновити':'Потягніть, щоб оновити';
+ },{passive:true});
+ document.addEventListener('touchend',function(){
+  if(!tracking)return;
+  var shouldRefresh=delta>=threshold&&!triggered;
+  if(shouldRefresh){
+   triggered=true;tracking=false;
+   indicator.classList.add('visible','refreshing');
+   indicator.style.transform='';
+   indicator.textContent='Оновлюємо…';
+   window.location.reload();
+   return;
+  }
+  reset();
+ },{passive:true});
+ document.addEventListener('touchcancel',reset,{passive:true});
+})();
+</script>
+
 </body>
 </html>

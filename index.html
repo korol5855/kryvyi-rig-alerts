@@ -5015,6 +5015,7 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
   const [h,ss,ll]=hsl(c[0],c[1],c[2]),L=lum(c),neutral=ss<.16,a=c[3];
   const p=prop.toLowerCase();
   if(token.toLowerCase()==="transparent"||a===0)return token;
+  if(p==="stroke"&&selector.startsWith("circle ")&&selector.includes("fill=none")&&neutral)return withAlpha("#d3dde6",a);
   if(p==="color"||p.includes("text-fill")||p==="fill"||p==="stroke"||p==="-webkit-text-stroke"||p==="outline-color"){
    if(neutral)return withAlpha("#1b2a39",a);
    return withAlpha(fromHsl(h,Math.min(.88,Math.max(.48,ss)),Math.min(.48,Math.max(.25,ll*.72))),a);
@@ -5078,7 +5079,8 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
     if(current!==last&&current!==original)el.dataset[origKey]=current;
     const base=el.dataset[origKey]??current;
     if(document.documentElement.dataset.krrTheme==="snow"){
-     const next=convertValue(attr,base,el.tagName.toLowerCase());
+     const svgContext=el.tagName.toLowerCase()+" fill="+(el.getAttribute("fill")||"")+" class="+(el.getAttribute("class")||"")+" parent="+(el.parentElement?.getAttribute("class")||"");
+     const next=convertValue(attr,base,svgContext);
      if(current!==next)el.setAttribute(attr,next);
      el.dataset[lastKey]=next;
     }else{

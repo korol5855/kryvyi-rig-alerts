@@ -276,10 +276,25 @@ export async function onRequestPost({ request, env }) {
     if (env.ANDROID_FCM_SERVICE_ACCOUNT) {
       try {
         await env.PUSH_DB.prepare(
-          "CREATE TABLE IF NOT EXISTS android_push_tokens (token TEXT PRIMARY KEY NOT NULL, groups_json TEXT NOT NULL, updated_at TEXT NOT NULL)"
+          "CREATE TABLE IF NOT EXISTS android_push_tokens (" +
+          "token TEXT PRIMARY KEY NOT NULL, groups_json TEXT NOT NULL, updated_at TEXT NOT NULL, " +
+          "install_id TEXT, notifications_enabled INTEGER NOT NULL DEFAULT 1, " +
+          "notification_permission INTEGER NOT NULL DEFAULT 1, app_version TEXT NOT NULL DEFAULT '')"
         ).run();
+        const columns = await env.PUSH_DB.prepare("PRAGMA table_info(android_push_tokens)").all();
+        const existingColumns = new Set((columns.results || []).map((column) => column.name));
+        for (const [name, definition] of [
+          ["install_id", "TEXT"],
+          ["notifications_enabled", "INTEGER NOT NULL DEFAULT 1"],
+          ["notification_permission", "INTEGER NOT NULL DEFAULT 1"],
+          ["app_version", "TEXT NOT NULL DEFAULT ''"]
+        ]) {
+          if (!existingColumns.has(name)) {
+            await env.PUSH_DB.prepare("ALTER TABLE android_push_tokens ADD COLUMN " + name + " " + definition).run();
+          }
+        }
         const androidRows = await env.PUSH_DB.prepare(
-          "SELECT token, groups_json FROM android_push_tokens"
+          "SELECT token, groups_json FROM android_push_tokens WHERE notifications_enabled = 1 AND notification_permission = 1"
         ).all();
         for (const change of notifications) {
           const kind = change.kind || "schedule_changed";

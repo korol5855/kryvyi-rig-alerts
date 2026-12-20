@@ -6290,9 +6290,9 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
-<style id="krr-snow-twelve-countdown-neutral">
-/* KR Snow: keep the timeline countdown neutral black, independent of power state. */
-:root[data-krr-theme="kr-snow"] #dashHero .twelve-info .twelve-countdown b {
+<style id="krr-snow-timeline-countdown-black">
+/* KR Snow only: timeline-view countdown stays pure black, including "Без змін". */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-alt-countdown b {
   color:#000000!important;
   -webkit-text-fill-color:#000000!important;
 }

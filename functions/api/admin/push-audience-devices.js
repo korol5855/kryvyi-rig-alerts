@@ -21,8 +21,8 @@ export async function onRequestGet({ request, env }) {
         "FROM push_subscriptions ORDER BY created_at DESC LIMIT 500"
       ).all(),
       env.PUSH_DB.prepare(
-        "SELECT marker FROM push_notification_sends WHERE marker LIKE ?1"
-      ).bind(prefix + "%").all()
+        "SELECT marker FROM push_notification_sends WHERE substr(marker, 1, ?1) = ?2"
+      ).bind(prefix.length, prefix).all()
     ]);
 
     const sentIds = new Set((markers.results || []).map((row) => row.marker.slice(prefix.length)));

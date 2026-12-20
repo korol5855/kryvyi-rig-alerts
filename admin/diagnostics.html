@@ -32,7 +32,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
    <div class="status-grid">
     <article class="status-item"><span>Графік · API</span><strong id="stApi">Перевіряємо…</strong><small id="stApiInfo">schedule.json</small></article>
     <article class="status-item"><span>Повнота даних</span><strong id="stGroups">Перевіряємо…</strong><small id="stGroupsInfo">18 груп · сьогодні та завтра</small></article>
-    <article class="status-item"><span>Оновлення графіка</span><strong id="stUpdated">Перевіряємо…</strong><small id="stUpdatedInfo">Час останнього оновлення у файлі</small></article>
+    <article class="status-item"><span>Останнє оновлення файлу</span><strong id="stUpdated">Перевіряємо…</strong><small id="stUpdatedInfo">Час останнього оновлення у файлі</small></article>
     <article class="status-item"><span>Інтернет пристрою</span><strong id="stNetwork">Перевіряємо…</strong><small id="stNetworkInfo">Стан мережі адміністратора</small></article>
     <article class="status-item"><span>Service Worker</span><strong id="stWorker">Перевіряємо…</strong><small id="stWorkerInfo">Оболонка сайту</small></article>
    </div>
@@ -138,10 +138,9 @@ async function runSystemCheck(){
   const latest=timestampCandidates[0];
   const stamp=latest?.date||null;
   const valid=!!stamp;
-  const age=valid?Date.now()-stamp.getTime():Infinity;
-  const fresh=valid&&age>=-300000&&age<6*60*60*1000;
+  const future=valid&&stamp.getTime()>Date.now()+300000;
   const stampInfo=valid?(latest.group==="загальний запис"?"Загальна мітка":("Група "+latest.group+" · "+latest.source)):"У жодній із 18 груп не знайдено коректного часу";
-  set("stUpdated",valid?stamp.toLocaleString("uk-UA"):"Немає часу",fresh?"ok":"warn","stUpdatedInfo",valid?stampInfo+(fresh?" · актуально":" · старше 6 годин або час у майбутньому"):"Час оновлення відсутній у всіх записах");
+  set("stUpdated",valid?stamp.toLocaleString("uk-UA"):"Немає часу",!valid||future?"warn":"", "stUpdatedInfo",valid?stampInfo+(future?" · час у майбутньому — перевірити":" · вік запису не є помилкою"):"Час оновлення відсутній у всіх записах");
  }catch(error){set("stApi","Помилка доступу","bad","stApiInfo",String(error.message||error));set("stGroups","Не перевірено","warn","stGroupsInfo","API графіка недоступний");set("stUpdated","Не перевірено","warn","stUpdatedInfo","Немає відповіді від schedule.json")}
  try{const reg=await navigator.serviceWorker.getRegistration("../");set("stWorker",reg&&reg.active?"Працює":"Не активний",reg&&reg.active?"ok":"warn","stWorkerInfo",reg&&reg.active?"Service Worker активний":"Активну оболонку не знайдено")}catch(e){set("stWorker","Недоступний","warn","stWorkerInfo","Не вдалося перевірити Service Worker")}
  document.getElementById("stChecked").textContent="Перевірено: "+new Date().toLocaleTimeString("uk-UA");

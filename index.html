@@ -2428,9 +2428,13 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
  }
  function syncTimelineNowMarker(){
-  const timeline=$('dashTimeline'),line=timeline&&timeline.querySelector('.dash-now'),track=timeline&&timeline.querySelector('.dash-hour-track');
+  const timeline=$('dashTimeline'),line=timeline&&timeline.querySelector('.dash-now'),track=timeline&&timeline.querySelector('.dash-track');
   if(!line||!track)return;
-  line.style.left=(track.offsetLeft+track.offsetWidth*Math.max(0,Math.min(1,secondsNow()/86400)))+'px';
+  /* Same geometry as DTEK: measure the actual schedule track and interpolate by minute. */
+  const timelineRect=timeline.getBoundingClientRect(),trackRect=track.getBoundingClientRect();
+  const progress=Math.max(0,Math.min(1,secondsNow()/86400));
+  const x=trackRect.left-timelineRect.left+trackRect.width*progress;
+  line.style.left=x+'px';
  }
  window.addEventListener('resize',syncTimelineNowMarker,{passive:true});
  function render(){
@@ -3181,7 +3185,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dailySchedulePage .dash-now::before,#dailySchedulePage .dash-now::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:#fff1b8;box-shadow:0 0 7px #ffd166,0 0 16px #ffb52a}
 #dailySchedulePage .dash-now::before{top:-4px}
 #dailySchedulePage .dash-now::after{bottom:-4px}
-#dailySchedulePage .dash-now span{top:-30px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap;padding:5px 10px!important;border:1px solid #ffe08a!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe9a6,#ffc247)!important;color:#302000!important;font:900 10px/1.2 "IBM Plex Mono",monospace!important;letter-spacing:.04em;box-shadow:0 0 8px #ffd166,0 0 20px #ffb52a88!important}
+#dailySchedulePage .dash-now span{top:-42px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap;padding:5px 10px!important;border:1px solid #ffe08a!important;border-radius:999px!important;background:linear-gradient(180deg,#ffe9a6,#ffc247)!important;color:#302000!important;font:900 10px/1.2 "IBM Plex Mono",monospace!important;letter-spacing:.04em;box-shadow:0 0 8px #ffd166,0 0 20px #ffb52a88!important}
 #dailySchedulePage .dash-hour-track span{z-index:1}
 #dailySchedulePage .dash-row.selected .dash-track{outline:1px solid #69eaff!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#dailySchedulePage .dash-segment.on::after{filter:none}}

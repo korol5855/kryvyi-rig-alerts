@@ -5046,9 +5046,9 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
   if(Object.prototype.hasOwnProperty.call(VARS,prop))return VARS[prop];
   if(prop==="mask-image"||prop==="-webkit-mask-image")return value;
   const p=prop.toLowerCase();
-  const role=p==="color"||p==="fill"||p==="stroke"||p.includes("text")?"text":
+  const role=(p.includes("shadow")||p==="filter")?"glow":
    (p.startsWith("border")||p==="outline"||p==="outline-color"||p==="column-rule-color")?"line":
-   (p.includes("shadow")||p==="filter")?"glow":"surface";
+   (p==="color"||p==="fill"||p==="stroke"||p.includes("text"))?"text":"surface";
   const semantic={
    "--cyan":{text:"#087fa8",surface:"#e1f3f8",line:"#b8dce8",glow:"rgba(8,127,168,.16)"},
    "--green":{text:"#16845c",surface:"#e3f4eb",line:"#b9dfcb",glow:"rgba(22,132,92,.16)"},

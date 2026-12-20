@@ -1625,7 +1625,7 @@ body>.wrap{
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 
-<nav class="app-page-nav" id="appPageNav" aria-label="Основна навігація"><button type="button" data-app-page="main" aria-label="Сторінка 1 — Головна" aria-current="page">1</button><button type="button" data-app-page="schedule" aria-label="Сторінка 2 — Графік на добу">2</button><button type="button" data-app-page="settings" aria-label="Сторінка 3 — Налаштування" title="Налаштування">⚙️</button></nav>
+<nav class="app-page-nav" id="appPageNav" aria-label="Основна навігація"><div class="app-page-tabs"><button type="button" data-app-page="main" aria-label="Сторінка 1 — Головна" aria-current="page">1</button><button type="button" data-app-page="schedule" aria-label="Сторінка 2 — Графік на добу">2</button></div><button type="button" data-app-page="settings" aria-label="Сторінка 3 — Налаштування" title="Налаштування">⚙️</button></nav>
 <div class="sr-only" aria-hidden="true">
  <div id="scheduleHeading">Зведений розклад груп</div><div id="scheduleDate"></div><div id="lastUpdated"></div><div id="scheduleStatus"></div>
  <select id="groupSelect"><option value="">Моя група</option></select><button id="showAllGroups" type="button"></button><button id="refresh" type="button"></button><button id="viewToggle" type="button"></button><div id="groupGrid" class="grid compact"></div>
@@ -4969,31 +4969,42 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 
 
 <style id="page-switch-match-group-switch">
-/* Page navigation mirrors the grouped selector: one shared capsule with inset tabs. */
+/* Compact two-page capsule; settings gear remains a separate neighboring control. */
 .app-page-nav{
  display:flex!important;align-items:center!important;justify-content:center!important;
- gap:6px!important;width:max-content!important;max-width:calc(100% - 24px)!important;
- margin:20px auto 14px!important;padding:5px!important;
- border:1px solid rgba(160,195,225,.25)!important;border-radius:14px!important;
- background:rgba(8,18,29,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important;
+ gap:7px!important;width:max-content!important;max-width:calc(100% - 24px)!important;
+ margin:20px auto 14px!important;padding:0!important;border:0!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
+.app-page-tabs{
+ display:flex!important;align-items:center!important;gap:4px!important;
+ padding:4px!important;border:1px solid rgba(160,195,225,.25)!important;
+ border-radius:12px!important;background:rgba(8,18,29,.72)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important;
+}
 .app-page-nav button{
- flex:0 0 62px!important;width:62px!important;min-width:62px!important;
- height:42px!important;min-height:42px!important;padding:7px 13px!important;
+ flex:0 0 44px!important;width:44px!important;min-width:44px!important;
+ height:34px!important;min-height:34px!important;padding:4px!important;
  display:flex!important;align-items:center!important;justify-content:center!important;
- border:1px solid rgba(160,195,225,.25)!important;border-radius:11px!important;
+ border:1px solid rgba(160,195,225,.25)!important;border-radius:8px!important;
  background:rgba(18,34,52,.78)!important;color:#c9d8e8!important;
- font:800 16px/1 "IBM Plex Mono",monospace!important;box-shadow:none!important;
+ font:800 14px/1 "IBM Plex Mono",monospace!important;box-shadow:none!important;
 }
 .app-page-nav button[aria-current="page"]{
  border-color:#53d3ff!important;background:rgba(24,91,121,.48)!important;
  color:#a8eaff!important;
  box-shadow:0 0 0 2px rgba(83,211,255,.13),inset 0 1px 0 rgba(255,255,255,.12)!important;
 }
-.app-page-nav button[data-app-page="settings"]{font:800 19px/1 Arial,sans-serif!important}
+.app-page-nav button[data-app-page="settings"]{
+ flex:0 0 34px!important;width:34px!important;min-width:34px!important;
+ height:34px!important;min-height:34px!important;padding:0!important;
+ border-radius:9px!important;font:800 17px/1 Arial,sans-serif!important;
+}
 @media(max-width:600px){
- .app-page-nav{gap:6px!important;margin:20px auto 14px!important;padding:5px!important}
- .app-page-nav button{width:62px!important;min-width:62px!important;height:42px!important;min-height:42px!important}
+ .app-page-nav{gap:7px!important;margin:20px auto 14px!important}
+ .app-page-tabs{gap:4px!important;padding:4px!important}
+ .app-page-nav button{width:44px!important;min-width:44px!important;height:34px!important;min-height:34px!important}
+ .app-page-nav button[data-app-page="settings"]{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important}
 }
 </style>

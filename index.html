@@ -4969,7 +4969,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 
 
 <style id="page-switch-match-group-switch">
-/* Compact two-page capsule; settings gear remains a separate neighboring control. */
+/* Same interaction as the group selector: one capsule, only the active page is a pill. */
 .app-page-nav{
  display:flex!important;align-items:center!important;justify-content:center!important;
  gap:7px!important;width:max-content!important;max-width:calc(100% - 24px)!important;
@@ -4978,20 +4978,20 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 .app-page-tabs{
- display:flex!important;align-items:center!important;gap:4px!important;
+ display:flex!important;align-items:center!important;gap:2px!important;
  padding:4px!important;border:1px solid rgba(160,195,225,.25)!important;
- border-radius:12px!important;background:rgba(8,18,29,.72)!important;
+ border-radius:13px!important;background:rgba(8,18,29,.72)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important;
 }
-.app-page-nav button{
- flex:0 0 44px!important;width:44px!important;min-width:44px!important;
- height:34px!important;min-height:34px!important;padding:4px!important;
+.app-page-tabs button{
+ flex:0 0 46px!important;width:46px!important;min-width:46px!important;
+ height:34px!important;min-height:34px!important;padding:0!important;
  display:flex!important;align-items:center!important;justify-content:center!important;
- border:1px solid rgba(160,195,225,.25)!important;border-radius:8px!important;
- background:rgba(18,34,52,.78)!important;color:#c9d8e8!important;
+ border:1px solid transparent!important;border-radius:9px!important;
+ background:transparent!important;color:#c9d8e8!important;
  font:800 14px/1 "IBM Plex Mono",monospace!important;box-shadow:none!important;
 }
-.app-page-nav button[aria-current="page"]{
+.app-page-tabs button[aria-current="page"]{
  border-color:#53d3ff!important;background:rgba(24,91,121,.48)!important;
  color:#a8eaff!important;
  box-shadow:0 0 0 2px rgba(83,211,255,.13),inset 0 1px 0 rgba(255,255,255,.12)!important;
@@ -4999,12 +4999,15 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 .app-page-nav button[data-app-page="settings"]{
  flex:0 0 34px!important;width:34px!important;min-width:34px!important;
  height:34px!important;min-height:34px!important;padding:0!important;
- border-radius:9px!important;font:800 17px/1 Arial,sans-serif!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ border:1px solid rgba(160,195,225,.25)!important;border-radius:9px!important;
+ background:rgba(18,34,52,.78)!important;color:#a8eaff!important;
+ font:800 17px/1 Arial,sans-serif!important;box-shadow:none!important;
 }
 @media(max-width:600px){
  .app-page-nav{gap:7px!important;margin:20px auto 14px!important}
- .app-page-tabs{gap:4px!important;padding:4px!important}
- .app-page-nav button{width:44px!important;min-width:44px!important;height:34px!important;min-height:34px!important}
+ .app-page-tabs{gap:2px!important;padding:4px!important}
+ .app-page-tabs button{width:46px!important;min-width:46px!important;height:34px!important;min-height:34px!important}
  .app-page-nav button[data-app-page="settings"]{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important}
 }
 </style>

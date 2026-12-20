@@ -1544,7 +1544,7 @@ body>.wrap{
  </div>
 </div>
 <main class="wrap">
-<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
+<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><button type="button" class="header-settings-button" data-app-page="settings" aria-label="Налаштування" title="Налаштування">⚙️</button><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 
 <div class="daytabs main-daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><div class="dash-schedule-pending tomorrow-pending-notice" id="mainTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
@@ -1625,7 +1625,7 @@ body>.wrap{
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 
-<nav class="app-page-nav" id="appPageNav" aria-label="Основна навігація"><div class="app-page-tabs"><button type="button" data-app-page="main" aria-label="Сторінка 1 — Головна" aria-current="page">1</button><button type="button" data-app-page="schedule" aria-label="Сторінка 2 — Графік на добу">2</button></div><button type="button" data-app-page="settings" aria-label="Сторінка 3 — Налаштування" title="Налаштування">⚙️</button></nav>
+<nav class="app-page-nav" id="appPageNav" aria-label="Основна навігація"><div class="app-page-tabs"><button type="button" data-app-page="main" aria-label="Сторінка 1 — Головна" aria-current="page">1</button><button type="button" data-app-page="schedule" aria-label="Сторінка 2 — Графік на добу">2</button></div></nav>
 <div class="sr-only" aria-hidden="true">
  <div id="scheduleHeading">Зведений розклад груп</div><div id="scheduleDate"></div><div id="lastUpdated"></div><div id="scheduleStatus"></div>
  <select id="groupSelect"><option value="">Моя група</option></select><button id="showAllGroups" type="button"></button><button id="refresh" type="button"></button><button id="viewToggle" type="button"></button><div id="groupGrid" class="grid compact"></div>
@@ -2530,7 +2530,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
 
 
 <script id="app-page-navigation">
-(function(){const nav=document.getElementById("appPageNav");if(!nav)return;let saved="main";try{const v=localStorage.getItem("krr_alerts_last_page_v1");if(["main","schedule","settings"].includes(v))saved=v}catch(e){}function setPage(page){document.documentElement.classList.add("krr-reload-ready");try{localStorage.setItem("krr_alerts_last_page_v1",page)}catch(e){}document.body.classList.remove("krr-daily-view","krr-info-view");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");nav.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.scrollTo({top:0,behavior:"instant"});}nav.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage(saved);})();
+(function(){const nav=document.getElementById("appPageNav");if(!nav)return;let saved="main";try{const v=localStorage.getItem("krr_alerts_last_page_v1");if(["main","schedule","settings"].includes(v))saved=v}catch(e){}function setPage(page){document.documentElement.classList.add("krr-reload-ready");try{localStorage.setItem("krr_alerts_last_page_v1",page)}catch(e){}document.body.classList.remove("krr-daily-view","krr-info-view");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");document.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.scrollTo({top:0,behavior:"instant"});}document.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage(saved);})();
 </script>
 <script id="group-picker-controller">
 (function(){
@@ -5010,4 +5010,8 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  .app-page-tabs button{width:46px!important;min-width:46px!important;height:34px!important;min-height:34px!important}
  .app-page-nav button[data-app-page="settings"]{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important}
 }
+</style>
+<style id="header-settings-button">
+.header-settings-button{flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(160,195,225,.25);border-radius:9px;background:rgba(18,34,52,.78);color:#a8eaff;font:800 17px/1 Arial,sans-serif;box-shadow:none;cursor:pointer}
+.header-settings-button:active{border-color:#53d3ff;background:rgba(24,91,121,.48)}
 </style>

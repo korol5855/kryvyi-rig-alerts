@@ -94,7 +94,7 @@ jobs:
           data = json.loads(raw)
           if not isinstance(data, dict) or not isinstance(data.get("settings"), dict):
               raise SystemExit("Manual Export Studio configuration is invalid.")
-          Path("export-settings.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+          Path("export-settings.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
           print("Using Export Studio settings supplied with this manual publication.")
           PY
           elif [ -s "$design_file" ]; then
@@ -485,7 +485,7 @@ jobs:
             --data-binary @push-payload.json
 
       - name: Mark Export Studio design as published
-        if: always() && steps.design_hash.outputs.changed == 'true' && (steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true') && (steps.change.outputs.today_changed != 'true' || (steps.today_png.outcome == 'success' && steps.send_today.outcome == 'success')) && (steps.change.outputs.tomorrow_changed != 'true' || (steps.tomorrow_png.outcome == 'success' && steps.send_tomorrow.outcome == 'success'))
+        if: always() && inputs.export_config == '' && steps.design_hash.outputs.changed == 'true' && (steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true') && (steps.change.outputs.today_changed != 'true' || (steps.today_png.outcome == 'success' && steps.send_today.outcome == 'success')) && (steps.change.outputs.tomorrow_changed != 'true' || (steps.tomorrow_png.outcome == 'success' && steps.send_tomorrow.outcome == 'success'))
         run: |
           set -euo pipefail
           printf '%s\n' "${{ steps.design_hash.outputs.hash }}" > .export-settings.sha256

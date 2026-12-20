@@ -1,0 +1,150 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d16"><meta name="robots" content="noindex,nofollow">
+<title>Центр діагностики — Кривий Ріг Alerts</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#101b2a;--line:#26384d;--cyan:#53d3ff;--text:#edf5ff;--muted:#91a4ba;--red:#ff8b98}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.card{width:min(100%,390px);padding:25px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#111e2e,#0d1521);box-shadow:0 20px 60px #0005}
+h1{font-size:23px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px;margin:0 0 22px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}input{width:100%;padding:13px;border:1px solid #344a61;border-radius:10px;background:#091321;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #53d3ff20}
+button,.link{display:block;width:100%;margin-top:13px;padding:12px;border:1px solid #287da0;border-radius:10px;background:#123044;color:#9be8ff;font:700 14px system-ui;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;color:var(--muted);font-size:13px}.status.error{color:var(--red)}.tools{display:none}.back{display:block;margin-top:18px;text-align:center;color:#8aa0b8;font-size:12px;text-decoration:none}
+
+.status-panel{display:block;margin-top:20px;padding:15px;border:1px solid var(--line);border-radius:14px;background:#0b1724}
+.status-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.status-head h2{font-size:17px;margin:0}.status-head button{width:auto;margin:0;padding:8px 11px;font-size:12px}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.status-item{min-width:0;padding:10px;border:1px solid #263d52;border-radius:10px;background:#091321}.status-item span,.status-item small{display:block;color:var(--muted);font-size:11px}.status-item strong{display:block;margin:5px 0;font-size:13px;overflow-wrap:anywhere}.ok{color:#49e0a7}.warn{color:#ffc36b}.bad{color:#ff8995}
+@media(max-width:360px){.status-grid{grid-template-columns:1fr}}
+</style>
+<style>body{display:block;padding:clamp(12px,3vw,28px)}.page{width:min(100%,900px);margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.top h1{font-size:clamp(22px,4vw,30px);margin:0}.top p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.top a{color:#9be8ff;text-decoration:none;border:1px solid #287da0;background:#123044;padding:9px 13px;border-radius:10px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}.status-panel{margin:0;padding:18px}
+@media(max-width:680px){.panels{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.top a{width:100%;text-align:center}}</style>
+</head><body><main class="page">
+<header class="top"><div><h1>Центр діагностики</h1><p>Системний стан і фонові процеси</p></div><a href="./">← До адмінки</a></header>
+<div class="panels">
+  <section class="status-panel" id="systemStatus">
+   <div class="status-head"><h2>Стан системи</h2><button id="checkSystem" type="button">Перевірити</button></div>
+   <div class="status-grid">
+    <article class="status-item"><span>Графік · API</span><strong id="stApi">Перевіряємо…</strong><small id="stApiInfo">schedule.json</small></article>
+    <article class="status-item"><span>Повнота даних</span><strong id="stGroups">Перевіряємо…</strong><small id="stGroupsInfo">18 груп · сьогодні та завтра</small></article>
+    <article class="status-item"><span>Оновлення графіка</span><strong id="stUpdated">Перевіряємо…</strong><small id="stUpdatedInfo">Час останнього оновлення у файлі</small></article>
+    <article class="status-item"><span>Інтернет пристрою</span><strong id="stNetwork">Перевіряємо…</strong><small id="stNetworkInfo">Стан мережі адміністратора</small></article>
+    <article class="status-item"><span>Service Worker</span><strong id="stWorker">Перевіряємо…</strong><small id="stWorkerInfo">Оболонка сайту</small></article>
+   </div>
+   <p class="status" id="stChecked">Перевірку ще не виконано.</p>
+   <p class="muted" style="margin:8px 0 0">Це перевірка доступності сайту й опублікованих даних. Статус Telegram-публікації та фонових завдань буде додано окремо після підключення серверного журналу.</p>
+  </section>
+  <section class="status-panel" id="workflowStatus">
+   <div class="status-head"><h2>Фонові процеси</h2><button id="checkWorkflows" type="button">Оновити</button></div>
+   <div class="status-grid">
+    <article class="status-item"><span>Автоматичне оновлення графіка</span><strong id="wfSchedule">Перевіряємо…</strong><small id="wfScheduleInfo">GitHub Actions · update-schedule</small></article>
+    <article class="status-item"><span>Telegram · нагадування</span><strong id="wfTelegram">Перевіряємо…</strong><small id="wfTelegramInfo">GitHub Actions · power-reminders</small></article>
+   </div>
+   <p class="muted" style="margin:10px 0 0">Тут показано результат останнього запуску фонового процесу. Успішний запуск не є окремим підтвердженням доставки повідомлення в Telegram.</p>
+   <p class="status" id="wfChecked">Перевірку ще не виконано.</p>
+  </section>
+
+</div></main>
+<script>
+const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
+document.getElementById("backToClock").addEventListener("click",event=>{if(history.length>1){event.preventDefault();history.back();}});
+async function checkSession(){
+ try{const r=await fetch("../api/admin/session",{cache:"no-store"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";runSystemCheck()}}
+ catch{}
+}
+document.getElementById("loginForm").addEventListener("submit",async event=>{
+ event.preventDefault();submit.disabled=true;statusEl.className="status";statusEl.textContent="Перевіряємо доступ…";
+ try{
+  const r=await fetch("../api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});
+  const d=await r.json();
+  if(!r.ok||!d.ok){throw new Error(r.status===503?"Адміністративний доступ ще не налаштовано на сервері.":r.status===401?"Неправильний пароль.":"Не вдалося виконати вхід.");}
+  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";runSystemCheck();
+ }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
+ finally{submit.disabled=false}
+});
+document.getElementById("logout").addEventListener("click",async()=>{
+ await fetch("../api/admin/logout",{method:"POST"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
+});
+document.getElementById("checkSystem").addEventListener("click",runSystemCheck);
+document.getElementById("checkWorkflows").addEventListener("click",runWorkflowCheck);
+async function runWorkflowCheck(){
+ const btn=document.getElementById("checkWorkflows");
+ if(btn)btn.disabled=true;
+ const setWorkflow=(id,value,cls,info)=>{const e=document.getElementById(id);if(e){e.textContent=value;e.className=cls||""}const small=document.getElementById(id+"Info");if(small&&info!==undefined)small.textContent=info};
+ try{
+  const response=await fetch("../api/admin/workflows?check="+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  const byId=Object.fromEntries((data.workflows||[]).map(item=>[item.id,item]));
+  const render=(id,target)=>{
+   const item=byId[id];
+   if(!item||!item.ok){setWorkflow(target,"Недоступний","warn",item?.error||"Немає даних від GitHub");return}
+   if(item.status==="none"){setWorkflow(target,"Ще не запускався","warn","Для цього процесу ще немає запусків");return}
+   let label="У черзі",cls="warn";
+   if(item.status==="in_progress"){label="Виконується";cls="warn"}
+   else if(item.status==="completed"){
+    if(item.conclusion==="success"){label="Успішно";cls="ok"}
+    else if(item.conclusion==="cancelled"){label="Скасовано";cls="warn"}
+    else{label="Помилка";cls="bad"}
+   }
+   const when=item.updated_at||item.created_at;
+   const details=(when?new Date(when).toLocaleString("uk-UA"):"Час невідомий")+(item.display_title?" · "+item.display_title:"");
+   setWorkflow(target,label,cls,details);
+  };
+  render("update-schedule.yml","wfSchedule");
+  render("power-reminders.yml","wfTelegram");
+  document.getElementById("wfChecked").textContent="Перевірено: "+new Date().toLocaleTimeString("uk-UA");
+ }catch(error){
+  setWorkflow("wfSchedule","Не вдалося перевірити","warn",String(error.message||error));
+  setWorkflow("wfTelegram","Не вдалося перевірити","warn","Перевірте з'єднання з GitHub");
+  document.getElementById("wfChecked").textContent="Помилка перевірки.";
+ }
+ if(btn)btn.disabled=false;
+}
+async function runSystemCheck(){
+ const btn=document.getElementById("checkSystem");if(btn)btn.disabled=true;
+ const set=(id,value,cls,infoId,info)=>{const e=document.getElementById(id);if(e){e.textContent=value;e.className=cls||""}if(infoId&&info!==undefined)document.getElementById(infoId).textContent=info};
+ try{
+  set("stNetwork",navigator.onLine?"Є з'єднання":"Немає з'єднання",navigator.onLine?"ok":"bad","stNetworkInfo",navigator.onLine?"Пристрій має мережу":"Пристрій повідомляє про відсутність мережі");
+  const response=await fetch("../schedule.json?check="+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  set("stApi","Доступний","ok","stApiInfo","schedule.json · HTTP "+response.status);
+  const ids=Array.from({length:18},(_,i)=>(i+1)+".1");
+  const complete=ids.filter(id=>["today","tomorrow"].every(day=>data[id]?.[day]&&Array.isArray(data[id][day].slots)&&data[id][day].slots.length>0));
+  set("stGroups",complete.length+" із 18 груп",complete.length===18?"ok":"bad","stGroupsInfo",complete.length===18?"Для обох днів є дані в усіх групах":"Відсутні або неповні дані: "+ids.filter(id=>!complete.includes(id)).join(", "));
+  const timestampCandidates=[];
+  const addTimestamp=(value,group,source)=>{
+   if(!value)return;
+   const date=new Date(value);
+   if(!Number.isNaN(date.getTime()))timestampCandidates.push({date,group,source});
+  };
+  addTimestamp(data.updatedOn,"загальний запис","schedule.json");
+  ids.forEach(id=>{
+   const group=data[id];
+   if(!group)return;
+   addTimestamp(group.updatedOn,id,group.today?.source||group.tomorrow?.source||"дані групи");
+   addTimestamp(group.today?.sourceUpdatedOn,id,group.today?.source||"сьогодні");
+   addTimestamp(group.tomorrow?.sourceUpdatedOn,id,group.tomorrow?.source||"завтра");
+  });
+  timestampCandidates.sort((a,b)=>b.date-a.date);
+  const latest=timestampCandidates[0];
+  const stamp=latest?.date||null;
+  const valid=!!stamp;
+  const age=valid?Date.now()-stamp.getTime():Infinity;
+  const fresh=valid&&age>=-300000&&age<6*60*60*1000;
+  const stampInfo=valid?(latest.group==="загальний запис"?"Загальна мітка":("Група "+latest.group+" · "+latest.source)):"У жодній із 18 груп не знайдено коректного часу";
+  set("stUpdated",valid?stamp.toLocaleString("uk-UA"):"Немає часу",fresh?"ok":"warn","stUpdatedInfo",valid?stampInfo+(fresh?" · актуально":" · старше 6 годин або час у майбутньому"):"Час оновлення відсутній у всіх записах");
+ }catch(error){set("stApi","Помилка доступу","bad","stApiInfo",String(error.message||error));set("stGroups","Не перевірено","warn","stGroupsInfo","API графіка недоступний");set("stUpdated","Не перевірено","warn","stUpdatedInfo","Немає відповіді від schedule.json")}
+ try{const reg=await navigator.serviceWorker.getRegistration("../");set("stWorker",reg&&reg.active?"Працює":"Не активний",reg&&reg.active?"ok":"warn","stWorkerInfo",reg&&reg.active?"Service Worker активний":"Активну оболонку не знайдено")}catch(e){set("stWorker","Недоступний","warn","stWorkerInfo","Не вдалося перевірити Service Worker")}
+ document.getElementById("stChecked").textContent="Перевірено: "+new Date().toLocaleTimeString("uk-UA");
+ if(btn)btn.disabled=false;
+ runWorkflowCheck();
+}
+checkSession();
+setInterval(()=>{if(document.getElementById("tools").style.display==="block")runSystemCheck()},60000);
+</script>
+</body></html>

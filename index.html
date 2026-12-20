@@ -4967,7 +4967,7 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
 (function(){
  "use strict";
  const KEY="krr_alerts_theme_v1",SNOW="snow";
- const originals=[...document.head.querySelectorAll("style")].filter(el=>el.id!=="krr-snow-parallel-theme-engine");
+ const originals=[...document.querySelectorAll("style")].filter(el=>el.id!=="krr-snow-parallel-theme-engine"&&el.id!=="krr-theme-control-style");
  const clones=[];
  const VARS={
   "--bg":"#f3f6f9","--panel":"#ffffff","--line":"#d6e0e8","--text":"#1b2a39",

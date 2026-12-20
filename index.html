@@ -4969,12 +4969,13 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 
 
 <style id="page-switch-match-group-switch">
-/* Page buttons use the same shape, spacing, and active state as the 8 / 4 group tabs. */
+/* Page navigation mirrors the grouped selector: one shared capsule with inset tabs. */
 .app-page-nav{
- display:flex!important;justify-content:center!important;align-items:center!important;
- gap:16px!important;width:max-content!important;max-width:100%!important;
- margin:20px auto 14px!important;padding:0!important;border:0!important;
- border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:6px!important;width:max-content!important;max-width:calc(100% - 24px)!important;
+ margin:20px auto 14px!important;padding:5px!important;
+ border:1px solid rgba(160,195,225,.25)!important;border-radius:14px!important;
+ background:rgba(8,18,29,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 .app-page-nav button{
@@ -4992,7 +4993,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 .app-page-nav button[data-app-page="settings"]{font:800 19px/1 Arial,sans-serif!important}
 @media(max-width:600px){
- .app-page-nav{gap:16px!important;margin:20px auto 14px!important}
+ .app-page-nav{gap:6px!important;margin:20px auto 14px!important;padding:5px!important}
  .app-page-nav button{width:62px!important;min-width:62px!important;height:42px!important;min-height:42px!important}
 }
 </style>

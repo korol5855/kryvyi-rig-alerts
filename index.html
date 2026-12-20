@@ -2433,7 +2433,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    drawPart(start,end,'1');
   });
   let labels='',ticks='';
-  for(let h=1;h<=11;h++){const a=h/12*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a);labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="800" fill="#243b50" stroke="#ffffff" stroke-width="2.5" paint-order="stroke">'+String(h).padStart(2,'0')+'</text>';ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="#9db2c1" stroke-width="1"/>'}
+  for(let h=1;h<=11;h++){const a=h/12*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a);labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#000000">'+String(h).padStart(2,'0')+'</text>';ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="#9db2c1" stroke-width="1"/>'}
   const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
   const remaining=active?Math.max(0,Math.round(active.b*60-(dayKey==='today'?sec:0))):null,count=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
   let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(1440,x.b)-Math.max(0,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});

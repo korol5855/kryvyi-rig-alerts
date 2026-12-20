@@ -3440,6 +3440,23 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline .dash-track{height:54px!important;min-height:54px!important;border-radius:10px!important}
      #dashTimeline .dash-segment{top:1px!important;bottom:1px!important;filter:none!important;opacity:1!important}
      #dashTimeline .dash-segment.elapsed{opacity:1!important;filter:none!important}
+     /* Standard timeline export: preserve the live outage red and the gold current-time marker. */
+     #dashTimeline .dash-segment.off{
+      background:repeating-linear-gradient(135deg,#ff586c 0 5px,#c53d51 5px 9px)!important;
+      background-color:#c53d51!important;opacity:1!important;filter:none!important;
+     }
+     #dashTimeline .dash-segment.on{
+      background:linear-gradient(90deg,#159c76,#43e8ad)!important;opacity:1!important;filter:none!important;
+     }
+     #dashTimeline .dash-now{
+      display:block!important;width:3px!important;z-index:20!important;
+      background:linear-gradient(180deg,#ffe9a6 0%,#ffd166 18%,#e6a92c 100%)!important;
+      box-shadow:0 0 4px #ffd166,0 0 11px #ffd166,0 0 22px rgba(255,209,102,.6)!important;
+     }
+     #dashTimeline .dash-now span{
+      display:block!important;background:#ffd166!important;color:#251900!important;
+      white-space:nowrap!important;z-index:21!important;
+     }
      #dashTimeline .dash-hour-track span{font-size:19px!important}
      /* Heatmap: keep the explanatory heading and legend on the live page, but omit them from the shared PNG. */
      #dashTimeline .daily-heat-intro,#dashTimeline .daily-heat-legend{display:none!important}
@@ -3555,6 +3572,26 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
       const showRight=progress<=0.5;
       dtekLabel.style.transform=showRight?"translateX(0)":"translateX(-100%)";
       dtekLabel.style.marginLeft=showRight?"5px":"-5px";
+     }
+    }
+    // Standard 24-hour timeline: recalculate its marker after the export-only 1800px layout.
+    const timelineLine=clonedRoot.querySelector("#dashTimeline .dash-now");
+    const timelineTrack=clonedRoot.querySelector("#dashTimeline .dash-track");
+    if(timelineLine&&timelineTrack&&!clonedDocument.body.classList.contains("tomorrow-static")){
+     const timelineRect=clonedRoot.querySelector("#dashTimeline").getBoundingClientRect();
+     const trackRect=timelineTrack.getBoundingClientRect();
+     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+     const getPart=type=>Number(parts.find(part=>part.type===type)?.value||0);
+     const progress=(getPart("hour")*3600+getPart("minute")*60+getPart("second"))/86400;
+     const markerX=trackRect.left-timelineRect.left+trackRect.width*progress;
+     timelineLine.style.left=markerX+"px";
+     timelineLine.style.top="30px";
+     const timelineLabel=timelineLine.querySelector("span");
+     if(timelineLabel){
+      timelineLabel.style.left=progress<=0.5?"4px":"-4px";
+      timelineLabel.style.right="auto";
+      timelineLabel.style.transform=progress<=0.5?"translateX(0)":"translateX(-100%)";
+      timelineLabel.style.marginLeft="0";
      }
     }
    }

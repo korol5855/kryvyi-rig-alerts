@@ -139,7 +139,13 @@ async function sendOne(record, change, env) {
   const dateLabel = typeof change.date === "string" ? change.date.split("-").reverse().join(".") : "";
   let title = "🔄 Графік оновлено";
   let body = "Перегляньте новий графік.";
-  if (kind === "tomorrow_schedule") {
+  if (kind === "install_campaign") {
+    title = "📲 KR Alerts — Android-застосунок";
+    body = "Завантажте застосунок KR Alerts. Натисніть, щоб встановити.";
+  } else if (kind === "install_campaign") {
+    title = change.title;
+    body = change.body;
+  } else if (kind === "tomorrow_schedule") {
     title = "📅 Графік на завтра доступний";
     body = "Перегляньте актуальний розклад.";
   } else if (kind === "reminder_outage") {
@@ -153,7 +159,7 @@ async function sendOne(record, change, env) {
     title,
     body,
     tag: "krr-" + kind + "-" + change.hash.slice(0, 12) + "-" + record.id,
-    url: "/",
+    url: typeof change.url === "string" && change.url.startsWith("https://") ? change.url : "/",
     group: record.group,
     day: change.day,
     date: change.date,
@@ -243,17 +249,28 @@ export async function onRequestPost({ request, env }) {
     for (const change of notifications) {
       const kind = change.kind || "schedule_changed";
       const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
+      const installCampaign = kind === "install_campaign";
       const reminder = ["reminder_outage", "reminder_power"].includes(kind);
-      if ((!scheduleChange && !reminder) ||
+      if ((!scheduleChange && !reminder && !installCampaign) ||
           (scheduleChange && (!["today", "tomorrow"].includes(change.day) || typeof change.date !== "string")) ||
           (reminder && (typeof change.date !== "string" || typeof change.time !== "string" || !/^\d{2}:\d{2}$/.test(change.time))) ||
           typeof change.hash !== "string" || !/^[a-f0-9]{64}$/i.test(change.hash) ||
-          !Array.isArray(change.groups)) continue;
+          !Array.isArray(change.groups) ||
+          (installCampaign && (typeof change.title !== "string" || typeof change.body !== "string" || typeof change.url !== "string"))) continue;
 
       const changedGroups = new Set(change.groups.filter((group) => GROUP_RE.test(group)));
       if (!changedGroups.size) continue;
 
-      const targets = records.filter((record) => changedGroups.has(record.group));
+      let targets = records.filter((record) => changedGroups.has(record.group));
+      if (installCampaign) {
+        const seenEndpoints = new Set();
+        targets = targets.filter((record) => {
+          const endpoint = record.subscription.endpoint;
+          if (seenEndpoints.has(endpoint)) return false;
+          seenEndpoints.add(endpoint);
+          return true;
+        });
+      }
       for (let index = 0; index < targets.length; index += 20) {
         const batch = await Promise.allSettled(targets.slice(index, index + 20).map((record) => sendOne(record, change, env)));
         for (let offset = 0; offset < batch.length; offset++) {
@@ -273,7 +290,7 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    if (env.ANDROID_FCM_SERVICE_ACCOUNT) {
+    if (env.ANDROID_FCM_SERVICE_ACCOUNT && body.browserOnly !== true) {
       try {
         await env.PUSH_DB.prepare(
           "CREATE TABLE IF NOT EXISTS android_push_tokens (" +

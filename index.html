@@ -2299,7 +2299,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');
-   return '<div class="daily-heat-hour-row"><span class="daily-heat-hour-label">'+String(h).padStart(2,'0')+':00</span>'+cells+'</div>';
+   return '<div class="daily-heat-hour-row"><span class="daily-heat-hour-label'+(h===currentHour?' current-time-hour':'')+'">'+String(h).padStart(2,'0')+':00</span>'+cells+'</div>';
   }).join('');
   return '<div class="daily-heat-intro"><strong>Стан електропостачання протягом доби</strong><span>Час — зверху вниз, групи — у колонках. Жовтим контуром позначено обидві вибрані групи.</span></div><div class="daily-heat-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="mixed"></i>Змішаний період</span><span><i class="unknown"></i>Немає даних</span></div><div class="daily-heat-grid-vertical" style="--heat-groups:'+keys.length+'"><div class="daily-heat-head"><span class="daily-heat-corner">ЧАС</span>'+groupHeaders+'</div>'+rows+'</div>';
  }
@@ -4808,23 +4808,15 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 #dailySchedulePage .dayweather-layout.selected-group-card{border:1px solid #ffd166!important;border-radius:13px!important;box-shadow:0 0 0 1px rgba(255,209,102,.24),0 0 12px rgba(255,209,102,.12)!important}
 </style>
 
-<style id="daily-selection-color-fix">
-/* Heatmap: current-hour cells stay clean, without an outline. */
-body.krr-daily-heatmap-view .daily-heat-cell.selected-col,
-body.krr-daily-heatmap-view .daily-heat-cell.selected-current-hour{
-  outline:0!important;
-  box-shadow:none!important;
-}
-/* Standard timeline: selected row and hour scale use the same warm yellow accent. */
-#dashTimeline .dash-row.selected .dash-track{
-  outline:2px solid #ffd166!important;
-  outline-offset:2px;
-}
-#dashTimeline .dash-row.selected .dash-row-label{
-  color:#ffd166!important;
-}
-#dashTimeline .dash-hours .dash-hour-track span{
-  color:#ffd166!important;
+<style id="heatmap-current-hour-label">
+/* Highlight the current hour label itself, matching the selected-group cells. */
+body.krr-daily-heatmap-view .daily-heat-hour-label.current-time-hour{
+  color:#302000!important;
+  background:linear-gradient(180deg,#ffe9a6,#ffc247)!important;
+  border-radius:5px!important;
+  padding:3px 4px!important;
+  font-weight:900!important;
+  box-shadow:0 0 9px rgba(255,193,71,.55)!important;
 }
 </style>
 </body>

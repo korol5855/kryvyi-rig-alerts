@@ -46,6 +46,7 @@ export async function onRequestGet({ request, env }) {
       "SUM(CASE WHEN platform = 'unknown' OR platform IS NULL THEN 1 ELSE 0 END) AS unknown " +
       "FROM push_subscriptions"
     ).first();
+    const campaign = await env.PUSH_DB.prepare("SELECT value FROM push_meta WHERE key = ?1").bind("android_install_campaign_v1").first();
     return Response.json({
       android: {
         registered_tokens: Number(android?.total || 0),
@@ -63,8 +64,8 @@ export async function onRequestGet({ request, env }) {
         unknown: Number(browser?.unknown || 0)
       },
       install_campaign: {
-        ready: false,
-        reason: "Android-браузери вже можна визначати, але без зв’язування браузера із встановленим застосунком не можна надійно виключити тих, хто вже має застосунок."
+        ready: campaign?.value !== "done",
+        sent: campaign?.value === "done"
       },
       checked_at: new Date().toISOString()
     }, { headers: { "Cache-Control": "no-store", "Pragma": "no-cache" } });

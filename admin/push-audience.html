@@ -48,7 +48,7 @@ async function loadPushAudience(){
   set("audBrowserInfo","Android: "+data.browser.android+" · iPhone: "+data.browser.ios+" · ПК: "+data.browser.desktop+" · невідомо: "+data.browser.unknown+"; "+data.browser.groups_count+" груп(и)");
   set("audCampaign",data.install_campaign.sent ? "Надіслано" : "Готово до запуску");set("audCampaignInfo",data.install_campaign.sent ? "Одноразова кампанія вже виконана" : "Одна розсилка для браузерної аудиторії");
   const campaignButton=document.getElementById("sendInstallCampaign");campaignButton.disabled=!!data.install_campaign.sent;campaignButton.textContent=data.install_campaign.sent?"Розсилку вже виконано":"Разова розсилка";
-  if(data.install_campaign.sent)document.getElementById("campaignStatus").textContent="Одноразову кампанію вже виконано.";
+  if(data.install_campaign.sent)document.getElementById("campaignStatus").textContent="Кампанію виконано. Push-сервіс прийняв: "+Number(data.install_campaign.accepted_by_push_service||0)+" сповіщень.";
   set("audChecked","Оновлено: "+new Date(data.checked_at).toLocaleString("uk-UA"));
  }catch(error){set("audChecked","Помилка: "+String(error.message||error));document.getElementById("audChecked").className="status error"}
  finally{btn.disabled=false}

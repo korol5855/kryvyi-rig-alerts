@@ -6289,3 +6289,15 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   text-shadow: none !important;
 }
 </style>
+
+<style id="krr-snow-twelve-countdown-state-color">
+/* KR Snow only: countdown digits follow the active power state. */
+:root[data-krr-theme="kr-snow"] #dashHero .twelve-info:has(.twelve-current.on) .twelve-countdown b {
+  color:#08734f!important;
+  -webkit-text-fill-color:#08734f!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero .twelve-info:has(.twelve-current.off) .twelve-countdown b {
+  color:#b83245!important;
+  -webkit-text-fill-color:#b83245!important;
+}
+</style>

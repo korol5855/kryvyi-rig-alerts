@@ -4963,6 +4963,8 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 html[data-krr-theme="snow"] .header-theme-button{border-color:#b7c8d7;background:#ffffff;color:#087fa8;box-shadow:0 1px 4px rgba(30,55,75,.10)}
 html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-color:#087fa8;background:#e5f4fa}
 </style>
+
+</body>
 <script id="krr-snow-parallel-theme-engine">
 (function(){
  "use strict";
@@ -5017,12 +5019,13 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
   if(token.toLowerCase()==="transparent"||a===0)return token;
   if(p==="stroke"&&selector.startsWith("circle ")&&selector.includes("fill=none")&&neutral)return withAlpha("#d3dde6",a);
   if(p==="color"||p==="caret-color"||p==="text-decoration-color"||p.includes("text-fill")||p==="fill"||p==="stroke"||p==="-webkit-text-stroke"){
-   if(neutral)return withAlpha("#1b2a39",a);
+   if(neutral)return withAlpha("#17232e",a);
+   if(p==="color"||p==="caret-color"||p==="text-decoration-color"||p.includes("text-fill")||p==="-webkit-text-stroke")return withAlpha("#17232e",a);
    return withAlpha(fromHsl(h,Math.min(.88,Math.max(.48,ss)),Math.min(.42,Math.max(.22,ll*.65))),a);
   }
   if(p==="background"||p==="background-color"||p==="background-image"||p==="--bg"||p==="--panel"||p==="--glass"||p==="--glass-strong"){
    if(neutral)return withAlpha(L<.38?"#f3f6f9":(L>.88?"#ffffff":"#eaf0f5"),a);
-   return withAlpha(fromHsl(h,Math.min(.42,Math.max(.16,ss*.42)),.91),a);
+   return withAlpha(fromHsl(h,Math.min(.56,Math.max(.28,ss*.58)),.875),a);
   }
   if(p.startsWith("border")||p==="outline"||p==="outline-color"||p==="column-rule-color"){
    if(neutral)return withAlpha(L<.35?"#d3dde6":"#cbd6df",a);
@@ -5050,10 +5053,10 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
    (p.startsWith("border")||p==="outline"||p==="outline-color"||p==="column-rule-color")?"line":
    (p==="color"||p==="fill"||p==="stroke"||p.includes("text"))?"text":"surface";
   const semantic={
-   "--cyan":{text:"#087fa8",surface:"#e1f3f8",line:"#b8dce8",glow:"rgba(8,127,168,.16)"},
-   "--green":{text:"#16845c",surface:"#e3f4eb",line:"#b9dfcb",glow:"rgba(22,132,92,.16)"},
-   "--red":{text:"#c74754",surface:"#fbeaec",line:"#edc2c8",glow:"rgba(199,71,84,.16)"},
-   "--gold":{text:"#a66b12",surface:"#fbf2df",line:"#ead7aa",glow:"rgba(166,107,18,.16)"}
+   "--cyan":{text:"#17232e",surface:"#d9edf5",line:"#afd3e1",glow:"rgba(8,127,168,.20)"},
+   "--green":{text:"#17232e",surface:"#d9f1e3",line:"#a9d9bd",glow:"rgba(22,132,92,.20)"},
+   "--red":{text:"#17232e",surface:"#f7dadd",line:"#e9afb7",glow:"rgba(199,71,84,.20)"},
+   "--gold":{text:"#17232e",surface:"#f6ebcf",line:"#e3cd95",glow:"rgba(166,107,18,.20)"}
   };
   value=value.replace(/var\(\s*(--cyan|--green|--red|--gold)\s*\)/g,(whole,name)=>semantic[name][role]);
   const stateFallback=role==="text"?"color-mix(in srgb,var(--dash-state,var(--cyan)) 48%,#1b2a39)":
@@ -5166,7 +5169,6 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
  boot();
 })();
 </script>
-</body>
 </html>
 
 

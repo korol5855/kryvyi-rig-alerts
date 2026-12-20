@@ -3,8 +3,9 @@ import { isAdminRequest } from "./_auth.js";
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   const protectedStudio = url.pathname === "/export-studio.html";
+  const protectedDiagnostics = url.pathname === "/admin/diagnostics.html";
   const protectedGithubApi = url.pathname.startsWith("/api/github/");
-  if (!protectedStudio && !protectedGithubApi) return next();
+  if (!protectedStudio && !protectedDiagnostics && !protectedGithubApi) return next();
 
   if (await isAdminRequest(request, env)) return next();
 

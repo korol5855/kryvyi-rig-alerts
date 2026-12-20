@@ -5018,7 +5018,7 @@ html[data-krr-theme="snow"] .header-theme-button[aria-pressed="true"]{border-col
   if(p==="stroke"&&selector.startsWith("circle ")&&selector.includes("fill=none")&&neutral)return withAlpha("#d3dde6",a);
   if(p==="color"||p.includes("text-fill")||p==="fill"||p==="stroke"||p==="-webkit-text-stroke"||p==="outline-color"){
    if(neutral)return withAlpha("#1b2a39",a);
-   return withAlpha(fromHsl(h,Math.min(.88,Math.max(.48,ss)),Math.min(.48,Math.max(.25,ll*.72))),a);
+   return withAlpha(fromHsl(h,Math.min(.88,Math.max(.48,ss)),Math.min(.42,Math.max(.22,ll*.65))),a);
   }
   if(p==="background"||p==="background-color"||p==="background-image"||p==="--bg"||p==="--panel"||p==="--glass"||p==="--glass-strong"){
    if(neutral)return withAlpha(L<.38?"#f3f6f9":(L>.88?"#ffffff":"#eaf0f5"),a);

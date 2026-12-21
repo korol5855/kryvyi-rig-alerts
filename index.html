@@ -5701,6 +5701,52 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   border-color:#bfd4e2!important;
 }
 </style>
+
+<style id="krr-snow-dayweather-clean-tile-gaps">
+/* KR Snow daily forecast: calm the hourly tiles and keep the gaps light blue.
+   State colors stay semantic; remove the gray shine/glow that makes the grid harsh. */
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-card{
+  background:#eaf3f8!important;
+  background-image:none!important;
+  border:1px solid #c7dce8!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-grid,
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hours,
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-row{
+  background:#eaf3f8!important;
+  background-color:#eaf3f8!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour{
+  filter:none!important;
+  opacity:1!important;
+  mix-blend-mode:normal!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  transform:none!important;
+  background-image:none!important;
+  border-width:1px!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.on{
+  background:#bfe5d0!important;
+  border-color:#82c5a2!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.off{
+  background:#f0c4cb!important;
+  border-color:#dc929e!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.unknown{
+  background:#dce5eb!important;
+  border-color:#bdcbd5!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.mixed{
+  background:linear-gradient(90deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;
+  border-color:#aebfc9!important;
+}
+</style>
+
 </body>
 
 </html>

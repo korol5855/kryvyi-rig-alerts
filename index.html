@@ -5239,22 +5239,29 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 </style>
 
 
-<style id="krr-snow-timeline-own-palette">
-/* KR Snow timeline: use the light theme's own green, red and gray palette. */
-:root[data-krr-theme="kr-snow"] #dailySchedulePage #dashTimeline .dash-segment.on {
+<style id="krr-snow-scale-and-24h-dial-palette">
+/* KR Snow only: the actual main timeline scale uses the light-theme palette. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.on {
   background:linear-gradient(180deg,#d8f4e5,#77d5a6 58%,#299b70)!important;
-  border:1px solid #9ed8c1!important;
-  box-shadow:inset 0 1px #ffffffaa!important;
 }
-:root[data-krr-theme="kr-snow"] #dailySchedulePage #dashTimeline .dash-segment.off {
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.off {
   background:repeating-linear-gradient(135deg,#f3b9c0 0 4px,#d96a79 4px 8px)!important;
-  border:1px solid #e8aeb7!important;
-  box-shadow:inset 0 1px #ffffff88!important;
 }
-:root[data-krr-theme="kr-snow"] #dailySchedulePage #dashTimeline .dash-segment.unknown {
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.unknown {
   background:repeating-linear-gradient(135deg,#d3dfe8 0 4px,#9eafbd 4px 8px)!important;
-  border:1px solid #d2dee7!important;
-  box-shadow:inset 0 1px #ffffffaa!important;
+}
+/* KR Snow only: recolor the actual 24-hour dial arcs, without changing geometry or timing. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#8f4652"],
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#d96a77"] {
+  stroke:#c94757!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#287e68"],
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#48cba2"] {
+  stroke:#16845f!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#64748b"],
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#aab8c8"] {
+  stroke:#9eafbd!important;
 }
 </style>
 

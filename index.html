@@ -7368,21 +7368,30 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 </style>
 
 
-<style id="krr-snow-status-bulbs-matte">
-/* KR Snow only: matte, high-contrast status bulbs with no grey backing or glow. */
-:root[data-krr-theme="kr-snow"] .status-bulb-wrap{
-  background:transparent!important;
-  background-color:transparent!important;
-  box-shadow:none!important;
+
+
+<style id="krr-snow-intro-radar-bulbs-matte">
+/* KR Snow only: radar markers have transparent backplates and matte bulb strokes. */
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-radar-mark circle{
+  fill:transparent!important;
+  fill-opacity:0!important;
+  stroke:transparent!important;
+  stroke-opacity:0!important;
 }
-:root[data-krr-theme="kr-snow"] .status-bulb.on path:first-child{
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-radar-mark.mark-on{
+  color:#c6a12d!important;
   stroke:#c6a12d!important;
-}
-:root[data-krr-theme="kr-snow"] .status-bulb.off path:first-child,
-:root[data-krr-theme="kr-snow"] .status-bulb.off path:last-child{
-  stroke:#68737d!important;
-}
-:root[data-krr-theme="kr-snow"] .status-bulb{
   filter:none!important;
+}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-radar-mark.mark-off{
+  color:#68737d!important;
+  stroke:#68737d!important;
+  filter:none!important;
+}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-radar-mark .bulb{
+  stroke:currentColor!important;
+}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-radar-mark .cross{
+  stroke:#68737d!important;
 }
 </style>

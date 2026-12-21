@@ -5799,7 +5799,10 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  100%{background-position:100% 75%,0% 100%,10% 0%,0% 10%,50% 50%}
 }
 /* The main dashboard shell is a single translucent pane, not a painted opaque slab. */
-:root[data-krr-theme="kr-aurora"] #dashHeroPair,
+:root[data-krr-theme="kr-aurora"] #dashHeroPair{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
 :root[data-krr-theme="kr-aurora"] #dashHero{
  background:rgba(22,24,61,.25)!important;
  border:1px solid rgba(190,179,255,.42)!important;

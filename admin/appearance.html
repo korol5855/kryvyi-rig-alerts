@@ -76,8 +76,14 @@ const GRAPH_DEFAULTS={"mainClock":{"bg":"#101a29","text":"#edf5ff","muted":"#91a
 let settings={...DEFAULTS};const $=id=>document.getElementById(id);const colorKeys=["bg","panel","text","muted","accent","line","on","off"];const clamp=(n,min,max)=>Math.min(max,Math.max(min,Number(n)||min));
 function setStatus(message,type=""){const el=$("globalStatus");el.textContent=message;el.className="status "+type}
 function syncControl(key,value){const el=$(key);if(!el)return;if(el.type==="range"){el.value=value;$(key+"Value").textContent=value+" px"}else if(el.type==="color"){el.value=value;$(key+"Text").value=value}else el.value=value}
-function readGraph(){const k=$("graphType").value,v={...(settings.graphs?.[k]||GRAPH_DEFAULTS[k])};for(const c of ["bg","text","muted","accent","on","off","border"])v[c]=$("g_"+c+"Text").value.trim();for(const [n,min,max] of [["fontSize",10,24],["labelSize",9,20],["radius",0,24],["gap",0,20]])v[n]=clamp($("g_"+n).value,min,max);return v}
+function readGraph(){
+ const k=$("graphType").value,baseline=graphBaselines[k]||GRAPH_DEFAULTS[k],result={...(settings.graphs?.[k]||{})};
+ for(const c of ["bg","text","muted","accent","on","off","border"]){const value=$("g_"+c+"Text").value.trim();if(/^#[0-9a-f]{6}$/i.test(value)&&value.toLowerCase()!==String(baseline[c]).toLowerCase())result[c]=value}
+ for(const [n,min,max] of [["fontSize",10,24],["labelSize",9,20],["radius",0,24],["gap",0,20]]){const value=clamp($("g_"+n).value,min,max);if(value!==Number(baseline[n]))result[n]=value}
+ return result;
+}
 const GRAPH_SELECTORS={"mainClock":{"root":"#dashHero[data-view-mode=\"clock\"]","surface":".dash-dial","labels":".dash-clock,.dash-dial-center small,#dashDial svg text","on":".dash-arc[stroke=\"#287e68\"],.dash-arc-current[stroke=\"#48cba2\"]","off":".dash-arc[stroke=\"#8f4652\"],.dash-arc-current[stroke=\"#d96a77\"]","segmentOn":"","segmentOff":"","marker":".dash-hand,.dash-arc-current","gap":".dash-dial-center"},"mainTwelve":{"root":"#dashHero[data-view-mode=\"twelve\"]","surface":".twelve-dial-wrap,.twelve-intervals","labels":".twelve-group-label,.twelve-interval-heading,.twelve-interval-list,.twelve-current,.twelve-countdown","on":".twelve-current .on","off":".twelve-current .off","segmentOn":".twelve-interval-list .on","segmentOff":".twelve-interval-list span","marker":"#twelveHand","gap":".twelve-layout,.twelve-interval-list"},"mainTimeline":{"root":"#dashHero[data-view-mode=\"timeline\"]","surface":".dash-alt-view,.dash-scale,.dash-alt-details","labels":".dash-alt-group,.dash-alt-state,.dash-alt-countdown,.dash-scale-hours,.dash-alt-details","on":".dash-alt-state.on","off":".dash-alt-state.off","segmentOn":".dash-scale-segment.on","segmentOff":".dash-scale-segment.off","marker":".dash-scale-now","gap":".dash-alt-view"},"mainAgenda":{"root":"#dashHero[data-view-mode=\"agenda\"]","surface":".dash-agenda-row,.dash-agenda-countdown","labels":".dash-agenda-row time,.dash-agenda-row span,.dash-agenda-row small,.dash-agenda-countdown","on":".dash-agenda-row.on","off":".dash-agenda-row.off","segmentOn":".dash-agenda-row.on","segmentOff":".dash-agenda-row.off","marker":".dash-agenda-countdown","gap":".dash-agenda-view"},"mainDtekGrid":{"root":"#dashHero[data-view-mode=\"dtekgrid\"]","surface":".dtek-grid-card,.dtek-grid-layout,.dtek-grid-hours","labels":".dtek-grid-title,.dtek-grid-status,.dtek-grid-hour,.dtek-grid-timer","on":".dtek-grid-status.on","off":".dtek-grid-status.off","segmentOn":".dtek-grid-hour.on","segmentOff":".dtek-grid-hour.off","marker":".dtek-grid-timer","gap":".dtek-grid-layout,.dtek-grid-hours"},"mainWeather":{"root":"#dashHero[data-view-mode=\"dayweather\"]","surface":".dayweather-card,.dayweather-total,.dayweather-hour","labels":".dayweather-summary,.dayweather-total,.dayweather-hour,.dayweather-note","on":".dayweather-total.on","off":".dayweather-total.off","segmentOn":".dayweather-hour.on","segmentOff":".dayweather-hour.off","marker":".dayweather-group-label","gap":".dayweather-grid,.dayweather-layout"},"dailyTimeline":{"root":"body:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage","surface":".dash-timeline-scroll,.dash-timeline,.dash-track","labels":".dash-row-label,.dash-hours,.dash-hour-track,.daily-page-title,.dash-timeline-legend","on":".daily-current-count .daily-count-on","off":".daily-current-count .daily-count-off","segmentOn":".dash-segment.on","segmentOff":".dash-segment.off","marker":".dash-now","gap":".dash-row"},"dailyIntervals":{"root":"body.krr-daily-intervals-view #dailySchedulePage","surface":".daily-interval,.daily-interval-top","labels":".daily-interval-top,.daily-interval-group,.daily-intervals-intro","on":".daily-interval .on","off":".daily-interval,.daily-interval-group","segmentOn":".daily-interval .on","segmentOff":".daily-interval","marker":".daily-interval.is-current","gap":".daily-interval-groups"},"dailyUpcoming":{"root":"body.krr-daily-upcoming-view #dailySchedulePage","surface":".daily-upcoming-event,.daily-upcoming-event-head","labels":".daily-upcoming-event,.daily-upcoming-intro,.daily-upcoming-group","on":".daily-upcoming-event.on","off":".daily-upcoming-event.off","segmentOn":".daily-upcoming-event.on","segmentOff":".daily-upcoming-event.off","marker":".daily-upcoming-event.is-current","gap":".daily-upcoming-groups"},"dailyHeatmap":{"root":"body.krr-daily-heatmap-view #dailySchedulePage","surface":".daily-heat-grid-vertical,.daily-heat-head,.daily-heat-hour-row","labels":".daily-heat-group,.daily-heat-hour-label,.daily-heat-corner,.daily-heat-legend","on":".daily-heat-cell.on","off":".daily-heat-cell.off","segmentOn":".daily-heat-cell.on,.daily-heat-cell.mixed","segmentOff":".daily-heat-cell.off","marker":".daily-heat-cell.selected-col","gap":".daily-heat-grid-vertical,.daily-heat-head,.daily-heat-hour-row"},"dailyGroups":{"root":"body.krr-daily-groups-view #dailySchedulePage","surface":".daily-groups-list,.daily-group-row,.daily-group-period","labels":".daily-group-number,.daily-group-period,.daily-group-no-data","on":".daily-group-period.on","off":".daily-group-period.off","segmentOn":".daily-group-period.on","segmentOff":".daily-group-period.off","marker":".daily-group-row.selected","gap":".daily-groups-list,.daily-group-periods"},"dailyDtek18":{"root":"body.krr-daily-dtek18-view #dailySchedulePage","surface":".dtek18-grid,.dtek18-row,.dtek18-cell","labels":".dtek18-group,.dtek18-hours,.dtek18-now-label","on":".dtek18-cell.on","off":".dtek18-cell.off","segmentOn":".dtek18-cell.on,.dtek18-cell.mixed","segmentOff":".dtek18-cell.off","marker":".dtek18-now","gap":".dtek18-grid,.dtek18-row"},"dailyForecast18":{"root":"body.krr-daily-forecast18-view #dailySchedulePage","surface":".daily-forecast18-list,.dayweather-card,.dayweather-grid","labels":".daily-forecast18-list,.dayweather-hour,.dayweather-group-label,.dayweather-note","on":".dayweather-total.on","off":".dayweather-total.off","segmentOn":".dayweather-hour.on,.dayweather-hour.mixed","segmentOff":".dayweather-hour.off","marker":".dayweather-hour.current","gap":".daily-forecast18-list,.dayweather-grid"}};
+const graphBaselines={};
 function graphStyleCss(key,v){
  const c=n=>/^#[0-9a-f]{6}$/i.test(v[n])?v[n]:GRAPH_DEFAULTS[key][n];
  const n=(name,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(v[name]))?Number(v[name]):GRAPH_DEFAULTS[key][name]));
@@ -111,7 +117,52 @@ function selectPreviewGraph(key){
   click('[data-daily-view="'+mode+'"]');
  }
  const old=doc.getElementById("krr-admin-graph-preview-style");if(old)old.remove();
- const style=doc.createElement("style");style.id="krr-admin-graph-preview-style";style.textContent=graphStyleCss(key,settings.graphs[key]);doc.head.append(style);
+ const style=doc.createElement("style");style.id="krr-admin-graph-preview-style";style.textContent=graphStyleCss(key,settings.graphs[key]||GRAPH_DEFAULTS[key]);doc.head.append(style);
+ syncGraphControlsFromFrame(key,doc);
+}
+function readComputed(doc,selector,property,fallback,rootSelector){
+ if(!selector)return fallback;
+ const first=selector.split(",")[0].trim();
+ let node;
+ try{node=doc.querySelector(rootSelector+" "+first)}catch{return fallback}
+ if(!node)return fallback;
+ const value=doc.defaultView.getComputedStyle(node).getPropertyValue(property).trim();
+ return value||fallback;
+}
+function cssColor(value,fallback){
+ const match=String(value||"").match(/^#([0-9a-f]{6})$/i);
+ if(match)return "#"+match[1];
+ const rgb=String(value||"").match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+ if(!rgb)return fallback;
+ return "#"+[rgb[1],rgb[2],rgb[3]].map(v=>Number(v).toString(16).padStart(2,"0")).join("");
+}
+function syncGraphControlsFromFrame(key,doc){
+ const x=GRAPH_SELECTORS[key],base={...GRAPH_DEFAULTS[key]},saved=settings.graphs?.[key]||{};
+ const root=doc.querySelector(x.root),surface=doc.querySelector(x.root+" "+x.surface.split(",")[0].trim());
+ const labels=doc.querySelector(x.root+" "+x.labels.split(",")[0].trim());
+ const marker=x.marker?doc.querySelector(x.marker):null;
+ const gapNode=x.gap?doc.querySelector(x.root+" "+x.gap.split(",")[0].trim()):null;
+ const onNode=x.segmentOn?doc.querySelector(x.root+" "+x.segmentOn.split(",")[0].trim()):null;
+ const offNode=x.segmentOff?doc.querySelector(x.root+" "+x.segmentOff.split(",")[0].trim()):null;
+ const style=node=>node?doc.defaultView.getComputedStyle(node):null;
+ const rootStyle=style(root),surfaceStyle=style(surface),labelStyle=style(labels),markerStyle=style(marker),gapStyle=style(gapNode),onStyle=style(onNode),offStyle=style(offNode);
+ const current={
+  bg:cssColor(surfaceStyle?.backgroundColor||rootStyle?.backgroundColor,base.bg),
+  text:cssColor(rootStyle?.color,base.text),
+  muted:cssColor(labelStyle?.color,base.muted),
+  accent:cssColor(markerStyle?.stroke||markerStyle?.borderTopColor,base.accent),
+  on:cssColor(onStyle?.backgroundColor||onStyle?.color||onStyle?.stroke,base.on),
+  off:cssColor(offStyle?.backgroundColor||offStyle?.color||offStyle?.stroke,base.off),
+  border:cssColor(surfaceStyle?.borderTopColor||rootStyle?.borderTopColor,base.border),
+  fontSize:parseFloat(rootStyle?.fontSize)||base.fontSize,
+  labelSize:parseFloat(labelStyle?.fontSize)||base.labelSize,
+  radius:parseFloat(surfaceStyle?.borderTopLeftRadius)||base.radius,
+  gap:parseFloat(gapStyle?.gap)||base.gap
+ };
+ graphBaselines[key]=current;
+ const v={...current,...saved};
+ for(const c of ["bg","text","muted","accent","on","off","border"]){$("g_"+c).value=v[c];$("g_"+c+"Text").value=v[c]}
+ for(const n of ["fontSize","labelSize","radius","gap"]){$( "g_"+n).value=v[n];$("g_"+n+"Value").textContent=v[n]+" px"}
 }
 function renderGraph(){
  const k=$("graphType").value,v={...GRAPH_DEFAULTS[k],...(settings.graphs?.[k]||{})};

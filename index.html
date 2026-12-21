@@ -5638,9 +5638,11 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  color:#7650a8!important;
  -webkit-text-fill-color:#7650a8!important;
 }
-:root[data-krr-theme="kr-snow"] body.tomorrow-static #dashHero #dashScaleTrack > .hint{
+:root[data-krr-theme="kr-snow"] body.tomorrow-static #dashHero #dashScaleTrack:has(> .hint){
  background:#f0e9f8!important;
  border-color:#d5c2ea!important;
+}
+:root[data-krr-theme="kr-snow"] body.tomorrow-static #dashHero #dashScaleTrack > .hint{
  color:#7650a8!important;
  -webkit-text-fill-color:#7650a8!important;
 }

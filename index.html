@@ -7730,36 +7730,3 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 </style>
 
 
-<style id="krr-snow-all-daily-views-violet-chart-outlines">
-/* KR Snow: add a real soft-violet perimeter to the chart panels in every detailed-schedule view.
-   Setting only border-color was insufficient where a view had no border declared. */
-:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(
-  .dash-timeline-section,
-  .dash-timeline-scroll,
-  .daily-heatmap,
-  .daily-heat-grid-vertical,
-  .daily-heatmap-grid,
-  .dtek18-grid,
-  .dtek18-rows,
-  .dtek-grid-card,
-  .dayweather-card,
-  .twelve-intervals
-){
-  border:1px solid rgba(185,155,220,.72)!important;
-  outline:0!important;
-}
-</style>
-
-<style id="krr-snow-violet-outlines-all-graph-surfaces-final">
-/* KR Snow: match the daily forecast's violet perimeter on BOTH the white outer
-   graph panel and the light-blue inner chart panel in every graph view.
-   Keep all white/light-blue fills and chart colors unchanged. */
-:root[data-krr-theme="kr-snow"] :is(#dashHero,#dailySchedulePage) :is(
-  .dash-timeline-section,.dash-timeline-scroll,.daily-heatmap,
-  .daily-heat-grid-vertical,.daily-heatmap-grid,.dtek18-grid,
-  .dtek18-rows,.dtek-grid-card,.dayweather-card,.twelve-intervals
-){
-  border:1px solid rgba(185,155,220,.72)!important;
-  outline:0!important;
-}
-</style>

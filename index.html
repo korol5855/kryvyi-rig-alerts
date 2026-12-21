@@ -7577,9 +7577,9 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 #dashHero .main-view-tools .dash-view-menu{position:absolute!important;z-index:1001!important}
 </style>
 
-<style id="kr-snow-tomorrow-agenda-purple-text">
-/* Tomorrow + vertical agenda: replace neutral blue text with the Snow theme lavender. Keep on/off status colors intact. */
-:root[data-krr-theme="kr-snow"] body.tomorrow-static #dashHero[data-view-mode="agenda"] .dash-agenda-row:not(.on):not(.off) :is(time,span,small){
+<style id="kr-snow-tomorrow-label-purple">
+/* Tomorrow label only: recolor “ГРАФІК НА ЗАВТРА” in the DTEK schedule header. */
+:root[data-krr-theme="kr-snow"] body.tomorrow-static #dashHero .dtek-grid-status strong{
  color:#7650a8!important;
  -webkit-text-fill-color:#7650a8!important;
 }

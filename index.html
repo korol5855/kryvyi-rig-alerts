@@ -7559,8 +7559,12 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 
 <style id="krr-snow-daily-schedule-sun-yellow">
 /* KR Snow: restore the sun icon to its original yellow only on the detailed daily schedule page. */
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-weather svg.sun,
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-weather svg.mix .sun{
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-weather svg.sun,
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-weather svg.mix .sun{
+  stroke:#ffd45c!important;
+}
+/* The current-weather icon in the header uses the same yellow sun. */
+:root[data-krr-theme="kr-snow"] #headerWeatherIcon svg.sun{
   stroke:#ffd45c!important;
 }
 </style>

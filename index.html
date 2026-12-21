@@ -7729,17 +7729,11 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 </style>
 
-<style id="krr-snow-only-blue-chart-outline-violet">
-/* KR Snow: recolor the existing perimeter of the light-blue graph surface only.
-   Match the page-state selectors used by the graph layout so later rules cannot override it. */
-:root[data-krr-theme="kr-snow"] body #dashHero .dash-timeline-scroll,
-:root[data-krr-theme="kr-snow"] body:is(.krr-daily-view,.krr-schedule-tab-view) #dailySchedulePage .dash-timeline-scroll,
-:root[data-krr-theme="kr-snow"] body.krr-daily-dtek18-view #dailySchedulePage .dash-timeline-scroll,
-:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .dash-timeline-scroll,
-:root[data-krr-theme="kr-snow"] body.krr-daily-intervals-view #dailySchedulePage .dash-timeline-scroll,
-:root[data-krr-theme="kr-snow"] body.krr-daily-upcoming-view #dailySchedulePage .dash-timeline-scroll,
-:root[data-krr-theme="kr-snow"] body.krr-daily-groups-view #dailySchedulePage .dash-timeline-scroll,
-:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{
-  border-color:rgba(185,155,220,.72)!important;
+
+<style id="krr-snow-main-dashboard-frame-violet">
+/* KR Snow main page only: use the same soft-violet perimeter as the daily forecast
+   on the existing outer light-blue dashboard frame, regardless of selected view. */
+:root[data-krr-theme="kr-snow"] #dashHero{
+  border-color:#b99bdc!important;
 }
 </style>

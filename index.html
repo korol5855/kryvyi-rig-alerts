@@ -5776,6 +5776,30 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+
+<style id="krr-snow-intro-hello-purple-restore">
+/* KR Snow only: restore the original violet animated “Привіт”.
+   KR Original remains cyan and is deliberately untouched. */
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-hello text{
+  fill:#B9A3D8!important;
+}
+:root[data-krr-theme="kr-snow"] #krrIntro.is-ready .intro-hello-letter{
+  animation-name:krr-snow-intro-letter-draw!important;
+}
+@keyframes krr-snow-intro-letter-draw{
+  0%{opacity:0;stroke-dashoffset:2000;fill:rgba(185,163,216,0)}
+  16%{opacity:.35;fill:rgba(185,163,216,.12)}
+  42%{opacity:1;fill:rgba(185,163,216,.38)}
+  82%{fill:rgba(185,163,216,.78)}
+  100%{opacity:1;stroke-dashoffset:0;fill:#B9A3D8}
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-krr-theme="kr-snow"] #krrIntro .intro-hello-letter{
+    fill:#B9A3D8!important;
+  }
+}
+</style>
+
 </body>
 
 </html>

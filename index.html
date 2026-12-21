@@ -7395,3 +7395,24 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   stroke:#68737d!important;
 }
 </style>
+
+
+<style id="krr-snow-dashboard-bulbs-match-intro">
+/* KR Snow only: dashboard bulbs match the matte radar bulbs on the splash. */
+:root[data-krr-theme="kr-snow"] .status-bulb.on path{
+  stroke:#c6a12d!important;
+}
+:root[data-krr-theme="kr-snow"] .status-bulb.off path:first-child{
+  stroke:#68737d!important;
+}
+:root[data-krr-theme="kr-snow"] .status-bulb.off path:last-child{
+  stroke:#68737d!important;
+}
+:root[data-krr-theme="kr-snow"] .status-bulb{
+  filter:none!important;
+}
+:root[data-krr-theme="kr-snow"] .status-bulb-wrap{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+</style>

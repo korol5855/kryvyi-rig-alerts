@@ -5760,6 +5760,93 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 </style>
 </body>
 
+
+<style id="kr-aurora-full-interface">
+/* KR Aurora: full-site palette. Geometry and component sizing intentionally remain untouched. */
+:root[data-krr-theme="kr-aurora"]{
+ --bg:#0c1025!important;--panel:rgba(25,27,59,.86)!important;--line:#514b86!important;
+ --cyan:#8b83ff!important;--text:#f0edff!important;--muted:#aaa7d0!important;
+ --green:#55d6d0!important;--red:#e78bd2!important;--gold:#c5a6ff!important;
+ --glass:rgba(25,27,59,.68)!important;--glass-strong:rgba(29,31,75,.86)!important;
+ --glass-stroke:rgba(155,143,255,.30)!important;
+}
+:root[data-krr-theme="kr-aurora"] body{
+ background:transparent!important;color:#f0edff!important;
+}
+:root[data-krr-theme="kr-aurora"] body::before{z-index:0!important}
+:root[data-krr-theme="kr-aurora"] .wrap{position:relative;z-index:1}
+:root[data-krr-theme="kr-aurora"] :is(h1,h2,h3,h4,strong,label,.brand){color:#f0edff}
+:root[data-krr-theme="kr-aurora"] :is(.sub,.hint,.muted,.foot,.dash-section-head p,.dash-eyebrow){color:#aaa7d0!important}
+:root[data-krr-theme="kr-aurora"] a{color:#8bddeb}
+:root[data-krr-theme="kr-aurora"] :is(.panel,body>.wrap>.panel,.dash-hero,.dash-status-card,.dash-timeline-section,#dailySchedulePage,.settings-card,.weather-card,.forecast-card,.schedule-card,.info-card,.notice,.utility-bar,.daily-interval,.daily-upcoming-event,.dash-compare-card,.dash-minimal-event){
+ background:linear-gradient(145deg,rgba(37,37,83,.88),rgba(17,23,58,.84))!important;
+ border-color:rgba(139,131,255,.42)!important;color:#f0edff!important;
+ box-shadow:0 12px 34px rgba(2,4,24,.27),inset 0 1px 0 rgba(224,218,255,.055)!important;
+ backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+:root[data-krr-theme="kr-aurora"] :is(.dash-hero,.dash-status-card.is-on,.dash-status-card.is-off){
+ border-color:rgba(139,131,255,.48)!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(.tab,.btn,.show-all-btn,.group-select,.dash-chip,.dash-group-tab,.dash-view-button,.header-settings-button,.header-theme-button,.support-link,.main-detail-schedule-button,.daily-back-button,.app-page-tabs button,.app-page-nav button,.daily-interval-group,.schedule-actions button,.view-toggle-control button,.kr-theme-choice){
+ background:linear-gradient(145deg,rgba(40,43,94,.94),rgba(22,29,69,.94))!important;
+ border-color:rgba(126,139,226,.52)!important;color:#dcdcff!important;
+ box-shadow:0 4px 14px rgba(4,6,30,.18),inset 0 1px 0 rgba(255,255,255,.055)!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(.tab.active,.btn.primary,.dash-chip[aria-pressed=true],.dash-group-tab[aria-pressed=true],.dash-view-button[aria-pressed=true],button[aria-pressed=true],.app-page-tabs button.active,.app-page-nav button.active){
+ background:linear-gradient(125deg,#6559b8,#3f6eaa)!important;
+ border-color:#b3a8ff!important;color:#fff!important;
+ box-shadow:0 0 0 1px rgba(177,164,255,.20),0 5px 20px rgba(92,76,184,.28)!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(button,a,.tab,.btn,.dash-chip,.dash-group-tab):focus-visible{
+ outline:2px solid #80dce9!important;outline-offset:2px;
+}
+:root[data-krr-theme="kr-aurora"] :is(input,select,textarea,.group-select){
+ background:rgba(13,19,49,.94)!important;border-color:#625e9d!important;color:#f0edff!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(input,select,textarea)::placeholder{color:#9692c2!important}
+:root[data-krr-theme="kr-aurora"] :is(.dash-status-card.is-on h3,.dash-event.on b,.dash-center-countdown.on){color:#55d6d0!important}
+:root[data-krr-theme="kr-aurora"] :is(.dash-status-card.is-off h3,.dash-event.off b,.dash-center-countdown.off){color:#e78bd2!important}
+:root[data-krr-theme="kr-aurora"] .dash-status-card.is-on{background:linear-gradient(145deg,rgba(25,76,86,.76),rgba(17,39,66,.86))!important;border-color:#438e9b!important}
+:root[data-krr-theme="kr-aurora"] .dash-status-card.is-off{background:linear-gradient(145deg,rgba(83,39,91,.76),rgba(40,27,69,.88))!important;border-color:#a05d9e!important}
+:root[data-krr-theme="kr-aurora"] :is(.dash-event,.dash-minimal-event,.daily-interval-group,.daily-group-period,.daily-upcoming-event){
+ background:rgba(29,34,78,.9)!important;border-color:rgba(139,131,255,.38)!important;color:#e8e4ff!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(.dash-event.on,.daily-group-period.on,.daily-upcoming-event.on,.dash-minimal-event.on){
+ background:linear-gradient(145deg,rgba(24,83,91,.92),rgba(20,54,77,.92))!important;border-color:#4eabb3!important;color:#a8f2ec!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(.dash-event.off,.daily-group-period.off,.daily-upcoming-event.off,.dash-minimal-event.off){
+ background:linear-gradient(145deg,rgba(91,47,94,.92),rgba(51,34,79,.94))!important;border-color:#b16cae!important;color:#ffd0f0!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(.dash-track,.dash-scale-track,#dashScaleTrack,.dash-timeline,.dash-hour-track){
+ background-color:rgba(10,16,43,.9)!important;border-color:rgba(125,132,202,.38)!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(.dash-segment.on,.dash-scale-segment.on){background:linear-gradient(180deg,#83e7e1,#389fae)!important}
+:root[data-krr-theme="kr-aurora"] :is(.dash-segment.off,.dash-scale-segment.off){background:repeating-linear-gradient(135deg,#e8a0d9 0 5px,#a95baf 5px 9px)!important}
+:root[data-krr-theme="kr-aurora"] :is(.dash-segment.unknown,.dash-scale-segment.unknown){background:repeating-linear-gradient(135deg,#7776a8 0 5px,#4e527e 5px 9px)!important}
+:root[data-krr-theme="kr-aurora"] .dash-now span{background:#6559b8!important;color:#fff!important;box-shadow:0 3px 14px rgba(101,89,184,.35)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-dial,.dash-dial-center){color:#f0edff}
+:root[data-krr-theme="kr-aurora"] #dashHero svg text{fill:#dcdcff}
+:root[data-krr-theme="kr-aurora"] #dashHero svg line:not(.dash-hand){stroke:#7774ae}
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc,
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current{stroke:#7776a8}
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#8f4652"],
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#d96a77"]{stroke:#e78bd2!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#287e68"],
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#48cba2"]{stroke:#55d6d0!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#64748b"],
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#aab8c8"]{stroke:#7776a8!important}
+:root[data-krr-theme="kr-aurora"] :is(.daily-interval-top strong,.daily-upcoming-intro,.daily-intervals-intro){color:#eeeaff!important}
+:root[data-krr-theme="kr-aurora"] :is(.daily-interval-top small,.daily-upcoming-event small){color:#f0b4e5!important}
+:root[data-krr-theme="kr-aurora"] .daily-interval-top em{background:#92529e!important;color:#fff!important}
+:root[data-krr-theme="kr-aurora"] .dash-timeline-legend{color:#c4c0e9!important}
+:root[data-krr-theme="kr-aurora"] .dash-timeline-legend i{border-color:rgba(255,255,255,.2)!important}
+:root[data-krr-theme="kr-aurora"] .kr-theme-picker{background:linear-gradient(145deg,#292653,#111a3b)!important;border-color:#625e9d!important;color:#f0edff!important}
+:root[data-krr-theme="kr-aurora"] .kr-theme-choice-copy small,
+:root[data-krr-theme="kr-aurora"] .kr-theme-picker-note{color:#aaa7d0!important}
+@media(prefers-reduced-motion:reduce){
+ :root[data-krr-theme="kr-aurora"] body::before{animation:none!important}
+}
+</style>
 </html>
 
 

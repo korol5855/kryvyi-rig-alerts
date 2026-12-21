@@ -5800,6 +5800,81 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+
+<script id="krr-admin-appearance-runtime">
+(async function(){
+  "use strict";
+  const root=document.documentElement;
+  const isValidColor=value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value);
+  const number=(value,min,max,fallback)=>Number.isFinite(Number(value))?Math.min(max,Math.max(min,Number(value))):fallback;
+  const defaults={bg:"#080d16",panel:"#101a29",text:"#edf5ff",muted:"#91a4ba",accent:"#53d3ff",line:"#26384d",on:"#34e3a4",off:"#ff5a6a",font:"system",fontSize:15,headingSize:38,radius:16,contentWidth:1100,cardOpacity:100,shadow:"soft",customCss:"",css:"",html:"",htmlEnabled:false};
+  function sanitizeHtml(value){
+    const template=document.createElement("template");
+    template.innerHTML=String(value||"").slice(0,20000);
+    template.content.querySelectorAll("script,style,iframe,object,embed,form,input,button,textarea,select,link,meta,base,svg,math").forEach(node=>node.remove());
+    template.content.querySelectorAll("*").forEach(node=>{
+      for(const attribute of [...node.attributes]){
+        const key=attribute.name.toLowerCase(),v=attribute.value.trim();
+        if(key.startsWith("on")||["style","src","href","srcdoc","action","formaction"].includes(key)||/^(javascript|data|vbscript):/i.test(v))node.removeAttribute(attribute.name);
+      }
+    });
+    return template.innerHTML;
+  }
+  function apply(data){
+    const s={...defaults,...(data&&typeof data==="object"?data:{})};
+    for(const key of ["bg","panel","text","muted","accent","line","on","off"])if(!isValidColor(s[key]))s[key]=defaults[key];
+    const fonts=["system","Inter","Manrope","Arial","Roboto"];
+    s.font=fonts.includes(s.font)?s.font:"system";
+    const font=s.font==="system"?"system-ui":s.font;
+    root.style.setProperty("--krr-editor-bg",s.bg);
+    root.style.setProperty("--krr-editor-panel",s.panel);
+    root.style.setProperty("--krr-editor-text",s.text);
+    root.style.setProperty("--krr-editor-muted",s.muted);
+    root.style.setProperty("--krr-editor-accent",s.accent);
+    root.style.setProperty("--krr-editor-line",s.line);
+    root.style.setProperty("--krr-editor-on",s.on);
+    root.style.setProperty("--krr-editor-off",s.off);
+    root.style.setProperty("--krr-editor-font",font);
+    root.style.setProperty("--krr-editor-font-size",number(s.fontSize,12,20,15)+"px");
+    root.style.setProperty("--krr-editor-heading-size",number(s.headingSize,24,52,38)+"px");
+    root.style.setProperty("--krr-editor-radius",number(s.radius,0,28,16)+"px");
+    root.style.setProperty("--krr-editor-content-width",number(s.contentWidth,760,1500,1100)+"px");
+    root.style.setProperty("--krr-editor-shadow",s.shadow==="none"?"none":s.shadow==="strong"?"0 12px 30px #0005":"0 5px 18px #0002");
+    let style=document.getElementById("krr-admin-appearance-style");
+    if(!style){style=document.createElement("style");style.id="krr-admin-appearance-style";document.head.append(style)}
+    style.textContent=`
+      body{background-color:var(--krr-editor-bg)!important;color:var(--krr-editor-text)!important;font-family:var(--krr-editor-font),system-ui,sans-serif!important;font-size:var(--krr-editor-font-size)!important}
+      body .wrap{max-width:var(--krr-editor-content-width)!important}
+      body .panel,body .card,body .settings-card,body .schedule-card,body .group,body .daily-card{border-radius:var(--krr-editor-radius)!important;box-shadow:var(--krr-editor-shadow)!important}
+      body .panel{background-color:var(--krr-editor-panel)!important;border-color:var(--krr-editor-line)!important;color:var(--krr-editor-text)!important}
+      body h1{font-size:var(--krr-editor-heading-size)!important}
+      body .sub,body .hint,body .muted{color:var(--krr-editor-muted)!important}
+      body .tab.active,body .tg-link,body .header-settings-button,body .header-theme-button{border-color:var(--krr-editor-accent)!important}
+      body .tab.active{color:var(--krr-editor-accent)!important}
+      body .indicator-legend .green,body .status-on{background:var(--krr-editor-on)!important;color:var(--krr-editor-on)!important}
+      body .indicator-legend .red,body .status-off{background:var(--krr-editor-off)!important;color:var(--krr-editor-off)!important}
+      ${String(s.customCss||"").slice(0,20000)}
+      ${String(s.css||"").slice(0,50000).replace(/<\\/style/gi,"")}
+    `;
+    const old=document.getElementById("krr-admin-custom-content");
+    if(old)old.remove();
+    if(s.htmlEnabled&&s.html){
+      const host=document.createElement("section");
+      host.id="krr-admin-custom-content";
+      host.className="panel krr-admin-custom-content";
+      host.innerHTML=sanitizeHtml(s.html);
+      const main=document.querySelector("main")||document.querySelector(".wrap")||document.body;
+      main.append(host);
+    }
+  }
+  try{
+    const response=await fetch("/api/appearance",{cache:"no-store",credentials:"same-origin"});
+    if(!response.ok)return;
+    const payload=await response.json();
+    apply(payload.settings);
+  }catch(error){console.warn("[KRR appearance] Could not load published appearance settings.",error)}
+})();
+</script>
 </body>
 
 </html>

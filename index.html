@@ -19,6 +19,7 @@
  try{
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(ios)root.classList.add('krr-ios-device');
   if(ios&&standalone)root.classList.add('krr-ios-standalone');
  }catch(e){}
  // Keep the application hidden until its saved page and initial controllers are ready.
@@ -7585,7 +7586,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 
 <style id="kr-ios-standalone-safe-area-fix">
 /* Installed iOS PWA only: keep the app header below the translucent status bar. */
-html.krr-ios-standalone body .wrap{
+html.krr-ios-device body .wrap{
   margin-top:env(safe-area-inset-top,0px)!important;
 }
 </style>

@@ -7476,3 +7476,24 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   #krrIntro.is-greeting-out .intro-hello{opacity:0!important;filter:none;transition:opacity .25s ease}
 }
 </style>
+
+
+<style id="krr-snow-hanging-lamp-color">
+/* KR Snow only: recolor the original hanging bulb; preserve its SVG shape and placement. */
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-hanging-bulb path:first-child{fill:#F2C45E!important;stroke:#4B4030!important}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-hanging-bulb path:nth-child(2){stroke:#8A744C!important}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-hanging-bulb path:nth-child(3){stroke:#FFF9E8!important}
+:root[data-krr-theme="kr-snow"] #krrIntro.is-ready .intro-hanging-bulb{animation:krr-snow-lamp-flicker 1.15s ease-out .08s forwards!important}
+:root[data-krr-theme="kr-snow"] #krrIntro.is-exiting .intro-hanging-bulb{animation:krr-snow-lamp-off .58s ease-in forwards!important}
+:root[data-krr-theme="kr-snow"] #krrIntro .intro-hanging-lamp:after{background:radial-gradient(ellipse at 50% 0%,rgba(242,196,94,.12) 0%,rgba(242,196,94,.055) 18%,rgba(242,196,94,.018) 38%,transparent 62%)!important}
+:root[data-krr-theme="kr-snow"] #krrIntro.is-ready .intro-hanging-lamp:after{animation:krr-snow-lamp-glow 1.2s ease-out .08s forwards!important}
+:root[data-krr-theme="kr-snow"] #krrIntro.is-exiting .intro-hanging-lamp:after{animation:krr-snow-lamp-glow-off .62s ease-in forwards!important}
+@keyframes krr-snow-lamp-flicker{
+  0%,8%,16%,23%,31%{opacity:0;filter:drop-shadow(0 0 0 rgba(242,196,94,0))}
+  4%,12%,20%,28%,40%{opacity:1;filter:drop-shadow(0 0 2px #F2C45E) drop-shadow(0 0 5px #D9A43D)}
+  58%,100%{opacity:1;filter:drop-shadow(0 0 2px #F2C45E) drop-shadow(0 0 5px #D9A43D)}
+}
+@keyframes krr-snow-lamp-glow{0%,8%,16%,23%,31%{opacity:0}4%,12%,20%,28%,40%{opacity:.22}60%,100%{opacity:.3}}
+@keyframes krr-snow-lamp-off{0%{opacity:1;filter:drop-shadow(0 0 2px #F2C45E) drop-shadow(0 0 5px #D9A43D)}100%{opacity:0;filter:drop-shadow(0 0 0 transparent)}}
+@keyframes krr-snow-lamp-glow-off{0%{opacity:.3}100%{opacity:0}}
+</style>

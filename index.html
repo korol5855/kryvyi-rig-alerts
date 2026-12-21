@@ -7228,6 +7228,18 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+<style id="krr-snow-dtek-status-colors-stronger">
+/* KR Snow only: strengthen red/green fills in the DTEK 18-group view to match the theme palette. */
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dtek18-cell.on{
+  background-color:#a6dfc2!important;
+  border-color:#229768!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dtek18-cell.off{
+  background-color:#f3b0b9!important;
+  border-color:#d84d60!important;
+}
+</style>
+
 <style id="krr-snow-12h-hand-violet">
 /* KR Snow only: recolor only the 12-hour dial hand. */
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] .twelve-dial svg line#twelveHand{

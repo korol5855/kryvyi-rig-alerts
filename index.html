@@ -5336,7 +5336,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] :is(input,textarea)::placeholder{color:#8295a5!important}
 :root[data-krr-theme="kr-snow"] :is(a,.info-card a,.info-telegram a,.foot a,.legal-links button){color:#17658c!important}
 :root[data-krr-theme="kr-snow"] :is(.dash-hours,.dash-scale-hours,.dash-hour-track span,.dash-row-label,.daily-heat-hour-label,.daily-heat-group,.daily-heat-corner,.daily-heat-legend,.dash-timeline-legend,.time-change-legend,.dtek18-group,.dtek-grid-title,.dtek-grid-heading,.dtek-grid-legend,.dayweather-group-label,.dayweather-legend span,.twelve-group-label,.twelve-interval-heading){color:#344f62!important;-webkit-text-fill-color:#344f62!important;text-shadow:none!important;opacity:1!important}
-:root[data-krr-theme="kr-snow"] :is(.dash-timeline-scroll,.dash-timeline-legend,.daily-heat-grid-vertical,.daily-heat-legend,.dtek18-grid,.dtek-grid-layout,.dtek-grid-legend,.dayweather-card,.dayweather-legend,.twelve-intervals){background:#f7fafc!important;border-color:#c8d8e4!important}
+:root[data-krr-theme="kr-snow"] :is(.dash-timeline-scroll,.dash-timeline-legend,.daily-heat-grid-vertical,.daily-heat-legend,.dtek18-grid,.dtek-grid-layout,.dtek-grid-legend,.dayweather-card,.twelve-intervals){background:#f7fafc!important;border-color:#c8d8e4!important}
 :root[data-krr-theme="kr-snow"] :is(.dash-track,.dash-scale-track,.dash-progress,.dash-agenda-progress){background:#dce7ee!important;border-color:#c5d5e1!important}
 :root[data-krr-theme="kr-snow"] :is(.dash-row-label,.daily-heat-group,.daily-group-number,.dtek18-group,.dash-view-group-label){background:#eaf1f6!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;border-color:#bdceda!important}
 :root[data-krr-theme="kr-snow"] :is(.dash-row.selected .dash-row-label,.daily-group-row.selected .daily-group-number,.daily-heat-group.selected){background:#fff0c8!important;color:#563c0d!important;-webkit-text-fill-color:#563c0d!important;border-color:#d6a94c!important}
@@ -6410,4 +6410,14 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 <style id="krr-snow-dayweather-legend-integrated-into-chart">
 /* Keep the legend on the chart tile, not in a separate white inset panel. */
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-card .dayweather-legend{background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;width:100%!important}
+</style>
+
+
+<style id="krr-snow-dayweather-legend-no-separate-panel-final">
+/* The legend is part of the hourly chart tile: no independent panel, frame or white backing. */
+:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-card>.dayweather-legend,
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-card>.dayweather-legend{display:flex!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:8px 0 0!important;width:100%!important;}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-card>.dayweather-legend:before,
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-card>.dayweather-legend:after{content:none!important;display:none!important;background:none!important;border:0!important;box-shadow:none!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-card>.dayweather-legend span{background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 </style>

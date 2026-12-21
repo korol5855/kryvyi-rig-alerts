@@ -7608,13 +7608,12 @@ html.krr-ios-device body .wrap{
 
 
 <style id="kr-tomorrow-static-countdown-dots">
-/* Tomorrow is a schedule preview: keep timer positions, but never show a live countdown. */
-body.tomorrow-static #dashHero #dashCenterCountdown,
-body.tomorrow-static #dashHero #dashAltCountdown,
-body.tomorrow-static #dashHero #dashMinimalCountdown,
-body.tomorrow-static #dashHero #dashAgendaCountdown,
-body.tomorrow-static #dashHero #twelveCountdown,
-body.tomorrow-static #dashHero #dtekGridCountdown{
+/* Tomorrow only: inactive countdown markers are purple in every dashboard view.
+   Today's live countdown colors remain unchanged (red/green). */
+body.tomorrow-static #dashHero :is(
+  #dashCenterCountdown,#dashAltCountdown,#dashMinimalCountdown,
+  #dashAgendaCountdown,#twelveCountdown,#dtekGridCountdown
+){
   display:inline-block!important;
   min-width:3.2em;
   color:transparent!important;
@@ -7624,13 +7623,26 @@ body.tomorrow-static #dashHero #dtekGridCountdown{
   text-shadow:none!important;
   position:relative;
 }
-body.tomorrow-static #dashHero :is(#dashCenterCountdown,#dashAltCountdown,#dashMinimalCountdown,#dashAgendaCountdown,#twelveCountdown,#dtekGridCountdown)::after{
+body.tomorrow-static #dashHero :is(
+  #dashCenterCountdown,#dashAltCountdown,#dashMinimalCountdown,
+  #dashAgendaCountdown,#twelveCountdown,#dtekGridCountdown
+)::after{
   content:"•••";
   display:inline-block;
-  color:var(--muted,#8a9bad)!important;
-  -webkit-text-fill-color:var(--muted,#8a9bad)!important;
+  color:#9b72d0!important;
+  -webkit-text-fill-color:#9b72d0!important;
   font:800 1.35rem/1.2 system-ui,sans-serif!important;
   letter-spacing:.22em;
+}
+/* Catch view-specific countdown wrappers and labels that have their own theme colors. */
+body.tomorrow-static #dashHero :is(
+  .dash-center-countdown,.dash-alt-countdown b,.dash-minimal-countdown,
+  .dash-agenda-countdown b,.dash-compare-countdown,
+  .twelve-countdown b,.dtek-grid-timer b
+){
+  color:#9b72d0!important;
+  -webkit-text-fill-color:#9b72d0!important;
+  text-shadow:none!important;
 }
 body.tomorrow-static #dashHero .dash-agenda-countdown{
   display:flex!important;

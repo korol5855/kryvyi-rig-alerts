@@ -5679,9 +5679,18 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 </style>
 
 <style id="kr-snow-dtek-grid-blue-card-fix">
-/* KR Snow, main dashboard DTEK view: restore the light-blue chart container. */
+/* KR Snow, main dashboard DTEK view: keep the entire dashboard card, view control,
+   group/countdown header, chart and legend on one continuous light-blue surface. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"]{
+  background:#eaf3f8!important;
+  background-color:#eaf3f8!important;
+  border:1px solid #bfd4e2!important;
+  color:#1b3044!important;
+  box-shadow:0 4px 15px rgba(49,112,143,.09)!important;
+}
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card{
   background:#eaf3f8!important;
+  background-color:#eaf3f8!important;
   border-color:#bfd4e2!important;
 }
 </style>

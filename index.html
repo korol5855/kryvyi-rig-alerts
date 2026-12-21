@@ -7159,3 +7159,66 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   border-color:#b99bdc!important;
 }
 </style>
+
+
+<style id="krr-snow-page2-all-yellow-to-violet">
+/* KR Snow / page 2 only: override remaining legacy yellow accents. No layout or behavior changes. */
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(
+  .dash-row.selected .dash-row-label,
+  .daily-group-row.selected .daily-group-number,
+  .daily-heat-group.selected,
+  .dtek18-row.selected .dtek18-group,
+  .daily-interval-group.selected-group,
+  .daily-upcoming-group.selected-group
+){
+  background:#eee6f7!important;
+  background-color:#eee6f7!important;
+  color:#493264!important;
+  -webkit-text-fill-color:#493264!important;
+  border-color:#b99bdc!important;
+  box-shadow:inset 0 0 0 1px rgba(185,155,220,.18)!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(
+  .dash-now,.dash-scale-now,.dtek18-now
+){
+  background:#9874c7!important;
+  background-color:#9874c7!important;
+  box-shadow:0 0 0 1px rgba(152,116,199,.2),0 0 8px rgba(152,116,199,.3)!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dash-scale-now:before{
+  background:#9874c7!important;
+  background-color:#9874c7!important;
+  box-shadow:0 0 6px rgba(152,116,199,.45)!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(
+  .dash-now span,
+  .daily-heat-hour-label.current-time-hour,
+  .dtek18-now-label,
+  .dayweather-hour i,
+  .dtek-grid-hour i
+){
+  background:#eee6f7!important;
+  background-color:#eee6f7!important;
+  color:#493264!important;
+  -webkit-text-fill-color:#493264!important;
+  border-color:#b99bdc!important;
+  box-shadow:0 2px 7px rgba(73,50,100,.12)!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(
+  .notice,.dash-schedule-pending,.tomorrow-pending-notice,.info-warning
+):not(.error){
+  background:#f5f0fb!important;
+  background-color:#f5f0fb!important;
+  color:#493264!important;
+  -webkit-text-fill-color:#493264!important;
+  border-color:#d5c5e8!important;
+  border-left-color:#a98bcf!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(
+  .notice,.dash-schedule-pending,.tomorrow-pending-notice,.info-warning
+):not(.error) :is(strong,b,span,p,small){
+  color:#493264!important;
+  -webkit-text-fill-color:#493264!important;
+  text-shadow:none!important;
+}
+</style>

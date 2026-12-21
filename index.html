@@ -5319,6 +5319,59 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] .kr-theme-picker-note{color:#60788d!important}
 :root[data-krr-theme="kr-snow"] .kr-theme-check{color:#17658c!important}
 </style>
+
+<style id="krr-semantic-violet-highlight-final">
+/* Shared semantic highlight: muted violet replaces the former yellow notice/current-time accent. */
+:root{
+ --krr-highlight:#b79adf;
+ --krr-highlight-strong:#9270c4;
+ --krr-highlight-soft:rgba(183,154,223,.18);
+ --krr-highlight-text:#e9dcfa;
+}
+:root[data-krr-theme="kr-original"] .dash-schedule-pending{
+ background:linear-gradient(135deg,#292239,#1c1a29)!important;
+ border:1px solid #665284!important;
+ border-left:3px solid #a98bd2!important;
+ color:#e6d8f7!important;
+}
+:root[data-krr-theme="kr-original"] .dash-schedule-pending strong{color:#eee4fb!important}
+:root[data-krr-theme="kr-original"] .dash-schedule-pending span{color:#c9b8e1!important}
+:root[data-krr-theme="kr-snow"] .dash-schedule-pending{
+ background:linear-gradient(135deg,#f5f0fb,#eee7f7)!important;
+ border:1px solid #d5c5e8!important;
+ border-left:3px solid #a98bcf!important;
+ color:#55436d!important;
+ box-shadow:0 3px 10px rgba(91,66,125,.07)!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-schedule-pending strong{color:#49365f!important;-webkit-text-fill-color:#49365f!important}
+:root[data-krr-theme="kr-snow"] .dash-schedule-pending span{color:#6d5a82!important;-webkit-text-fill-color:#6d5a82!important}
+
+/* 18-group views: current-time marker and selected-hour column use the same restrained violet. */
+:root[data-krr-theme="kr-original"] .dtek18-now{
+ background:#b79adf!important;
+ box-shadow:0 0 5px rgba(183,154,223,.65),0 0 12px rgba(183,154,223,.42)!important;
+}
+:root[data-krr-theme="kr-original"] .dtek18-now-label{
+ border-color:#9270c4!important;
+ background:linear-gradient(180deg,#c9b4e8,#9d7bc9)!important;
+ color:#21182d!important;
+}
+:root[data-krr-theme="kr-original"] body.krr-daily-heatmap-view .daily-heat-cell.selected-col{
+ box-shadow:inset 0 0 0 2px #b79adf,0 0 8px rgba(183,154,223,.48)!important;
+}
+:root[data-krr-theme="kr-snow"] .dtek18-now{
+ background:#b79adf!important;
+ box-shadow:0 0 4px rgba(153,119,194,.42),0 0 9px rgba(153,119,194,.22)!important;
+}
+:root[data-krr-theme="kr-snow"] .dtek18-now-label{
+ border-color:#b99fd8!important;
+ background:linear-gradient(180deg,#e5d9f2,#d4c2e9)!important;
+ color:#49365f!important;
+}
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view .daily-heat-cell.selected-col{
+ box-shadow:inset 0 0 0 2px #b99fd8,0 0 7px rgba(153,119,194,.28)!important;
+}
+</style>
 </body>
 
 </html>

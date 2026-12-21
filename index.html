@@ -5153,6 +5153,8 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
       var check=choice.querySelector(".kr-theme-check");
       if(check)check.style.visibility=active?"visible":"hidden";
     });
+    // Rebuild theme-dependent inline colors in the daily forecast immediately.
+    if(persist!==false&&typeof window.renderGroups==="function")window.renderGroups();
   }
   button.setAttribute("aria-expanded","false");
   button.addEventListener("click",function(event){

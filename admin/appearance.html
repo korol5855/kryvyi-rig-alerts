@@ -164,7 +164,7 @@ function selectPreviewGraph(key){
  }
  const old=doc.getElementById("krr-admin-graph-preview-style");if(old)old.remove();
  syncGraphControlsFromFrame(key,doc);
- const style=doc.createElement("style");style.id="krr-admin-graph-preview-style";style.textContent=graphStyleCss(key,settings.graphs?.[key]||GRAPH_DEFAULTS[key]);doc.head.append(style);
+ const style=doc.createElement("style");style.id="krr-admin-graph-preview-style";style.textContent=graphStyleCss(key,settings.graphs?.[key]||{});doc.head.append(style);
 }
 function readComputed(doc,selector,property,fallback,rootSelector){
  if(!selector)return fallback;

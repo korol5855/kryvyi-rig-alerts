@@ -2221,7 +2221,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    else if(valid){let cursor=0;slots.forEach(x=>{if(x.a>cursor){on+=x.a-cursor;segments.push({from:cursor,to:x.a,type:'on'})}const a=Math.max(cursor,x.a),b=Math.min(1440,x.b);if(b>a){if(x.type==='off')off+=b-a;else if(x.type==='on')on+=b-a;else unknown+=b-a;segments.push({from:a,to:b,type:x.type})}cursor=Math.max(cursor,b)});if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}}
    else unknown=1440;
    const total=(m)=>Math.floor(m/60)+' год '+(m%60)+' хв',summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
-   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(snowTheme?'#cdebdc':'#176c4c'):x.type==='off'?(snowTheme?'#f3d2d7':'#922f3b'):(snowTheme?'#e5edf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(snowTheme?'#e5edf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;return '<div class="dayweather-hour '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
+   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(snowTheme?'#cdebdc':'#176c4c'):x.type==='off'?(snowTheme?'#f3d2d7':'#922f3b'):(snowTheme?'#e5edf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(snowTheme?'#e5edf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;const states=[...new Set(inside.map(x=>x.type))],stateClass=snowTheme?(states.length===0?' unknown':states.length===1?' '+states[0]:' mixed'):'';return '<div class="dayweather-hour'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
    return '<div class="dayweather-layout '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div><p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
   }
 
@@ -2251,8 +2251,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       colors.push(color+' '+left+'%',color+' '+right+'%');
      });
      const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(snowTheme?'#e5edf2':'#344456');
-     const current=dayKey==='today'&&Math.floor(sec/3600)===h;
-     return '<div class="dayweather-hour no-weather '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
+     const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=snowTheme?(states.length===0?' unknown':states.length===1?' '+states[0]:' mixed'):'';
+     return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
     return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
    }).join('');
@@ -6375,4 +6375,22 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   background-color:#d8e4ec!important;
   box-shadow:inset 0 0 0 1px #a9bdcb,inset 0 1px 2px rgba(42,75,96,.12)!important;
 }
+</style>
+
+
+<style id="krr-snow-daily-forecast18-state-palette-and-original-geometry">
+/* KR Snow only: classify each hourly tile so inline dark/original fills cannot leak through. Mixed-hour gradients remain intact. */
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.on{background:#bfe5d0!important;background-color:#bfe5d0!important;border-color:#82c5a2!important;color:#176a4c!important;-webkit-text-fill-color:#176a4c!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.off{background:#f0c4cb!important;background-color:#f0c4cb!important;border-color:#dc929e!important;color:#922d3d!important;-webkit-text-fill-color:#922d3d!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.unknown{background:#dce5eb!important;background-color:#dce5eb!important;border-color:#bdcbd5!important;color:#40596a!important;-webkit-text-fill-color:#40596a!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.mixed{border-color:#aebfc9!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour :is(b,span,em){color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
+/* Match KR Original's 18-card forecast geometry exactly. */
+:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important;gap:12px!important;width:100%!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{padding:8px!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather{min-height:43px!important;padding:5px 1px!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather span{display:none!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather b{font-size:clamp(9px,1.1vw,13px)!important}
+@media(max-width:430px){:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list{gap:9px!important}:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{padding:6px!important}:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather{min-height:43px!important;padding:5px 0!important;border-radius:7px!important}:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.no-weather b{font-size:clamp(9px,2.7vw,12px)!important}:root[data-krr-theme="kr-snow"] body.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.current i{font-size:6px!important;padding:2px 3px!important}}
 </style>

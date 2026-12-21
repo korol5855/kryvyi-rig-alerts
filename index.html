@@ -7548,3 +7548,31 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 </style>
 
 
+
+<style id="kr-snow-dtek-whole-card-final-fix">
+/* KR Snow, main dashboard DTEK: one continuous blue card, including group,
+   countdown, chart and legend. Override older generic white DTEK surfaces. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"]{
+  background:#eaf3f8!important;
+  background-color:#eaf3f8!important;
+  border:1px solid #bfd4e2!important;
+  color:#1b3044!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-legend{
+  background:#eaf3f8!important;
+  background-color:#eaf3f8!important;
+  background-image:none!important;
+  border-color:#bfd4e2!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status{
+  border:0!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-legend{
+  border:0!important;
+}
+</style>

@@ -6560,3 +6560,25 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  color:#104f70!important;
 }
 </style>
+
+<style id="krr-snow-group-switch-single-active-final">
+/* KR Snow: exactly one selected group; override the older inline-layout active rule. */
+:root[data-krr-theme="kr-snow"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="false"]{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ color:#29485e!important;
+ -webkit-text-fill-color:#29485e!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
+ background:#c4deed!important;
+ background-color:#c4deed!important;
+ background-image:none!important;
+ border-color:#75a9c7!important;
+ color:#104f70!important;
+ -webkit-text-fill-color:#104f70!important;
+ box-shadow:none!important;
+}
+</style>

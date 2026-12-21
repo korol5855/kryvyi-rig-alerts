@@ -673,7 +673,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .info-page-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #344d64;border-radius:10px;background:rgba(17,32,49,.8);color:#c5d7e8;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
 #dailySchedulePage{display:none}
 body.krr-daily-view .wrap{max-width:1100px;padding-top:14px}
-body.krr-daily-view .wrap>*:not(#dailySchedulePage){display:none!important}
+body.krr-daily-view .wrap>*:not(.top):not(.page-back-row):not(#dailySchedulePage){display:none!important}
 body.krr-daily-view #dailySchedulePage{display:block!important;margin:0;padding:17px;background:linear-gradient(145deg,rgba(15,29,45,.94),rgba(8,18,30,.96));border:1px solid rgba(178,218,255,.18);border-radius:20px;box-shadow:0 16px 38px rgba(0,0,0,.3)}
 body.krr-daily-view .timeline-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin-bottom:18px}
 body.krr-daily-view .dash-timeline-scroll{overflow:hidden!important}
@@ -809,7 +809,7 @@ body.tomorrow-static .daily-heat-cell.on{transform:none;box-shadow:inset 0 1px #
 </style>
 <style id="three-page-dashboard-layout">
 body.krr-schedule-tab-view .wrap{max-width:1100px;padding-top:14px}
-body.krr-schedule-tab-view .wrap>*:not(.top):not(h1):not(.sub):not(#dailySchedulePage):not(.app-page-nav):not(#appInfo){display:none!important}
+body.krr-schedule-tab-view .wrap>*:not(.top):not(.page-back-row):not(h1):not(.sub):not(#dailySchedulePage):not(.app-page-nav):not(#appInfo){display:none!important}
 body.krr-schedule-tab-view #dailySchedulePage{display:block!important;margin:0;padding:17px;background:linear-gradient(145deg,rgba(15,29,45,.94),rgba(8,18,30,.96));border:1px solid rgba(178,218,255,.18);border-radius:20px;box-shadow:0 16px 38px rgba(0,0,0,.3)}
 body.krr-schedule-tab-view .app-page-nav{display:flex!important}
 body.krr-schedule-tab-view .timeline-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin-bottom:18px}
@@ -851,7 +851,7 @@ body.krr-secondary-view #secondaryInfoPage .push-settings-panel,body.krr-seconda
 .app-page-nav{position:relative;z-index:200;isolation:isolate;left:auto;bottom:auto;transform:none;display:flex;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:24px auto 18px;padding:7px;border:1px solid rgba(110,155,190,.28);border-radius:14px;background:rgba(9,20,33,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px rgba(0,0,0,.32);z-index:2}
 .app-page-nav button{width:38px;height:38px;border:1px solid rgba(145,180,210,.25);border-radius:10px;background:rgba(25,43,62,.9);color:#b9cadd;font:800 15px/1 "IBM Plex Mono",monospace;cursor:pointer}
 .app-page-nav button[aria-current="page"]{border-color:#53d3ff;background:rgba(24,91,121,.48);color:#a8eaff;box-shadow:0 0 0 2px rgba(83,211,255,.12)}
-body.krr-secondary-view .wrap>*:not(.top):not(h1):not(.sub):not(#secondaryInfoPage):not(.app-page-nav):not(#appInfo){display:none!important}
+body.krr-secondary-view .wrap>*:not(.top):not(.page-back-row):not(h1):not(.sub):not(#secondaryInfoPage):not(.app-page-nav):not(#appInfo){display:none!important}
 body.krr-secondary-view #secondaryInfoPage{display:block!important}
 body.krr-secondary-view #secondaryInfoPage .group-picker-section,body.krr-secondary-view #secondaryInfoPage .daily-entry-section,body.krr-secondary-view #secondaryInfoPage .push-settings-panel,body.krr-secondary-view #secondaryInfoPage .dtek-address-panel{display:block!important}
 body.krr-secondary-view .app-page-nav{display:flex!important}
@@ -1508,6 +1508,23 @@ body>.wrap{
 @media(max-width:600px){#dashHero.dash-hero{padding-top:56px!important}.main-view-tools{top:10px!important;right:12px!important}}
 </style>
 
+<style id="page-back-under-logo">
+.page-back-row{display:none;align-items:center;justify-content:flex-start;min-height:40px;margin:-10px 0 16px}
+.page-back-row .daily-back-button{margin:0!important}
+body.krr-secondary-view #krSettingsBackButton{display:inline-flex!important}
+body.krr-schedule-tab-view #krScheduleBackButton,
+body.krr-daily-view #krScheduleBackButton{display:inline-flex!important}
+body.krr-secondary-view .page-back-row,
+body.krr-schedule-tab-view .page-back-row,
+body.krr-daily-view .page-back-row{display:flex!important}
+body.krr-secondary-view .wrap>.page-back-row,
+body.krr-schedule-tab-view .wrap>.page-back-row,
+body.krr-daily-view .wrap>.page-back-row{display:flex!important}
+body.krr-secondary-view #krScheduleBackButton,
+body.krr-schedule-tab-view #krSettingsBackButton,
+body.krr-daily-view #krSettingsBackButton{display:none!important}
+@media(max-width:680px){.page-back-row{margin:-7px 0 12px}}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -1545,6 +1562,10 @@ body>.wrap{
 </div>
 <main class="wrap">
 <header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><div class="header-action-buttons"><button type="button" id="appThemeButton" aria-label="Тема" title="Тема"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6.5 3 3"/><path d="m4 20 4.2-1 10.9-10.9a2.12 2.12 0 0 0-3-3L5.2 16 4 20Z"/><path d="M4 20c2.1-.1 3.2-1.2 3.3-3.3"/></svg></button><button type="button" class="header-settings-button" data-app-page="settings" aria-label="Налаштування" title="Налаштування">⚙️</button></div><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
+<div class="page-back-row" aria-label="Повернення на головну">
+ <button class="daily-back-button" id="krSettingsBackButton" type="button" data-app-page="main"><span aria-hidden="true">‹</span> Назад</button>
+ <button class="daily-back-button" id="krScheduleBackButton" type="button" data-app-page="main"><span aria-hidden="true">‹</span> Назад</button>
+</div>
 <div class="main-heading-row"><div class="main-heading-copy"><h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p></div><button type="button" class="main-detail-schedule-button" data-app-page="schedule" aria-label="Відкрити детальний розклад">Детальний розклад</button></div>
 
 <style id="main-heading-detail-button">.wrap>.top{margin-bottom:8px}.main-heading-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 8px}.main-heading-copy{min-width:0}.main-heading-copy h1{margin:0 0 8px}.main-heading-copy .sub{margin:0 0 20px}.main-detail-schedule-button{flex:0 0 auto;align-self:flex-start;transform:translateY(4px);min-height:38px;padding:0 15px;border:1px solid rgba(145,180,210,.25);border-radius:10px;background:rgba(25,43,62,.9);color:#c9d8e8;font:750 13px/1 Manrope,system-ui,sans-serif;cursor:pointer}.main-detail-schedule-button:hover,.main-detail-schedule-button[aria-current="page"]{border-color:rgba(83,211,255,.55);background:rgba(24,91,121,.30);color:#9bcbdc}@media(max-width:600px){.main-heading-row{gap:8px}.main-detail-schedule-button{min-height:36px;padding:0 10px;font-size:11px;white-space:nowrap}.main-heading-copy h1{font-size:clamp(21px,6vw,30px)}}</style>
@@ -1581,7 +1602,6 @@ body>.wrap{
 
 
 <div class="settings-community" aria-label="Наші спільноти">
- <button class="daily-back-button" id="krSettingsBackButton" type="button" data-app-page="main"><span aria-hidden="true">‹</span> Назад</button>
  
  <div class="settings-community-links">
   <a class="settings-community-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">
@@ -1618,7 +1638,6 @@ body>.wrap{
 </section>
 <section class="dash-section dash-timeline-section" id="dailySchedulePage" aria-label="Графік на добу">
  <div class="timeline-toolbar">
-  <button class="daily-back-button" id="krScheduleBackButton" type="button" data-app-page="main"><span aria-hidden="true">‹</span> Назад</button>
   <div class="daily-page-title"><h2>Графік на добу</h2><p id="dashTimelineDate">Розклад за даними ДТЕК</p></div>
   <div class="dash-schedule-pending tomorrow-pending-notice" id="dailyTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
  </div>

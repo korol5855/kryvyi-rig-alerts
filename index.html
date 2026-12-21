@@ -6666,3 +6666,60 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  color:#587286!important;
 }
 </style>
+
+
+<style id="krr-snow-view-menus-one-surface-final">
+/* KR Snow: each view popup is one continuous menu surface, never individual button tiles. */
+:root[data-krr-theme="kr-snow"] #dashViewMenu,
+:root[data-krr-theme="kr-snow"] #dailyViewMenu{
+ background:#eaf5fa!important;
+ background-color:#eaf5fa!important;
+ background-image:none!important;
+ border:1px solid #b9d9e8!important;
+ border-radius:12px!important;
+ padding:4px!important;
+ box-shadow:0 8px 20px rgba(35,74,103,.14)!important;
+}
+:root[data-krr-theme="kr-snow"] #dashViewMenu>button,
+:root[data-krr-theme="kr-snow"] #dailyViewMenu>button{
+ display:block!important;
+ width:100%!important;
+ min-height:0!important;
+ margin:0!important;
+ padding:10px 12px!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+ color:#29485e!important;
+ -webkit-text-fill-color:#29485e!important;
+ text-align:left!important;
+}
+:root[data-krr-theme="kr-snow"] #dashViewMenu>button+button,
+:root[data-krr-theme="kr-snow"] #dailyViewMenu>button+button{
+ border-top:1px solid #d5e4ec!important;
+}
+:root[data-krr-theme="kr-snow"] #dashViewMenu>button[aria-checked="true"],
+:root[data-krr-theme="kr-snow"] #dashViewMenu>button[aria-current="true"],
+:root[data-krr-theme="kr-snow"] #dailyViewMenu>button[aria-checked="true"],
+:root[data-krr-theme="kr-snow"] #dailyViewMenu>button[aria-current="true"]{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ color:#104f70!important;
+ -webkit-text-fill-color:#104f70!important;
+ box-shadow:none!important;
+ font-weight:800!important;
+}
+:root[data-krr-theme="kr-snow"] #dashViewMenu>button:active,
+:root[data-krr-theme="kr-snow"] #dailyViewMenu>button:active,
+:root[data-krr-theme="kr-snow"] #dashViewMenu>button:focus-visible,
+:root[data-krr-theme="kr-snow"] #dailyViewMenu>button:focus-visible{
+ background:#dcecf5!important;
+ background-color:#dcecf5!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+}
+</style>

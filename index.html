@@ -6423,11 +6423,13 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 </style>
 
 <style id="krr-snow-dayweather-data-black">
-/* KR Snow: hourly labels, temperatures and weather symbols are black, not darker than their tile. */
+/* KR Snow: hour and temperature labels black; retain semantic weather-icon colors. */
 :root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour>b,
 :root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour>b sup,
 :root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather em{color:#000000!important;-webkit-text-fill-color:#000000!important}
-:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather,
-:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather svg,
-:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather svg :is(path,circle,line,polyline,ellipse){color:#000000!important;stroke:#000000!important;-webkit-text-fill-color:#000000!important}
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather svg.cloud,
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather svg.mix .cloud{stroke:#000000!important}
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather svg.sun,
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather svg.mix .sun{stroke:#d69a16!important}
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather svg.mix .wet{stroke:#1689bd!important}
 </style>

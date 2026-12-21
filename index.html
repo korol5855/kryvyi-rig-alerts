@@ -7568,3 +7568,12 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   stroke:#ffd45c!important;
 }
 </style>
+
+<style id="main-view-menu-always-on-top">
+/* Keep the main dashboard view selector above every graph mode and prevent the dropdown from being clipped. */
+#dashHeroPair:has(#dashViewMenu:not([hidden])){position:relative!important;z-index:100!important}
+#dashHero.dash-hero:has(#dashViewMenu:not([hidden])){position:relative!important;z-index:101!important;overflow:visible!important}
+#dashHero .main-view-tools{z-index:1000!important}
+#dashHero .main-view-tools .dash-view-menu{position:absolute!important;z-index:1001!important}
+</style>
+

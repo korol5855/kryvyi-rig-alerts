@@ -7193,6 +7193,15 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+<style id="krr-snow-group-picker-selected-violet-outline">
+/* KR Snow: selected group in the one- or two-group picker gets a violet focus frame. */
+:root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+ outline:2px solid #b99bdc!important;
+ outline-offset:2px!important;
+ box-shadow:0 0 0 4px rgba(185,155,220,.16)!important;
+}
+</style>
+
 <style id="krr-snow-group-picker-state-surfaces-final">
 /* KR Snow: group tiles use state-colored light surfaces, not a uniform blue fill. */
 :root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice[data-state="on"]{

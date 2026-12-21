@@ -5863,7 +5863,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
       const base=graphDefaults[key],raw=s.graphs&&s.graphs[key]&&typeof s.graphs[key]==="object"?s.graphs[key]:{},v={...base,...raw};
       const c=n=>/^#[0-9a-f]{6}$/i.test(v[n])?v[n]:base[n];
       const n=(name,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(v[name]))?Number(v[name]):base[name]));
-      const changed=name=>v[name]!==undefined&&v[name]!==base[name];
+      const changed=name=>Object.prototype.hasOwnProperty.call(raw,name);
       graphCss+=`
         ${changed("text")?`${x.root}{color:${c("text")}!important}`:""}
         ${changed("bg")?`${x.root},${x.root} ${x.surface}{background:${c("bg")}!important}`:""}
@@ -5874,7 +5874,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
         ${changed("labelSize")?`${x.root} ${x.labels}{font-size:${n("labelSize",9,20)}px!important}`:""}
         ${changed("on")?`${x.root} ${x.on}{color:${c("on")}!important;border-color:${c("on")}!important;stroke:${c("on")}!important}${x.segmentOn?`${x.root} ${x.segmentOn}{background:linear-gradient(90deg,color-mix(in srgb,${c("on")} 78%,#07131c),${c("on")})!important}`:""}`:""}
         ${changed("off")?`${x.root} ${x.off}{color:${c("off")}!important;border-color:${c("off")}!important;stroke:${c("off")}!important}${x.segmentOff?`${x.root} ${x.segmentOff}{background:repeating-linear-gradient(135deg,${c("off")} 0 4px,color-mix(in srgb,${c("off")} 70%,#190d15) 4px 8px)!important}`:""}`:""}
-        ${changed("accent")?`${x.marker}{border-color:${c("accent")}!important;accent-color:${c("accent")}!important;stroke:${c("accent")}!important}`:""}
+        ${changed("accent")?`${x.root} ${x.marker}{border-color:${c("accent")}!important;accent-color:${c("accent")}!important;stroke:${c("accent")}!important}`:""}
         ${changed("gap")?`${x.root} ${x.gap}{gap:${n("gap",0,20)}px!important}`:""}
       `;    }
     style.textContent+=graphCss;

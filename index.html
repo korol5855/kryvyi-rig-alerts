@@ -5352,6 +5352,70 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  box-shadow:inset 0 0 0 2px #b99fd8,0 0 7px rgba(153,119,194,.28)!important;
 }
 </style>
+
+<style id="krr-snow-unified-violet-accent-final">
+/* KR Snow only: replace yellow/gold UI accents with a coordinated violet scale. */
+:root[data-krr-theme="kr-snow"]{
+ --gold:#9270c4!important;
+ --kr-warning:#9270c4!important;
+ --krr-highlight:#b79adf;
+ --krr-highlight-strong:#9270c4;
+ --krr-highlight-soft:rgba(183,154,223,.18);
+ --krr-highlight-text:#49365f;
+}
+/* Current-time markers and selected time ranges. */
+:root[data-krr-theme="kr-snow"] .dash-now{
+ background:linear-gradient(180deg,#d8c5f0,#9270c4)!important;
+ box-shadow:0 0 4px rgba(146,112,196,.55),0 0 12px rgba(146,112,196,.38)!important;
+}
+:root[data-krr-theme="kr-snow"] .daily-interval.is-current{
+ border-color:#a98bcf!important;
+ box-shadow:0 0 0 1px rgba(169,139,207,.2)!important;
+}
+:root[data-krr-theme="kr-snow"] .dtek18-now{
+ background:#a98bcf!important;
+ box-shadow:0 0 4px rgba(153,119,194,.55),0 0 10px rgba(153,119,194,.32)!important;
+}
+:root[data-krr-theme="kr-snow"] .dtek18-now-label{
+ border-color:#b99fd8!important;
+ background:linear-gradient(180deg,#e9def5,#cbb7e4)!important;
+ color:#49365f!important;
+ box-shadow:0 0 7px rgba(153,119,194,.25)!important;
+}
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view .daily-heat-cell.selected-col{
+ box-shadow:inset 0 0 0 2px #b99fd8,0 0 7px rgba(153,119,194,.28)!important;
+}
+/* Current-hour marker in the weather/day grid. Weather symbols retain their natural colors. */
+:root[data-krr-theme="kr-snow"] .dayweather-hour.current{
+ outline-color:#a98bcf!important;
+}
+:root[data-krr-theme="kr-snow"] .dayweather-hour.current i{
+ color:#49365f!important;
+ background:#eee6f7!important;
+ border-color:#c8b3e2!important;
+}
+/* Countdown and warning accents. */
+:root[data-krr-theme="kr-snow"] .twelve-countdown b{
+ color:#8060b1!important;
+}
+:root[data-krr-theme="kr-snow"] .simulation-badge{
+ border-color:#c8b3e2!important;
+ color:#76549f!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-schedule-pending{
+ background:linear-gradient(135deg,#f5f0fb,#eee7f7)!important;
+ border-color:#d5c5e8!important;
+ border-left-color:#a98bcf!important;
+ color:#55436d!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-schedule-pending strong{
+ color:#49365f!important;-webkit-text-fill-color:#49365f!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-schedule-pending span{
+ color:#6d5a82!important;-webkit-text-fill-color:#6d5a82!important;
+}
+</style>
+
 </body>
 
 </html>

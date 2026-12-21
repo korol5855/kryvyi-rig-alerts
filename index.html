@@ -51,6 +51,11 @@ body{background-color:var(--kr-bg);color:var(--kr-text)}
 #krrIntro{background:var(--kr-intro-bg)!important;color:var(--kr-intro-text)}
 #krrIntro .intro-rings{stroke:var(--kr-intro-grid)}
 #krrIntro .intro-radar-origin{fill:var(--kr-intro-scan)}
+:root[data-krr-theme="kr-original"] #krrIntro .intro-greeting{
+ background:linear-gradient(110deg,#b9e8ff 8%,#ffffff 42%,#55cfff 72%,#d8f5ff 94%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;color:#b9e8ff!important;
+}
 #krrIntro .intro-system{color:#79b99f}
 #krrIntro .intro-system i{background:var(--kr-intro-active);box-shadow:0 0 9px color-mix(in srgb,var(--kr-intro-active) 55%,transparent)}
 #krrIntro .intro-hanging-bulb{filter:drop-shadow(0 0 0 transparent)}

@@ -4,8 +4,9 @@ export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   const protectedStudio = url.pathname === "/export-studio.html";
   const protectedDiagnostics = url.pathname === "/admin/diagnostics.html";
+  const protectedAppearance = url.pathname === "/admin/appearance.html";
   const protectedGithubApi = url.pathname.startsWith("/api/github/");
-  if (!protectedStudio && !protectedDiagnostics && !protectedGithubApi) return next();
+  if (!protectedStudio && !protectedDiagnostics && !protectedAppearance && !protectedGithubApi) return next();
 
   if (await isAdminRequest(request, env)) return next();
 

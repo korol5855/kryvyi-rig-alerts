@@ -7730,6 +7730,22 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 </style>
 
 
+
+<style id="krr-snow-main-dashboard-inner-panels-violet">
+/* KR Snow main page: tint the existing outlines of information panels inside
+   the blue dashboard frame. Keep fills, dimensions, radius and status colors. */
+:root[data-krr-theme="kr-snow"] #dashHero :is(
+  .dash-state,.dash-alt-state,.dash-alt-countdown,.dash-alt-details,
+  .dash-agenda-countdown,.dash-agenda-row,.dash-event,.dash-minimal-event,
+  .dash-compare-card,.dash-compare-next,.dash-compare-countdown,
+  .twelve-current,.twelve-countdown,.twelve-totals>div,.twelve-intervals,
+  .dtek-grid-status,.dtek-grid-card,
+  .dayweather-layout,.dayweather-card,.dayweather-total,
+  .dash-events-heading,.dash-caption
+){
+  border-color:#b99bdc!important;
+}
+</style>
 <style id="krr-snow-main-dashboard-frame-violet">
 /* KR Snow main page only: use the daily-forecast violet perimeter on the existing
    outer light-blue frame in every main dashboard mode, including the compact

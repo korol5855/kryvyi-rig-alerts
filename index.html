@@ -5747,6 +5747,21 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+
+<style id="krr-snow-dayweather-uniform-soft-outlines">
+/* KR Snow daily forecast: repeat the chart card's subtle perimeter on every tile/card. */
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-total,
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour,
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-heading>span{
+  border:1px solid rgba(161,194,211,.72)!important;
+  outline:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-total,
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour{
+  box-shadow:none!important;
+}
+</style>
+
 </body>
 
 </html>

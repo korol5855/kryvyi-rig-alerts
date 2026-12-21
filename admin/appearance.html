@@ -132,7 +132,8 @@ function readComputed(doc,selector,property,fallback,rootSelector){
 function cssColor(value,fallback){
  const match=String(value||"").match(/^#([0-9a-f]{6})$/i);
  if(match)return "#"+match[1];
- const raw=String(value||"");if(/^rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/i.test(raw))return fallback;\n const rgb=raw.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+ const raw=String(value||"");if(/^rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/i.test(raw))return fallback;
+ const rgb=raw.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
  if(!rgb)return fallback;
  return "#"+[rgb[1],rgb[2],rgb[3]].map(v=>Number(v).toString(16).padStart(2,"0")).join("");
 }

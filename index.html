@@ -27,7 +27,7 @@
 (function(){
   var theme="kr-original";
   try { theme=localStorage.getItem("krr_alerts_theme_v1")||theme; } catch(e) {}
-  if(theme!=="kr-original" && theme!=="kr-snow") theme="kr-original";
+  if(theme!=="kr-original" && theme!=="kr-snow" && theme!=="kr-aurora") theme="kr-original";
   document.documentElement.setAttribute("data-krr-theme",theme);
 })();
 </script>
@@ -48,6 +48,17 @@ body{background-color:var(--kr-bg);color:var(--kr-text)}
 #krrIntro .intro-system{color:#79b99f}
 #krrIntro .intro-system i{background:var(--kr-intro-active);box-shadow:0 0 9px color-mix(in srgb,var(--kr-intro-active) 55%,transparent)}
 #krrIntro .intro-hanging-bulb{filter:drop-shadow(0 0 0 transparent)}
+/* KR Aurora: fully independent animated theme foundation. */
+:root[data-krr-theme="kr-aurora"]{
+ color-scheme:dark;
+ --bg:#0c1025;--panel:rgba(25,27,59,.78);--line:#514b86;--cyan:#69d9ef;--text:#f0edff;--muted:#aaa7d0;--green:#55d6d0;--red:#e78bd2;--gold:#c5a6ff;
+ --kr-bg:#0c1025;--kr-panel:rgba(25,27,59,.78);--kr-panel-deep:rgba(18,20,48,.84);--kr-line:#514b86;
+ --kr-accent:#8b83ff;--kr-text:#f0edff;--kr-muted:#aaa7d0;
+ --kr-on:#55d6d0;--kr-off:#e78bd2;--kr-warning:#c5a6ff;
+ --kr-intro-bg:#11132d;--kr-intro-text:#f0edff;--kr-intro-grid:#716bb0;
+ --kr-intro-scan:#76d9ed;--kr-intro-lamp:#c5a6ff;--kr-intro-glow:#8b83ff;
+ --kr-intro-active:#55d6d0;
+}
 :root[data-krr-theme="kr-snow"]{
  color-scheme:light;
  --bg:#edf4fa;--panel:#ffffff;--line:#c7d9e8;--cyan:#247da8;--text:#1b3044;--muted:#60788d;--green:#159b70;--red:#d94e60;--gold:#7650a8;
@@ -5123,6 +5134,59 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 #dailySchedulePage .daily-view-tools .dash-view-menu{
   grid-column:2!important;grid-row:1 / span 2!important;
 }
+/* KR Aurora — slowly drifting violet/blue/cyan light field behind the interface. */
+:root[data-krr-theme="kr-aurora"]{background:#0c1025!important}
+:root[data-krr-theme="kr-aurora"] body{
+ position:relative;isolation:isolate;background:transparent!important;color:#f0edff!important;
+}
+:root[data-krr-theme="kr-aurora"] body::before{
+ content:"";position:fixed;inset:-28%;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 18% 28%,rgba(91,70,190,.52) 0%,transparent 38%),
+  radial-gradient(ellipse at 78% 24%,rgba(35,112,190,.48) 0%,transparent 40%),
+  radial-gradient(ellipse at 55% 78%,rgba(27,157,178,.32) 0%,transparent 38%),
+  radial-gradient(ellipse at 88% 82%,rgba(130,66,176,.30) 0%,transparent 34%),
+  linear-gradient(135deg,#0b1025 0%,#151638 48%,#0a1b35 100%);
+ background-size:140% 140%,150% 150%,145% 145%,150% 150%,100% 100%;
+ animation:krAuroraDrift 46s ease-in-out infinite alternate;
+}
+@keyframes krAuroraDrift{
+ 0%{background-position:0% 10%,100% 0%,35% 100%,100% 90%,50% 50%}
+ 50%{background-position:45% 35%,55% 40%,70% 55%,25% 35%,50% 50%}
+ 100%{background-position:100% 75%,0% 100%,10% 0%,0% 10%,50% 50%}
+}
+:root[data-krr-theme="kr-aurora"] .panel,
+:root[data-krr-theme="kr-aurora"] .card,
+:root[data-krr-theme="kr-aurora"] .settings-card,
+:root[data-krr-theme="kr-aurora"] .schedule-card{
+ background:linear-gradient(145deg,rgba(35,37,78,.82),rgba(17,22,53,.76))!important;
+ border-color:rgba(139,131,255,.42)!important;color:#f0edff!important;
+ box-shadow:0 8px 28px rgba(3,5,24,.24),inset 0 1px 0 rgba(220,215,255,.06)!important;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+:root[data-krr-theme="kr-aurora"] .tab,
+:root[data-krr-theme="kr-aurora"] .dash-view-button,
+:root[data-krr-theme="kr-aurora"] .header-settings-button,
+:root[data-krr-theme="kr-aurora"] .header-theme-button{
+ background:rgba(28,32,72,.82)!important;border-color:rgba(112,135,221,.48)!important;color:#c8d7ff!important;
+}
+:root[data-krr-theme="kr-aurora"] .tab.active,
+:root[data-krr-theme="kr-aurora"] button[aria-pressed="true"]{
+ background:linear-gradient(135deg,rgba(105,105,218,.88),rgba(91,75,165,.9))!important;
+ border-color:#a69cff!important;color:#fff!important;
+}
+:root[data-krr-theme="kr-aurora"] input,
+:root[data-krr-theme="kr-aurora"] select,
+:root[data-krr-theme="kr-aurora"] textarea{
+ background:rgba(16,21,52,.9)!important;color:#f0edff!important;border-color:#625e9d!important;
+}
+:root[data-krr-theme="kr-aurora"] #krrIntro{background:var(--kr-intro-bg)!important;color:var(--kr-intro-text)!important}
+:root[data-krr-theme="kr-aurora"] .kr-theme-picker{background:linear-gradient(145deg,#252451,#121a39);border-color:#625e9d;color:#f0edff}
+:root[data-krr-theme="kr-aurora"] .kr-theme-choice{background:rgba(26,31,69,.94);border-color:#625e9d;color:#f0edff}
+:root[data-krr-theme="kr-aurora"] .kr-theme-choice-copy small,
+:root[data-krr-theme="kr-aurora"] .kr-theme-picker-note{color:#aaa7d0}
+@media(prefers-reduced-motion:reduce){:root[data-krr-theme="kr-aurora"] body::before{animation:none}}
+
 </style>
 
 <script id="krr-theme-picker">
@@ -5141,16 +5205,20 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
     '<button class="kr-theme-choice" type="button" data-theme="kr-snow">'+
     '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#edf4fa"></i><i style="background:#ffffff"></i><i style="background:#247da8"></i><i style="background:#159b70"></i><i style="background:#d94e60"></i><i style="background:#7650a8"></i></span>'+
     '<span class="kr-theme-choice-copy">KR Snow<small>Світла біло-блакитна палітра</small></span><span class="kr-theme-check">✓</span></button>'+
-    '<p class="kr-theme-picker-note">Палітра змінює оформлення головної сторінки й налаштувань, а не всього сайту чи застосунку.</p>';
+    '<button class="kr-theme-choice" type="button" data-theme="kr-aurora">'+
+    '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#11132d"></i><i style="background:#514b86"></i><i style="background:#8b83ff"></i><i style="background:#55d6d0"></i><i style="background:#e78bd2"></i><i style="background:#c5a6ff"></i></span>'+
+    '<span class="kr-theme-choice-copy">KR Aurora<small>Анімований синьо-фіолетовий фон</small></span><span class="kr-theme-check">✓</span></button>'+
+    '<p class="kr-theme-picker-note">Кольорова тема змінює оформлення інтерфейсу.</p>';
   document.body.appendChild(menu);
   var palettes={
     "kr-original":{color:"#080d16",intro:["#000000","#edf7ff","#78a9bb","#8be2ff","#43e49b"]},
     "kr-snow":{color:"#edf4fa",intro:["#eaf3fa","#19354b","#8bb4cf","#2b8db8","#159b70"]},
+    "kr-aurora":{color:"#11132d",intro:["#11132d","#f0edff","#716bb0","#76d9ed","#55d6d0"]},
   };
   function applyTheme(name,persist){
     if(!palettes[name])name="kr-original";
     var schedulePage=root.classList.contains("krr-schedule-tab-view");
-    var effective=schedulePage?"kr-original":name;
+    var effective=schedulePage&&name!=="kr-aurora"?"kr-original":name;
     root.setAttribute("data-krr-theme",effective);
     if(persist!==false){try{localStorage.setItem("krr_alerts_theme_v1",name)}catch(e){}}
     var p=palettes[name],meta=document.querySelector('meta[name="theme-color"]');

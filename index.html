@@ -1630,6 +1630,18 @@ body>.wrap{
 .kr-theme-check{color:#53d3ff;font-size:16px}
 .kr-theme-picker-note{margin:9px 2px 0;color:#91a4ba;font-size:10px}
 </style>
+
+<style id="header-page-actions">
+.header-schedule-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:0 11px;border:1px solid rgba(160,195,225,.25);border-radius:9px;background:rgba(18,34,52,.78);color:#a8eaff;font:700 12px/1 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:none}
+.header-schedule-button>span{font-size:16px;line-height:1}
+.header-schedule-button:active,.header-schedule-button[aria-current="page"]{border-color:#53d3ff;background:rgba(24,91,121,.48);color:#d8f5ff}
+#appPageNav{display:none!important}
+:root[data-krr-theme="kr-snow"] .header-schedule-button{background:#e5eff7;border-color:#bfd2e2;color:#31566f}
+:root[data-krr-theme="kr-snow"] .header-schedule-button[aria-current="page"]{background:#d8ebf7;border-color:#5b9fc3;color:#155d83}
+@media(max-width:600px){.header-schedule-button{min-height:38px;padding:0 8px;font-size:10px;gap:5px}.header-schedule-button>span{font-size:14px}}
+@media(max-width:370px){.header-schedule-button{padding:0 6px;font-size:9px;letter-spacing:-.03em}}
+</style>
+
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -1663,7 +1675,7 @@ body>.wrap{
  </div>
 </div>
 <main class="wrap">
-<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><button type="button" class="header-settings-button" data-app-page="settings" aria-label="Налаштування" title="Налаштування">⚙️</button><button type="button" class="header-theme-button" id="headerThemeButton" aria-label="Оформлення" title="Оформлення">🎨</button><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
+<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><button type="button" class="header-schedule-button" data-app-page="schedule" aria-label="Детальний розклад" title="Детальний розклад"><span aria-hidden="true">▦</span> Детальний розклад</button><button type="button" class="header-theme-button" id="headerThemeButton" aria-label="Оформлення" title="Оформлення">🎨</button><button type="button" class="header-settings-button" data-app-page="settings" aria-label="Налаштування" title="Налаштування">⚙</button><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
 <h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p>
 
 <div class="daytabs main-daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><div class="dash-schedule-pending tomorrow-pending-notice" id="mainTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>

@@ -781,7 +781,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;bac
 .info-page-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #344d64;border-radius:10px;background:rgba(17,32,49,.8);color:#c5d7e8;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
 #dailySchedulePage{display:none}
 body.krr-daily-view .wrap{max-width:1100px;padding-top:14px}
-body.krr-daily-view .wrap>*:not(#dailySchedulePage){display:none!important}
+body.krr-daily-view .wrap>*:not(#dailySchedulePage):not(.page-back-row){display:none!important}
 body.krr-daily-view #dailySchedulePage{display:block!important;margin:0;padding:17px;background:linear-gradient(145deg,rgba(15,29,45,.94),rgba(8,18,30,.96));border:1px solid rgba(178,218,255,.18);border-radius:20px;box-shadow:0 16px 38px rgba(0,0,0,.3)}
 body.krr-daily-view .timeline-toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin-bottom:18px}
 body.krr-daily-view .dash-timeline-scroll{overflow:hidden!important}
@@ -917,7 +917,7 @@ body.tomorrow-static .daily-heat-cell.on{transform:none;box-shadow:inset 0 1px #
 </style>
 <style id="three-page-dashboard-layout">
 body.krr-schedule-tab-view .wrap{max-width:1100px;padding-top:14px}
-body.krr-schedule-tab-view .wrap>*:not(.top):not(h1):not(.sub):not(#dailySchedulePage):not(.app-page-nav):not(#appInfo){display:none!important}
+body.krr-schedule-tab-view .wrap>*:not(.top):not(h1):not(.sub):not(#dailySchedulePage):not(.app-page-nav):not(#appInfo):not(.page-back-row){display:none!important}
 body.krr-schedule-tab-view #dailySchedulePage{display:block!important;margin:0;padding:17px;background:linear-gradient(145deg,rgba(15,29,45,.94),rgba(8,18,30,.96));border:1px solid rgba(178,218,255,.18);border-radius:20px;box-shadow:0 16px 38px rgba(0,0,0,.3)}
 body.krr-schedule-tab-view .app-page-nav{display:flex!important}
 body.krr-schedule-tab-view .timeline-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px;margin-bottom:18px}
@@ -959,7 +959,7 @@ body.krr-secondary-view #secondaryInfoPage .push-settings-panel,body.krr-seconda
 .app-page-nav{position:relative;z-index:200;isolation:isolate;left:auto;bottom:auto;transform:none;display:flex;justify-content:center;gap:8px;width:max-content;max-width:100%;margin:24px auto 18px;padding:7px;border:1px solid rgba(110,155,190,.28);border-radius:14px;background:rgba(9,20,33,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px rgba(0,0,0,.32);z-index:2}
 .app-page-nav button{width:38px;height:38px;border:1px solid rgba(145,180,210,.25);border-radius:10px;background:rgba(25,43,62,.9);color:#b9cadd;font:800 15px/1 "IBM Plex Mono",monospace;cursor:pointer}
 .app-page-nav button[aria-current="page"]{border-color:#53d3ff;background:rgba(24,91,121,.48);color:#a8eaff;box-shadow:0 0 0 2px rgba(83,211,255,.12)}
-body.krr-secondary-view .wrap>*:not(.top):not(h1):not(.sub):not(#secondaryInfoPage):not(.app-page-nav):not(#appInfo){display:none!important}
+body.krr-secondary-view .wrap>*:not(.top):not(h1):not(.sub):not(#secondaryInfoPage):not(.app-page-nav):not(#appInfo):not(.page-back-row){display:none!important}
 body.krr-secondary-view #secondaryInfoPage{display:block!important}
 body.krr-secondary-view #secondaryInfoPage .group-picker-section,body.krr-secondary-view #secondaryInfoPage .daily-entry-section,body.krr-secondary-view #secondaryInfoPage .push-settings-panel,body.krr-secondary-view #secondaryInfoPage .dtek-address-panel{display:block!important}
 body.krr-secondary-view .app-page-nav{display:flex!important}

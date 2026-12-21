@@ -5762,71 +5762,60 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 
 
 <style id="kr-aurora-full-interface">
-/* KR Aurora: full-site palette. Geometry and component sizing intentionally remain untouched. */
+/* KR Aurora — MAIN SCREEN ONLY. Preserve all geometry and interaction. */
 :root[data-krr-theme="kr-aurora"]{
  --bg:#0c1025!important;--panel:rgba(25,27,59,.86)!important;--line:#514b86!important;
  --cyan:#8b83ff!important;--text:#f0edff!important;--muted:#aaa7d0!important;
  --green:#55d6d0!important;--red:#e78bd2!important;--gold:#c5a6ff!important;
- --glass:rgba(25,27,59,.68)!important;--glass-strong:rgba(29,31,75,.86)!important;
- --glass-stroke:rgba(155,143,255,.30)!important;
+ --dash-on:#55d6d0!important;--dash-off:#e78bd2!important;
 }
-:root[data-krr-theme="kr-aurora"] body{
- background:transparent!important;color:#f0edff!important;
-}
+:root[data-krr-theme="kr-aurora"] body{background:transparent!important;color:#f0edff!important}
 :root[data-krr-theme="kr-aurora"] body::before{z-index:0!important}
 :root[data-krr-theme="kr-aurora"] .wrap{position:relative;z-index:1}
-:root[data-krr-theme="kr-aurora"] :is(h1,h2,h3,h4,strong,label,.brand){color:#f0edff}
-:root[data-krr-theme="kr-aurora"] :is(.sub,.hint,.muted,.foot,.dash-section-head p,.dash-eyebrow){color:#aaa7d0!important}
-:root[data-krr-theme="kr-aurora"] a{color:#8bddeb}
-:root[data-krr-theme="kr-aurora"] :is(.panel,body>.wrap>.panel,.dash-hero,.dash-status-card,.dash-timeline-section,#dailySchedulePage,.settings-card,.weather-card,.forecast-card,.schedule-card,.info-card,.notice,.utility-bar,.daily-interval,.daily-upcoming-event,.dash-compare-card,.dash-minimal-event){
+:root[data-krr-theme="kr-aurora"] .top{color:#eeeaff!important}
+:root[data-krr-theme="kr-aurora"] .top :is(h1,h2,h3,strong,.brand,.sub,.hint){color:#eeeaff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero,
+:root[data-krr-theme="kr-aurora"] #dashHeroPair,
+:root[data-krr-theme="kr-aurora"] #dashHeroPair .dash-hero{
  background:linear-gradient(145deg,rgba(37,37,83,.88),rgba(17,23,58,.84))!important;
- border-color:rgba(139,131,255,.42)!important;color:#f0edff!important;
+ border-color:rgba(139,131,255,.46)!important;color:#f0edff!important;
  box-shadow:0 12px 34px rgba(2,4,24,.27),inset 0 1px 0 rgba(224,218,255,.055)!important;
  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
 }
-:root[data-krr-theme="kr-aurora"] :is(.dash-hero,.dash-status-card.is-on,.dash-status-card.is-off){
- border-color:rgba(139,131,255,.48)!important;
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-state,.dash-view-group-label,.dash-caption,.dash-info,.dash-alt-topline,.dash-alt-group,.dash-alt-state,.dash-alt-countdown span,.dash-alt-next,.dash-scale-hours,.dash-alt-details,.dash-minimal-group,.dash-minimal-state,.dash-minimal-label,.dash-minimal-next,.dash-agenda-empty,.dash-compare-heading,.dash-compare-state,.dash-compare-next,.dash-twelve-view,.dash-dtek-grid-view,.dash-dayweather-view){color:#e8e4ff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-state,.dash-alt-state,.dash-minimal-state){--dash-state:#b6aaff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-view-button,.dash-view-menu button){
+ background:linear-gradient(145deg,rgba(40,43,94,.96),rgba(22,29,69,.96))!important;
+ border-color:rgba(139,131,255,.55)!important;color:#e7e3ff!important;
+ box-shadow:0 4px 14px rgba(4,6,30,.18),inset 0 1px 0 rgba(255,255,255,.06)!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(.tab,.btn,.show-all-btn,.group-select,.dash-chip,.dash-group-tab,.dash-view-button,.header-settings-button,.header-theme-button,.support-link,.main-detail-schedule-button,.daily-back-button,.app-page-tabs button,.app-page-nav button,.daily-interval-group,.schedule-actions button,.view-toggle-control button,.kr-theme-choice){
- background:linear-gradient(145deg,rgba(40,43,94,.94),rgba(22,29,69,.94))!important;
- border-color:rgba(126,139,226,.52)!important;color:#dcdcff!important;
- box-shadow:0 4px 14px rgba(4,6,30,.18),inset 0 1px 0 rgba(255,255,255,.055)!important;
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-view-menu{
+ background:rgba(20,23,57,.98)!important;border-color:rgba(139,131,255,.52)!important;
+ box-shadow:0 14px 34px rgba(2,4,24,.48)!important;backdrop-filter:blur(18px);
 }
-:root[data-krr-theme="kr-aurora"] :is(.tab.active,.btn.primary,.dash-chip[aria-pressed=true],.dash-group-tab[aria-pressed=true],.dash-view-button[aria-pressed=true],button[aria-pressed=true],.app-page-tabs button.active,.app-page-nav button.active){
- background:linear-gradient(125deg,#6559b8,#3f6eaa)!important;
- border-color:#b3a8ff!important;color:#fff!important;
- box-shadow:0 0 0 1px rgba(177,164,255,.20),0 5px 20px rgba(92,76,184,.28)!important;
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-view-menu button[aria-checked="true"],
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-view-menu button.active{
+ background:linear-gradient(125deg,#6559b8,#3f6eaa)!important;border-color:#b3a8ff!important;color:#fff!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(button,a,.tab,.btn,.dash-chip,.dash-group-tab):focus-visible{
- outline:2px solid #80dce9!important;outline-offset:2px;
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-alt-countdown,.dash-minimal-countdown,.dash-agenda-countdown,.dash-compare-countdown,.twelve-countdown,.twelve-current,.twelve-intervals,.twelve-totals>div,.dtek-grid-card,.dtek-grid-hours,.dtek-grid-status,.dash-compare-card,.dash-compare-empty,.dash-agenda-row,.dash-agenda-empty){
+ background:linear-gradient(145deg,rgba(34,36,79,.88),rgba(17,23,58,.88))!important;
+ border-color:rgba(139,131,255,.38)!important;color:#eeeaff!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(input,select,textarea,.group-select){
- background:rgba(13,19,49,.94)!important;border-color:#625e9d!important;color:#f0edff!important;
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-scale-track,.dash-track,.dash-timeline,.dash-hour-track,.dash-progress){
+ background-color:rgba(10,16,43,.92)!important;border-color:rgba(125,132,202,.4)!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(input,select,textarea)::placeholder{color:#9692c2!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-status-card.is-on h3,.dash-event.on b,.dash-center-countdown.on){color:#55d6d0!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-status-card.is-off h3,.dash-event.off b,.dash-center-countdown.off){color:#e78bd2!important}
-:root[data-krr-theme="kr-aurora"] .dash-status-card.is-on{background:linear-gradient(145deg,rgba(25,76,86,.76),rgba(17,39,66,.86))!important;border-color:#438e9b!important}
-:root[data-krr-theme="kr-aurora"] .dash-status-card.is-off{background:linear-gradient(145deg,rgba(83,39,91,.76),rgba(40,27,69,.88))!important;border-color:#a05d9e!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-event,.dash-minimal-event,.daily-interval-group,.daily-group-period,.daily-upcoming-event){
- background:rgba(29,34,78,.9)!important;border-color:rgba(139,131,255,.38)!important;color:#e8e4ff!important;
-}
-:root[data-krr-theme="kr-aurora"] :is(.dash-event.on,.daily-group-period.on,.daily-upcoming-event.on,.dash-minimal-event.on){
- background:linear-gradient(145deg,rgba(24,83,91,.92),rgba(20,54,77,.92))!important;border-color:#4eabb3!important;color:#a8f2ec!important;
-}
-:root[data-krr-theme="kr-aurora"] :is(.dash-event.off,.daily-group-period.off,.daily-upcoming-event.off,.dash-minimal-event.off){
- background:linear-gradient(145deg,rgba(91,47,94,.92),rgba(51,34,79,.94))!important;border-color:#b16cae!important;color:#ffd0f0!important;
-}
-:root[data-krr-theme="kr-aurora"] :is(.dash-track,.dash-scale-track,#dashScaleTrack,.dash-timeline,.dash-hour-track){
- background-color:rgba(10,16,43,.9)!important;border-color:rgba(125,132,202,.38)!important;
-}
-:root[data-krr-theme="kr-aurora"] :is(.dash-segment.on,.dash-scale-segment.on){background:linear-gradient(180deg,#83e7e1,#389fae)!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-segment.off,.dash-scale-segment.off){background:repeating-linear-gradient(135deg,#e8a0d9 0 5px,#a95baf 5px 9px)!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-segment.unknown,.dash-scale-segment.unknown){background:repeating-linear-gradient(135deg,#7776a8 0 5px,#4e527e 5px 9px)!important}
-:root[data-krr-theme="kr-aurora"] .dash-now span{background:#6559b8!important;color:#fff!important;box-shadow:0 3px 14px rgba(101,89,184,.35)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-dial,.dash-dial-center){color:#f0edff}
-:root[data-krr-theme="kr-aurora"] #dashHero svg text{fill:#dcdcff}
-:root[data-krr-theme="kr-aurora"] #dashHero svg line:not(.dash-hand){stroke:#7774ae}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-progress i{background:linear-gradient(90deg,#8b83ff,#55d6d0)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-segment.on,.dash-scale-segment.on,.dash-hour-track .on){background:linear-gradient(180deg,#83e7e1,#389fae)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-segment.off,.dash-scale-segment.off,.dash-hour-track .off){background:repeating-linear-gradient(135deg,#e8a0d9 0 5px,#a95baf 5px 9px)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-segment.unknown,.dash-scale-segment.unknown,.dash-hour-track .unknown){background:repeating-linear-gradient(135deg,#7776a8 0 5px,#4e527e 5px 9px)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-event.on,.dash-minimal-event.on,.dash-agenda-row.on,.dash-compare-card.on,.daily-interval.on,.daily-group-period.on,.dtek-grid-hour.on,.dayweather-hour.on,.daily-heat-cell.on){background:linear-gradient(145deg,rgba(24,83,91,.92),rgba(20,54,77,.92))!important;border-color:#4eabb3!important;color:#a8f2ec!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-event.off,.dash-minimal-event.off,.dash-agenda-row.off,.dash-compare-card.off,.daily-interval.off,.daily-group-period.off,.dtek-grid-hour.off,.dayweather-hour.off,.daily-heat-cell.off){background:linear-gradient(145deg,rgba(91,47,94,.92),rgba(51,34,79,.94))!important;border-color:#b16cae!important;color:#ffd0f0!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-event,.dash-minimal-event,.dash-agenda-row,.dash-compare-card,.daily-interval,.daily-group-period,.dtek-grid-hour,.dayweather-hour,.daily-heat-cell){border-color:rgba(139,131,255,.36)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-event.on b,.dash-status-card.is-on h3,.twelve-current .on,.dash-center-countdown.on){color:#55d6d0!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-event.off b,.dash-status-card.is-off h3,.twelve-current .off,.dash-center-countdown.off){color:#e78bd2!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-dial,.dash-dial-center,.twelve-dial,.twelve-info){color:#f0edff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg text{fill:#dcdcff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg line:not(.dash-hand){stroke:#7774ae!important}
 :root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc,
 :root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current{stroke:#7776a8}
 :root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#8f4652"],
@@ -5835,55 +5824,38 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#48cba2"]{stroke:#55d6d0!important}
 :root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#64748b"],
 :root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#aab8c8"]{stroke:#7776a8!important}
-:root[data-krr-theme="kr-aurora"] :is(.daily-interval-top strong,.daily-upcoming-intro,.daily-intervals-intro){color:#eeeaff!important}
-:root[data-krr-theme="kr-aurora"] :is(.daily-interval-top small,.daily-upcoming-event small){color:#f0b4e5!important}
-:root[data-krr-theme="kr-aurora"] .daily-interval-top em{background:#92529e!important;color:#fff!important}
-:root[data-krr-theme="kr-aurora"] .dash-timeline-legend{color:#c4c0e9!important}
-:root[data-krr-theme="kr-aurora"] .dash-timeline-legend i{border-color:rgba(255,255,255,.2)!important}
-:root[data-krr-theme="kr-aurora"] .kr-theme-picker{background:linear-gradient(145deg,#292653,#111a3b)!important;border-color:#625e9d!important;color:#f0edff!important}
-:root[data-krr-theme="kr-aurora"] .kr-theme-choice-copy small,
-:root[data-krr-theme="kr-aurora"] .kr-theme-picker-note{color:#aaa7d0!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-now span{background:#6559b8!important;color:#fff!important;box-shadow:0 3px 14px rgba(101,89,184,.35)!important}
+:root[data-krr-theme="kr-aurora"] .dash-group-switch:not([hidden]){
+ background:rgba(25,27,59,.82)!important;border-color:rgba(139,131,255,.4)!important;
+}
+:root[data-krr-theme="kr-aurora"] .dash-group-switch button{
+ background:linear-gradient(145deg,rgba(40,43,94,.94),rgba(22,29,69,.94))!important;
+ border-color:rgba(126,139,226,.52)!important;color:#e5e1ff!important;
+}
+:root[data-krr-theme="kr-aurora"] .dash-group-switch button[aria-pressed="true"]{
+ background:linear-gradient(125deg,#6559b8,#3f6eaa)!important;border-color:#b3a8ff!important;color:#fff!important;
+}
+:root[data-krr-theme="kr-aurora"] .group-picker-section{
+ background:linear-gradient(145deg,rgba(32,34,75,.78),rgba(17,23,58,.76))!important;
+ border-color:rgba(139,131,255,.36)!important;color:#eeeaff!important;
+ box-shadow:0 8px 26px rgba(2,4,24,.22),inset 0 1px 0 rgba(224,218,255,.04)!important;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+:root[data-krr-theme="kr-aurora"] .group-picker-section :is(.group-picker-summary,.group-choice-actions .btn,.group-picker-grid button,.group-choice){
+ background:linear-gradient(145deg,rgba(40,43,94,.94),rgba(22,29,69,.94))!important;
+ border-color:rgba(126,139,226,.48)!important;color:#e5e1ff!important;
+}
+:root[data-krr-theme="kr-aurora"] .group-picker-section :is(button[aria-pressed="true"],button[aria-selected="true"],.active){
+ background:linear-gradient(125deg,#6559b8,#3f6eaa)!important;border-color:#b3a8ff!important;color:#fff!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-caption,.dash-info,.dash-alt-details,.dash-minimal-next){color:#bdb9e4!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-alt-countdown small,.dash-minimal-next){color:#bdb9e4!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.status-bulb.on,.status-bulb.off){filter:drop-shadow(0 0 5px currentColor)}
 @media(prefers-reduced-motion:reduce){
  :root[data-krr-theme="kr-aurora"] body::before{animation:none!important}
 }
 </style>
-<style id="kr-aurora-page-coverage">
-/* KR Aurora: remaining page layouts and secondary views. Color-only overrides. */
-:root[data-krr-theme="kr-aurora"] :is(.header-weather,.header-weather-temp,.main-heading-copy,.daily-page-title,.dash-caption,.dash-info,.dash-progress,.dash-section-head,.dash-events-heading,.timeline-toolbar,.dayweather-group-label,.dtek-grid-heading,.dtek-grid-title,.twelve-group-label,.dash-compare-heading,.info-toolbar,.info-card,.info-warning,.info-disclaimer,.legal-dialog,.legal-content,.legal-dialog-head,.legal-updated,.push-settings-copy,.push-settings-status,.secondary-action-copy,.unique-visitor-counter,.pigeon-counter-copy,.pigeon-thanks,.group-picker-summary,.group-choice-actions,.dash-view-group-label,.dash-alt-topline,.dash-alt-group,.dash-alt-state,.dash-alt-details,.dash-minimal-label,.dash-minimal-next,.daily-heat-intro,.daily-heat-legend,.daily-interval-heading,.daily-upcoming-event-head,.dayweather-note,.dayweather-legend,.dtek-grid-legend){color:#d9d6f5!important}
-:root[data-krr-theme="kr-aurora"] :is(.info-page,.info-card,.info-warning,.push-settings-panel,.settings-community,.settings-community-link,.secondary-actions,.secondary-action-button,.unique-visitor-counter,.legal-dialog,.legal-content,.dash-compare-card,.dash-compare-empty,.dash-agenda-row,.dash-agenda-empty,.dash-alt-view,.dash-agenda-view,.dash-compare-view,.dash-twelve-view,.dash-dtek-grid-view,.dash-dayweather-view,.dash-minimal-view,.dash-info,.dash-progress,.dash-events,.group-picker-section,.group-picker-summary,.group-choice,.group-choice-actions,.timeline-toolbar,.dayweather-card,.dtek-grid-card,.dtek-grid-hours,.dtek-grid-status,.twelve-current,.twelve-countdown,.twelve-intervals,.twelve-totals>div,.twelve-interval-list,.daily-heatmap,.daily-heat-group,.daily-group-row,.daily-group-periods,.daily-groups-list,.daily-interval-groups,.daily-upcoming-groups,.daily-heat-grid-vertical,.daily-heat-hour-row,.daily-forecast18-list,.dtek18-row,.dtek18-cell,.dash-timeline-scroll,.dash-agenda-progress,.dash-agenda-countdown,.dash-compare-grid,.dash-compare-state,.dash-compare-next,.dash-compare-countdown){
- background:linear-gradient(145deg,rgba(37,37,83,.82),rgba(17,23,58,.82))!important;
- border-color:rgba(139,131,255,.34)!important;color:#eeeaff!important;
- box-shadow:0 7px 22px rgba(2,4,24,.20),inset 0 1px 0 rgba(224,218,255,.04)!important;
-}
-:root[data-krr-theme="kr-aurora"] :is(.dayweather-hour,.dayweather-total,.daily-heat-cell,.dtek-grid-hour,.dtek18-hours,.dash-row,.dash-row-label,.daily-group-number,.daily-count-on,.daily-count-off,.dash-center-label,.dash-center-countdown,.dash-alt-countdown,.dash-minimal-countdown,.dash-agenda-countdown,.dash-scale-hours,.dash-current-count,.daily-current-count,.dash-state,.dash-alt-state,.dash-minimal-state,.dtek-grid-timer,.twelve-summary-totals){
- color:#e9e5ff!important;border-color:rgba(139,131,255,.32)!important;
-}
-:root[data-krr-theme="kr-aurora"] :is(.dayweather-hour,.daily-heat-cell,.dtek-grid-hour,.dtek18-hours,.dash-row,.daily-group-period,.daily-interval,.twelve-interval-list>*,.dash-agenda-row,.dash-compare-card,.dash-event,.daily-upcoming-event){
- background-color:rgba(23,28,68,.88)!important;
-}
-:root[data-krr-theme="kr-aurora"] :is(.dayweather-hour.on,.daily-heat-cell.on,.dtek-grid-hour.on,.dtek18-hours .on,.dash-row.on,.daily-group-period.on,.daily-interval.on,.twelve-interval-list .on,.dash-agenda-row.on){background:linear-gradient(145deg,rgba(24,83,91,.92),rgba(20,54,77,.92))!important;border-color:#4eabb3!important;color:#a8f2ec!important}
-:root[data-krr-theme="kr-aurora"] :is(.dayweather-hour.off,.daily-heat-cell.off,.dtek-grid-hour.off,.dtek18-hours .off,.dash-row.off,.daily-group-period.off,.daily-interval.off,.twelve-interval-list .off,.dash-agenda-row.off){background:linear-gradient(145deg,rgba(91,47,94,.92),rgba(51,34,79,.94))!important;border-color:#b16cae!important;color:#ffd0f0!important}
-:root[data-krr-theme="kr-aurora"] :is(.dayweather-hour.unknown,.daily-heat-cell.unknown,.dtek-grid-hour.unknown,.dash-row.unknown,.daily-group-period.unknown,.daily-interval.unknown){background:repeating-linear-gradient(135deg,rgba(91,91,139,.35) 0 5px,rgba(49,54,94,.55) 5px 10px)!important;border-color:#7776a8!important;color:#d4d1ee!important}
-:root[data-krr-theme="kr-aurora"] :is(.dayweather-legend i,.info-dot,.daily-count-dot,.daily-heat-legend i,.info-legend i,.led){box-shadow:0 0 9px currentColor!important}
-:root[data-krr-theme="kr-aurora"] :is(.dayweather-legend .on,.info-dot.on,.info-legend .on,.led.on){background:#55d6d0!important;color:#55d6d0!important}
-:root[data-krr-theme="kr-aurora"] :is(.dayweather-legend .off,.info-dot.off,.info-legend .off,.led.off){background:#e78bd2!important;color:#e78bd2!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-twelve-view svg text,.twelve-dial svg text,.dash-alt-view svg text,.dash-minimal-view svg text){fill:#dcdcff!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-twelve-view svg line,.twelve-dial svg line,.dash-alt-view svg line,.dash-minimal-view svg line){stroke:#7774ae!important}
-:root[data-krr-theme="kr-aurora"] :is(.daily-back-button,.daily-share-button,.daily-hide-groups-button,.group-remove-btn,.secondary-action-button,.info-page-link,.legal-close,.show-all-btn,.view-toggle-control button,.schedule-actions button,.page-back-row button){background:linear-gradient(145deg,rgba(40,43,94,.94),rgba(22,29,69,.94))!important;border-color:rgba(126,139,226,.52)!important;color:#e5e1ff!important}
-:root[data-krr-theme="kr-aurora"] :is(.daily-back-button:hover,.daily-share-button:hover,.daily-hide-groups-button:hover,.group-remove-btn:hover,.secondary-action-button:hover,.info-page-link:hover,.legal-close:hover,.show-all-btn:hover){border-color:#b3a8ff!important}
-:root[data-krr-theme="kr-aurora"] :is(.info-disclaimer,.info-warning,.info-legend,.dayweather-note,.dash-agenda-empty,.dash-compare-empty,.dash-twelve-view .empty,.daily-intervals-empty,.daily-upcoming-empty,.daily-group-no-data,.dtek-empty,.error){background:rgba(75,55,102,.32)!important;border-color:rgba(231,139,210,.42)!important;color:#f0d8ee!important}
-:root[data-krr-theme="kr-aurora"] :is(.intro-topline,.intro-brand,.intro-hello,.intro-hello-cap,.intro-system){color:#eeeaff!important}
-:root[data-krr-theme="kr-aurora"] :is(.intro-radar-grid,.intro-rings){border-color:rgba(139,131,255,.28)!important}
-:root[data-krr-theme="kr-aurora"] :is(.intro-radar-mark.mark-on,.intro-radar-mark-1.mark-on){background:#55d6d0!important;box-shadow:0 0 12px rgba(85,214,208,.65)!important}
-:root[data-krr-theme="kr-aurora"] :is(.intro-radar-mark.mark-off,.intro-radar-mark-2.mark-off){background:#e78bd2!important;box-shadow:0 0 12px rgba(231,139,210,.65)!important}
-:root[data-krr-theme="kr-aurora"] :is(.header-weather-temp,.dayweather-summary strong,.dash-center-countdown,.twelve-countdown,.dash-alt-countdown,.dash-minimal-countdown){text-shadow:0 0 14px rgba(139,131,255,.22)}
-:root[data-krr-theme="kr-aurora"] :is(.page-back-row,.main-heading-row,.daytabs,.main-daytabs,.dash-group-switch,.dash-view-tools,.main-view-tools,.daily-view-tools,.app-page-tabs,.app-page-nav){color:#dcd9f7!important}
-:root[data-krr-theme="kr-aurora"] :is(.app-page-tabs button,.app-page-nav button,.daytabs button,.main-daytabs button,.daily-view-tools button,.dash-view-menu button){background:rgba(31,34,77,.88)!important;border-color:rgba(139,131,255,.36)!important;color:#dcd9f7!important}
-:root[data-krr-theme="kr-aurora"] :is(.app-page-tabs button.active,.app-page-nav button.active,.daytabs button.active,.main-daytabs button.active,.daily-view-tools button.active,.dash-view-menu button[aria-checked="true"]){background:linear-gradient(125deg,#6559b8,#3f6eaa)!important;border-color:#b3a8ff!important;color:#fff!important}
-:root[data-krr-theme="kr-aurora"] :is(.support-weather,.header-weather,.header-weather-desc,.header-weather-temp){color:#dcd9f7!important}
-:root[data-krr-theme="kr-aurora"] :is(.legal-dialog-head,.info-toolbar){border-color:rgba(139,131,255,.34)!important}
-:root[data-krr-theme="kr-aurora"] :is(.info-page a,.settings-community-link,.secondary-action-button a){color:#8bddeb!important}
-</style>
+
 </html>
 
 

@@ -7328,3 +7328,19 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   stroke:#8bc9a8!important;
 }
 </style>
+
+<style id="krr-snow-dayweather-legend-dots-final">
+/* KR Snow: daily forecast legend dots match the three status colors. */
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-legend i.on{
+  background:#8bc9a8!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-legend i.off{
+  background:#e2a0aa!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-legend i.unknown{
+  background:#c7b1e2!important;
+  box-shadow:none!important;
+}
+</style>

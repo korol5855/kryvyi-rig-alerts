@@ -1654,303 +1654,7 @@ body>.wrap{
 </style>
 
 
-<style id="kr-aurora-main-canonical">
-/* KR Aurora — one canonical palette/material pass for the main screen only. */
-:root[data-krr-theme="kr-aurora"]{
-  color-scheme:dark;
-  --aurora-ink:#0b1026;
-  --aurora-text:#f4f0ff;
-  --aurora-muted:#c5c0e5;
-  --aurora-violet:#aa98ff;
-  --aurora-on:#62e8dc;
-  --aurora-off:#f092d1;
-  background:#0b1026!important;
-}
-:root[data-krr-theme="kr-aurora"] body{
-  position:relative!important;
-  isolation:isolate!important;
-  background:transparent!important;
-  color:var(--aurora-text)!important;
-}
-/* The moving color field is behind the page, not painted over any card. */
-:root[data-krr-theme="kr-aurora"] body::before{
-  content:""!important;
-  display:block!important;
-  position:fixed!important;
-  inset:-32%!important;
-  z-index:0!important;
-  pointer-events:none!important;
-  background:
-    radial-gradient(ellipse at 18% 24%,rgba(111,78,226,.64) 0%,rgba(111,78,226,.20) 24%,transparent 43%),
-    radial-gradient(ellipse at 82% 20%,rgba(40,139,224,.58) 0%,rgba(40,139,224,.18) 27%,transparent 46%),
-    radial-gradient(ellipse at 56% 82%,rgba(32,193,190,.48) 0%,rgba(32,193,190,.14) 25%,transparent 44%),
-    radial-gradient(ellipse at 90% 82%,rgba(194,76,180,.44) 0%,rgba(194,76,180,.13) 23%,transparent 42%),
-    linear-gradient(135deg,#0b1025 0%,#17163d 48%,#0a1b35 100%)!important;
-  background-size:155% 155%,160% 160%,155% 155%,160% 160%,100% 100%!important;
-  background-repeat:no-repeat!important;
-  animation:krAuroraMainFlow 28s ease-in-out infinite alternate!important;
-  filter:none!important;
-  opacity:1!important;
-  transform:translateZ(0)!important;
-}
-:root[data-krr-theme="kr-aurora"] body::after{content:none!important;display:none!important}
-:root[data-krr-theme="kr-aurora"] .wrap{
-  position:relative!important;
-  z-index:1!important;
-  background:transparent!important;
-}
-@keyframes krAuroraMainFlow{
-  0%{background-position:0% 8%,100% 0%,35% 100%,100% 92%,50% 50%}
-  35%{background-position:38% 30%,62% 32%,72% 62%,28% 42%,50% 50%}
-  70%{background-position:78% 72%,18% 80%,20% 8%,8% 12%,50% 50%}
-  100%{background-position:100% 90%,0% 100%,0% 0%,0% 0%,50% 50%}
-}
 
-/* Main dashboard: the original hero surface itself becomes transparent glass. */
-:root[data-krr-theme="kr-aurora"] #dashHeroPair{
-  background:transparent!important;border:0!important;box-shadow:none!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero{
-  background:linear-gradient(132deg,rgba(95,78,174,.30),rgba(24,92,130,.23) 54%,rgba(129,65,151,.22))!important;
-  border:1px solid rgba(205,194,255,.58)!important;
-  color:var(--aurora-text)!important;
-  box-shadow:0 22px 58px rgba(1,4,27,.32),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(177,163,255,.18)!important;
-  backdrop-filter:blur(22px) saturate(190%)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(190%)!important;
-}
-
-/* Structural wrappers stay clear. Only real content cards get the glass material. */
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-alt-view,.dash-agenda-view,.dash-compare-view,.dash-twelve-view,
-  .dash-dtek-grid-view,.dash-dayweather-view,.dash-minimal-view,
-  .dash-timeline,.dash-events,.dash-minimal-events,.dash-compare-grid,
-  .dtek-grid-layout,.dtek-grid-hours,.dayweather-grid,.twelve-layout,
-  .twelve-interval-list,.dash-scale-track,.dash-track,.dash-hour-track
-){
-  background:transparent!important;
-  box-shadow:none!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-dial,.dash-alt-countdown,.dash-alt-details,.dash-agenda-countdown,
-  .dash-agenda-row,.dash-agenda-empty,.dash-compare-card,.dash-compare-countdown,
-  .dash-compare-empty,.dash-minimal-countdown,.dash-minimal-event,
-  .dash-event,.dash-row,.dash-status-card,.dash-chip,
-  .twelve-dial,.twelve-current,.twelve-countdown,.twelve-intervals,
-  .twelve-totals>div,.twelve-info,
-  .dtek-grid-card,.dtek-grid-status,.dtek-grid-legend,
-  .dayweather-card,.dayweather-hour,.dayweather-total,
-  .dayweather-legend,.dayweather-weather,.dayweather-note,
-  .dash-timeline-legend
-){
-  background-color:rgba(105,99,171,.17)!important;
-  background-image:linear-gradient(145deg,rgba(222,215,255,.095),rgba(93,103,172,.045))!important;
-  border-color:rgba(204,194,255,.43)!important;
-  color:var(--aurora-text)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(2,4,27,.16)!important;
-  backdrop-filter:blur(18px) saturate(185%)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(185%)!important;
-}
-
-/* State colors are mutually exclusive and replace the old green/red surfaces. */
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .on,.is-on,[data-state="on"]
-){
-  --aurora-state:var(--aurora-on);
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .off,.is-off,[data-state="off"]
-){
-  --aurora-state:var(--aurora-off);
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .unknown,.is-unknown,[data-state="unknown"]
-){
-  --aurora-state:#aaa6d3;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-event.on,.dash-minimal-event.on,.dash-agenda-row.on,
-  .dash-compare-card.on,.dash-status-card.on,.dash-status-card.is-on,
-  .dash-state.on,.dash-alt-state.on,.dash-minimal-state.on,
-  .dash-compare-state.on,.twelve-current.on,.dtek-grid-status.on,
-  .dtek-grid-hour.on,.dayweather-hour.on,.dash-row.on,
-  .dash-segment.on,.dash-scale-segment.on,.dash-hour-track .on
-){
-  background:rgba(28,190,177,.29)!important;
-  background-image:linear-gradient(145deg,rgba(143,255,240,.16),rgba(22,154,153,.11))!important;
-  border-color:rgba(103,247,229,.78)!important;
-  color:#cafff6!important;-webkit-text-fill-color:#cafff6!important;
-  box-shadow:inset 0 1px 0 rgba(238,255,252,.24),0 0 18px rgba(57,222,208,.13)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-event.off,.dash-minimal-event.off,.dash-agenda-row.off,
-  .dash-compare-card.off,.dash-status-card.off,.dash-status-card.is-off,
-  .dash-state.off,.dash-alt-state.off,.dash-minimal-state.off,
-  .dash-compare-state.off,.twelve-current.off,.dtek-grid-status.off,
-  .dtek-grid-hour.off,.dayweather-hour.off,.dash-row.off,
-  .dash-segment.off,.dash-scale-segment.off,.dash-hour-track .off
-){
-  background:rgba(202,69,155,.30)!important;
-  background-image:linear-gradient(145deg,rgba(255,204,237,.15),rgba(150,46,132,.12))!important;
-  border-color:rgba(250,155,222,.78)!important;
-  color:#ffe2f4!important;-webkit-text-fill-color:#ffe2f4!important;
-  box-shadow:inset 0 1px 0 rgba(255,241,250,.22),0 0 18px rgba(231,104,194,.13)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-event.unknown,.dash-minimal-event.unknown,.dash-agenda-row.unknown,
-  .dash-compare-card.unknown,.dash-status-card.unknown,
-  .dash-state.unknown,.dash-alt-state.unknown,.dash-minimal-state.unknown,
-  .dash-compare-state.unknown,.dtek-grid-hour.unknown,.dayweather-hour.unknown,
-  .dash-row.unknown,.dash-segment.unknown,.dash-scale-segment.unknown,
-  .dash-hour-track .unknown
-){
-  background:rgba(123,119,171,.24)!important;
-  background-image:linear-gradient(145deg,rgba(218,214,255,.10),rgba(83,81,132,.10))!important;
-  border-color:rgba(187,181,226,.52)!important;
-  color:#e7e2fa!important;-webkit-text-fill-color:#e7e2fa!important;
-}
-
-/* Timeline bars and progress tracks: clear glass track, colored segments only. */
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-scale,.dash-scale-track,.dash-track,.dash-hour-track,
-  .dash-progress,.dash-agenda-progress
-){
-  background:rgba(7,11,34,.25)!important;
-  border-color:rgba(184,174,237,.42)!important;
-  box-shadow:inset 0 2px 8px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.10)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-segment.on,.dash-scale-segment.on,.dash-hour-track .on
-){background:linear-gradient(180deg,#a5fff2,#36c9c4)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-segment.off,.dash-scale-segment.off,.dash-hour-track .off
-){background:repeating-linear-gradient(135deg,#f7b8e2 0 5px,#c35baa 5px 9px)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-segment.unknown,.dash-scale-segment.unknown,.dash-hour-track .unknown
-){background:repeating-linear-gradient(135deg,#aaa5d2 0 5px,#625e91 5px 9px)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-progress i,.dash-agenda-progress i){
-  background:linear-gradient(90deg,#aa98ff,#62e8dc,#f092d1)!important;
-}
-
-/* Labels, counters, dial numerals, hands and current-time markers. */
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-state,.dash-view-group-label,.dash-caption,.dash-info,
-  .dash-alt-topline,.dash-alt-group,.dash-alt-state,.dash-alt-next,
-  .dash-scale-hours,.dash-alt-details,.dash-minimal-group,
-  .dash-minimal-state,.dash-minimal-label,.dash-minimal-next,
-  .dash-compare-heading,.dash-compare-state,.dash-compare-next,
-  .dash-timer-label,.dash-eyebrow,.dash-row-label,.dash-events-heading,
-  .twelve-group-label,.twelve-interval-heading,.dtek-grid-heading,
-  .dtek-grid-title,.dayweather-group-label,.dayweather-note,
-  .dayweather-heading,.dayweather-weather,.dayweather-legend
-){color:var(--aurora-muted)!important;-webkit-text-fill-color:var(--aurora-muted)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-center-countdown.on,.dash-alt-countdown.on b,
-  .dash-minimal-countdown.on b,.twelve-current.on strong,.dtek-grid-status.on strong
-){color:#91fff1!important;-webkit-text-fill-color:#91fff1!important}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-center-countdown.off,.dash-alt-countdown.off b,
-  .dash-minimal-countdown.off b,.twelve-current.off strong,.dtek-grid-status.off strong
-){color:#ffc0e8!important;-webkit-text-fill-color:#ffc0e8!important}
-:root[data-krr-theme="kr-aurora"] #dashHero svg text{fill:#eeeaff!important}
-:root[data-krr-theme="kr-aurora"] #dashHero svg line:not(.dash-hand){stroke:#aaa3d6!important}
-:root[data-krr-theme="kr-aurora"] #dashHero svg :is(.dash-hand,#twelveHand){stroke:#c2b2ff!important}
-:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc,
-:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current{stroke:#8984b8!important}
-:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#8f4652"],
-:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#d96a77"]{stroke:#f092d1!important}
-:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#287e68"],
-:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#48cba2"]{stroke:#62e8dc!important}
-:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#64748b"],
-:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#aab8c8"]{stroke:#8984b8!important}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-now,.dash-scale-now){
-  background:#aa98ff!important;box-shadow:0 0 0 1px rgba(222,213,255,.42),0 0 14px rgba(170,152,255,.5)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-now span,.dash-scale-now span){
-  background:rgba(170,152,255,.88)!important;color:#fff!important;
-  border-color:rgba(232,224,255,.8)!important;-webkit-text-fill-color:#fff!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .led.on{background:#62e8dc!important;box-shadow:0 0 0 3px rgba(98,232,220,.22)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .led.off{background:#f092d1!important;box-shadow:0 0 0 3px rgba(240,146,209,.22)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .status-bulb.on path{stroke:#62e8dc!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .status-bulb.off path{stroke:#f092d1!important}
-
-/* Existing controls keep their exact dimensions, radii and placement. */
-:root[data-krr-theme="kr-aurora"] .main-daytabs,
-:root[data-krr-theme="kr-aurora"] .dash-group-switch{
-  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
-}
-:root[data-krr-theme="kr-aurora"] :is(
-  .main-daytabs>[data-day],.dash-group-switch button,
-  #dashHero .dash-view-button,#dashHero .dash-view-menu,
-  #dashHero .dash-view-menu button,.group-choice-actions .btn
-){
-  background:rgba(103,96,169,.22)!important;
-  border-color:rgba(199,188,255,.48)!important;
-  color:#f2efff!important;-webkit-text-fill-color:#f2efff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 17px rgba(2,4,27,.13)!important;
-  backdrop-filter:blur(16px) saturate(175%)!important;
-  -webkit-backdrop-filter:blur(16px) saturate(175%)!important;
-}
-:root[data-krr-theme="kr-aurora"] :is(
-  .main-daytabs>[data-day].active,.dash-group-switch button[aria-pressed="true"],
-  #dashHero .dash-view-menu button[aria-checked="true"],
-  #dashHero .dash-view-menu button.active
-){
-  background:rgba(145,119,245,.54)!important;
-  border-color:rgba(228,218,255,.82)!important;color:#fff!important;
-  -webkit-text-fill-color:#fff!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-view-menu{
-  background:rgba(17,18,49,.78)!important;
-  border-color:rgba(199,188,255,.58)!important;
-  backdrop-filter:blur(24px) saturate(185%)!important;
-  -webkit-backdrop-filter:blur(24px) saturate(185%)!important;
-}
-
-/* Group picker: clear section, individual translucent tiles with state color. */
-:root[data-krr-theme="kr-aurora"] .group-picker-section{
-  background:transparent!important;border:0!important;box-shadow:none!important;
-}
-:root[data-krr-theme="kr-aurora"] .group-picker-summary,
-:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice{
-  background:rgba(103,96,169,.19)!important;
-  border-color:rgba(199,188,255,.43)!important;
-  color:#f2efff!important;-webkit-text-fill-color:#f2efff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.19),0 7px 19px rgba(2,4,27,.14)!important;
-  backdrop-filter:blur(18px) saturate(180%)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(180%)!important;
-}
-:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="on"]{
-  background:rgba(28,190,177,.29)!important;border-color:rgba(103,247,229,.78)!important;
-}
-:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="off"]{
-  background:rgba(202,69,155,.30)!important;border-color:rgba(250,155,222,.78)!important;
-}
-:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="unknown"]{
-  background:rgba(123,119,171,.24)!important;border-color:rgba(187,181,226,.52)!important;
-}
-:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice :is(strong,small,.choice-current){
-  color:#f4f0ff!important;-webkit-text-fill-color:#f4f0ff!important;
-}
-:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="on"] .choice-current{
-  color:#aafff3!important;-webkit-text-fill-color:#aafff3!important;
-}
-:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="off"] .choice-current{
-  color:#ffd1ec!important;-webkit-text-fill-color:#ffd1ec!important;
-}
-:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[aria-pressed="true"]{
-  outline:2px solid #d7ccff!important;outline-offset:2px!important;
-}
-
-/* Keep errors legible without reintroducing the old red/green theme palette. */
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
-  .dash-schedule-pending,.dash-no-data
-){color:#e6defb!important;border-color:rgba(190,173,255,.48)!important}
-@media(prefers-reduced-motion:reduce){
-  :root[data-krr-theme="kr-aurora"] body::before{animation:none!important}
-}
-</style>
 
 </head>
 <body class="krr-intro-running">
@@ -7969,4 +7673,300 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+<style id="kr-aurora-main-canonical">
+/* KR Aurora — one canonical palette/material pass for the main screen only. */
+:root[data-krr-theme="kr-aurora"]{
+  color-scheme:dark;
+  --aurora-ink:#0b1026;
+  --aurora-text:#f4f0ff;
+  --aurora-muted:#c5c0e5;
+  --aurora-violet:#aa98ff;
+  --aurora-on:#62e8dc;
+  --aurora-off:#f092d1;
+  background:#0b1026!important;
+}
+:root[data-krr-theme="kr-aurora"] body{
+  position:relative!important;
+  isolation:isolate!important;
+  background:transparent!important;
+  color:var(--aurora-text)!important;
+}
+/* The moving color field is behind the page, not painted over any card. */
+:root[data-krr-theme="kr-aurora"] body::before{
+  content:""!important;
+  display:block!important;
+  position:fixed!important;
+  inset:-32%!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(111,78,226,.64) 0%,rgba(111,78,226,.20) 24%,transparent 43%),
+    radial-gradient(ellipse at 82% 20%,rgba(40,139,224,.58) 0%,rgba(40,139,224,.18) 27%,transparent 46%),
+    radial-gradient(ellipse at 56% 82%,rgba(32,193,190,.48) 0%,rgba(32,193,190,.14) 25%,transparent 44%),
+    radial-gradient(ellipse at 90% 82%,rgba(194,76,180,.44) 0%,rgba(194,76,180,.13) 23%,transparent 42%),
+    linear-gradient(135deg,#0b1025 0%,#17163d 48%,#0a1b35 100%)!important;
+  background-size:155% 155%,160% 160%,155% 155%,160% 160%,100% 100%!important;
+  background-repeat:no-repeat!important;
+  animation:krAuroraMainFlow 28s ease-in-out infinite alternate!important;
+  filter:none!important;
+  opacity:1!important;
+  transform:translateZ(0)!important;
+}
+:root[data-krr-theme="kr-aurora"] body::after{content:none!important;display:none!important}
+:root[data-krr-theme="kr-aurora"] .wrap{
+  position:relative!important;
+  z-index:1!important;
+  background:transparent!important;
+}
+@keyframes krAuroraMainFlow{
+  0%{background-position:0% 8%,100% 0%,35% 100%,100% 92%,50% 50%}
+  35%{background-position:38% 30%,62% 32%,72% 62%,28% 42%,50% 50%}
+  70%{background-position:78% 72%,18% 80%,20% 8%,8% 12%,50% 50%}
+  100%{background-position:100% 90%,0% 100%,0% 0%,0% 0%,50% 50%}
+}
 
+/* Main dashboard: the original hero surface itself becomes transparent glass. */
+:root[data-krr-theme="kr-aurora"] #dashHeroPair{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero{
+  background:linear-gradient(132deg,rgba(95,78,174,.30),rgba(24,92,130,.23) 54%,rgba(129,65,151,.22))!important;
+  border:1px solid rgba(205,194,255,.58)!important;
+  color:var(--aurora-text)!important;
+  box-shadow:0 22px 58px rgba(1,4,27,.32),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(177,163,255,.18)!important;
+  backdrop-filter:blur(22px) saturate(190%)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(190%)!important;
+}
+
+/* Structural wrappers stay clear. Only real content cards get the glass material. */
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-alt-view,.dash-agenda-view,.dash-compare-view,.dash-twelve-view,
+  .dash-dtek-grid-view,.dash-dayweather-view,.dash-minimal-view,
+  .dash-timeline,.dash-events,.dash-minimal-events,.dash-compare-grid,
+  .dtek-grid-layout,.dtek-grid-hours,.dayweather-grid,.twelve-layout,
+  .twelve-interval-list,.dash-scale-track,.dash-track,.dash-hour-track
+){
+  background:transparent!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-dial,.dash-alt-countdown,.dash-alt-details,.dash-agenda-countdown,
+  .dash-agenda-row,.dash-agenda-empty,.dash-compare-card,.dash-compare-countdown,
+  .dash-compare-empty,.dash-minimal-countdown,.dash-minimal-event,
+  .dash-event,.dash-row,.dash-status-card,.dash-chip,
+  .twelve-dial,.twelve-current,.twelve-countdown,.twelve-intervals,
+  .twelve-totals>div,.twelve-info,
+  .dtek-grid-card,.dtek-grid-status,.dtek-grid-legend,
+  .dayweather-card,.dayweather-hour,.dayweather-total,
+  .dayweather-legend,.dayweather-weather,.dayweather-note,
+  .dash-timeline-legend
+){
+  background-color:rgba(105,99,171,.17)!important;
+  background-image:linear-gradient(145deg,rgba(222,215,255,.095),rgba(93,103,172,.045))!important;
+  border-color:rgba(204,194,255,.43)!important;
+  color:var(--aurora-text)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(2,4,27,.16)!important;
+  backdrop-filter:blur(18px) saturate(185%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(185%)!important;
+}
+
+/* State colors are mutually exclusive and replace the old green/red surfaces. */
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .on,.is-on,[data-state="on"]
+){
+  --aurora-state:var(--aurora-on);
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .off,.is-off,[data-state="off"]
+){
+  --aurora-state:var(--aurora-off);
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .unknown,.is-unknown,[data-state="unknown"]
+){
+  --aurora-state:#aaa6d3;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-event.on,.dash-minimal-event.on,.dash-agenda-row.on,
+  .dash-compare-card.on,.dash-status-card.on,.dash-status-card.is-on,
+  .dash-state.on,.dash-alt-state.on,.dash-minimal-state.on,
+  .dash-compare-state.on,.twelve-current.on,.dtek-grid-status.on,
+  .dtek-grid-hour.on,.dayweather-hour.on,.dash-row.on,
+  .dash-segment.on,.dash-scale-segment.on,.dash-hour-track .on
+){
+  background:rgba(28,190,177,.29)!important;
+  background-image:linear-gradient(145deg,rgba(143,255,240,.16),rgba(22,154,153,.11))!important;
+  border-color:rgba(103,247,229,.78)!important;
+  color:#cafff6!important;-webkit-text-fill-color:#cafff6!important;
+  box-shadow:inset 0 1px 0 rgba(238,255,252,.24),0 0 18px rgba(57,222,208,.13)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-event.off,.dash-minimal-event.off,.dash-agenda-row.off,
+  .dash-compare-card.off,.dash-status-card.off,.dash-status-card.is-off,
+  .dash-state.off,.dash-alt-state.off,.dash-minimal-state.off,
+  .dash-compare-state.off,.twelve-current.off,.dtek-grid-status.off,
+  .dtek-grid-hour.off,.dayweather-hour.off,.dash-row.off,
+  .dash-segment.off,.dash-scale-segment.off,.dash-hour-track .off
+){
+  background:rgba(202,69,155,.30)!important;
+  background-image:linear-gradient(145deg,rgba(255,204,237,.15),rgba(150,46,132,.12))!important;
+  border-color:rgba(250,155,222,.78)!important;
+  color:#ffe2f4!important;-webkit-text-fill-color:#ffe2f4!important;
+  box-shadow:inset 0 1px 0 rgba(255,241,250,.22),0 0 18px rgba(231,104,194,.13)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-event.unknown,.dash-minimal-event.unknown,.dash-agenda-row.unknown,
+  .dash-compare-card.unknown,.dash-status-card.unknown,
+  .dash-state.unknown,.dash-alt-state.unknown,.dash-minimal-state.unknown,
+  .dash-compare-state.unknown,.dtek-grid-hour.unknown,.dayweather-hour.unknown,
+  .dash-row.unknown,.dash-segment.unknown,.dash-scale-segment.unknown,
+  .dash-hour-track .unknown
+){
+  background:rgba(123,119,171,.24)!important;
+  background-image:linear-gradient(145deg,rgba(218,214,255,.10),rgba(83,81,132,.10))!important;
+  border-color:rgba(187,181,226,.52)!important;
+  color:#e7e2fa!important;-webkit-text-fill-color:#e7e2fa!important;
+}
+
+/* Timeline bars and progress tracks: clear glass track, colored segments only. */
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-scale,.dash-scale-track,.dash-track,.dash-hour-track,
+  .dash-progress,.dash-agenda-progress
+){
+  background:rgba(7,11,34,.25)!important;
+  border-color:rgba(184,174,237,.42)!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.10)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-segment.on,.dash-scale-segment.on,.dash-hour-track .on
+){background:linear-gradient(180deg,#a5fff2,#36c9c4)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-segment.off,.dash-scale-segment.off,.dash-hour-track .off
+){background:repeating-linear-gradient(135deg,#f7b8e2 0 5px,#c35baa 5px 9px)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-segment.unknown,.dash-scale-segment.unknown,.dash-hour-track .unknown
+){background:repeating-linear-gradient(135deg,#aaa5d2 0 5px,#625e91 5px 9px)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-progress i,.dash-agenda-progress i){
+  background:linear-gradient(90deg,#aa98ff,#62e8dc,#f092d1)!important;
+}
+
+/* Labels, counters, dial numerals, hands and current-time markers. */
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-state,.dash-view-group-label,.dash-caption,.dash-info,
+  .dash-alt-topline,.dash-alt-group,.dash-alt-state,.dash-alt-next,
+  .dash-scale-hours,.dash-alt-details,.dash-minimal-group,
+  .dash-minimal-state,.dash-minimal-label,.dash-minimal-next,
+  .dash-compare-heading,.dash-compare-state,.dash-compare-next,
+  .dash-timer-label,.dash-eyebrow,.dash-row-label,.dash-events-heading,
+  .twelve-group-label,.twelve-interval-heading,.dtek-grid-heading,
+  .dtek-grid-title,.dayweather-group-label,.dayweather-note,
+  .dayweather-heading,.dayweather-weather,.dayweather-legend
+){color:var(--aurora-muted)!important;-webkit-text-fill-color:var(--aurora-muted)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-center-countdown.on,.dash-alt-countdown.on b,
+  .dash-minimal-countdown.on b,.twelve-current.on strong,.dtek-grid-status.on strong
+){color:#91fff1!important;-webkit-text-fill-color:#91fff1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-center-countdown.off,.dash-alt-countdown.off b,
+  .dash-minimal-countdown.off b,.twelve-current.off strong,.dtek-grid-status.off strong
+){color:#ffc0e8!important;-webkit-text-fill-color:#ffc0e8!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg text{fill:#eeeaff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg line:not(.dash-hand){stroke:#aaa3d6!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg :is(.dash-hand,#twelveHand){stroke:#c2b2ff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc,
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current{stroke:#8984b8!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#8f4652"],
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#d96a77"]{stroke:#f092d1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#287e68"],
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#48cba2"]{stroke:#62e8dc!important}
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc[stroke="#64748b"],
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle.dash-arc-current[stroke="#aab8c8"]{stroke:#8984b8!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-now,.dash-scale-now){
+  background:#aa98ff!important;box-shadow:0 0 0 1px rgba(222,213,255,.42),0 0 14px rgba(170,152,255,.5)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-now span,.dash-scale-now span){
+  background:rgba(170,152,255,.88)!important;color:#fff!important;
+  border-color:rgba(232,224,255,.8)!important;-webkit-text-fill-color:#fff!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero .led.on{background:#62e8dc!important;box-shadow:0 0 0 3px rgba(98,232,220,.22)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .led.off{background:#f092d1!important;box-shadow:0 0 0 3px rgba(240,146,209,.22)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .status-bulb.on path{stroke:#62e8dc!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .status-bulb.off path{stroke:#f092d1!important}
+
+/* Existing controls keep their exact dimensions, radii and placement. */
+:root[data-krr-theme="kr-aurora"] .main-daytabs,
+:root[data-krr-theme="kr-aurora"] .dash-group-switch{
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(
+  .main-daytabs>[data-day],.dash-group-switch button,
+  #dashHero .dash-view-button,#dashHero .dash-view-menu,
+  #dashHero .dash-view-menu button,.group-choice-actions .btn
+){
+  background:rgba(103,96,169,.22)!important;
+  border-color:rgba(199,188,255,.48)!important;
+  color:#f2efff!important;-webkit-text-fill-color:#f2efff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 17px rgba(2,4,27,.13)!important;
+  backdrop-filter:blur(16px) saturate(175%)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(175%)!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(
+  .main-daytabs>[data-day].active,.dash-group-switch button[aria-pressed="true"],
+  #dashHero .dash-view-menu button[aria-checked="true"],
+  #dashHero .dash-view-menu button.active
+){
+  background:rgba(145,119,245,.54)!important;
+  border-color:rgba(228,218,255,.82)!important;color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-view-menu{
+  background:rgba(17,18,49,.78)!important;
+  border-color:rgba(199,188,255,.58)!important;
+  backdrop-filter:blur(24px) saturate(185%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(185%)!important;
+}
+
+/* Group picker: clear section, individual translucent tiles with state color. */
+:root[data-krr-theme="kr-aurora"] .group-picker-section{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] .group-picker-summary,
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice{
+  background:rgba(103,96,169,.19)!important;
+  border-color:rgba(199,188,255,.43)!important;
+  color:#f2efff!important;-webkit-text-fill-color:#f2efff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.19),0 7px 19px rgba(2,4,27,.14)!important;
+  backdrop-filter:blur(18px) saturate(180%)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(180%)!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="on"]{
+  background:rgba(28,190,177,.29)!important;border-color:rgba(103,247,229,.78)!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="off"]{
+  background:rgba(202,69,155,.30)!important;border-color:rgba(250,155,222,.78)!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="unknown"]{
+  background:rgba(123,119,171,.24)!important;border-color:rgba(187,181,226,.52)!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice :is(strong,small,.choice-current){
+  color:#f4f0ff!important;-webkit-text-fill-color:#f4f0ff!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="on"] .choice-current{
+  color:#aafff3!important;-webkit-text-fill-color:#aafff3!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[data-state="off"] .choice-current{
+  color:#ffd1ec!important;-webkit-text-fill-color:#ffd1ec!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+  outline:2px solid #d7ccff!important;outline-offset:2px!important;
+}
+
+/* Keep errors legible without reintroducing the old red/green theme palette. */
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-schedule-pending,.dash-no-data
+){color:#e6defb!important;border-color:rgba(190,173,255,.48)!important}
+@media(prefers-reduced-motion:reduce){
+  :root[data-krr-theme="kr-aurora"] body::before{animation:none!important}
+}
+</style>

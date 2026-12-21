@@ -6723,3 +6723,32 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  box-shadow:none!important;
 }
 </style>
+
+
+<style id="krr-snow-group-action-buttons-unified">
+/* KR Snow: all group-management actions share one visual system; no destructive red tile. */
+:root[data-krr-theme="kr-snow"] #groupChoiceActions button#changePrimaryGroup,
+:root[data-krr-theme="kr-snow"] #groupChoiceActions button#changeSecondaryGroup,
+:root[data-krr-theme="kr-snow"] #groupChoiceActions button#removeSecondaryGroup{
+ background:#e2eef5!important;
+ background-color:#e2eef5!important;
+ background-image:none!important;
+ border:1px solid #bfd4e2!important;
+ border-radius:12px!important;
+ color:#245b7b!important;
+ -webkit-text-fill-color:#245b7b!important;
+ box-shadow:none!important;
+ text-shadow:none!important;
+ font-weight:800!important;
+}
+:root[data-krr-theme="kr-snow"] #groupChoiceActions button#changePrimaryGroup:active,
+:root[data-krr-theme="kr-snow"] #groupChoiceActions button#changeSecondaryGroup:active,
+:root[data-krr-theme="kr-snow"] #groupChoiceActions button#removeSecondaryGroup:active{
+ background:#cfe5f2!important;
+ background-color:#cfe5f2!important;
+ border-color:#75aeca!important;
+ color:#155d83!important;
+ -webkit-text-fill-color:#155d83!important;
+ transform:none!important;
+}
+</style>

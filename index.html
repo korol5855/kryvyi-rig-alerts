@@ -6774,3 +6774,29 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  transform:none!important;
 }
 </style>
+
+<style id="krr-snow-group-picker-uniform-blue-tiles">
+/* KR Snow: all group tiles share the same blue surface; outage state is conveyed by text only. */
+:root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice{
+ background:#e2eef5!important;
+ background-color:#e2eef5!important;
+ background-image:none!important;
+ border-color:#bfd4e2!important;
+ color:#29485e!important;
+}
+:root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice[data-state="on"] strong,
+:root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice[data-state="on"] .choice-current{
+ color:#16845f!important;
+}
+:root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice[data-state="off"] strong,
+:root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice[data-state="off"] .choice-current{
+ color:#c33f52!important;
+}
+:root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice[data-state="unknown"] strong,
+:root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice[data-state="unknown"] .choice-current{
+ color:#60788d!important;
+}
+:root[data-krr-theme="kr-snow"] #groupPickerGrid .group-choice small{
+ color:#40596a!important;
+}
+</style>

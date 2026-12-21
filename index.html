@@ -34,7 +34,6 @@
 (function(){
   var theme="kr-original";
   try { theme=localStorage.getItem("krr_alerts_theme_v1")||theme; } catch(e) {}
-  if(theme!=="kr-original" && theme!=="kr-snow" && theme!=="kr-aurora") theme="kr-original";
   document.documentElement.setAttribute("data-krr-theme",theme);
 })();
 </script>
@@ -1633,70 +1632,6 @@ body>.wrap{
 @media(max-width:370px){.header-schedule-button{padding:0 6px;font-size:9px;letter-spacing:-.03em}}
 </style>
 
-<style id="krr-kr-aurora-main-page">
-/* Keep every non-dashboard page on KR Original base tokens. */
-:root[data-krr-theme="kr-aurora"]{
- color-scheme:dark;
- --kr-bg:#080d16;--kr-panel:#101a29;--kr-panel-deep:#0f1826;--kr-line:#26384d;
- --kr-accent:#53d3ff;--kr-text:#edf5ff;--kr-muted:#91a4ba;
- --kr-on:#34e3a4;--kr-off:#ff5a6a;--kr-warning:#ffb547;
- --bg:#080d16;--panel:#101a29;--line:#26384d;--cyan:#53d3ff;--text:#edf5ff;--muted:#91a4ba;
- --green:#34e3a4;--red:#ff5a6a;--gold:#ffb547;
-}
-/* KR Aurora: third palette, deliberately scoped to the main dashboard only. */
-:root[data-krr-theme="kr-aurora"] #dashHero{
- color:#e8f8fb!important;
- background:
-  radial-gradient(ellipse at 8% 0%,rgba(57,205,184,.19),transparent 38%),
-  radial-gradient(ellipse at 96% 8%,rgba(151,119,224,.20),transparent 42%),
-  linear-gradient(145deg,#0b1b2a 0%,#102b3a 52%,#111d34 100%)!important;
- border:1px solid rgba(89,207,196,.48)!important;
- box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(202,255,249,.08),0 0 24px rgba(69,190,181,.08)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(h1,h2,h3,.dash-title,.dash-group-label,.dash-caption,.dash-events-heading){
- color:#e7fbff!important;-webkit-text-fill-color:#e7fbff!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
- .dash-state,.dash-alt-state,.dash-alt-countdown,.dash-alt-details,
- .dash-agenda-countdown,.dash-agenda-row,.dash-minimal-event,
- .dash-compare-card,.dash-compare-next,.dash-compare-countdown,
- .twelve-current,.twelve-countdown,.twelve-totals>div,.twelve-intervals,
- .dtek-grid-status,.dtek-grid-card,.dayweather-layout,.dayweather-card,
- .dayweather-total,.dash-events-heading,.dash-caption
-){
- background-color:rgba(14,39,53,.78)!important;
- border-color:rgba(104,205,197,.42)!important;color:#e4f7fa!important;
- box-shadow:inset 0 1px 0 rgba(220,255,250,.055),0 5px 18px rgba(0,0,0,.16)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(
- .dash-muted,.dash-subtitle,.dash-meta,.dash-caption small,.dash-group-hint,
- .dash-event-time,.dash-scale-label,.twelve-label
-){color:#a8c8d1!important}
-:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-view-button,.dash-group-tab,.dash-action,.dash-control,button){
- border-color:rgba(100,205,197,.42)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-group-tab[aria-pressed="true"],
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-view-button[aria-expanded="true"]{
- background:linear-gradient(135deg,rgba(58,190,174,.28),rgba(143,116,218,.25))!important;
- border-color:#70d9cb!important;color:#eaffff!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-event.off,
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-scale-segment.off{border-color:#ef7886!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-event.on,
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-scale-segment.on{border-color:#55d6a0!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-event.off{color:#ffabb4!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-event.on{color:#9af0c7!important}
-:root[data-krr-theme="kr-aurora"] .kr-theme-picker{
- background:linear-gradient(145deg,#102b3a,#0b1928)!important;
- border-color:rgba(91,205,194,.48)!important;color:#e8f8fb!important;
-}
-:root[data-krr-theme="kr-aurora"] .kr-theme-choice{
- background:rgba(17,47,60,.92)!important;border-color:rgba(91,205,194,.35)!important;color:#e8f8fb!important;
-}
-:root[data-krr-theme="kr-aurora"] .kr-theme-choice-copy small,
-:root[data-krr-theme="kr-aurora"] .kr-theme-picker-note{color:#a8c8d1!important}
-:root[data-krr-theme="kr-aurora"] .kr-theme-check{color:#70e5d2!important}
-</style>
 
 </head>
 <body class="krr-intro-running">
@@ -5212,15 +5147,11 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
     '<button class="kr-theme-choice" type="button" data-theme="kr-snow">'+
     '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#edf4fa"></i><i style="background:#ffffff"></i><i style="background:#247da8"></i><i style="background:#159b70"></i><i style="background:#d94e60"></i><i style="background:#7650a8"></i></span>'+
     '<span class="kr-theme-choice-copy">KR Snow<small>Світла біло-блакитна палітра</small></span><span class="kr-theme-check">✓</span></button>'+
-    '<button class="kr-theme-choice" type="button" data-theme="kr-aurora">'+
-    '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#071521"></i><i style="background:#102b3a"></i><i style="background:#49d6c2"></i><i style="background:#9a83e8"></i><i style="background:#38c98a"></i><i style="background:#f06b78"></i></span>'+
-    '<span class="kr-theme-choice-copy">KR Aurora<small>Темна палітра полярного сяйва</small></span><span class="kr-theme-check">✓</span></button>'+
-    '<p class="kr-theme-picker-note">Тема KR Aurora змінює лише головну сторінку. Розклад та інші сторінки залишаються без змін.</p>';
+     '<p class="kr-theme-picker-note">Оберіть оформлення KR Alerts.</p>';
   document.body.appendChild(menu);
   var palettes={
     "kr-original":{color:"#080d16",intro:["#000000","#edf7ff","#78a9bb","#8be2ff","#43e49b"]},
     "kr-snow":{color:"#edf4fa",intro:["#eaf3fa","#19354b","#8bb4cf","#2b8db8","#159b70"]},
-    "kr-aurora":{color:"#071521",intro:["#071521","#e4fbff","#48b8b5","#70e5d2","#52d7a2"]},
   };
   function applyTheme(name,persist){
     if(!palettes[name])name="kr-original";

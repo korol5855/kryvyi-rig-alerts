@@ -131,6 +131,10 @@ body{background-color:var(--kr-bg);color:var(--kr-text)}
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#48cba2"] {stroke:#77d5a6!important}
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#64748b"],
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#aab8c8"] {stroke:#9eafbd!important}
+/* KR Snow only: 12-hour dial perimeter numerals are black; no geometry or sizing changes. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg text[font-size="9"][font-weight="700"] {
+  fill:#000000!important;
+}
 </style>
 <style id="krr-reload-no-splash">
 html.krr-skip-intro #krrIntro{display:none!important}

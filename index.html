@@ -7729,4 +7729,20 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 </style>
 
-
+<style id="krr-snow-only-blue-chart-outline-violet">
+/* KR Snow: recolor ONLY the existing outline of each light-blue chart surface.
+   Do not create borders, recolor outer cards, or change any background/fill. */
+:root[data-krr-theme="kr-snow"] :is(#dashHero,#dailySchedulePage) :is(
+  .dash-timeline-scroll,
+  .daily-heatmap,
+  .daily-heat-grid-vertical,
+  .daily-heatmap-grid,
+  .dtek18-grid,
+  .dtek18-rows,
+  .dtek-grid-card,
+  .dayweather-card,
+  .twelve-intervals
+){
+  border-color:rgba(185,155,220,.72)!important;
+}
+</style>

@@ -6476,3 +6476,85 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  transform:none!important;
 }
 </style>
+<style id="krr-snow-navigation-and-view-inactive-contrast">
+/* KR Snow: inactive controls use a visible cool-blue surface, not near-white. */
+:root[data-krr-theme="kr-snow"] :is(#dashViewMenu,#dailyViewMenu,.dash-view-menu)>button{
+ background:#e5edf3!important;
+ color:#29485e!important;
+ -webkit-text-fill-color:#29485e!important;
+}
+:root[data-krr-theme="kr-snow"] :is(#dashViewMenu,#dailyViewMenu,.dash-view-menu)>button+button{
+ border-top:1px solid #cbd9e3!important;
+}
+:root[data-krr-theme="kr-snow"] :is(#dashViewMenu,#dailyViewMenu,.dash-view-menu)>button[aria-checked="true"],
+:root[data-krr-theme="kr-snow"] :is(#dashViewMenu,#dailyViewMenu,.dash-view-menu)>button[aria-current="true"]{
+ background:#cfe4f1!important;
+ color:#104f70!important;
+ -webkit-text-fill-color:#104f70!important;
+}
+/* Page navigation: one neutral light-blue tray and clearly separated inactive tabs. */
+:root[data-krr-theme="kr-snow"] .app-page-nav{
+ background:#e1ebf2!important;
+ background-image:none!important;
+ border:1px solid #bdceda!important;
+ box-shadow:inset 0 1px 2px rgba(40,72,94,.08)!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+:root[data-krr-theme="kr-snow"] .app-page-nav button{
+ background:#d3e0e9!important;
+ background-image:none!important;
+ border:1px solid #b7c9d6!important;
+ color:#29485e!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .app-page-nav button[aria-current="page"]{
+ background:#c4deed!important;
+ border-color:#75a9c7!important;
+ color:#104f70!important;
+ box-shadow:inset 0 1px 2px rgba(40,72,94,.08)!important;
+}
+/* Group tabs beside the clock and group-mode selector share the same palette. */
+:root[data-krr-theme="kr-snow"] :is(.main-daytabs #dashGroupSwitch,.dash-group-switch,.group-mode-switch){
+ background:#e1ebf2!important;
+ background-image:none!important;
+ border:1px solid #bdceda!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-group-tab{
+ background:#d3e0e9!important;
+ background-image:none!important;
+ border:1px solid #b7c9d6!important;
+ color:#29485e!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .dash-group-tab[aria-pressed="true"],
+:root[data-krr-theme="kr-snow"] .dash-group-tab.active{
+ background:#c4deed!important;
+ border-color:#75a9c7!important;
+ color:#104f70!important;
+ box-shadow:inset 0 1px 2px rgba(40,72,94,.08)!important;
+}
+:root[data-krr-theme="kr-snow"] .group-mode-switch button{
+ background:#d3e0e9!important;
+ border-color:#b7c9d6!important;
+ color:#29485e!important;
+}
+:root[data-krr-theme="kr-snow"] .group-mode-switch button[aria-pressed="true"]{
+ background:#c4deed!important;
+ border-color:#75a9c7!important;
+ color:#104f70!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.main-daytabs,.daytabs)>.tab:not(.active){
+ background:#dfe9f0!important;
+ background-image:none!important;
+ border-color:#bdceda!important;
+ color:#29485e!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.main-daytabs,.daytabs)>.tab.active{
+ background:#c4deed!important;
+ background-image:none!important;
+ border-color:#75a9c7!important;
+ color:#104f70!important;
+}
+</style>

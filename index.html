@@ -7731,7 +7731,8 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 
 
 <style id="krr-snow-all-daily-views-violet-chart-outlines">
-/* KR Snow: give every chart surface on the detailed-schedule page the same soft violet perimeter as the daily forecast chart. */
+/* KR Snow: add a real soft-violet perimeter to the chart panels in every detailed-schedule view.
+   Setting only border-color was insufficient where a view had no border declared. */
 :root[data-krr-theme="kr-snow"] #dailySchedulePage :is(
   .dash-timeline-section,
   .dash-timeline-scroll,
@@ -7741,10 +7742,10 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
   .dtek18-grid,
   .dtek18-rows,
   .dtek-grid-card,
-  .dtek-grid-status,
   .dayweather-card,
   .twelve-intervals
 ){
-  border-color:rgba(185,155,220,.72)!important;
+  border:1px solid rgba(185,155,220,.72)!important;
+  outline:0!important;
 }
 </style>

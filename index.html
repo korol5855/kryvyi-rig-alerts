@@ -5648,6 +5648,48 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+
+<style id="kr-snow-main-interface-action-buttons">
+/* KR Snow: header, navigation and back actions match the same pale-blue surface as the main interface cards. */
+:root[data-krr-theme="kr-snow"] :is(
+ .support-link,
+ .header-settings-button,
+ .header-theme-button,
+ .main-detail-schedule-button,
+ .daily-back-button
+){
+ background:linear-gradient(145deg,#eaf6fb 0%,#e3f2f8 100%)!important;
+ background-color:#eaf6fb!important;
+ border:1px solid #b9d9e8!important;
+ color:#1b3044!important;
+ -webkit-text-fill-color:#1b3044!important;
+ box-shadow:0 4px 15px rgba(49,112,143,.09)!important;
+ text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] :is(
+ .support-link:hover,
+ .header-settings-button:hover,
+ .header-theme-button:hover,
+ .main-detail-schedule-button:hover,
+ .daily-back-button:hover
+){
+ background:linear-gradient(145deg,#e2f1f7 0%,#d8eaf3 100%)!important;
+ border-color:#9fc9dc!important;
+ color:#173d55!important;
+ -webkit-text-fill-color:#173d55!important;
+}
+:root[data-krr-theme="kr-snow"] :is(
+ .header-settings-button:active,
+ .header-theme-button:active,
+ .header-theme-button[aria-expanded="true"],
+ .main-detail-schedule-button[aria-current="page"]
+){
+ background:#d8eaf3!important;
+ border-color:#91bfd5!important;
+ color:#173d55!important;
+ -webkit-text-fill-color:#173d55!important;
+}
+</style>
 </body>
 
 </html>

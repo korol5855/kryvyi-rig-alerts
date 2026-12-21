@@ -5238,6 +5238,26 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] #dailySchedulePage{background:#eaf6fb!important}
 </style>
 
+
+<style id="krr-snow-timeline-original-segment-palette">
+/* KR Snow: only the timeline bars use the vivid KR Original status palette. */
+:root[data-krr-theme="kr-snow"] #dailySchedulePage #dashTimeline .dash-segment.on {
+  background:linear-gradient(90deg,#159c76,#43e8ad)!important;
+  border:0!important;
+  box-shadow:0 0 10px #29d99a35,inset 0 1px #ffffff45!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage #dashTimeline .dash-segment.off {
+  background:repeating-linear-gradient(135deg,#ff586c 0 5px,#c53d51 5px 9px)!important;
+  border:0!important;
+  box-shadow:0 0 9px #ff52632c,inset 0 1px #ffffff35!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage #dashTimeline .dash-segment.unknown {
+  background:linear-gradient(90deg,#64748b,#8595a8)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+</style>
+
 </body>
 
 </html>

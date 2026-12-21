@@ -15,6 +15,8 @@ function sanitizeHtml(value){
     .replace(/\s+(href|src|srcdoc|action|formaction)\s*=\s*("|')\s*(javascript:|data:|vbscript:)[\s\S]*?\2/gi,"")
     .replace(/\s+style\s*=\s*("[^"]*"|'[^']*')/gi,"");
 }
+const GRAPH_DEFAULTS={"dashboard":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5},"timeline":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5},"dtekGrid":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5},"dtek18":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5},"heatmap":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5},"intervals":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5},"upcoming":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5},"weather":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5},"forecast18":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5},"twelveHour":{"bg":"#101a29","text":"#edf5ff","muted":"#91a4ba","accent":"#53d3ff","on":"#34e3a4","off":"#ff5a6a","border":"#26384d","fontSize":14,"labelSize":12,"radius":10,"gap":5}};
+function normalizeGraphs(input){const out={};for(const [key,base] of Object.entries(GRAPH_DEFAULTS)){const raw=input&&input[key]&&typeof input[key]==="object"?input[key]:{};const v={...base};for(const c of ["bg","text","muted","accent","on","off","border"])if(typeof raw[c]==="string"&&/^#[0-9a-f]{6}$/i.test(raw[c]))v[c]=raw[c];for(const [n,min,max] of [["fontSize",10,24],["labelSize",9,20],["radius",0,24],["gap",0,20]]){const x=Number(raw[n]);if(Number.isFinite(x))v[n]=Math.max(min,Math.min(max,Math.round(x)))}out[key]=v}return out}
 function normalize(input){
   if(!input||typeof input!=="object"||Array.isArray(input))return DEFAULTS;
   const value={...DEFAULTS};
@@ -26,6 +28,7 @@ function normalize(input){
   value.css=typeof input.css==="string"?input.css.slice(0,50000):"";
   value.html=sanitizeHtml(input.html);
   value.htmlEnabled=input.htmlEnabled===true;
+  value.graphs=normalizeGraphs(input.graphs);
   return value;
 }
 export async function onRequestGet({env}){

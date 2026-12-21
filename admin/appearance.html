@@ -147,12 +147,12 @@ function syncGraphControlsFromFrame(key,doc){
  const style=node=>node?doc.defaultView.getComputedStyle(node):null;
  const rootStyle=style(root),surfaceStyle=style(surface),labelStyle=style(labels),markerStyle=style(marker),gapStyle=style(gapNode),onStyle=style(onNode),offStyle=style(offNode);
  const current={
-  bg:cssColor(surfaceStyle?.backgroundColor||rootStyle?.backgroundColor,base.bg),
+  bg:cssColor(surfaceStyle?.backgroundColor,cssColor(rootStyle?.backgroundColor,base.bg)),
   text:cssColor(rootStyle?.color,base.text),
   muted:cssColor(labelStyle?.color,base.muted),
   accent:cssColor(markerStyle?.stroke||markerStyle?.borderTopColor,base.accent),
-  on:cssColor(onStyle?.backgroundColor||onStyle?.color||onStyle?.stroke,base.on),
-  off:cssColor(offStyle?.backgroundColor||offStyle?.color||offStyle?.stroke,base.off),
+  on:cssColor(onStyle?.backgroundColor,cssColor(onStyle?.color,cssColor(onStyle?.stroke,base.on))),
+  off:cssColor(offStyle?.backgroundColor,cssColor(offStyle?.color,cssColor(offStyle?.stroke,base.off))),
   border:cssColor(surfaceStyle?.borderTopColor||rootStyle?.borderTopColor,base.border),
   fontSize:parseFloat(rootStyle?.fontSize)||base.fontSize,
   labelSize:parseFloat(labelStyle?.fontSize)||base.labelSize,

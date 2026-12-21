@@ -6421,3 +6421,13 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-card>.dayweather-legend:after{content:none!important;display:none!important;background:none!important;border:0!important;box-shadow:none!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-card>.dayweather-legend span{background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
 </style>
+
+<style id="krr-snow-dayweather-data-black">
+/* KR Snow: hourly labels, temperatures and weather symbols are black, not darker than their tile. */
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour>b,
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour>b sup,
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather em{color:#000000!important;-webkit-text-fill-color:#000000!important}
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather,
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather svg,
+:root[data-krr-theme="kr-snow"] :is(#dashHero[data-view-mode="dayweather"],#dailySchedulePage) .dayweather-hour .dayweather-weather svg :is(path,circle,line,polyline,ellipse){color:#000000!important;stroke:#000000!important;-webkit-text-fill-color:#000000!important}
+</style>

@@ -7605,3 +7605,45 @@ html.krr-ios-device body .wrap{
   backdrop-filter:blur(14px) saturate(135%)!important;
 }
 </style>
+
+
+<style id="kr-tomorrow-static-countdown-dots">
+/* Tomorrow is a schedule preview: keep timer positions, but never show a live countdown. */
+body.tomorrow-static #dashHero #dashCenterCountdown,
+body.tomorrow-static #dashHero #dashAltCountdown,
+body.tomorrow-static #dashHero #dashMinimalCountdown,
+body.tomorrow-static #dashHero #dashAgendaCountdown,
+body.tomorrow-static #dashHero #twelveCountdown,
+body.tomorrow-static #dashHero #dtekGridCountdown{
+  display:inline-block!important;
+  min-width:3.2em;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  font-size:0!important;
+  line-height:1.2!important;
+  text-shadow:none!important;
+  position:relative;
+}
+body.tomorrow-static #dashHero :is(#dashCenterCountdown,#dashAltCountdown,#dashMinimalCountdown,#dashAgendaCountdown,#twelveCountdown,#dtekGridCountdown)::after{
+  content:"•••";
+  display:inline-block;
+  color:var(--muted,#8a9bad)!important;
+  -webkit-text-fill-color:var(--muted,#8a9bad)!important;
+  font:800 1.35rem/1.2 system-ui,sans-serif!important;
+  letter-spacing:.22em;
+}
+body.tomorrow-static #dashHero .dash-agenda-countdown{
+  display:flex!important;
+  align-items:center;
+  gap:10px;
+}
+body.tomorrow-static #dashHero .dash-agenda-countdown>span,
+body.tomorrow-static #dashHero .twelve-countdown :is(small,em),
+body.tomorrow-static #dashHero .dtek-grid-timer>small{
+  display:none!important;
+}
+body.tomorrow-static #dashHero .dash-progress,
+body.tomorrow-static #dashHero .dash-agenda-progress{
+  opacity:.22!important;
+}
+</style>

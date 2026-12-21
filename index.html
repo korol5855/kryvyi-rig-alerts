@@ -117,6 +117,17 @@ body{background-color:var(--kr-bg);color:var(--kr-text)}
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.on {background:linear-gradient(180deg,#d8f4e5,#77d5a6 58%,#299b70)!important}
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.off {background:repeating-linear-gradient(135deg,#f3b9c0 0 4px,#d96a79 4px 8px)!important}
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.unknown {background:repeating-linear-gradient(135deg,#d3dfe8 0 4px,#9eafbd 4px 8px)!important}
+/* KR Snow only: keep 24-hour dial labels and hour ticks uniform and legible. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg text {
+  font-size:6.5px!important;
+  font-weight:500!important;
+  fill:#526779!important;
+  fill-opacity:1!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg line:not(.dash-hand) {
+  stroke:#60788d!important;
+  stroke-width:1px!important;
+}
 /* KR Snow only: actual 24-hour dial arcs. */
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#8f4652"],
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#d96a77"] {stroke:#d96a79!important}

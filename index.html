@@ -1671,6 +1671,9 @@ body>.wrap{
   <div class="intro-radar-sweep"><div class="intro-radar-beam"></div></div>
  </div>
  <div class="intro-stage">
+  <svg class="intro-hello" viewBox="0 0 460 118" role="img" aria-label="привіт" xmlns="http://www.w3.org/2000/svg">
+   <text x="230" y="94" text-anchor="middle"><tspan class="intro-hello-letter intro-hello-cap">П</tspan><tspan class="intro-hello-letter">р</tspan><tspan class="intro-hello-letter">и</tspan><tspan class="intro-hello-letter">в</tspan><tspan class="intro-hello-letter">і</tspan><tspan class="intro-hello-letter">т</tspan></text>
+  </svg>
   <span class="intro-wave" role="img" aria-label="махання рукою">👋</span>
  </div>
 </div>
@@ -7434,5 +7437,42 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] #krrIntro .intro-system i{
   background:#7650a8!important;
   box-shadow:0 0 9px rgba(118,80,168,.4)!important;
+}
+</style>
+
+
+<style id="krr-intro-restore-hello-word">
+/* Restore the accepted animated “Привіт” lettering on the radar splash. */
+#krrIntro .intro-hello{
+  display:block;
+  width:min(94vw,460px);
+  height:auto;
+  overflow:visible;
+  opacity:1;
+}
+#krrIntro .intro-hello text{
+  font-family:"Pacifico","Segoe Script",cursive;
+  font-size:104px;
+  font-weight:400;
+  font-style:normal;
+  fill:#A8D5DF;
+  stroke:#07131B;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  filter:drop-shadow(0 0 4px #9CCBD333);
+}
+#krrIntro .intro-hello-cap{font-size:126px}
+#krrIntro .intro-hello-letter{opacity:0;stroke-dasharray:2000;stroke-dashoffset:2000}
+#krrIntro.is-greeting-out .intro-hello{
+  filter:blur(13px);
+  opacity:0;
+  transform:translateY(-3px) scale(1.015);
+  transform-origin:center;
+  transition:opacity 1.4s cubic-bezier(.22,.61,.36,1),filter 1.4s cubic-bezier(.22,.61,.36,1),transform 1.4s cubic-bezier(.22,.61,.36,1);
+}
+@media(prefers-reduced-motion:reduce){
+  #krrIntro .intro-hello-letter{opacity:1!important;stroke-dashoffset:0!important;fill:#A8D5DF!important;animation:none!important}
+  #krrIntro.is-greeting-out .intro-hello{opacity:0!important;filter:none;transition:opacity .25s ease}
 }
 </style>

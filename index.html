@@ -1634,6 +1634,15 @@ body>.wrap{
 </style>
 
 <style id="krr-kr-aurora-main-page">
+/* Keep every non-dashboard page on KR Original base tokens. */
+:root[data-krr-theme="kr-aurora"]{
+ color-scheme:dark;
+ --kr-bg:#080d16;--kr-panel:#101a29;--kr-panel-deep:#0f1826;--kr-line:#26384d;
+ --kr-accent:#53d3ff;--kr-text:#edf5ff;--kr-muted:#91a4ba;
+ --kr-on:#34e3a4;--kr-off:#ff5a6a;--kr-warning:#ffb547;
+ --bg:#080d16;--panel:#101a29;--line:#26384d;--cyan:#53d3ff;--text:#edf5ff;--muted:#91a4ba;
+ --green:#34e3a4;--red:#ff5a6a;--gold:#ffb547;
+}
 /* KR Aurora: third palette, deliberately scoped to the main dashboard only. */
 :root[data-krr-theme="kr-aurora"] #dashHero{
  color:#e8f8fb!important;

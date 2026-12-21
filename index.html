@@ -2265,7 +2265,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const from=hour*60,to=from+60,partsInHour=[];let cursor=from;
     slots.forEach(x=>{const a=Math.max(from,x.a),b=Math.min(to,x.b);if(b<=a)return;if(a>cursor)partsInHour.push({a:cursor,b:a,type:'unknown'});partsInHour.push({a,b,type:x.type==='on'?'on':x.type==='off'?'off':'unknown'});cursor=Math.max(cursor,b)});
     if(cursor<to)partsInHour.push({a:cursor,b:to,type:'unknown'});
-    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(snowTheme?'#cdebdc':'#47d69a'):p.type==='off'?(snowTheme?'#f3d2d7':'#ef8585'):(snowTheme?'#e5edf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
+    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(snowTheme?'#8bc9a8':'#47d69a'):p.type==='off'?(snowTheme?'#e2a0aa':'#ef8585'):(snowTheme?'#e5edf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
     const current=dayKey==='today'&&hour===Math.floor(minute/60),secondHalf=minute%60>=30;
     const title=partsInHour.map(p=>clockFormat(p.a)+'–'+clockFormat(p.b)+' '+(p.type==='on'?'Світло':p.type==='off'?'Відключення':'Немає даних')).join(' · ');
     return '<div class="dtek-grid-hour '+(current?'current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:linear-gradient(90deg,'+smoothColorStops(stops).join(',')+')" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
@@ -5626,7 +5626,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] .dtek-grid-status.on strong{color:#08734f!important;-webkit-text-fill-color:#08734f!important}
 :root[data-krr-theme="kr-snow"] .dtek-grid-status.off strong{color:#b83245!important;-webkit-text-fill-color:#b83245!important}
 :root[data-krr-theme="kr-snow"] .dtek-grid-hour{border-color:#c4d4df!important}
-:root[data-krr-theme="kr-snow"] .dtek-grid-hour:before{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.24))!important}
+:root[data-krr-theme="kr-snow"] .dtek-grid-hour:before{background:transparent!important}
 :root[data-krr-theme="kr-snow"] .dtek-grid-hour :is(span,b){color:#19354b!important;-webkit-text-fill-color:#19354b!important}
 :root[data-krr-theme="kr-snow"] .dtek-grid-hour.current{outline-color:#7650a8!important}
 :root[data-krr-theme="kr-snow"] .dtek-grid-hour i{background:#eee6f7!important;border-color:#b99bdc!important;color:#493264!important}

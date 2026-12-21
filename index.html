@@ -5481,6 +5481,52 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 
+
+
+<style id="krr-snow-violet-missed-yellow-elements">
+/* Final coverage for yellow accents still present in KR Snow's earlier component rules. */
+:root[data-krr-theme="kr-snow"] :is(.dash-now,.dash-scale-now,.dtek18-now){
+ background:#a98bcf!important;
+ box-shadow:0 0 4px rgba(153,119,194,.48),0 0 11px rgba(153,119,194,.28)!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.daily-heat-hour-label.current-time-hour,.dash-now span,.dtek18-now-label,.dayweather-hour i,.dtek-grid-hour i){
+ background:#eee6f7!important;color:#49365f!important;-webkit-text-fill-color:#49365f!important;
+ border-color:#c8b3e2!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.dtek-grid-hour.current,.dtek18-grid-hour.current){outline-color:#a98bcf!important}
+:root[data-krr-theme="kr-snow"] .dtek18-row.selected{
+ background:#f5f0fb!important;border-color:#b99fd8!important;
+}
+:root[data-krr-theme="kr-snow"] .dtek18-row.selected .dtek18-group{
+ background:#eee6f7!important;color:#49365f!important;-webkit-text-fill-color:#49365f!important;
+ border-color:#b99fd8!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-interval-group.selected-group{
+ background:#eee6f7!important;border-color:#b99fd8!important;color:#49365f!important;-webkit-text-fill-color:#49365f!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.dash-row.selected .dash-row-label,.daily-group-row.selected .daily-group-number,.daily-heat-group.selected){
+ background:#eee6f7!important;color:#49365f!important;-webkit-text-fill-color:#49365f!important;border-color:#b99fd8!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.daily-interval-group.selected-group,.daily-upcoming-group.selected-group){
+ background:#eee6f7!important;color:#49365f!important;-webkit-text-fill-color:#49365f!important;border-color:#b99fd8!important;
+}
+:root[data-krr-theme="kr-snow"] .info-warning{
+ background:#f5f0fb!important;border-color:#d5c5e8!important;color:#55436d!important;
+}
+:root[data-krr-theme="kr-snow"] .info-warning strong{color:#49365f!important;-webkit-text-fill-color:#49365f!important}
+:root[data-krr-theme="kr-snow"] :is(.notice,.dash-schedule-pending,.tomorrow-pending-notice){
+ background:linear-gradient(135deg,#f5f0fb,#eee7f7)!important;
+ border-color:#d5c5e8!important;border-left-color:#a98bcf!important;
+ color:#55436d!important;-webkit-text-fill-color:#55436d!important;
+}
+:root[data-krr-theme="kr-snow"] :is(.notice,.dash-schedule-pending,.tomorrow-pending-notice) :is(strong,b,span,p,small){
+ color:#55436d!important;-webkit-text-fill-color:#55436d!important;
+}
+:root[data-krr-theme="kr-snow"] .simulation-badge{
+ border-color:#c8b3e2!important;color:#76549f!important;
+}
+</style>
+
 </body>
 
 </html>

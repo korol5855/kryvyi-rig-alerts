@@ -6477,7 +6477,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 </style>
 <style id="krr-snow-navigation-and-view-inactive-contrast">
-/* KR Snow: inactive controls use a visible cool-blue surface, not near-white. */
+/* KR Snow: page and group selectors use one shared capsule; only the active choice is filled. */
 :root[data-krr-theme="kr-snow"] :is(#dashViewMenu,#dailyViewMenu,.dash-view-menu)>button{
  background:#e5edf3!important;
  color:#29485e!important;
@@ -6492,58 +6492,60 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  color:#104f70!important;
  -webkit-text-fill-color:#104f70!important;
 }
-/* Page navigation: one neutral light-blue tray and clearly separated inactive tabs. */
+/* Page switch: the tray is the single capsule; child buttons are not separate capsules. */
 :root[data-krr-theme="kr-snow"] .app-page-nav{
  background:#e1ebf2!important;
  background-image:none!important;
  border:1px solid #bdceda!important;
- box-shadow:inset 0 1px 2px rgba(40,72,94,.08)!important;
+ border-radius:14px!important;
+ box-shadow:none!important;
  backdrop-filter:none!important;
  -webkit-backdrop-filter:none!important;
 }
 :root[data-krr-theme="kr-snow"] .app-page-nav button{
- background:#d3e0e9!important;
+ background:transparent!important;
  background-image:none!important;
- border:1px solid #b7c9d6!important;
+ border:1px solid transparent!important;
+ border-radius:10px!important;
  color:#29485e!important;
  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .app-page-nav button :is(.nav-number,.nav-label){
+ color:#29485e!important;
 }
 :root[data-krr-theme="kr-snow"] .app-page-nav button[aria-current="page"]{
  background:#c4deed!important;
  border-color:#75a9c7!important;
  color:#104f70!important;
- box-shadow:inset 0 1px 2px rgba(40,72,94,.08)!important;
+ box-shadow:none!important;
 }
-/* Group tabs beside the clock and group-mode selector share the same palette. */
+:root[data-krr-theme="kr-snow"] .app-page-nav button[aria-current="page"] :is(.nav-number,.nav-label){
+ color:#104f70!important;
+}
+/* Group switch: same single-capsule treatment, without changing its layout or behavior. */
 :root[data-krr-theme="kr-snow"] :is(.main-daytabs #dashGroupSwitch,.dash-group-switch,.group-mode-switch){
  background:#e1ebf2!important;
  background-image:none!important;
  border:1px solid #bdceda!important;
+ border-radius:14px!important;
  box-shadow:none!important;
 }
-:root[data-krr-theme="kr-snow"] .dash-group-tab{
- background:#d3e0e9!important;
+:root[data-krr-theme="kr-snow"] .dash-group-tab,
+:root[data-krr-theme="kr-snow"] .group-mode-switch button{
+ background:transparent!important;
  background-image:none!important;
- border:1px solid #b7c9d6!important;
+ border:1px solid transparent!important;
+ border-radius:10px!important;
  color:#29485e!important;
  box-shadow:none!important;
 }
 :root[data-krr-theme="kr-snow"] .dash-group-tab[aria-pressed="true"],
-:root[data-krr-theme="kr-snow"] .dash-group-tab.active{
- background:#c4deed!important;
- border-color:#75a9c7!important;
- color:#104f70!important;
- box-shadow:inset 0 1px 2px rgba(40,72,94,.08)!important;
-}
-:root[data-krr-theme="kr-snow"] .group-mode-switch button{
- background:#d3e0e9!important;
- border-color:#b7c9d6!important;
- color:#29485e!important;
-}
+:root[data-krr-theme="kr-snow"] .dash-group-tab.active,
 :root[data-krr-theme="kr-snow"] .group-mode-switch button[aria-pressed="true"]{
  background:#c4deed!important;
  border-color:#75a9c7!important;
  color:#104f70!important;
+ box-shadow:none!important;
 }
 :root[data-krr-theme="kr-snow"] :is(.main-daytabs,.daytabs)>.tab:not(.active){
  background:#dfe9f0!important;

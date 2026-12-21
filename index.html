@@ -5113,12 +5113,14 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
     "kr-snow":{color:"#edf4fa",intro:["#eaf3fa","#19354b","#8bb4cf","#2b8db8","#159b70"]},
     "kr-arctic":{color:"#0b1420",intro:["#08111c","#e7f1fa","#38566f","#75d6fa","#35d7a1"]}
   };
-  function applyTheme(name){
+  function applyTheme(name,persist){
     if(!palettes[name])name="kr-original";
-    root.setAttribute("data-krr-theme",name);
-    try{localStorage.setItem("krr_alerts_theme_v1",name)}catch(e){}
+    var schedulePage=root.classList.contains("krr-schedule-tab-view");
+    var effective=schedulePage?"kr-original":name;
+    root.setAttribute("data-krr-theme",effective);
+    if(persist!==false){try{localStorage.setItem("krr_alerts_theme_v1",name)}catch(e){}}
     var p=palettes[name],meta=document.querySelector('meta[name="theme-color"]');
-    if(meta)meta.setAttribute("content",p.color);
+    if(meta)meta.setAttribute("content",palettes[effective].color);
     var intro=document.getElementById("krrIntro");
     if(intro){
       intro.style.setProperty("--kr-intro-bg",p.intro[0]);
@@ -5152,7 +5154,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   document.addEventListener("keydown",function(event){
     if(event.key==="Escape"){menu.hidden=true;button.setAttribute("aria-expanded","false")}
   });
-  applyTheme(root.getAttribute("data-krr-theme")||"kr-original");
+  var savedTheme="kr-original";try{savedTheme=localStorage.getItem("krr_alerts_theme_v1")||savedTheme}catch(e){}applyTheme(savedTheme,false);
 })();
 </script>
 

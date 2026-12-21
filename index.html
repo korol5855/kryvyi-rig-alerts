@@ -7366,3 +7366,23 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   stroke:#263d4b!important;
 }
 </style>
+
+
+<style id="krr-snow-status-bulbs-matte">
+/* KR Snow only: matte, high-contrast status bulbs with no grey backing or glow. */
+:root[data-krr-theme="kr-snow"] .status-bulb-wrap{
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] .status-bulb.on path:first-child{
+  stroke:#c6a12d!important;
+}
+:root[data-krr-theme="kr-snow"] .status-bulb.off path:first-child,
+:root[data-krr-theme="kr-snow"] .status-bulb.off path:last-child{
+  stroke:#68737d!important;
+}
+:root[data-krr-theme="kr-snow"] .status-bulb{
+  filter:none!important;
+}
+</style>

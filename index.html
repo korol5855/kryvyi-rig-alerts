@@ -5971,6 +5971,19 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
 }
 </style>
 
+
+<style id="krr-global-no-button-tap-effect">
+/* Site-wide: suppress only the browser pressed/tap highlight on interactive controls. */
+:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.link){
+  -webkit-tap-highlight-color:transparent!important;
+  -webkit-touch-callout:none;
+}
+:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.link):active,
+:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.link):focus{
+  outline:none!important;
+  box-shadow:none!important;
+}
+</style>
 </body>
 
 </html>

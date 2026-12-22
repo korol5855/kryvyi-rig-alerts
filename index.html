@@ -7956,3 +7956,25 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="krr-view-button-no-active-color-flash">
+/* Keep the two existing View triggers visually unchanged while opening their menus. */
+#dashViewButton:active,
+#dailyViewButton:active{
+  background:rgba(12,27,43,.82)!important;
+  background-image:none!important;
+  color:#ccecff!important;
+  -webkit-text-fill-color:#ccecff!important;
+  border-color:rgba(160,195,225,.28)!important;
+  transform:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashViewButton:active,
+:root[data-krr-theme="kr-snow"] #dailyViewButton:active{
+  background:linear-gradient(180deg,#fff,#eaf2f7)!important;
+  background-image:linear-gradient(180deg,#fff,#eaf2f7)!important;
+  color:#28516c!important;
+  -webkit-text-fill-color:#28516c!important;
+  border-color:#bfd1df!important;
+}
+</style>

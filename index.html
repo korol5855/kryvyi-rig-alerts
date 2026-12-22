@@ -5991,6 +5991,23 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
   box-shadow:none!important;
 }
 </style>
+
+<!-- KR Alerts visual design overrides: shared by editor, live graph and image export. -->
+<script id="krr-visual-design-runtime">
+(()=>{
+ const KEY='krr_visual_design_v1';
+ function apply(){
+  let data;try{data=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return}
+  const classes=['krr-daily-intervals-view','krr-daily-upcoming-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-dtek18-view','krr-daily-forecast18-view'];
+  const mode=classes.findIndex(c=>document.body.classList.contains(c));
+  const names=['intervals','upcoming','heatmap','groups','dtek18','forecast18'];
+  const rules=mode<0?(data.timeline||[]):(data[names[mode]]||[]);
+  rules.forEach(rule=>{let nodes=[];try{nodes=document.querySelectorAll(rule.selector)}catch(e){}nodes.forEach(el=>Object.entries(rule.props||{}).forEach(([p,v])=>el.style.setProperty(p,v,'important')))});
+ }
+ const start=()=>{const root=document.getElementById('dashTimeline');if(!root)return;apply();new MutationObserver(()=>apply()).observe(root,{childList:true,subtree:true});window.addEventListener('storage',apply);};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
 </body>
 
 </html>

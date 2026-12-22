@@ -501,6 +501,9 @@ $("resetElementStyle").addEventListener("click",()=>{
  $("elementEditorStatus").textContent="Індивідуальний стиль елемента скинуто.";
 });
 $("graphPreviewFrame").addEventListener("load",()=>{attachElementPicker();});
+// The lazy iframe may finish loading before this listener is registered.
+// Attach immediately as well, so edit mode works on the first visit.
+if($("graphPreviewFrame").contentDocument?.readyState==="complete")attachElementPicker();
 
 init();
 </script>

@@ -30,8 +30,9 @@ def main() -> int:
         return 0
 
     try:
+        now = datetime.now(TZ)
         schedule = json.loads(schedule_path.read_text(encoding="utf-8"))
-        reminders = _reminders_for_schedule(schedule, datetime.now(TZ))
+        reminders = _reminders_for_schedule(schedule, now)
     except Exception as error:
         print(f"Could not build app reminders: {error}", file=sys.stderr)
         return 1
@@ -63,22 +64,29 @@ def main() -> int:
     else:
         print("No confirmed group transitions are 29–31 minutes away.")
 
-    # Daily greetings are sent once per Kyiv calendar day, 10 minutes before each event.
-    if now.strftime("%H:%M") in {"04:50", "21:50"}:
+    # Daily greetings: once per event, within one minute before/after Kyiv local time.
+    minute_of_day = now.hour * 60 + now.minute
+    greeting_event = None
+    if abs(minute_of_day - (6 * 60)) <= 1:
+        greeting_event = "morning"
+    elif abs(minute_of_day - (22 * 60)) <= 1:
+        greeting_event = "night"
+
+    if greeting_event:
         greeting_state_path = Path(".runtime-state/daily-greeting-state.json")
         try:
             greeting_state = json.loads(greeting_state_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             greeting_state = {"sent": []}
         sent_greetings = set(greeting_state.get("sent", []))
-        greeting_key = now.strftime("%Y-%m-%d") + ":" + now.strftime("%H:%M")
+        greeting_key = now.strftime("%Y-%m-%d") + ":" + greeting_event
         if greeting_key not in sent_greetings:
-            if now.strftime("%H:%M") == "04:50":
-                title = "🌞 Доброго ранку!"
-                greeting = "👋 Гарного дня! ☀️"
+            if greeting_event == "morning":
+                title = "Добрий ранок Кривий Ріг!👋"
+                greeting = "Бажаємо гарного тихого дня ❤️"
             else:
-                title = "🌙 На добраніч!"
-                greeting = "✨ Солодких снів! 😴"
+                title = "Тихої ночі 🌙"
+                greeting = ""
             change = {
                 "kind": "daily_greeting",
                 "hash": hashlib.sha256(greeting_key.encode("utf-8")).hexdigest(),

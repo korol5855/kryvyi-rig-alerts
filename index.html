@@ -7978,3 +7978,19 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
   border-color:#bfd1df!important;
 }
 </style>
+
+
+<style id="krr-view-button-no-touch-ripple">
+/* Android/iOS WebView tap highlight: remove the colored touch overlay from View triggers only. */
+#dashViewButton,
+#dailyViewButton,
+#dashViewButton:active,
+#dailyViewButton:active,
+#dashViewButton:focus,
+#dailyViewButton:focus{
+  -webkit-tap-highlight-color:transparent!important;
+  -webkit-touch-callout:none;
+  outline:none;
+  box-shadow:none!important;
+}
+</style>

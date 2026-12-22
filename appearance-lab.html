@@ -446,7 +446,8 @@ function choosePreviewElement(node){
  $("elementFontSize").value=v.fontSize??(parseFloat(computed.fontSize)||14);
  $("elementFontWeight").value=v.fontWeight??(parseInt(computed.fontWeight,10)||400);
  $("elementOpacity").value=v.opacity??Math.round((parseFloat(computed.opacity)||1)*100);
- $("elementPadding").value=v.padding??(parseFloat(computed.paddingTop)||0);\n $("elementCustomCss").value=v.customCss||"";
+ $("elementPadding").value=v.padding??(parseFloat(computed.paddingTop)||0);
+ $("elementCustomCss").value=v.customCss||"";
  $("selectedElementPanel").hidden=false;
  requestAnimationFrame(()=> $("selectedElementPanel").scrollIntoView({behavior:"smooth",block:"nearest"}));
  let style=node.ownerDocument.getElementById("krr-editor-selection-style");
@@ -488,7 +489,8 @@ $("previewPageSelect").addEventListener("change",()=>{
  clearPreviewSelection();applySitePalette();applySavedElementStyles();setPreviewMode("browse");
 });
 ["elementTextColor","elementBgColor","elementBorderColor","elementFillColor","elementStrokeColor","elementBorderWidth","elementRadius","elementFontSize","elementFontWeight","elementOpacity","elementPadding"].forEach(id=>$(id).addEventListener("input",()=>applySelectedElement(id)));
-$("selectParentElement").addEventListener("click",()=>selectRelativeElement("parent"));$("selectChildElement").addEventListener("click",()=>selectRelativeElement("child"));$("applyElementCss").addEventListener("click",applyElementCustomCss);\n$("resetAllElementStyles").addEventListener("click",()=>{if(!confirm("Скинути всі індивідуальні зміни елементів на всіх сторінках?"))return;settings.pageElementStyles={};settings.elementStyles={};applySavedElementStyles();if(selectedPreviewElement)choosePreviewElement(selectedPreviewElement);$("elementEditorStatus").textContent="Усі індивідуальні стилі елементів скинуто на всіх сторінках."});
+$("selectParentElement").addEventListener("click",()=>selectRelativeElement("parent"));$("selectChildElement").addEventListener("click",()=>selectRelativeElement("child"));$("applyElementCss").addEventListener("click",applyElementCustomCss);
+$("resetAllElementStyles").addEventListener("click",()=>{if(!confirm("Скинути всі індивідуальні зміни елементів на всіх сторінках?"))return;settings.pageElementStyles={};settings.elementStyles={};applySavedElementStyles();if(selectedPreviewElement)choosePreviewElement(selectedPreviewElement);$("elementEditorStatus").textContent="Усі індивідуальні стилі елементів скинуто на всіх сторінках."});
 $("resetElementStyle").addEventListener("click",()=>{
  if(!selectedPreviewSelector)return;
  delete settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)];delete settings.elementStyles[selectedPreviewSelector];applySavedElementStyles();

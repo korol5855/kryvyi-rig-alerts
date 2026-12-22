@@ -24,6 +24,54 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
 @media(max-width:980px){.app{grid-template-columns:1fr}.sidebar{position:static;height:auto;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line);gap:10px}.nav{display:flex;overflow:auto}.nav a,.nav button{white-space:nowrap}.sidebar-foot{display:flex;flex-wrap:wrap;margin:0}.sidebar-foot>*{flex:1}.layout{grid-template-columns:1fr}.preview-wrap{position:static}.preview-frame{height:560px}}
 @media(max-width:560px){main{padding:18px 12px 30px}.topbar{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions .btn{flex:1}.control-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.preview-frame{height:520px}.card{padding:13px}}
 
+/* Compact phone layout for the appearance editor only. */
+@media(max-width:560px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ .app{width:100%;min-width:0}
+ .sidebar{padding:10px 12px;gap:8px}
+ .brand{font-size:14px;line-height:1.25}
+ .brand small{font-size:9px}
+ .nav{gap:5px}
+ .nav a,.nav button{font-size:11px;padding:8px 9px;border-radius:8px}
+ .sidebar-foot a,.sidebar-foot button{font-size:11px;padding:8px}
+ main{padding:13px 10px 24px}
+ .topbar{gap:9px;margin-bottom:14px}
+ .eyebrow{font-size:9px;letter-spacing:.1em}
+ h1{font-size:22px;line-height:1.18}
+ .intro{font-size:12px;line-height:1.4}
+ .actions{gap:6px}
+ .btn{font-size:12px;padding:8px 10px;border-radius:8px}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:4px;margin:0 -2px 13px;padding:0 2px;scrollbar-width:none}
+ .tabs::-webkit-scrollbar{display:none}
+ .tab{flex:0 0 auto;white-space:nowrap;font-size:11px;padding:8px 9px}
+ .layout{gap:10px}
+ .card{padding:11px;border-radius:12px}
+ .card h2{font-size:14px;line-height:1.25}
+ .muted{font-size:11px;line-height:1.4;margin-bottom:11px}
+ .control-grid{gap:10px}
+ .field label{font-size:11px;margin-bottom:5px}
+ .field input[type=text],.field input[type=number],.field select,.field textarea{font-size:13px;padding:8px}
+ .color-row input[type=color]{width:36px;height:34px}
+ .preview-head{font-size:12px}
+ .preview-note{font-size:10px;line-height:1.35}
+ .preview-frame{height:460px}
+ .editor{min-height:280px;font-size:11px;padding:10px}
+ .notice{font-size:11px;padding:9px 10px}
+ summary{font-size:12px}
+ #graphControls{gap:10px}
+ #graphPreviewFrame{height:480px;min-height:420px}
+ #graphActions{gap:7px}
+}
+@media(max-width:380px){
+ main{padding-left:8px;padding-right:8px}
+ .sidebar{padding-left:9px;padding-right:9px}
+ .nav a,.nav button{font-size:10px;padding:7px 8px}
+ h1{font-size:20px}
+ .tab{font-size:10px;padding:7px 8px}
+ .btn{font-size:11px;padding:7px 8px}
+ .card{padding:10px}
+}
+
 /* Graph editor: preview left, settings right */
 #graphs>.card{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(350px,.9fr);grid-template-areas:
  "title title"

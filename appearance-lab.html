@@ -466,7 +466,7 @@ function choosePreviewElement(node){
  $("elementFontWeight").value=v.fontWeight??(parseInt(computed.fontWeight,10)||400);
  $("elementOpacity").value=v.opacity??Math.round((parseFloat(computed.opacity)||1)*100);
  $("elementPadding").value=v.padding??(parseFloat(computed.paddingTop)||0);
- $("elementCustomCss").value=v.customCss||"";
+ 
  updateElementPanel();
  requestAnimationFrame(()=> $("selectedElementPanel").scrollIntoView({behavior:"smooth",block:"nearest"}));
  const doc=node.ownerDocument;

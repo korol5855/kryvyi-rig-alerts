@@ -102,6 +102,51 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
  #graphControls{grid-template-columns:1fr}
  #graphPreviewFrame{height:540px;min-height:480px}
 }
+
+/* Appearance editor: clearer visual hierarchy, without changing editor behavior. */
+:root{--surface-2:#142235;--accent-soft:#53d3ff18}
+.topbar{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#112337,#0d1725);margin-bottom:16px}
+.topbar .eyebrow{display:inline-flex;padding:4px 8px;border:1px solid #53d3ff35;border-radius:20px;background:#53d3ff12}
+.topbar h1{letter-spacing:-.035em}
+.topbar .intro{max-width:650px}
+.actions .btn{min-height:42px}
+.tabs{gap:5px;padding:5px;border:1px solid var(--line);border-radius:13px;background:#0c1623}
+.tab{border:1px solid transparent;border-radius:9px;padding:9px 13px}
+.tab.active{border-color:#53d3ff45;background:#153047;color:#a8eaff}
+.card{box-shadow:0 10px 30px #00000012}
+.card h2{letter-spacing:-.015em}
+.field label{line-height:1.35}
+.field input:focus,.field select:focus,.field textarea:focus{box-shadow:0 0 0 3px #53d3ff1a}
+#graphs>.card{border-color:#2c4961}
+#graphControls .field{padding:10px;border:1px solid #263b50;border-radius:11px;background:#0b1623}
+#graphControls .field.full{background:#0e1b2a}
+#graphControls .field label{color:#d1e0ec}
+#graphControls .color-row input[type=color]{flex:0 0 40px}
+.graph-control-section{min-width:0;padding:13px;border:1px solid #2a4056;border-radius:13px;background:linear-gradient(145deg,#111f30,#0d1724);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.graph-control-section h3{grid-column:1/-1;margin:0 0 2px;font-size:13px;letter-spacing:.02em;color:#a8dff4}
+.graph-control-section .field{margin:0}
+.graph-control-section .field.full{grid-column:1/-1}
+#graphControls>.field:first-child{padding:12px;background:#14283a;border-color:#31536d}
+#graphControls>.graph-control-section{grid-column:1/-1}
+#graphActions{padding-top:12px;border-top:1px solid var(--line)}
+#graphPreviewHead{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0d1927}
+#graphPreviewFrame{border-color:#36536b;box-shadow:0 8px 24px #0002}
+.preview-note{line-height:1.5}
+@media(max-width:900px){#graphs>.card{gap:11px}.graph-control-section{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ .topbar{padding:13px;border-radius:12px}
+ .topbar .actions{display:grid;grid-template-columns:1fr 1fr}
+ .topbar .actions .btn{width:100%}
+ .tabs{position:sticky;top:0;z-index:5;background:#0c1623}
+ #graphs>.card{padding:10px}
+ .graph-control-section{padding:10px;gap:8px;border-radius:10px}
+ #graphControls .field{padding:9px}
+ #graphControls .color-row{gap:6px}
+ #graphControls .color-row input[type=color]{flex-basis:34px;width:34px;height:32px}
+ #graphActions .btn{width:100%}
+ #graphPreviewHead{font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -155,6 +200,32 @@ const GRAPH_DEFAULTS={"mainClock":{"bg":"#101a29","text":"#edf5ff","muted":"#91a
 let settings={...DEFAULTS};const $=id=>document.getElementById(id);const colorKeys=["bg","panel","text","muted","accent","line","on","off"];const clamp=(n,min,max)=>Math.min(max,Math.max(min,Number(n)||min));
 function setStatus(message,type=""){const el=$("globalStatus");el.textContent=message;el.className="status "+type}
 function syncControl(key,value){const el=$(key);if(!el)return;if(el.type==="range"){el.value=value;$(key+"Value").textContent=value+" px"}else if(el.type==="color"){el.value=value;$(key+"Text").value=value}else el.value=value}
+
+/* Organize existing graph controls into clear visual groups.
+   Inputs keep their original IDs, values, listeners and save flow. */
+(function organizeGraphControls(){
+ const root=$("graphControls");
+ if(!root||root.dataset.organized==="1")return;
+ const fields=[...root.children].filter(node=>node.classList?.contains("field"));
+ const findField=id=>fields.find(node=>node.querySelector("#"+id));
+ const selector=findField("graphType");
+ const colors=["g_bg","g_text","g_muted","g_accent","g_on","g_off","g_border"].map(findField).filter(Boolean);
+ const metrics=["g_fontSize","g_labelSize","g_radius","g_gap"].map(findField).filter(Boolean);
+ const makeSection=(title,nodes)=>{
+  const section=document.createElement("section");
+  section.className="graph-control-section";
+  const heading=document.createElement("h3");
+  heading.textContent=title;
+  section.append(heading);
+  nodes.forEach(node=>section.append(node));
+  return section;
+ };
+ if(selector)root.append(selector);
+ if(colors.length)root.append(makeSection("Кольори графіка",colors));
+ if(metrics.length)root.append(makeSection("Розміри та інтервали",metrics));
+ root.dataset.organized="1";
+})();
+
 function readGraph(){
  const k=$("graphType").value,baseline=graphBaselines[k]||GRAPH_DEFAULTS[k],result={...(settings.graphs?.[k]||{})};
  for(const c of ["bg","text","muted","accent","on","off","border"]){

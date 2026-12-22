@@ -3693,7 +3693,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    onclone:clonedDocument=>{
     const clonedRoot=root.id?clonedDocument.getElementById(root.id):null;
     if(clonedRoot){clonedRoot.style.setProperty("overflow","visible","important");clonedRoot.style.setProperty("max-height","none","important");}
-    const map={color:"color",background:"background",border:"border-color",fill:"background-color",fontSize:"font-size",width:"width",height:"height",radius:"border-radius",padding:"padding",margin:"margin",opacity:"opacity",borderWidth:"border-width",fontWeight:"font-weight",textAlign:"text-align",letterSpacing:"letter-spacing",shadow:"box-shadow",textTransform:"text-transform",minWidth:"min-width",minHeight:"min-height"};
+    const map={color:"color",background:"background",border:"border-color",fill:"background-color",fontSize:"font-size",width:"width",height:"height",radius:"border-radius",padding:"padding",margin:"margin",opacity:"opacity",borderWidth:"border-width",fontWeight:"font-weight",textAlign:"text-align",letterSpacing:"letter-spacing",shadow:"box-shadow",textTransform:"text-transform",minWidth:"min-width",minHeight:"min-height",gridColumns:"grid-template-columns",order:"order"};
     for(const [id,values] of Object.entries(sendDesign.styles||{})){
      const parts=id.split("::");parts.shift();const selector=parts.join("::");if(!selector)continue;
      let nodes=[];try{nodes=[...clonedDocument.querySelectorAll(selector)]}catch(e){}
@@ -3702,6 +3702,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
        if(key==="x"||key==="y")continue;
        const property=map[key]||key;let css=String(value);
        if(["fontSize","width","height","radius","padding","margin","borderWidth","letterSpacing","minWidth","minHeight"].includes(key))css=(["width","height"].includes(key)&&Number(value)===0)?"auto":Number(value)+"px";
+       if(key==="gridColumns"){css="repeat("+Math.max(1,Math.min(6,Number(value)||1))+",minmax(0,1fr))";node.style.setProperty("display","grid","important")}if(key==="order")css=String(Number(value)||0);
        if(key==="opacity")css=String(Math.max(0,Math.min(100,Number(value)))/100);
        node.style.setProperty(property,css,"important");
       }
@@ -5878,8 +5879,8 @@ function apply(){
   const parts=id.split("::"),group=parts.shift(),sel=parts.join("::");let nodes=[];
   try{nodes=[...document.querySelectorAll(sel)]}catch(e){}
   for(const n of nodes)for(const [k,z0] of Object.entries(v||{})){
-   const map={color:"color",background:"background",border:"border-color",fill:"background-color",fontSize:"font-size",width:"width",height:"height",radius:"border-radius",padding:"padding",margin:"margin",opacity:"opacity",borderWidth:"border-width",fontWeight:"font-weight",textAlign:"text-align",letterSpacing:"letter-spacing",shadow:"box-shadow",textTransform:"text-transform",minWidth:"min-width",minHeight:"min-height"};
-   let p=map[k]||k,z=String(z0);if(["fontSize","width","height","radius","padding","margin","borderWidth","letterSpacing","minWidth","minHeight"].includes(k))z=(["width","height"].includes(k)&&Number(z0)===0)?"auto":Number(z0)+"px";if(k==="opacity")z=String(Math.max(0,Math.min(100,Number(z0)))/100);
+   const map={color:"color",background:"background",border:"border-color",fill:"background-color",fontSize:"font-size",width:"width",height:"height",radius:"border-radius",padding:"padding",margin:"margin",opacity:"opacity",borderWidth:"border-width",fontWeight:"font-weight",textAlign:"text-align",letterSpacing:"letter-spacing",shadow:"box-shadow",textTransform:"text-transform",minWidth:"min-width",minHeight:"min-height",gridColumns:"grid-template-columns",order:"order"};
+   let p=map[k]||k,z=String(z0);if(["fontSize","width","height","radius","padding","margin","borderWidth","letterSpacing","minWidth","minHeight"].includes(k))z=(["width","height"].includes(k)&&Number(z0)===0)?"auto":Number(z0)+"px";if(k==="gridColumns"){z="repeat("+Math.max(1,Math.min(6,Number(z0)||1))+",minmax(0,1fr))";n.style.setProperty("display","grid","important")}if(k==="order")z=String(Number(z0)||0);if(k==="opacity")z=String(Math.max(0,Math.min(100,Number(z0)))/100);
    n.style.setProperty(p,z,"important");
   }
   if(v&&(v.x!==undefined||v.y!==undefined)){n.style.setProperty("translate",(Number(v.x)||0)+"px "+(Number(v.y)||0)+"px","important")}

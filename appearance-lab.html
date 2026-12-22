@@ -311,11 +311,11 @@ function selectPreviewGraph(key){
  }
  const isolation=doc.getElementById("krr-admin-graph-isolation");if(isolation)isolation.remove();
  const isolate=doc.createElement("style");isolate.id="krr-admin-graph-isolation";
- const scrollFix="html{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}body{height:auto!important;min-height:100%!important;overflow:visible!important}.wrap{height:auto!important;min-height:0!important;overflow:visible!important}#dashHeroPair,#dashHero,#dailySchedulePage{max-height:none!important;overflow:visible!important}";
- isolate.textContent=key.startsWith("main")
-  ? "body>*:not(.wrap){display:none!important}.wrap>*:not(#dashHeroPair){display:none!important}#dashHeroPair>*:not(#dashHero){display:none!important}#dashHeroPair{display:block!important;margin:0!important}.wrap{max-width:none!important;padding:12px!important}"+scrollFix
-  : "body>*:not(.wrap){display:none!important}.wrap>*:not(#dailySchedulePage){display:none!important}#dailySchedulePage{display:block!important;margin:0!important}.wrap{max-width:none!important;padding:12px!important}"+scrollFix
- doc.head.append(isolate);
+ // Preserve native scrolling inside the embedded site; the iframe remains a scrollable viewport.
+  isolate.textContent=key.startsWith("main")
+   ? "body>*:not(.wrap){display:none!important}.wrap>*:not(#dashHeroPair){display:none!important}#dashHeroPair>*:not(#dashHero){display:none!important}#dashHeroPair{display:block!important;margin:0!important}.wrap{max-width:none!important;padding:12px!important}"
+   : "body>*:not(.wrap){display:none!important}.wrap>*:not(#dailySchedulePage){display:none!important}#dailySchedulePage{display:block!important;margin:0!important}.wrap{max-width:none!important;padding:12px!important}";
+  doc.head.append(isolate);
  const old=doc.getElementById("krr-admin-graph-preview-style");if(old)old.remove();
  syncGraphControlsFromFrame(key,doc);
  if(key.startsWith("daily")){const roleRoot=doc.querySelector(GRAPH_SELECTORS[key].root);if(roleRoot)assignDailySemanticRole(roleRoot);}
@@ -641,29 +641,14 @@ function attachElementPicker(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
  doc.documentElement.dataset.krrPickerAttached="1";
  applySitePalette();
- // Let the outer editor page do all scrolling: expand the iframe to the full
- // height of the embedded site instead of trapping touch gestures in a nested viewport.
- const syncFrameHeight=()=>{
-  try{
-   doc.documentElement.style.setProperty("overflow-y","visible","important");
-   doc.documentElement.style.setProperty("overflow-x","hidden","important");
-   doc.body.style.setProperty("overflow-y","visible","important");
-   doc.body.style.setProperty("overflow-x","hidden","important");
-   const height=Math.max(doc.documentElement.scrollHeight,doc.body.scrollHeight,doc.documentElement.offsetHeight,doc.body.offsetHeight);
-   if(height>0)frame.style.height=(height+4)+"px";
-  }catch(error){}
- };
- syncFrameHeight();
- const heightObserver=new MutationObserver(()=>doc.defaultView.requestAnimationFrame(syncFrameHeight));
- heightObserver.observe(doc.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]});
- doc.defaultView.addEventListener("resize",syncFrameHeight);
- const pickFromEvent=event=>{
+ // Preserve native document and nested scroll containers in the embedded site.
+  const pickFromEvent=event=>{
   let node=event.target;if(node&&node.nodeType!==1)node=node.parentElement;
   if(!node||node===doc.body||node===doc.documentElement)return;
   choosePreviewElement(node);
  };
  doc.defaultView.addEventListener("click",pickFromEvent,true);
- setPreviewMode();applySavedElementStyles();syncFrameHeight();
+ setPreviewMode();applySavedElementStyles();
 }
 $("previewPageSelect").addEventListener("change",()=>{
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
@@ -833,7 +818,7 @@ body:not(.admin-tool-open) #graphs #graphPreviewFrame{position:relative!importan
 /* Final mobile editing layout: preview first, editor controls below it. */
 #graphs.element-editing>.card{display:flex!important;flex-direction:column!important;align-items:stretch!important;overflow:visible!important}
 #graphs.element-editing #graphPreviewHead{order:0!important;position:relative!important;inset:auto!important;transform:none!important}
-#graphs.element-editing #graphPreviewFrame{order:1!important;position:relative!important;inset:auto!important;float:none!important;transform:none!important;display:block!important;z-index:1!important;width:100%!important;height:1000px;min-height:460px!important;max-height:none!important;margin:0!important;overflow:hidden!important}
+#graphs.element-editing #graphPreviewFrame{order:1!important;position:relative!important;inset:auto!important;float:none!important;transform:none!important;display:block!important;z-index:1!important;width:100%!important;height:68dvh!important;min-height:460px!important;max-height:760px!important;margin:0!important;overflow:auto!important;touch-action:pan-y pan-x!important;-webkit-overflow-scrolling:touch!important}
 #graphs.element-editing #elementEditorTools{order:2!important;position:static!important;inset:auto!important;float:none!important;transform:none!important;display:flex!important;flex-direction:column!important;z-index:auto!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important}
 #graphs.element-editing #selectedElementPanel:not([hidden]){position:static!important;inset:auto!important;float:none!important;transform:none!important;z-index:auto!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important}
 #graphs.element-editing #graphPreviewFrame,#graphs.element-editing #elementEditorTools,#graphs.element-editing #selectedElementPanel{box-sizing:border-box!important}

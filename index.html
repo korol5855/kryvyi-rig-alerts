@@ -2647,7 +2647,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const sec0=secondsNow(),sig=dayKey+'|'+activeGroup+'|'+Math.floor(sec0/60);
   if(sig===lastSig&&schedule===lastSchedule){tick(sec0);return}
   lastSig=sig;lastSchedule=schedule;
-  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
+  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));if(window.__krrSendGraphEditor){let layoutData={};try{layoutData=JSON.parse(localStorage.getItem('krr_send_graph_editor_test_v1')||'{}')||{}}catch(e){}const cls=document.body.classList,graphKey=cls.contains('krr-daily-forecast18-view')?'dailyForecast18':cls.contains('krr-daily-dtek18-view')?'dailyDtek18':cls.contains('krr-daily-heatmap-view')?'dailyHeatmap':cls.contains('krr-daily-groups-view')?'dailyGroups':cls.contains('krr-daily-upcoming-view')?'dailyUpcoming':cls.contains('krr-daily-intervals-view')?'dailyIntervals':'dailyTimeline',order=layoutData.layouts?.[graphKey]?.order;if(Array.isArray(order)){const rank=new Map(order.map((key,index)=>[key,index]));keys.sort((a,b)=>(rank.get(a)??999)-(rank.get(b)??999))}}const sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
   keys.forEach(k=>{const todayEntry=entryForExpectedDate(k,'today',localDateKey());const s=currentIndicator(todayEntry,'today');if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
   const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.innerHTML='<span class="daily-count-on"><i class="daily-count-dot"></i>'+on.length+' '+(on.length===1?'група зі світлом':'груп зі світлом')+'</span><span class="daily-count-off">'+off.length+' без світла<i class="daily-count-dot"></i></span>';
   const e=activeGroup?entryFor(activeGroup):null,p=e?period(e,sec,activeGroup):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);const viewGroupLabel=$('dashViewGroupLabel');if(viewGroupLabel){viewGroupLabel.textContent=activeGroup?'ГРУПА '+displayGroup(activeGroup):'';viewGroupLabel.hidden=!activeGroup||viewMode!=='agenda'}
@@ -2673,6 +2673,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   tick(sec);
   renderGroupSwitch();
  }
+ window.__krrApplySendGraphLayout=()=>{lastSig="";render()};
  function renderGroupSwitch(){
   const box=$('dashGroupSwitch');if(!box)return;
   const groups=[selectedGroup,selectedGroup2].filter(Boolean);
@@ -3694,6 +3695,25 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    onclone:clonedDocument=>{
     const clonedRoot=root.id?clonedDocument.getElementById(root.id):null;
     if(clonedRoot){clonedRoot.style.setProperty("overflow","visible","important");clonedRoot.style.setProperty("max-height","none","important");}
+    const body=clonedDocument.body,graphKey=body.classList.contains("krr-daily-forecast18-view")?"dailyForecast18":body.classList.contains("krr-daily-dtek18-view")?"dailyDtek18":body.classList.contains("krr-daily-heatmap-view")?"dailyHeatmap":body.classList.contains("krr-daily-groups-view")?"dailyGroups":body.classList.contains("krr-daily-upcoming-view")?"dailyUpcoming":body.classList.contains("krr-daily-intervals-view")?"dailyIntervals":"dailyTimeline",savedOrder=sendDesign.layouts&&sendDesign.layouts[graphKey]&&sendDesign.layouts[graphKey].order;
+    if(clonedRoot&&Array.isArray(savedOrder)){
+     const rank=new Map(savedOrder.map((key,index)=>[key,index]));
+     const sortNodes=(nodes,keyOf)=>nodes.sort((a,b)=>(rank.get(keyOf(a))??999)-(rank.get(keyOf(b))??999));
+     const moveSorted=(nodes,keyOf,before=null)=>{const sorted=sortNodes(nodes,keyOf),parent=sorted[0]?.parentElement;if(parent)sorted.forEach(node=>parent.insertBefore(node,before&&before.parentElement===parent?before:null))};
+     if(graphKey==="dailyTimeline")moveSorted([...clonedRoot.querySelectorAll(".dash-row[data-timeline-row]")],n=>n.getAttribute("data-timeline-row"),clonedRoot.querySelector(".dash-now"));
+     if(graphKey==="dailyDtek18")moveSorted([...clonedRoot.querySelectorAll(".dtek18-row")],n=>n.querySelector(".dtek18-group")?.textContent?.trim());
+     if(graphKey==="dailyGroups")moveSorted([...clonedRoot.querySelectorAll(".daily-group-row")],n=>n.querySelector(".daily-group-number")?.textContent?.trim());
+     if(graphKey==="dailyForecast18")moveSorted([...clonedRoot.querySelectorAll(".dayweather-layout")],n=>(n.querySelector(".dayweather-group-label")?.textContent||"").replace(/^ГРУПА\\s*/i,"").trim());
+     if(graphKey==="dailyHeatmap"){
+      const reorderCells=(parent,selector,fixed)=>{if(!parent)return;const nodes=[...parent.querySelectorAll(selector)],sorted=sortNodes(nodes,n=>n.getAttribute("data-dash-group")||n.textContent.trim());sorted.forEach(n=>parent.appendChild(n))};
+      const head=clonedRoot.querySelector(".daily-heat-head");if(head){const nodes=[...head.querySelectorAll(".daily-heat-group")];sortNodes(nodes,n=>n.getAttribute("data-dash-group")||n.textContent.trim()).forEach(n=>head.appendChild(n))}
+      clonedRoot.querySelectorAll(".daily-heat-hour-row").forEach(row=>{const nodes=[...row.querySelectorAll(".daily-heat-cell")];sortNodes(nodes,n=>{const title=n.getAttribute("title")||"";return title.split(" · ")[0]});nodes.forEach(n=>row.appendChild(n))});
+     }
+     if(graphKey==="dailyIntervals"||graphKey==="dailyUpcoming"){
+      const selector=graphKey==="dailyIntervals"?".daily-interval-groups":".daily-upcoming-groups",buttons=graphKey==="dailyIntervals"?".daily-interval-group":".daily-upcoming-group";
+      clonedRoot.querySelectorAll(selector).forEach(parent=>{const nodes=[...parent.querySelectorAll(buttons)];sortNodes(nodes,n=>n.getAttribute("data-dash-group")||n.textContent.trim()).forEach(n=>parent.appendChild(n))});
+     }
+    }
     const map={color:"color",background:"background",border:"border-color",fill:"background-color",fontSize:"font-size",width:"width",height:"height",radius:"border-radius",padding:"padding",margin:"margin",opacity:"opacity",borderWidth:"border-width",fontWeight:"font-weight",textAlign:"text-align",letterSpacing:"letter-spacing",shadow:"box-shadow",textTransform:"text-transform",minWidth:"min-width",minHeight:"min-height",gridColumns:"grid-template-columns",order:"order"};
     for(const [id,values] of Object.entries(sendDesign.styles||{})){
      const parts=id.split("::");parts.shift();const selector=parts.join("::");if(!selector)continue;

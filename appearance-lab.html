@@ -217,7 +217,7 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
  <p id="elementEditorHint" class="preview-note">Натисни на будь-який елемент графіка — його налаштування з’являться тут, під графіком. Кнопки та переходи сайту продовжують працювати.</p>
  <div id="selectedElementPanel" class="selected-element-panel" hidden><strong id="selectedElementName">Елемент не вибрано</strong><div class="element-scope-picker"><span id="elementScopeDescription">Зміни для вибраного елемента.</span><button type="button" class="btn hidden" id="elementScopeGlobal" aria-pressed="true">Масово</button><button type="button" class="btn hidden" id="elementScopeLocal" aria-pressed="false">Точково</button></div><label class="field full" id="elementTextField">Текст елемента <input id="elementTextContent" type="text" autocomplete="off" placeholder="Текст вибраного елемента"></label><div class="selected-element-fields">
  <label>Текст <input id="elementTextColor" type="color" value="#edf5ff"></label><label>Фон <input id="elementBgColor" type="color" value="#101a29"></label><label>Колір рамки <input id="elementBorderColor" type="color" value="#26384d"></label><label>Заливка іконки <input id="elementFillColor" type="color" value="#53d3ff"></label><label>Контур іконки <input id="elementStrokeColor" type="color" value="#53d3ff"></label><label>Товщина рамки <input id="elementBorderWidth" type="range" min="0" max="8" value="1"></label><label>Заокруглення <input id="elementRadius" type="range" min="0" max="32" value="10"></label><label>Розмір тексту <input id="elementFontSize" type="range" min="9" max="32" value="14"></label><label>Насиченість тексту <select id="elementFontWeight"><option value="400">Звичайний</option><option value="500">Середній</option><option value="600">Напівжирний</option><option value="700">Жирний</option><option value="800">Дуже жирний</option></select></label><label>Гарнітура <select id="elementFontFamily"><option value="inherit">Як на сайті</option><option value="system-ui">System UI</option><option value="Inter">Inter</option><option value="Manrope">Manrope</option><option value="Arial">Arial</option><option value="Roboto">Roboto</option></select></label><label>Ширина (px) <input id="elementWidth" type="number" min="0" max="1200" placeholder="Авто"></label><label>Висота (px) <input id="elementHeight" type="number" min="0" max="1200" placeholder="Авто"></label><label>Міжлітерний інтервал (px) <input id="elementLetterSpacing" type="number" min="-2" max="12" step="0.1"></label><label>Висота рядка (px) <input id="elementLineHeight" type="number" min="8" max="80"></label><label>Зовнішній відступ (px) <input id="elementMargin" type="number" min="0" max="80"></label><label>Прозорість (%) <input id="elementOpacity" type="range" min="10" max="100" value="100"></label><label>Внутрішній відступ <input id="elementPadding" type="range" min="0" max="32" value="0"></label></div>
- <div class="element-mode-buttons editor-save-actions"><button type="button" class="btn" id="resetElementStyle">Скинути поточну зміну</button><button type="button" class="btn" id="resetAllElementStyles">Скинути всі зміни</button><button type="button" class="btn primary" id="saveElementChanges">Зберегти зміни</button></div><span class="status" id="elementEditorStatus">Зміни видно одразу в перегляді. Натисни «Зберегти зміни», щоб зберегти їх у цьому браузері.</span></div></div><iframe id="graphPreviewFrame" class="preview-frame" title="Реальний графік сайту — попередній перегляд" src="../?appearancePreview=1" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe><p id="graphPreviewNote" class="preview-note">Тут відображається сам графік із сайту, а не демонстраційний макет. Зміни стилю застосовуються до перегляду одразу; публікація — після збереження.</p></div></section><section id="html" class="tab-panel hidden"><div class="card"><h2>HTML вставки та контентні блоки</h2><p class="muted">Додавайте власні блоки в спеціальну область сторінки.</p><div class="notice">Це безпечні додаткові HTML-блоки, а не перезапис системної розмітки. Скрипти, iframe, форми та небезпечні атрибути очищаються.</div><div class="field"><label for="htmlEditor">HTML блоки</label><textarea class="editor" id="htmlEditor" spellcheck="false" placeholder='<section class="custom-site-block"><h2>Мій блок</h2><p>Текст...</p></section>'></textarea></div><div class="editor-tools"><label class="check"><input type="checkbox" id="htmlEnabled"> Показувати додаткові блоки на сайті</label><button class="btn primary" id="applyHtml">Оновити preview</button></div><div class="status" id="htmlStatus"></div></div></section>
+ </div><div id="elementEditorActions" class="editor-save-actions"><button type="button" class="btn primary" id="saveElementChanges">Зберегти</button><button type="button" class="btn" id="resetElementStyle" disabled>Скинути вибраний</button><button type="button" class="btn" id="resetAllElementStyles">Скинути все</button><span class="status" id="elementEditorStatus">Зміни застосовуються одразу. «Зберегти» збереже їх у цьому браузері.</span></div></div><iframe id="graphPreviewFrame" class="preview-frame" title="Реальний графік сайту — попередній перегляд" src="../?appearancePreview=1" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe><p id="graphPreviewNote" class="preview-note">Тут відображається сам графік із сайту, а не демонстраційний макет. Зміни стилю застосовуються до перегляду одразу; публікація — після збереження.</p></div></section><section id="html" class="tab-panel hidden"><div class="card"><h2>HTML вставки та контентні блоки</h2><p class="muted">Додавайте власні блоки в спеціальну область сторінки.</p><div class="notice">Це безпечні додаткові HTML-блоки, а не перезапис системної розмітки. Скрипти, iframe, форми та небезпечні атрибути очищаються.</div><div class="field"><label for="htmlEditor">HTML блоки</label><textarea class="editor" id="htmlEditor" spellcheck="false" placeholder='<section class="custom-site-block"><h2>Мій блок</h2><p>Текст...</p></section>'></textarea></div><div class="editor-tools"><label class="check"><input type="checkbox" id="htmlEnabled"> Показувати додаткові блоки на сайті</label><button class="btn primary" id="applyHtml">Оновити preview</button></div><div class="status" id="htmlStatus"></div></div></section>
 <p class="status" id="globalStatus" role="status" aria-live="polite"></p>
 </main></div>
 <script>
@@ -542,7 +542,7 @@ function updateElementPanel(){
  $("graphs").classList.toggle("has-element-selection",hasSelection);
  panel.hidden=!hasSelection;
  if(!hasSelection)$("selectedElementName").textContent="Спочатку натисни на потрібний елемент у графіку нижче.";
- panel.querySelectorAll("input,select,#resetElementStyle").forEach(control=>{control.disabled=!hasSelection});$("elementTextContent").disabled=!hasSelection;
+ panel.querySelectorAll("input,select").forEach(control=>{control.disabled=!hasSelection});$("elementTextContent").disabled=!hasSelection;$("resetElementStyle").disabled=!hasSelection;
  $("elementScopeGlobal").disabled=!hasSelection;$("elementScopeLocal").disabled=!hasSelection;
 }
 function clearPreviewSelection(){
@@ -651,8 +651,13 @@ function assignDailySemanticRole(node){
  return "";
 }
 
+function resolveEditableTarget(node,key,root){
+ const roles={mainClock:[".dash-dial-center",".dash-clock",".dash-arc-current",".dash-arc",".dash-hand",".dash-dial"],mainTwelve:[".twelve-group-label",".twelve-current",".twelve-countdown",".twelve-interval-list span",".twelve-intervals",".twelve-dial-wrap"],mainTimeline:[".dash-scale-segment",".dash-alt-group",".dash-alt-state",".dash-alt-countdown",".dash-scale-hours",".dash-alt-details"],mainAgenda:[".dash-agenda-row",".dash-agenda-countdown"],mainDtekGrid:[".dtek-grid-hour",".dtek-grid-status",".dtek-grid-timer",".dtek-grid-card"],mainWeather:[".dayweather-hour",".dayweather-total",".dayweather-summary",".dayweather-card"],dailyTimeline:[".dash-segment",".dash-hour-track span",".dash-row-label"],dailyIntervals:[".daily-interval",".daily-interval-top",".daily-interval-group"],dailyUpcoming:[".daily-upcoming-event",".daily-upcoming-group"],dailyHeatmap:[".daily-heat-cell",".daily-heat-group",".daily-heat-hour-label"],dailyGroups:[".daily-group-period",".daily-group-number"],dailyDtek18:[".dtek18-cell",".dtek18-group",".dtek18-hours"],dailyForecast18:[".dayweather-hour",".dayweather-group-label",".dayweather-note"]};
+ for(const selector of roles[key]||[]){let target;try{target=node.closest(selector)}catch(error){}if(target&&root.contains(target))return target;}return node;
+}
 function choosePreviewElement(node,preserveScope=false){
  if(!node||node===node.ownerDocument.body||node===node.ownerDocument.documentElement)return;
+ const key=$("graphType").value,x=GRAPH_SELECTORS[key],root=x&&node.ownerDocument.querySelector(x.root);if(root&&root.contains(node))node=resolveEditableTarget(node,key,root);
  let selector=previewSelector(node);if(!selector)return;
  const dailyBulk=activePreviewPage==="schedule"&&$("dailyPointwiseToggle")?.getAttribute("aria-pressed")!=="true";
  if(dailyBulk){const role=assignDailySemanticRole(node);if(role)selector=role}
@@ -667,7 +672,7 @@ function choosePreviewElement(node,preserveScope=false){
  $("elementScopeLocal").classList.toggle("primary",selectedPreviewScope==="local");
  $("elementScopeGlobal").setAttribute("aria-pressed",String(selectedPreviewScope==="global"));
  $("elementScopeLocal").setAttribute("aria-pressed",String(selectedPreviewScope==="local"));
- const ownText=[...node.childNodes].find(child=>child.nodeType===Node.TEXT_NODE);
+ const ownText=findEditableTextNode(node);
  $("elementTextContent").value=ownText?.nodeValue??"";
  $("elementTextContent").disabled=!ownText;
  $("elementTextField").hidden=!ownText;
@@ -711,8 +716,9 @@ function applySelectedElement(controlId){
  applySavedElementStyles();try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(error){}
  $("elementEditorStatus").textContent=selectedPreviewScope==="global"?"Зміна застосовується до всіх однакових елементів на сайті.":"Зміна застосовується тільки до цього елемента на цій сторінці.";
 }
-function readOwnText(node){const textNode=node&&[...node.childNodes].find(child=>child.nodeType===Node.TEXT_NODE);return textNode?textNode.nodeValue:""}
-function writeOwnText(node,value){const textNode=node&&[...node.childNodes].find(child=>child.nodeType===Node.TEXT_NODE);if(textNode)textNode.nodeValue=value}
+function findEditableTextNode(node){if(!node)return null;for(const child of node.childNodes||[]){if(child.nodeType===Node.TEXT_NODE&&child.nodeValue.trim())return child;if(child.nodeType===Node.ELEMENT_NODE&&!["SCRIPT","STYLE","SVG"].includes(child.tagName)){const nested=findEditableTextNode(child);if(nested)return nested}}return null}
+function readOwnText(node){const textNode=findEditableTextNode(node);return textNode?textNode.nodeValue:""}
+function writeOwnText(node,value){const textNode=findEditableTextNode(node);if(textNode)textNode.nodeValue=value;else if(node&&node.childElementCount===0)node.textContent=value}
 function applySavedTextOverrides(){const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;for(const [key,value] of Object.entries(settings.elementTextOverrides||{})){const split=key.indexOf("::"),scope=key.slice(0,split),selector=key.slice(split+2);if(scope.startsWith("page:")&&scope!=="page:"+activePreviewPage)continue;try{doc.querySelectorAll(selector).forEach(node=>writeOwnText(node,value))}catch(e){}}}
 function applySelectedElementText(){if(!selectedPreviewElement||$("elementTextContent").disabled)return;const value=$("elementTextContent").value,selector=uniquePreviewSelector(selectedPreviewElement),key="page:"+activePreviewPage+"::"+selector;settings.elementTextOverrides=settings.elementTextOverrides||{};settings.elementTextOverrides[key]=value;writeOwnText(selectedPreviewElement,value);try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(error){}$("elementEditorStatus").textContent="Текст змінено тільки в цьому вибраному елементі."}
 function attachElementPicker(){
@@ -771,10 +777,8 @@ $("resetElementStyle").addEventListener("click",()=>{
 });
 $("resetAllElementStyles").addEventListener("click",()=>{
  if(!confirm("Скинути всі збережені зміни елементів на всіх сторінках?"))return;
- settings.elementStyles={};settings.pageElementStyles={};settings.semanticElementStyles={};settings.elementTextOverrides={};
- try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(e){}
- clearPreviewSelection();applySavedElementStyles();
- $("elementEditorStatus").textContent="Усі зміни елементів скинуто. Початковий вигляд відновлено.";
+ fill(DEFAULTS);applyAll();clearPreviewSelection();
+ $("elementEditorStatus").textContent="Усі зміни редактора скинуто до початкових налаштувань."
 });
 $("saveElementChanges").addEventListener("click",()=>{
  try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings));$("elementEditorStatus").textContent="Усі зміни оформлення збережено в цьому браузері."}
@@ -810,6 +814,12 @@ init();
 </style>
 
 <style id="appearance-simple-editor">
+#elementEditorActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border-top:1px solid var(--line);background:#0b1420}
+#elementEditorActions .btn{min-height:42px;white-space:normal}
+#elementEditorActions .status{grid-column:1/-1;line-height:1.4}
+#elementEditorActions #resetElementStyle:disabled{opacity:.4}
+#graphActions{display:flex!important;flex-wrap:wrap;gap:8px;padding:8px 10px!important;border:0!important;margin:0!important}
+@media(max-width:560px){#elementEditorActions{grid-template-columns:1fr 1fr}#elementEditorActions #saveElementChanges{grid-column:1/-1}#elementEditorActions .status{font-size:10px}}
 #graphPreviewFrame{overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}#selectedElementPanel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 
 html,body{height:100%;overflow:hidden}.app{display:block;min-height:100vh}.sidebar,.topbar,.tabs,.category-tabs,.focus-editor-bar,#visual,#css,#html,#globalStatus,#graphIntro,#graphNotice,#graphPreviewHead,#graphPreviewNote,#graphControls,#graphActions{display:none!important}#standaloneAdminTools{position:fixed;z-index:10000;top:10px;right:10px;display:flex;gap:6px}#standaloneAdminTools button{font-size:12px;min-height:34px;padding:6px 10px}body.admin-tool-open{overflow:auto!important;height:auto!important}body.admin-tool-open main{height:auto;min-height:100dvh;padding:16px!important;display:block}body.admin-tool-open #standaloneAdminTools{position:sticky;top:8px;justify-content:flex-end;margin-bottom:12px}body.admin-tool-open #css,body.admin-tool-open #html{display:block!important;max-width:1000px;margin:0 auto}body.admin-tool-open #css .card,body.admin-tool-open #html .card{padding:16px}body.admin-tool-open #graphs,body.admin-tool-open #elementEditorTools{display:none!important}body.admin-tool-open #cssEditor,body.admin-tool-open #htmlEditor{width:100%;min-height:45vh}body.admin-tool-open #adminToolsChooser{display:flex!important}#adminToolsChooser{display:none;gap:8px;justify-content:flex-end;margin:0 0 12px}body.admin-tool-open #adminToolsChooser{display:flex!important}

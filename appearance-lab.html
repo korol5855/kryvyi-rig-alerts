@@ -274,6 +274,7 @@ function graphStyleCss(key,v){
  ${changed("gap")?`${x.root} ${x.gap}{gap:${n("gap",0,20)}px!important}`:""}
  `;}
 function selectPreviewGraph(key){
+ activePreviewPage=key.startsWith("main")?"main":"schedule";
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;
  if(!doc||!doc.body)return;
  const click=selector=>{const node=doc.querySelector(selector);if(node)node.click()};
@@ -366,7 +367,10 @@ function init(){try{const saved=localStorage.getItem("krr_appearance_lab_v1");if
 
 /* Click-to-edit mode for the real site preview. */
 settings.elementStyles=settings.elementStyles||{};
-let selectedPreviewElement=null, selectedPreviewSelector="";
+settings.pageElementStyles=settings.pageElementStyles||{};
+let selectedPreviewElement=null, selectedPreviewSelector="", activePreviewPage="main";
+function pageStyleKey(selector){return activePreviewPage+"::"+selector;}
+function getElementStyle(selector){return settings.pageElementStyles[pageStyleKey(selector)]||settings.elementStyles[selector]||{};}
 function previewSelector(node){
  if(!node||node.nodeType!==1)return "";
  if(node.id)return "#"+CSS.escape(node.id);
@@ -410,7 +414,7 @@ function choosePreviewElement(node){
  selectedPreviewElement=node;selectedPreviewSelector=selector;
  const computed=node.ownerDocument.defaultView.getComputedStyle(node);
  const toHex=value=>{const m=String(value).match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);return m?"#"+[m[1],m[2],m[3]].map(x=>Number(x).toString(16).padStart(2,"0")).join(""):"#101a29"};
- const v=settings.elementStyles[selector]||{};
+ const v=getElementStyle(selector);
  $("selectedElementName").textContent=(node.innerText||node.getAttribute("aria-label")||node.tagName.toLowerCase()).trim().slice(0,75)+" · "+selector.slice(0,100);
  $("elementTextColor").value=v.text||toHex(computed.color);
  $("elementBgColor").value=v.bg||toHex(computed.backgroundColor);
@@ -425,7 +429,7 @@ function choosePreviewElement(node){
 function applySelectedElement(){
  if(!selectedPreviewSelector)return;
  const v={text:$("elementTextColor").value,bg:$("elementBgColor").value,border:$("elementBorderColor").value,radius:Number($("elementRadius").value),fontSize:Number($("elementFontSize").value)};
- settings.elementStyles[selectedPreviewSelector]=v;
+ settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)]=v;
  applySavedElementStyles();
  selectedPreviewElement=$("graphPreviewFrame").contentDocument?.querySelector(selectedPreviewSelector)||null;
  if(selectedPreviewElement)choosePreviewElement(selectedPreviewElement);
@@ -455,7 +459,7 @@ $("previewPageSelect").addEventListener("change",()=>{
 ["elementTextColor","elementBgColor","elementBorderColor","elementRadius","elementFontSize"].forEach(id=>$(id).addEventListener("input",applySelectedElement));
 $("resetElementStyle").addEventListener("click",()=>{
  if(!selectedPreviewSelector)return;
- delete settings.elementStyles[selectedPreviewSelector];applySavedElementStyles();
+ delete settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)];delete settings.elementStyles[selectedPreviewSelector];applySavedElementStyles();
  $("elementEditorStatus").textContent="Індивідуальний стиль елемента скинуто.";
 });
 $("graphPreviewFrame").addEventListener("load",()=>{attachElementPicker();});

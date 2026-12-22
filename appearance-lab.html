@@ -697,6 +697,13 @@ html,body{height:100%;overflow:hidden}.app{display:block;min-height:100vh}.sideb
 #editorStart{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:#080d16}#editorStart[hidden]{display:none}.editor-start-inner{width:min(440px,100%);display:grid;gap:14px;text-align:center}.editor-start-inner h1{font-size:25px;margin:0}.editor-start-inner p{margin:0;color:#91a4ba}.editor-start-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.editor-start-actions .btn{min-height:56px;font-size:16px}
 #editorDirections{display:none;position:absolute;z-index:5;right:12px;bottom:18px;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px;pointer-events:none}body.editor-mode-edit #editorDirections{display:grid}#editorDirections button{pointer-events:auto;border:1px solid #52718a;border-radius:9px;background:#12263aee;color:#eaf6ff;font-size:18px}#editorDirections button:nth-child(1){grid-column:2;grid-row:1}#editorDirections button:nth-child(2){grid-column:1;grid-row:2}#editorDirections button:nth-child(3){grid-column:2;grid-row:2}#editorDirections button:nth-child(4){grid-column:3;grid-row:2}
 @media(max-width:560px){#elementEditorTools{padding:7px!important}#selectedElementPanel{max-height:48dvh}.selected-element-fields{gap:8px}.editor-start-inner h1{font-size:22px}}
+
+/* In browse mode, graph selectors occupy their own space above the preview. */
+body:not(.admin-tool-open) main{height:auto!important;min-height:100dvh!important;overflow:visible!important}
+body:not(.admin-tool-open) #graphs{flex:0 0 auto!important;overflow:visible!important}
+body:not(.admin-tool-open) #graphs:not(.element-editing)>.card{height:auto!important;min-height:100dvh!important;overflow:visible!important}
+body:not(.admin-tool-open) #graphs:not(.element-editing) #graphControls{flex:none!important;overflow:visible!important;padding-bottom:12px!important}
+body:not(.admin-tool-open) #graphs:not(.element-editing) #graphPreviewFrame{flex:none!important;height:70dvh!important;min-height:520px!important;max-height:none!important}
 </style>
 <div id="editorStart" hidden></div>
 <div id="editorDirections" aria-label="Переміщення сторінкою"><button type="button" data-dir="up" aria-label="Вгору">↑</button><button type="button" data-dir="left" aria-label="Ліворуч">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Праворуч">→</button></div>

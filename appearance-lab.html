@@ -755,7 +755,7 @@ $("previewPageSelect").addEventListener("change",()=>{
  clearPreviewSelection();applySitePalette();applySavedElementStyles();setPreviewMode();
 });
 ["elementTextColor","elementBgColor","elementBorderColor","elementFillColor","elementStrokeColor","elementBorderWidth","elementRadius","elementFontSize","elementFontWeight","elementFontFamily","elementWidth","elementHeight","elementLetterSpacing","elementLineHeight","elementMargin","elementOpacity","elementPadding"].forEach(id=>$(id).addEventListener("input",()=>applySelectedElement(id)));
-$("elementScopeGlobal").addEventListener("click",()=>setElementScope("global"));$("elementScopeLocal").addEventListener("click",()=>setElementScope("local"));$("elementTextContent").addEventListener("input",applySelectedElementText);$("applyElementText").addEventListener("click",applySelectedElementText);
+$("elementScopeGlobal").addEventListener("click",()=>setElementScope("global"));$("elementScopeLocal").addEventListener("click",()=>setElementScope("local"));$("elementTextContent").addEventListener("input",applySelectedElementText);const applyElementTextButton=$("applyElementText");if(applyElementTextButton)applyElementTextButton.addEventListener("click",applySelectedElementText);
 
 
 $("resetElementStyle").addEventListener("click",()=>{
@@ -961,7 +961,7 @@ html.krr-editor-open body #graphs #graphControls,html.krr-editor-open body #grap
  const $=id=>document.getElementById(id),frame=$("graphPreviewFrame"),start=$("editorStart");
  const enter=mode=>{start.hidden=true;document.body.classList.toggle("editor-mode-edit",mode==="edit");if(typeof setPreviewMode==="function")setPreviewMode(mode)};
  enter("browse");
- $("previewBrowseMode").addEventListener("click",()=>enter("browse"));$("previewEditMode").addEventListener("click",()=>enter("edit"));
+ $("previewBrowseMode")?.addEventListener("click",()=>enter("browse"));$("previewEditMode")?.addEventListener("click",()=>enter("edit"));
  $("editorDirections").addEventListener("click",e=>{const b=e.target.closest("button[data-dir]");if(!b)return;const d=b.dataset.dir,win=frame.contentWindow;if(!win)return;win.scrollBy({top:d==="up"?-260:d==="down"?260:0,left:d==="left"?-220:d==="right"?220:0,behavior:"smooth"})});
  if(frame){frame.loading="eager";frame.addEventListener("load",()=>{if(typeof setPreviewMode==="function")setPreviewMode("browse")})}
  const refreshFields=()=>{const node=frame?.contentDocument?.querySelector("[data-krr-editor-selected]");if(!node)return;const cs=node.ownerDocument.defaultView.getComputedStyle(node),txt=String(node.innerText||node.textContent||"").trim(),svg=node.tagName.toLowerCase()==="svg"||!!node.querySelector("svg"),bg=cs.backgroundColor!=="rgba(0, 0, 0, 0)"&&cs.backgroundColor!=="transparent",border=parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=="none";

@@ -3661,12 +3661,34 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const rect=root.getBoundingClientRect();
   const width=Math.max(1,Math.ceil(root.scrollWidth||rect.width));
   const height=Math.max(1,Math.ceil(root.scrollHeight||rect.height));
+  let sendDesign={};try{sendDesign=JSON.parse(localStorage.getItem("krr_send_graph_editor_test_v1")||"{}")||{}}catch(e){}
   const canvas=await render(root,{
    backgroundColor:null,scale:3,width,height,
    scrollX:0,scrollY:0,useCORS:true,allowTaint:false,imageTimeout:10000,logging:false,removeContainer:true,
    onclone:clonedDocument=>{
     const clonedRoot=root.id?clonedDocument.getElementById(root.id):null;
     if(clonedRoot){clonedRoot.style.setProperty("overflow","visible","important");clonedRoot.style.setProperty("max-height","none","important");}
+    const map={color:"color",background:"background",border:"border-color",fill:"background-color",fontSize:"font-size",width:"width",height:"height",radius:"border-radius",padding:"padding",margin:"margin",opacity:"opacity",borderWidth:"border-width",fontWeight:"font-weight",textAlign:"text-align",letterSpacing:"letter-spacing",shadow:"box-shadow",textTransform:"text-transform",minWidth:"min-width",minHeight:"min-height"};
+    for(const [id,values] of Object.entries(sendDesign.styles||{})){
+     const parts=id.split("::");parts.shift();const selector=parts.join("::");if(!selector)continue;
+     let nodes=[];try{nodes=[...clonedDocument.querySelectorAll(selector)]}catch(e){}
+     for(const node of nodes){
+      for(const [key,value] of Object.entries(values||{})){
+       if(key==="x"||key==="y")continue;
+       const property=map[key]||key;let css=String(value);
+       if(["fontSize","width","height","radius","padding","margin","borderWidth","letterSpacing","minWidth","minHeight"].includes(key))css=(["width","height"].includes(key)&&Number(value)===0)?"auto":Number(value)+"px";
+       if(key==="opacity")css=String(Math.max(0,Math.min(100,Number(value)))/100);
+       node.style.setProperty(property,css,"important");
+      }
+      if(values&&(values.x!==undefined||values.y!==undefined))node.style.setProperty("translate",(Number(values.x)||0)+"px "+(Number(values.y)||0)+"px","important");
+     }
+    }
+    for(const [id,value] of Object.entries(sendDesign.texts||{})){
+     const parts=id.split("::");parts.shift();const selector=parts.join("::");let node;try{node=clonedDocument.querySelector(selector)}catch(e){}
+     if(!node)continue;const walker=clonedDocument.createTreeWalker(node,NodeFilter.SHOW_TEXT),texts=[];let textNode;while(textNode=walker.nextNode())texts.push(textNode);
+     const index=typeof value==="object"?(value.index||0):0,replacement=typeof value==="object"?value.value:value;
+     if(texts[index])texts[index].nodeValue=String(replacement);
+    }
    }
   });
   if(!canvas||!canvas.width||!canvas.height)throw new Error("Не вдалося захопити графік.");

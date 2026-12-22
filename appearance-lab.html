@@ -443,14 +443,19 @@ function setElementScope(scope){
 }
 function previewSelector(node){
  if(!node||node.nodeType!==1)return "";
- const classes=[...node.classList].filter(x=>!["active","selected","current","hover","focus","editing","is-active","is-selected"].includes(x));
- let selector=node.tagName.toLowerCase();
- if(classes.length)selector+="."+classes.map(x=>CSS.escape(x)).join(".");
- for(const attr of ["data-state","aria-pressed","role"]){
-  const value=node.getAttribute(attr);
-  if(value)selector+="["+attr+"="+JSON.stringify(value)+"]";
+ if(node.id)return "#"+CSS.escape(node.id);
+ const classes=[...node.classList].filter(x=>!["active","selected","current","hover","focus","editing","is-active","is-selected","krr-live-edit-mode"].includes(x));
+ if(classes.length){
+  let selector=node.tagName.toLowerCase()+"."+classes.map(x=>CSS.escape(x)).join(".");
+  for(const attr of ["data-state","aria-pressed","role"]){
+   const value=node.getAttribute(attr);
+   if(value)selector+="["+attr+"="+JSON.stringify(value)+"]";
+  }
+  return selector;
  }
- return selector;
+ // Elements without a reusable class must be targeted by their full DOM path,
+ // never by a broad selector such as "div" or "button".
+ return uniquePreviewSelector(node);
 }
 function updateElementPanel(){
  const panel=$("selectedElementPanel"),hasSelection=!!selectedPreviewSelector;
@@ -582,14 +587,15 @@ function attachElementPicker(){
   let target=event.target;
   if(target&&target.nodeType!==1)target=target.parentElement;
   if(!target)return;
-  const node=target.closest("button,a,[role=button],.group,.line,.dash-hero,.dash-status-card,.dash-timeline-section,.dash-event,.dash-chip,.panel,.settings-card,.schedule-card")||target.closest("*");
+  const node=target.closest("[data-krr-editor-lock]")||target.closest("button,a,[role=button],.group,.line,.dash-hero,.dash-status-card,.dash-timeline-section,.dash-event,.dash-chip,.panel,.settings-card,.schedule-card")||target;
   if(!node||node===doc.body||node===doc.documentElement)return;
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);
  };
  // Intercept only the completed tap/click: pointer and touch start must remain
  // untouched so the preview keeps native vertical scrolling and normal gestures.
- doc.addEventListener("click",pickFromEvent,true);
+ // Capture at window level so app-level delegated click handlers cannot run first.
+ doc.defaultView.addEventListener("click",pickFromEvent,true);
  setPreviewMode(desiredElementMode);applySavedElementStyles();
 }
 $("previewBrowseMode").addEventListener("click",()=>setPreviewMode("browse"));

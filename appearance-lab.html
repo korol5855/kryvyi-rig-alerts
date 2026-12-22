@@ -403,7 +403,10 @@ function updateElementPanel(){
 }
 function clearPreviewSelection(){
  const doc=$("graphPreviewFrame").contentDocument;
- if(doc)doc.getElementById("krr-editor-selection-style")?.remove();
+ if(doc){
+  doc.querySelectorAll("[data-krr-editor-selected]").forEach(node=>node.removeAttribute("data-krr-editor-selected"));
+  doc.getElementById("krr-editor-selection-style")?.remove();
+ }
  selectedPreviewElement=null;selectedPreviewSelector="";
  updateElementPanel();
 }
@@ -460,9 +463,13 @@ function choosePreviewElement(node){
  $("elementCustomCss").value=v.customCss||"";
  updateElementPanel();
  requestAnimationFrame(()=> $("selectedElementPanel").scrollIntoView({behavior:"smooth",block:"nearest"}));
- let style=node.ownerDocument.getElementById("krr-editor-selection-style");
- if(!style){style=node.ownerDocument.createElement("style");style.id="krr-editor-selection-style";node.ownerDocument.head.append(style)}
- style.textContent="[data-krr-editor-mode=edit] *{cursor:crosshair!important}[data-krr-editor-mode=edit] "+selector+"{outline:2px solid #ffbd4a!important;outline-offset:2px!important}";
+ const doc=node.ownerDocument;
+ doc.querySelectorAll("[data-krr-editor-selected]").forEach(item=>item.removeAttribute("data-krr-editor-selected"));
+ node.setAttribute("data-krr-editor-selected","1");
+ let style=doc.getElementById("krr-editor-selection-style");
+ if(!style){style=doc.createElement("style");style.id="krr-editor-selection-style";doc.head.append(style)}
+ style.textContent="[data-krr-editor-mode=edit] *{cursor:crosshair!important}[data-krr-editor-mode=edit] [data-krr-editor-selected]{outline:3px solid #ffbd4a!important;outline-offset:2px!important;box-shadow:0 0 0 5px #ffbd4a30!important}";
+ $("elementEditorStatus").textContent="Вибрано. Зміни нижче одразу відображаються в живому перегляді.";
 }
 function selectRelativeElement(direction){if(!selectedPreviewElement)return;const next=direction==="parent"?selectedPreviewElement.parentElement:selectedPreviewElement.firstElementChild;if(next&&next!==next.ownerDocument.body&&next!==next.ownerDocument.documentElement)choosePreviewElement(next)}
 function applyElementCustomCss(){if(!selectedPreviewSelector)return;const current={...getElementStyle(selectedPreviewSelector)};current.customCss=$("elementCustomCss").value.split("}").join("");settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)]=current;applySavedElementStyles();$("elementEditorStatus").textContent="Додаткові CSS-властивості застосовано лише до вибраного елемента."}
@@ -481,13 +488,20 @@ function attachElementPicker(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
  doc.documentElement.dataset.krrPickerAttached="1";
  applySitePalette();
- doc.addEventListener("click",event=>{
+ const pickFromEvent=event=>{
   if(doc.documentElement.dataset.krrEditorMode!=="edit")return;
-  const node=event.target.closest("*");
-  if(!node)return;
+  const target=event.target;
+  if(!target||typeof target.closest!=="function")return;
+  const node=target.closest("button,a,[role=button],.group,.line,.dash-hero,.dash-status-card,.dash-timeline-section,.dash-event,.dash-chip,.panel,.settings-card,.schedule-card")||target;
+  if(!node||node===doc.body||node===doc.documentElement)return;
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);
- },true);
+ };
+ // Pointer capture is essential on touch devices: select on the initial tap,
+ // before the site's own handlers can navigate or replace the tapped element.
+ doc.addEventListener("pointerdown",pickFromEvent,true);
+ // Keep keyboard/assistive-technology activation selectable as well.
+ doc.addEventListener("click",event=>{if(event.detail===0)pickFromEvent(event)},true);
  setPreviewMode(desiredElementMode);applySavedElementStyles();
 }
 $("previewBrowseMode").addEventListener("click",()=>setPreviewMode("browse"));

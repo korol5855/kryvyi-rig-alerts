@@ -769,8 +769,9 @@ $("resetElementStyle").addEventListener("click",()=>{
  const selector=selectedStyleKey();
  if(selectedPreviewScope==="local"){
   delete settings.pageElementStyles[pageStyleKey(selector)];
-  delete settings.elementTextOverrides["page:"+activePreviewPage+"::"+uniquePreviewSelector(selectedPreviewElement)];
  }else{delete settings.semanticElementStyles[selectedPreviewSelector];delete settings.elementStyles[selectedPreviewSelector]}
+ // Text content is always pointwise, including while bulk styling is active.
+ delete settings.elementTextOverrides["page:"+activePreviewPage+"::"+uniquePreviewSelector(selectedPreviewElement)];
  applySavedElementStyles();choosePreviewElement(selectedPreviewElement,true);
  try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(e){}
  $("elementEditorStatus").textContent="Зміни вибраного елемента скинуто до початкового вигляду.";

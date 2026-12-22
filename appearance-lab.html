@@ -364,6 +364,41 @@ function buildPreview(s){const css=safeCss(s.customCss+"\n"+s.css),font=s.font==
 ${css}`;const documentHtml=`<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${styles}</style></head><body><div class="wrap"><header class="top"><div class="logo">КР</div><div><b>КРИВИЙ РІГ ALERTS</b><div style="color:var(--muted);font-size:11px">ГРАФІКИ ВІДКЛЮЧЕНЬ · ДЕМО</div></div></header><h1>Графік електроенергії</h1><p>Орієнтовний стан електропостачання на сьогодні</p><section class="panel"><span class="tag">● ЕЛЕКТРОЕНЕРГІЯ Є</span><h2>Ваша група: 1.1</h2><div class="line"></div><div class="columns"><div class="cell"><small>Наступне ввімкнення</small><b>14:00</b></div><div class="cell"><small>Наступне вимкнення</small><b>18:00</b></div></div></section><section class="panel"><h2>Графік на 24 години</h2><p>Приклад періодів зі світлом та без світла</p><div class="line"></div><div class="columns"><div class="cell"><b style="color:var(--on)">Є світло</b><small>Період доступності</small></div><div class="cell"><b style="color:var(--off)">Немає світла</b><small>Період відключення</small></div></div></section><section class="panel"><span class="btn">Сьогодні</span><span class="btn">Завтра</span><span class="btn">Налаштування</span></section><div class="extra">${extra}</div></div>
 
 
+<style id="appearance-functional-category-layout">
+/* Each category has its own workspace; the real site preview remains available. */
+.quick-theme-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.quick-theme-buttons .btn{padding:8px 11px;font-size:12px;white-space:nowrap}
+.quick-theme-buttons .btn.primary{border-color:#53d3ff;background:#153047;color:#a8eaff}
+.quick-theme-buttons-top{display:flex;gap:6px;margin-left:auto}
+.element-scope-picker{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0}
+.element-scope-picker>span{font-weight:750;color:var(--muted);width:100%}
+.element-text-editor{margin-top:10px}
+.element-text-editor textarea{width:100%;min-height:64px;resize:vertical}
+body.category-focused.category-colors #graphs{display:block!important}
+body.category-focused.category-colors #graphs #graphControls,
+body.category-focused.category-colors #graphs #graphActions,
+body.category-focused.category-colors #graphs #elementEditorTools,
+body.category-focused.category-colors #graphs #graphIntro,
+body.category-focused.category-colors #graphs #graphNotice,
+body.category-focused.category-colors #graphs #graphPreviewHead,
+body.category-focused.category-colors #graphs #graphPreviewNote,
+body.category-focused.category-colors #graphs>.card>h2,
+body.category-focused.category-colors #visual .preview-wrap{display:none!important}
+body.category-focused.category-colors #graphs>.card{display:block!important;padding:0;border:0;background:transparent;box-shadow:none}
+body.category-focused.category-colors #graphs #graphPreviewFrame{display:block!important;width:100%;height:min(68vh,780px);min-height:480px;border:1px solid var(--line);border-radius:14px}
+body.category-focused.category-elements #graphs #graphControls,
+body.category-focused.category-groups #graphs #graphControls{display:none!important}
+body.category-focused.category-elements #graphs #graphActions,
+body.category-focused.category-groups #graphs #graphActions{display:none!important}
+body.category-focused.category-elements #graphs #elementEditorTools,
+body.category-focused.category-groups #graphs #elementEditorTools{display:grid!important}
+body.category-focused.category-elements #graphs #selectedElementPanel:not([hidden]),
+body.category-focused.category-groups #graphs #selectedElementPanel:not([hidden]){display:block!important}
+body.category-focused.category-graphs #graphs #elementEditorTools{display:none!important}
+body.category-focused.category-graphs #graphs #graphControls{display:grid!important}
+body.category-focused.category-graphs #graphs #graphPreviewFrame{display:block!important}
+@media(max-width:560px){.focus-editor-bar{flex-wrap:wrap}.quick-theme-buttons{width:100%;margin-left:0}.quick-theme-buttons .btn{flex:1}.quick-theme-buttons-top{gap:4px}.quick-theme-buttons-top .btn{padding:7px 8px;font-size:11px}}
+</style>
 </body></html>`;$("preview").srcdoc=documentHtml}
 function applyAll(){settings=readControls();settings.themePalettes=settings.themePalettes||JSON.parse(JSON.stringify(DEFAULT_THEME_PALETTES));settings.themePalettes[activeAppearanceTheme]=Object.fromEntries(colorKeys.map(k=>[k,settings[k]]));settings.activeTheme=activeAppearanceTheme;buildPreview(settings);renderGraph();applySitePalette();try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(e){}}
 function fill(value){settings={...DEFAULTS,...value,elementStyles:{...(value?.elementStyles||{})},pageElementStyles:{...(value?.pageElementStyles||{})},semanticElementStyles:{...(value?.semanticElementStyles||{})},elementTextOverrides:{...(value?.elementTextOverrides||{})},themePalettes:{...JSON.parse(JSON.stringify(DEFAULT_THEME_PALETTES)),...(value?.themePalettes||{})},graphs:{...GRAPH_DEFAULTS,...(value?.graphs||{})}};activeAppearanceTheme=settings.activeTheme||"kr-original";const activePalette=settings.themePalettes[activeAppearanceTheme]||DEFAULT_THEME_PALETTES["kr-original"];for(const key of colorKeys)settings[key]=activePalette[key]||settings[key];for(const key of colorKeys)syncControl(key,settings[key]);for(const key of ["font","shadow","fontSize","headingSize","radius","contentWidth","cardOpacity"])syncControl(key,settings[key]);$("customCss").value=settings.customCss||"";$("cssEditor").value=settings.css||"";$("htmlEditor").value=settings.html||"";$("htmlEnabled").checked=!!settings.htmlEnabled;buildPreview(settings);renderGraph()}
@@ -666,40 +701,36 @@ body.category-focused.category-groups #graphs #selectedElementPanel:not([hidden]
  categories.forEach(([id,label])=>{const b=document.createElement("button");b.type="button";b.className="category-tab";b.dataset.category=id;b.textContent=label;b.setAttribute("role","tab");b.setAttribute("aria-selected","false");nav.append(b)});
  oldTabs?.after(nav);
  const panels=["visual","css","html","graphs"].map(id=>document.getElementById(id)).filter(Boolean);
- const main=document.querySelector("main");
  const bar=document.createElement("div");bar.className="focus-editor-bar";
  const back=document.createElement("button");back.type="button";back.className="btn focus-editor-back";back.textContent="← Назад";
  const title=document.createElement("div");title.className="focus-editor-title";
- const themeQuick=document.createElement("div");themeQuick.className="quick-theme-buttons";themeQuick.innerHTML='<button type="button" class="btn" data-quick-theme="kr-original">KR Original</button><button type="button" class="btn" data-quick-theme="kr-snow">KR Snow</button>';bar.append(back,title,themeQuick);nav.after(bar);
- let activeCategory="";
+ const themeQuick=document.createElement("div");themeQuick.className="quick-theme-buttons";themeQuick.innerHTML='<button type="button" class="btn" data-quick-theme="kr-original">KR Original</button><button type="button" class="btn" data-quick-theme="kr-snow">KR Snow</button>';
+ const topThemes=themeQuick.cloneNode(true);topThemes.classList.add("quick-theme-buttons-top");document.querySelector(".topbar")?.append(topThemes);
+ bar.append(back,title,themeQuick);nav.after(bar);
  const labels=Object.fromEntries(categories);
  const home=()=>{
-  activeCategory="";document.body.classList.remove("category-focused","category-elements","category-colors","category-groups","category-graphs","category-other");
+  document.body.classList.remove("category-focused","category-elements","category-colors","category-groups","category-graphs","category-other");
   nav.classList.remove("hidden");panels.forEach(p=>p.classList.add("hidden"));
-  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected","false"));
-  bar.classList.add("hidden");
+  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected","false"));bar.classList.add("hidden");
+  document.querySelector(".topbar")?.classList.remove("hidden");
  };
  const open=id=>{
   if(!labels[id])return;
-  activeCategory=id;document.body.classList.add("category-focused");
+  document.body.classList.add("category-focused");
   document.body.classList.remove("category-elements","category-colors","category-groups","category-graphs","category-other");
   document.body.classList.add("category-"+id);
   nav.classList.add("hidden");bar.classList.remove("hidden");title.textContent=labels[id];
+  document.querySelector(".topbar")?.classList.add("hidden");
   nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.category===id)));
   panels.forEach(p=>p.classList.add("hidden"));
-  if(id==="elements"||id==="groups"||id==="graphs")document.getElementById("graphs")?.classList.remove("hidden");
+  if(["elements","groups","graphs","colors"].includes(id))document.getElementById("graphs")?.classList.remove("hidden");
   if(id==="colors")document.getElementById("visual")?.classList.remove("hidden");
   if(id==="other"){document.getElementById("css")?.classList.remove("hidden");document.getElementById("html")?.classList.remove("hidden")}
-  const graphControls=document.getElementById("graphControls"),graphActions=document.getElementById("graphActions");
-  const elementMode=id==="elements"||id==="groups";
-  if(graphControls)graphControls.style.display=elementMode?"none":"";
-  if(graphActions)graphActions.style.display=elementMode?"none":"";
+  const select=document.getElementById("previewPageSelect");
   if(id==="elements"||id==="groups"){
-   const select=document.getElementById("previewPageSelect");
    if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}))}
    document.getElementById("previewEditMode")?.click();
-  }
-  if(id==="graphs")document.getElementById("previewBrowseMode")?.click();
+  }else if(id==="graphs"||id==="colors")document.getElementById("previewBrowseMode")?.click();
  };
  nav.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(b)open(b.dataset.category)});
  back.addEventListener("click",home);

@@ -381,9 +381,27 @@ function init(){try{const saved=localStorage.getItem("krr_appearance_lab_v1");if
 settings.elementStyles=settings.elementStyles||{};
 settings.pageElementStyles=settings.pageElementStyles||{};
 settings.semanticElementStyles=settings.semanticElementStyles||{};
-let selectedPreviewElement=null, selectedPreviewSelector="", activePreviewPage="main", desiredElementMode="browse";
+let selectedPreviewElement=null, selectedPreviewSelector="", selectedPreviewScope="global", activePreviewPage="main", desiredElementMode="browse";
 function pageStyleKey(selector){return activePreviewPage+"::"+selector;}
 function getElementStyle(selector){return settings.semanticElementStyles[selector]||settings.pageElementStyles[pageStyleKey(selector)]||settings.elementStyles[selector]||{};}
+function uniquePreviewSelector(node){
+ const parts=[];let current=node;
+ while(current&&current.nodeType===1&&current!==current.ownerDocument.body){
+  if(current.id){parts.unshift("#"+CSS.escape(current.id));break}
+  let part=current.tagName.toLowerCase();
+  const siblings=current.parentElement?[...current.parentElement.children].filter(x=>x.tagName===current.tagName):[];
+  if(siblings.length>1)part+=":nth-of-type("+(siblings.indexOf(current)+1)+")";
+  parts.unshift(part);current=current.parentElement;
+ }
+ return parts.join(">");
+}
+function selectedStyleKey(){return selectedPreviewScope==="local"?uniquePreviewSelector(selectedPreviewElement):selectedPreviewSelector}
+function selectedStyleValue(){return selectedPreviewScope==="local"?(settings.pageElementStyles[pageStyleKey(selectedStyleKey())]||{}):getElementStyle(selectedPreviewSelector)}
+function setElementScope(scope){
+ if(!selectedPreviewElement)return;
+ selectedPreviewScope=scope==="local"?"local":"global";
+ choosePreviewElement(selectedPreviewElement,true);
+}
 function previewSelector(node){
  if(!node||node.nodeType!==1)return "";
  const classes=[...node.classList].filter(x=>!["active","selected","current","hover","focus","editing","is-active","is-selected"].includes(x));
@@ -436,9 +454,9 @@ function applySavedElementStyles(){
  const legacy=Object.entries(settings.elementStyles||{});
  const rules=[...semantic,...legacy,...entries].map(([selector,v])=>{
   if(!v||!selector)return "";
-  const declarations={text:"color:"+v.text+" !important;",bg:"background-color:"+v.bg+" !important;",border:"border-color:"+v.border+" !important;",fill:"fill:"+v.fill+" !important;",stroke:"stroke:"+v.stroke+" !important;",borderWidth:"border-width:"+v.borderWidth+"px !important;",radius:"border-radius:"+v.radius+"px !important;",fontSize:"font-size:"+v.fontSize+"px !important;",fontWeight:"font-weight:"+v.fontWeight+" !important;",opacity:"opacity:"+(Number(v.opacity)/100)+" !important;",padding:"padding:"+v.padding+"px !important;"};return selector+"{"+Object.keys(declarations).filter(key=>Object.prototype.hasOwnProperty.call(v,key)).map(key=>declarations[key]).join("")+(v.customCss? v.customCss.replaceAll("</style",""): "")+"}";
+  const declarations={text:"color:"+v.text+" !important;",bg:"background-color:"+v.bg+" !important;",border:"border-color:"+v.border+" !important;",fill:"fill:"+v.fill+" !important;",stroke:"stroke:"+v.stroke+" !important;",borderWidth:"border-width:"+v.borderWidth+"px !important;",radius:"border-radius:"+v.radius+"px !important;",fontSize:"font-size:"+v.fontSize+"px !important;",fontWeight:"font-weight:"+v.fontWeight+" !important;",fontFamily:"font-family:"+v.fontFamily+" !important;",width:"width:"+v.width+"px !important;",height:"height:"+v.height+"px !important;",letterSpacing:"letter-spacing:"+v.letterSpacing+"px !important;",opacity:"opacity:"+(Number(v.opacity)/100)+" !important;",padding:"padding:"+v.padding+"px !important;"};return selector+"{"+Object.keys(declarations).filter(key=>Object.prototype.hasOwnProperty.call(v,key)).map(key=>declarations[key]).join("")+(v.customCss? v.customCss.replaceAll("</style",""): "")+"}";
  }).join("\n");
- const style=doc.createElement("style");style.id="krr-element-custom-styles";style.textContent=rules;doc.head.append(style);
+ const style=doc.createElement("style");style.id="krr-element-custom-styles";style.textContent=rules;doc.head.append(style);applySavedTextOverrides();
 }
 function applySitePalette(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
@@ -448,14 +466,17 @@ function applySitePalette(){
  style.textContent=":root{--bg:"+s.bg+"!important;--panel:"+s.panel+"!important;--text:"+s.text+"!important;--muted:"+s.muted+"!important;--cyan:"+s.accent+"!important;--line:"+s.line+"!important;--green:"+s.on+"!important;--red:"+s.off+"!important;--kr-bg:"+s.bg+"!important;--kr-panel:"+s.panel+"!important;--kr-text:"+s.text+"!important;--kr-muted:"+s.muted+"!important;--kr-accent:"+s.accent+"!important;--kr-line:"+s.line+"!important;--kr-on:"+s.on+"!important;--kr-off:"+s.off+"!important}";
  doc.head.append(style);
 }
-function choosePreviewElement(node){
+function choosePreviewElement(node,preserveScope=false){
  if(!node||node===node.ownerDocument.body||node===node.ownerDocument.documentElement)return;
  const selector=previewSelector(node);if(!selector)return;
- selectedPreviewElement=node;selectedPreviewSelector=selector;
+ selectedPreviewElement=node;selectedPreviewSelector=selector;if(!preserveScope)selectedPreviewScope="global";
  const computed=node.ownerDocument.defaultView.getComputedStyle(node);
  const toHex=value=>{const m=String(value).match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);return m?"#"+[m[1],m[2],m[3]].map(x=>Number(x).toString(16).padStart(2,"0")).join(""):"#101a29"};
- const v=getElementStyle(selector);
+ const v=selectedStyleValue();
  $("selectedElementName").textContent=(node.innerText||node.getAttribute("aria-label")||node.tagName.toLowerCase()).trim().slice(0,75)+" · "+selector.slice(0,100);
+ $("elementScopeGlobal").classList.toggle("primary",selectedPreviewScope==="global");$("elementScopeLocal").classList.toggle("primary",selectedPreviewScope==="local");
+ $("elementScopeGlobal").setAttribute("aria-pressed",String(selectedPreviewScope==="global"));$("elementScopeLocal").setAttribute("aria-pressed",String(selectedPreviewScope==="local"));
+ $("elementTextContent").value=readElementText(node);$("elementFontFamily").value=v.fontFamily||"inherit";$("elementWidth").value=v.width??"";$("elementHeight").value=v.height??"";$("elementLetterSpacing").value=v.letterSpacing??"";
  $("elementTextColor").value=v.text||toHex(computed.color);
  $("elementBgColor").value=v.bg||toHex(computed.backgroundColor);
  $("elementBorderColor").value=v.border||toHex(computed.borderTopColor);
@@ -482,16 +503,35 @@ function selectRelativeElement(direction){if(!selectedPreviewElement)return;cons
 $("selectParentElement").addEventListener("click",()=>selectRelativeElement("parent"));
 $("selectInnerElement").addEventListener("click",()=>selectRelativeElement("child"));
 function applyElementCustomCss(){if(!selectedPreviewSelector)return;const current={...getElementStyle(selectedPreviewSelector)};current.customCss=$("elementCustomCss").value.split("}").join("");settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)]=current;applySavedElementStyles();$("elementEditorStatus").textContent="Додаткові CSS-властивості застосовано лише до вибраного елемента."}
+function readElementText(node){return [...node.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join("").trim()||((node.children.length===0)?node.textContent.trim():"")}
+function writeElementText(node,value){const nodes=[...node.childNodes].filter(n=>n.nodeType===3);if(nodes.length){nodes[0].nodeValue=value;nodes.slice(1).forEach(n=>n.remove())}else node.appendChild(node.ownerDocument.createTextNode(value))}
+function applySavedTextOverrides(){
+ const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
+ for(const [key,value] of Object.entries(settings.elementTextOverrides||{})){
+  const split=key.indexOf("::"),scope=key.slice(0,split),selector=key.slice(split+2);
+  if(scope.startsWith("page:")&&scope!=="page:"+activePreviewPage)continue;
+  try{doc.querySelectorAll(selector).forEach(node=>writeElementText(node,value))}catch(e){}
+ }
+}
 function applySelectedElement(controlId){
  if(!selectedPreviewSelector)return;
- const map={elementTextColor:["text","value"],elementBgColor:["bg","value"],elementBorderColor:["border","value"],elementFillColor:["fill","value"],elementStrokeColor:["stroke","value"],elementBorderWidth:["borderWidth","number"],elementRadius:["radius","number"],elementFontSize:["fontSize","number"],elementFontWeight:["fontWeight","number"],elementOpacity:["opacity","number"],elementPadding:["padding","number"]};
+ const map={elementTextColor:["text","value"],elementBgColor:["bg","value"],elementBorderColor:["border","value"],elementFillColor:["fill","value"],elementStrokeColor:["stroke","value"],elementBorderWidth:["borderWidth","number"],elementRadius:["radius","number"],elementFontSize:["fontSize","number"],elementFontWeight:["fontWeight","number"],elementFontFamily:["fontFamily","value"],elementWidth:["width","number"],elementHeight:["height","number"],elementLetterSpacing:["letterSpacing","number"],elementOpacity:["opacity","number"],elementPadding:["padding","number"]};
  const field=map[controlId];if(!field)return;
- const current={...getElementStyle(selectedPreviewSelector)};
- current[field[0]]=field[1]==="number"?Number($(controlId).value):$(controlId).value;
- settings.semanticElementStyles[selectedPreviewSelector]=current;
- applySavedElementStyles();
+ const key=selectedStyleKey(),current={...selectedStyleValue()},raw=$(controlId).value;
+ if((controlId==="elementWidth"||controlId==="elementHeight"||controlId==="elementLetterSpacing")&&raw==="")delete current[field[0]];
+ else current[field[0]]=field[1]==="number"?Number(raw):raw;
+ if(selectedPreviewScope==="local")settings.pageElementStyles[pageStyleKey(key)]=current;else settings.semanticElementStyles[selectedPreviewSelector]=current;
+ applySavedElementStyles();try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(error){}
+ $("elementEditorStatus").textContent=selectedPreviewScope==="global"?"Зміна застосовується до всіх однакових елементів на сайті.":"Зміна застосовується тільки до цього елемента на цій сторінці.";
+}
+function applySelectedElementText(){
+ if(!selectedPreviewElement)return;
+ const value=$("elementTextContent").value,selector=selectedPreviewScope==="local"?selectedStyleKey():selectedPreviewSelector;
+ const key=(selectedPreviewScope==="local"?"page:"+activePreviewPage:"global")+"::"+selector;
+ settings.elementTextOverrides=settings.elementTextOverrides||{};settings.elementTextOverrides[key]=value;
+ if(selectedPreviewScope==="global"){try{selectedPreviewElement.ownerDocument.querySelectorAll(selector).forEach(node=>writeElementText(node,value))}catch(e){writeElementText(selectedPreviewElement,value)}}else writeElementText(selectedPreviewElement,value);
  try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(error){}
- $("elementEditorStatus").textContent="Змінено лише параметр «"+({text:"текст",bg:"фон",border:"колір рамки",fill:"заливка іконки",stroke:"контур іконки",borderWidth:"товщина рамки",radius:"заокруглення",fontSize:"розмір тексту",fontWeight:"насиченість тексту",opacity:"прозорість",padding:"внутрішній відступ"}[field[0]])+"». Інші властивості не змінювалися.";
+ $("elementEditorStatus").textContent=selectedPreviewScope==="global"?"Текст змінено в усіх однакових елементах.":"Текст змінено тільки тут.";
 }
 function attachElementPicker(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
@@ -521,7 +561,8 @@ $("previewPageSelect").addEventListener("change",()=>{
  const button=doc.querySelector(target);if(button)button.click();
  clearPreviewSelection();applySitePalette();applySavedElementStyles();setPreviewMode("browse");
 });
-["elementTextColor","elementBgColor","elementBorderColor","elementFillColor","elementStrokeColor","elementBorderWidth","elementRadius","elementFontSize","elementFontWeight","elementOpacity","elementPadding"].forEach(id=>$(id).addEventListener("input",()=>applySelectedElement(id)));
+["elementTextColor","elementBgColor","elementBorderColor","elementFillColor","elementStrokeColor","elementBorderWidth","elementRadius","elementFontSize","elementFontWeight","elementFontFamily","elementWidth","elementHeight","elementLetterSpacing","elementOpacity","elementPadding"].forEach(id=>$(id).addEventListener("input",()=>applySelectedElement(id)));
+$("elementScopeGlobal").addEventListener("click",()=>setElementScope("global"));$("elementScopeLocal").addEventListener("click",()=>setElementScope("local"));$("applyElementText").addEventListener("click",applySelectedElementText);
 
 
 $("resetElementStyle").addEventListener("click",()=>{

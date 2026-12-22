@@ -827,6 +827,14 @@ body:not(.admin-tool-open) #graphs #graphControls{display:block!important;positi
 body:not(.admin-tool-open) #graphs #graphControls .graph-workspaces{display:grid!important;position:relative!important;z-index:31!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important;height:auto!important;overflow:visible!important;pointer-events:auto!important}
 body:not(.admin-tool-open) #graphs .graph-workspace,body:not(.admin-tool-open) #graphs .graph-workspace-head,body:not(.admin-tool-open) #graphs .graph-workspace-toggle,body:not(.admin-tool-open) #graphs .graph-choice-list,body:not(.admin-tool-open) #graphs .graph-choice{position:relative!important;z-index:32!important;pointer-events:auto!important;touch-action:manipulation!important}
 body:not(.admin-tool-open) #graphs #graphPreviewFrame{position:relative!important;z-index:1!important}
+
+/* Final mobile editing layout: preview first, editor controls below it. */
+#graphs.element-editing>.card{display:flex!important;flex-direction:column!important;align-items:stretch!important;overflow:visible!important}
+#graphs.element-editing #graphPreviewHead{order:0!important;position:relative!important;inset:auto!important;transform:none!important}
+#graphs.element-editing #graphPreviewFrame{order:1!important;position:relative!important;inset:auto!important;float:none!important;transform:none!important;display:block!important;z-index:1!important;width:100%!important;height:66dvh!important;min-height:460px!important;max-height:none!important;margin:0!important}
+#graphs.element-editing #elementEditorTools{order:2!important;position:static!important;inset:auto!important;float:none!important;transform:none!important;display:flex!important;flex-direction:column!important;z-index:auto!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important}
+#graphs.element-editing #selectedElementPanel:not([hidden]){position:static!important;inset:auto!important;float:none!important;transform:none!important;z-index:auto!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important}
+#graphs.element-editing #graphPreviewFrame,#graphs.element-editing #elementEditorTools,#graphs.element-editing #selectedElementPanel{box-sizing:border-box!important}
 </style>
 <div id="editorStart" hidden></div>
 <div id="editorDirections" aria-label="Переміщення сторінкою"><button type="button" data-dir="up" aria-label="Вгору">↑</button><button type="button" data-dir="left" aria-label="Ліворуч">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Праворуч">→</button></div>

@@ -1633,6 +1633,14 @@ body>.wrap{
 </style>
 
 
+<style id="push-settings-audience-plain">
+.push-settings-audience{display:flex;align-items:baseline;gap:5px;margin:6px 0 0;padding-top:6px;border-top:1px solid #263d52;color:#9db0c3;font-size:10px;line-height:1.35}
+.push-settings-audience strong{color:#dcecff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.push-settings-audience span{color:#9db0c3;font-size:10px}
+:root[data-krr-theme="kr-snow"] .push-settings-audience{border-top-color:#c5dfeb;color:#60788d}
+:root[data-krr-theme="kr-snow"] .push-settings-audience strong{color:#31566f}
+:root[data-krr-theme="kr-snow"] .push-settings-audience span{color:#60788d}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -1737,10 +1745,8 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
   </div>
  </div>
  <p class="push-settings-status" id="pushSettingsStatus" aria-live="polite">Оберіть групу відключень і дозвольте сповіщення.</p>
- <div class="unique-visitor-counter" aria-live="polite">
-  <div class="info-card-icon pigeon-counter-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" xmlns="http://www.w3.org/2000/svg"><path d="M10 44 C12 38 16 34 22 31 C17 28 14 23 14 18 C14 10 20 5 28 5 C35 5 40 10 40 17 L47 20 L40 24 C39 29 35 33 29 34 C21 35 16 39 14 45 Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><circle cx="31" cy="14" r="1.7" fill="#0b1724"/></svg></div>
-  <div class="pigeon-counter-copy"><strong id="uniqueVisitorCount">—</strong><small id="uniqueVisitorLabel">унікальних голубів</small></div>
-  <span class="pigeon-thanks">Дякуємо, що з нами! <b>♥</b></span>
+ <div class="push-settings-audience" aria-live="polite">
+  <strong id="uniqueVisitorCount">—</strong> <span id="uniqueVisitorLabel">унікальних голубів</span>
  </div>
 </section>
 

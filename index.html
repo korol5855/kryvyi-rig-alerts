@@ -5830,6 +5830,7 @@ function apply(){
    let p=map[k]||k,z=String(z0);if(["fontSize","width","height","radius","padding","margin","borderWidth","letterSpacing","minWidth","minHeight"].includes(k))z=(["width","height"].includes(k)&&Number(z0)===0)?"auto":Number(z0)+"px";if(k==="opacity")z=String(Math.max(0,Math.min(100,Number(z0)))/100);
    n.style.setProperty(p,z,"important");
   }
+  if(v&&(v.x!==undefined||v.y!==undefined)){n.style.setProperty("translate",(Number(v.x)||0)+"px "+(Number(v.y)||0)+"px","important")}
  }
  for(const [id,v] of Object.entries(data.texts||{})){
   const parts=id.split("::"),group=parts.shift(),sel=parts.join("::");let n;try{n=document.querySelector(sel)}catch(e){}if(!n)continue;

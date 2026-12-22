@@ -1634,8 +1634,9 @@ body>.wrap{
 
 
 <style id="push-settings-audience-plain">
-#secondaryInfoPage .push-settings-status{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;row-gap:3px;margin:5px 0 0!important;padding:0!important;border-top:0!important}
-#secondaryInfoPage .push-settings-audience{display:inline-flex;align-items:baseline;gap:4px;margin:0;padding:0 0 0 8px;border:0;border-left:1px solid #263d52;color:#9db0c3;font-size:9px;line-height:1.35;white-space:nowrap}
+#secondaryInfoPage .push-settings-status-row{display:flex;align-items:baseline;flex-wrap:nowrap;gap:8px;margin:5px 0 0}
+#secondaryInfoPage .push-settings-status{flex:0 1 auto;min-width:0;margin:0!important;padding:0!important;border:0!important;white-space:normal}
+#secondaryInfoPage .push-settings-audience{display:inline-flex;flex:0 0 auto;align-items:baseline;gap:4px;margin:0;padding:0 0 0 8px;border:0;border-left:1px solid #263d52;color:#9db0c3;font-size:9px;line-height:1.35;white-space:nowrap}
 #secondaryInfoPage .push-settings-audience strong{color:#dcecff;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums}
 #secondaryInfoPage .push-settings-audience span{color:#9db0c3;font-size:9px}
 :root[data-krr-theme="kr-snow"] #secondaryInfoPage .push-settings-audience{border-left-color:#c5dfeb;color:#60788d}
@@ -1745,9 +1746,11 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
    <button class="btn" id="pushDisableButton" type="button" hidden>Вимкнути</button>
   </div>
  </div>
- <p class="push-settings-status" id="pushSettingsStatus" aria-live="polite">Оберіть групу відключень і дозвольте сповіщення.</p>
- <div class="push-settings-audience" aria-live="polite">
-  <strong id="uniqueVisitorCount">—</strong> <span id="uniqueVisitorLabel">унікальних голубів</span>
+ <div class="push-settings-status-row">
+  <p class="push-settings-status" id="pushSettingsStatus" aria-live="polite">Оберіть групу відключень і дозвольте сповіщення.</p>
+  <div class="push-settings-audience" aria-live="polite">
+   <strong id="uniqueVisitorCount">—</strong> <span id="uniqueVisitorLabel">унікальних голубів</span>
+  </div>
  </div>
 </section>
 

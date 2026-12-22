@@ -3688,7 +3688,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const height=Math.max(1,Math.ceil(root.scrollHeight||rect.height));
   let sendDesign={};try{sendDesign=JSON.parse(localStorage.getItem("krr_send_graph_editor_test_v1")||"{}")||{}}catch(e){}
   const canvas=await render(root,{
-   backgroundColor:null,scale:3,width,height,
+   backgroundColor:null,scale:3,
    scrollX:0,scrollY:0,useCORS:true,allowTaint:false,imageTimeout:10000,logging:false,removeContainer:true,
    onclone:clonedDocument=>{
     const clonedRoot=root.id?clonedDocument.getElementById(root.id):null;
@@ -3715,6 +3715,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      const index=typeof value==="object"?(value.index||0):0,replacement=typeof value==="object"?value.value:value;
      if(texts[index])texts[index].nodeValue=String(replacement);
     }
+    if(clonedRoot){const bounds=clonedRoot.getBoundingClientRect(),fullWidth=Math.max(clonedRoot.scrollWidth,Math.ceil(bounds.width)),fullHeight=Math.max(clonedRoot.scrollHeight,Math.ceil(bounds.height));clonedRoot.style.setProperty("min-width",fullWidth+"px","important");clonedRoot.style.setProperty("min-height",fullHeight+"px","important");}
    }
   });
   if(!canvas||!canvas.width||!canvas.height)throw new Error("Не вдалося захопити графік.");

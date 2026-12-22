@@ -77,7 +77,7 @@ function installFrameTools(){
  const d=frame.contentDocument;if(!d||d.__krrEditorInstalled)return;d.__krrEditorInstalled=true;
  const style=d.createElement('style');style.id='krr-editor-overrides';d.head.appendChild(style);
  const observer=new MutationObserver(()=>{if(!applying)applyRules();});
- observer.observe(d.getElementById('dashTimeline'),{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+ observer.observe(d.getElementById('dashTimeline'),{childList:true,subtree:true});
  d.addEventListener('click',ev=>{
   const target=ev.target.closest('#dashTimeline *');if(!target)return;
   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();

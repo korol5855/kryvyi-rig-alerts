@@ -146,7 +146,8 @@ function apply(){
  const selector=ruleSelector();let rules=modeRules(),rule=rules.find(x=>x.selector===selector);if(!rule){rule={selector,props:{}};rules.push(rule)}Object.assign(rule.props,props);
  applyRules();say($('scope').value==='all'?'Змінено всі відповідні елементи цього типу.':'Змінено тільки вибраний елемент.');
 }
-setupSliders();\n$('apply').addEventListener('click',apply);
+setupSliders();
+$('apply').addEventListener('click',apply);
 $('clear').addEventListener('click',()=>{if(!selected)return;const selector=ruleSelector();design[mode]=modeRules().filter(x=>x.selector!==selector);applyRules();say('Властивості цього правила очищено.')});
 $('save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify(design));say('Збережено. Оформлення застосовується до графіка на цьому тестовому сайті та під час його підготовки до зображення.')}catch(e){say('Не вдалося зберегти налаштування в браузері.')}});
 $('reset').addEventListener('click',()=>{if(!confirm('Скинути всі налаштування лише для «'+names[mode]+'»?'))return;delete design[mode];localStorage.setItem(key,JSON.stringify(design));applyRules();say('Оформлення поточного графіка скинуто.')});

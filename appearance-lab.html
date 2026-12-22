@@ -399,7 +399,8 @@ function updateElementPanel(){
  const panel=$("selectedElementPanel"),hasSelection=!!selectedPreviewSelector;
  panel.hidden=!hasSelection&&desiredElementMode!=="edit";
  if(!hasSelection)$("selectedElementName").textContent="Спочатку натисни на потрібний елемент у графіку нижче.";
- panel.querySelectorAll("input,select,textarea,button").forEach(control=>{control.disabled=!hasSelection});
+ panel.querySelectorAll(".selected-element-fields input,.selected-element-fields select,.element-css-label textarea,#resetElementStyle").forEach(control=>{control.disabled=!hasSelection});
+ panel.querySelectorAll("#selectParentElement,#selectInnerElement").forEach(control=>{control.disabled=!hasSelection});
 }
 function clearPreviewSelection(){
  const doc=$("graphPreviewFrame").contentDocument;
@@ -600,6 +601,17 @@ body.category-focused.category-other #html{display:block!important}
 body.category-focused.category-other #css,
 body.category-focused.category-other #html{margin-bottom:14px}
 @media(max-width:560px){body.category-focused main{padding:10px 9px 24px}.focus-editor-bar{margin-bottom:10px}.focus-editor-title{font-size:14px}}
+</style>
+<style id="appearance-element-tools-visibility-fix">
+/* Keep the styling controls available while selecting elements in the live preview. */
+body.category-focused.category-elements #graphs #graphControls,
+body.category-focused.category-groups #graphs #graphControls{display:grid!important}
+body.category-focused.category-elements #graphs #graphActions,
+body.category-focused.category-groups #graphs #graphActions{display:flex!important}
+body.category-focused.category-elements #graphs #elementEditorTools,
+body.category-focused.category-groups #graphs #elementEditorTools{display:grid!important}
+body.category-focused.category-elements #graphs #selectedElementPanel:not([hidden]),
+body.category-focused.category-groups #graphs #selectedElementPanel:not([hidden]){display:grid!important}
 </style>
 <script id="appearance-five-category-controller">
 (()=>{

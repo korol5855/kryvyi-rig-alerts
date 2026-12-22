@@ -646,19 +646,35 @@ function attachElementPicker(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
  doc.documentElement.dataset.krrPickerAttached="1";
  applySitePalette();
- const pickFromEvent=event=>{
-  if(doc.documentElement.dataset.krrEditorMode!=="edit")return;
-  let node=event.target;
-  if(node&&node.nodeType!==1)node=node.parentElement;
+ let holdTimer=null,holdTarget=null,suppressNextClick=false;
+ const interactiveSelector='a,button,input,select,textarea,summary,[role="button"],[role="link"],[contenteditable="true"]';
+ const pickNode=node=>{
+  if(node&&node.nodeType!==1)node=node?.parentElement;
   if(!node||node===doc.body||node===doc.documentElement)return;
-  // Keep the exact tapped element; do not silently promote it to a text-owning ancestor or container.
-  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);
  };
- // Intercept only the completed tap/click: pointer and touch start must remain
- // untouched so the preview keeps native vertical scrolling and normal gestures.
- // Capture at window level so app-level delegated click handlers cannot run first.
+ const pickFromEvent=event=>{
+  if(doc.documentElement.dataset.krrEditorMode!=="edit")return;
+  let node=event.target;if(node&&node.nodeType!==1)node=node.parentElement;
+  if(!node||node===doc.body||node===doc.documentElement)return;
+  if(suppressNextClick){suppressNextClick=false;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();return;}
+  // Normal taps on site controls keep working; press-and-hold selects those controls.
+  if(node.closest(interactiveSelector))return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();pickNode(node);
+ };
  doc.defaultView.addEventListener("click",pickFromEvent,true);
+ doc.defaultView.addEventListener("pointerdown",event=>{
+  if(doc.documentElement.dataset.krrEditorMode!=="edit"||event.pointerType==="mouse")return;
+  let node=event.target;if(node&&node.nodeType!==1)node=node.parentElement;
+  if(!node||!node.closest(interactiveSelector))return;
+  holdTarget=node;
+  holdTimer=doc.defaultView.setTimeout(()=>{
+   if(!holdTarget)return;
+   suppressNextClick=true;pickNode(holdTarget);holdTarget=null;holdTimer=null;
+  },550);
+ },true);
+ const cancelHold=()=>{if(holdTimer!==null)doc.defaultView.clearTimeout(holdTimer);holdTimer=null;holdTarget=null};
+ ["pointerup","pointercancel","pointermove"].forEach(type=>doc.defaultView.addEventListener(type,cancelHold,true));
  setPreviewMode(desiredElementMode);applySavedElementStyles();
 }
 $("previewBrowseMode").addEventListener("click",()=>setPreviewMode("browse"));

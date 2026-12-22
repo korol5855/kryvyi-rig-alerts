@@ -364,7 +364,9 @@ function buildPreview(s){const css=safeCss(s.customCss+"\n"+s.css),font=s.font==
 ${css}`;const documentHtml=`<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${styles}</style></head><body><div class="wrap"><header class="top"><div class="logo">КР</div><div><b>КРИВИЙ РІГ ALERTS</b><div style="color:var(--muted);font-size:11px">ГРАФІКИ ВІДКЛЮЧЕНЬ · ДЕМО</div></div></header><h1>Графік електроенергії</h1><p>Орієнтовний стан електропостачання на сьогодні</p><section class="panel"><span class="tag">● ЕЛЕКТРОЕНЕРГІЯ Є</span><h2>Ваша група: 1.1</h2><div class="line"></div><div class="columns"><div class="cell"><small>Наступне ввімкнення</small><b>14:00</b></div><div class="cell"><small>Наступне вимкнення</small><b>18:00</b></div></div></section><section class="panel"><h2>Графік на 24 години</h2><p>Приклад періодів зі світлом та без світла</p><div class="line"></div><div class="columns"><div class="cell"><b style="color:var(--on)">Є світло</b><small>Період доступності</small></div><div class="cell"><b style="color:var(--off)">Немає світла</b><small>Період відключення</small></div></div></section><section class="panel"><span class="btn">Сьогодні</span><span class="btn">Завтра</span><span class="btn">Налаштування</span></section><div class="extra">${extra}</div></div>
 
 
-<style id="appearance-functional-category-layout">
+<style id="appearance-functional-category-layout">body.category-focused.category-colors #visual .layout{display:block!important}
+body.category-focused.category-colors #visual .card{width:100%;max-width:none}
+
 /* Each category has its own workspace; the real site preview remains available. */
 .quick-theme-buttons{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .quick-theme-buttons .btn{padding:8px 11px;font-size:12px;white-space:nowrap}
@@ -495,7 +497,7 @@ function applySavedElementStyles(){
  }).join("\n");
  const style=doc.createElement("style");style.id="krr-element-custom-styles";style.textContent=rules;doc.head.append(style);applySavedTextOverrides();
 }
-function setAppearanceTheme(name){activeAppearanceTheme=name==="kr-snow"?"kr-snow":"kr-original";settings.activeTheme=activeAppearanceTheme;settings.themePalettes=settings.themePalettes||JSON.parse(JSON.stringify(DEFAULT_THEME_PALETTES));const palette=settings.themePalettes[activeAppearanceTheme]||DEFAULT_THEME_PALETTES[activeAppearanceTheme];for(const key of colorKeys){settings[key]=palette[key];syncControl(key,palette[key])}document.querySelectorAll("[data-quick-theme]").forEach(b=>b.classList.toggle("primary",b.dataset.quickTheme===activeAppearanceTheme));const doc=$("graphPreviewFrame").contentDocument;if(doc)doc.documentElement.setAttribute("data-krr-theme",activeAppearanceTheme);applySitePalette();buildPreview(settings);renderGraph();try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(e){}}
+function setAppearanceTheme(name){activeAppearanceTheme=name==="kr-snow"?"kr-snow":"kr-original";settings.activeTheme=activeAppearanceTheme;settings.themePalettes=settings.themePalettes||JSON.parse(JSON.stringify(DEFAULT_THEME_PALETTES));const palette=settings.themePalettes[activeAppearanceTheme]||DEFAULT_THEME_PALETTES[activeAppearanceTheme];for(const key of colorKeys){settings[key]=palette[key];syncControl(key,palette[key])}document.querySelectorAll("[data-quick-theme]").forEach(b=>b.classList.toggle("primary",b.dataset.quickTheme===activeAppearanceTheme));const doc=$("graphPreviewFrame").contentDocument;if(doc)doc.documentElement.setAttribute("data-krr-theme",activeAppearanceTheme);applySitePalette();applySavedElementStyles();try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(e){}}
 function applySitePalette(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
  doc.getElementById("krr-editor-palette-style")?.remove();

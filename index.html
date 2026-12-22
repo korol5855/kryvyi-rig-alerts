@@ -5972,16 +5972,48 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
 </style>
 
 
-<style id="krr-global-no-button-tap-effect">
-/* Site-wide: suppress only the browser pressed/tap highlight on interactive controls. */
-:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.link){
+<style id="krr-button-press-feedback">
+/* Remove browser/legacy press shadows while retaining a clear tactile press. */
+button:active:active,
+input[type="button"]:active:active,
+input[type="submit"]:active:active,
+input[type="reset"]:active:active,
+[role="button"]:active:active,
+.link:active:active,
+a.btn:active:active,
+a.link:active:active,
+.export-studio-link:active:active{
   -webkit-tap-highlight-color:transparent!important;
-  -webkit-touch-callout:none;
-}
-:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.link):active,
-:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.link):focus{
   outline:none!important;
   box-shadow:none!important;
+  animation:krr-button-press-in 110ms cubic-bezier(.2,.75,.25,1) both!important;
+}
+button:focus:focus:not(:focus-visible),
+input[type="button"]:focus:focus:not(:focus-visible),
+input[type="submit"]:focus:focus:not(:focus-visible),
+input[type="reset"]:focus:focus:not(:focus-visible),
+[role="button"]:focus:focus:not(:focus-visible),
+.link:focus:focus:not(:focus-visible),
+a.btn:focus:focus:not(:focus-visible),
+a.link:focus:focus:not(:focus-visible),
+.export-studio-link:focus:focus:not(:focus-visible){
+  outline:none!important;
+  box-shadow:none!important;
+}
+@keyframes krr-button-press-in{
+  from{transform:translateY(0) scale(1);filter:brightness(1)}
+  to{transform:translateY(1px) scale(.975);filter:brightness(.92)}
+}
+@media(prefers-reduced-motion:reduce){
+  button:active:active,
+  input[type="button"]:active:active,
+  input[type="submit"]:active:active,
+  input[type="reset"]:active:active,
+  [role="button"]:active:active,
+  .link:active:active,
+  a.btn:active:active,
+  a.link:active:active,
+  .export-studio-link:active:active{animation:none!important;transform:scale(.98)!important}
 }
 </style>
 </body>

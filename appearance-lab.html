@@ -205,7 +205,7 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
  <div class="element-mode-buttons"><button type="button" class="btn primary" id="previewBrowseMode">Перегляд сторінки</button><button type="button" class="btn" id="previewEditMode">Вибрати елемент для редагування</button></div></div>
  <p id="elementEditorHint" class="preview-note">У режимі перегляду кнопки працюють як на сайті. У режимі редагування натисни на потрібний елемент — він не відкриється, а буде вибраний.</p>
  <div id="selectedElementPanel" class="selected-element-panel" hidden><strong id="selectedElementName">Елемент не вибрано</strong><div class="selected-element-fields">
- <label>Текст <input id="elementTextColor" type="color" value="#edf5ff"></label><label>Фон <input id="elementBgColor" type="color" value="#101a29"></label><label>Рамка <input id="elementBorderColor" type="color" value="#26384d"></label><label>Заливка іконки <input id="elementFillColor" type="color" value="#53d3ff"></label><label>Контур іконки <input id="elementStrokeColor" type="color" value="#53d3ff"></label><label>Заокруглення <input id="elementRadius" type="range" min="0" max="32" value="10"></label><label>Розмір тексту <input id="elementFontSize" type="range" min="9" max="32" value="14"></label></div>
+ <label>Текст <input id="elementTextColor" type="color" value="#edf5ff"></label><label>Фон <input id="elementBgColor" type="color" value="#101a29"></label><label>Колір рамки <input id="elementBorderColor" type="color" value="#26384d"></label><label>Заливка іконки <input id="elementFillColor" type="color" value="#53d3ff"></label><label>Контур іконки <input id="elementStrokeColor" type="color" value="#53d3ff"></label><label>Товщина рамки <input id="elementBorderWidth" type="range" min="0" max="8" value="1"></label><label>Заокруглення <input id="elementRadius" type="range" min="0" max="32" value="10"></label><label>Розмір тексту <input id="elementFontSize" type="range" min="9" max="32" value="14"></label><label>Насиченість тексту <select id="elementFontWeight"><option value="400">Звичайний</option><option value="500">Середній</option><option value="600">Напівжирний</option><option value="700">Жирний</option><option value="800">Дуже жирний</option></select></label><label>Прозорість (%) <input id="elementOpacity" type="range" min="10" max="100" value="100"></label><label>Внутрішній відступ <input id="elementPadding" type="range" min="0" max="32" value="0"></label></div>
  <div class="element-mode-buttons"><button type="button" class="btn" id="resetElementStyle">Скинути стиль елемента</button><span class="status" id="elementEditorStatus">Зміни видно одразу в перегляді.</span></div></div></div><iframe id="graphPreviewFrame" class="preview-frame" title="Реальний графік сайту — попередній перегляд" src="../?appearancePreview=1" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe><p id="graphPreviewNote" class="preview-note">Тут відображається сам графік із сайту, а не демонстраційний макет. Зміни стилю застосовуються до перегляду одразу; публікація — після збереження.</p></div></section><section id="html" class="tab-panel hidden"><div class="card"><h2>HTML вставки та контентні блоки</h2><p class="muted">Додавайте власні блоки в спеціальну область сторінки.</p><div class="notice">Це безпечні додаткові HTML-блоки, а не перезапис системної розмітки. Скрипти, iframe, форми та небезпечні атрибути очищаються.</div><div class="field"><label for="htmlEditor">HTML блоки</label><textarea class="editor" id="htmlEditor" spellcheck="false" placeholder='<section class="custom-site-block"><h2>Мій блок</h2><p>Текст...</p></section>'></textarea></div><div class="editor-tools"><label class="check"><input type="checkbox" id="htmlEnabled"> Показувати додаткові блоки на сайті</label><button class="btn primary" id="applyHtml">Оновити preview</button></div><div class="status" id="htmlStatus"></div></div></section>
 <p class="status" id="globalStatus" role="status" aria-live="polite"></p>
 </main></div>
@@ -416,7 +416,7 @@ function applySavedElementStyles(){
  const legacy=Object.entries(settings.elementStyles||{});
  const rules=[...legacy,...entries].map(([selector,v])=>{
   if(!v||!selector)return "";
-  return selector+"{"+(v.text?"color:"+v.text+" !important;":"")+(v.bg?"background-color:"+v.bg+" !important;":"")+(v.border?"border-color:"+v.border+" !important;":"")+(v.fill?"fill:"+v.fill+" !important;":"")+(v.stroke?"stroke:"+v.stroke+" !important;":"")+(Number.isFinite(Number(v.radius))?"border-radius:"+v.radius+"px !important;":"")+(Number.isFinite(Number(v.fontSize))?"font-size:"+v.fontSize+"px !important;":"")+"}";
+  const declarations={text:"color:"+v.text+" !important;",bg:"background-color:"+v.bg+" !important;",border:"border-color:"+v.border+" !important;",fill:"fill:"+v.fill+" !important;",stroke:"stroke:"+v.stroke+" !important;",borderWidth:"border-width:"+v.borderWidth+"px !important;",radius:"border-radius:"+v.radius+"px !important;",fontSize:"font-size:"+v.fontSize+"px !important;",fontWeight:"font-weight:"+v.fontWeight+" !important;",opacity:"opacity:"+(Number(v.opacity)/100)+" !important;",padding:"padding:"+v.padding+"px !important;"};return selector+"{"+Object.keys(declarations).filter(key=>Object.prototype.hasOwnProperty.call(v,key)).map(key=>declarations[key]).join("")+"}";
  }).join("\n");
  const style=doc.createElement("style");style.id="krr-element-custom-styles";style.textContent=rules;doc.head.append(style);
 }
@@ -441,22 +441,27 @@ function choosePreviewElement(node){
  $("elementBorderColor").value=v.border||toHex(computed.borderTopColor);
  $("elementFillColor").value=v.fill||toHex(computed.fill);
  $("elementStrokeColor").value=v.stroke||toHex(computed.stroke);
+ $("elementBorderWidth").value=v.borderWidth??(parseFloat(computed.borderTopWidth)||0);
  $("elementRadius").value=v.radius??(parseFloat(computed.borderTopLeftRadius)||0);
  $("elementFontSize").value=v.fontSize??(parseFloat(computed.fontSize)||14);
+ $("elementFontWeight").value=v.fontWeight??(parseInt(computed.fontWeight,10)||400);
+ $("elementOpacity").value=v.opacity??Math.round((parseFloat(computed.opacity)||1)*100);
+ $("elementPadding").value=v.padding??(parseFloat(computed.paddingTop)||0);
  $("selectedElementPanel").hidden=false;
  requestAnimationFrame(()=> $("selectedElementPanel").scrollIntoView({behavior:"smooth",block:"nearest"}));
  let style=node.ownerDocument.getElementById("krr-editor-selection-style");
  if(!style){style=node.ownerDocument.createElement("style");style.id="krr-editor-selection-style";node.ownerDocument.head.append(style)}
  style.textContent="[data-krr-editor-mode=edit] *{cursor:crosshair!important}[data-krr-editor-mode=edit] "+selector+"{outline:2px solid #ffbd4a!important;outline-offset:2px!important}";
 }
-function applySelectedElement(){
+function applySelectedElement(controlId){
  if(!selectedPreviewSelector)return;
- const v={text:$("elementTextColor").value,bg:$("elementBgColor").value,border:$("elementBorderColor").value,fill:$("elementFillColor").value,stroke:$("elementStrokeColor").value,radius:Number($("elementRadius").value),fontSize:Number($("elementFontSize").value)};
- settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)]=v;
+ const map={elementTextColor:["text","value"],elementBgColor:["bg","value"],elementBorderColor:["border","value"],elementFillColor:["fill","value"],elementStrokeColor:["stroke","value"],elementBorderWidth:["borderWidth","number"],elementRadius:["radius","number"],elementFontSize:["fontSize","number"],elementFontWeight:["fontWeight","number"],elementOpacity:["opacity","number"],elementPadding:["padding","number"]};
+ const field=map[controlId];if(!field)return;
+ const current={...getElementStyle(selectedPreviewSelector)};
+ current[field[0]]=field[1]==="number"?Number($(controlId).value):$(controlId).value;
+ settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)]=current;
  applySavedElementStyles();
- selectedPreviewElement=$("graphPreviewFrame").contentDocument?.querySelector(selectedPreviewSelector)||null;
- if(selectedPreviewElement)choosePreviewElement(selectedPreviewElement);
- $("elementEditorStatus").textContent="Зміни застосовано до вибраного елемента.";
+ $("elementEditorStatus").textContent="Змінено лише параметр «"+({text:"текст",bg:"фон",border:"колір рамки",fill:"заливка іконки",stroke:"контур іконки",borderWidth:"товщина рамки",radius:"заокруглення",fontSize:"розмір тексту",fontWeight:"насиченість тексту",opacity:"прозорість",padding:"внутрішній відступ"}[field[0]])+"». Інші властивості не змінювалися.";
 }
 function attachElementPicker(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
@@ -480,7 +485,7 @@ $("previewPageSelect").addEventListener("change",()=>{
  const button=doc.querySelector(target);if(button)button.click();
  clearPreviewSelection();applySitePalette();applySavedElementStyles();setPreviewMode("browse");
 });
-["elementTextColor","elementBgColor","elementBorderColor","elementFillColor","elementStrokeColor","elementRadius","elementFontSize"].forEach(id=>$(id).addEventListener("input",applySelectedElement));
+["elementTextColor","elementBgColor","elementBorderColor","elementFillColor","elementStrokeColor","elementBorderWidth","elementRadius","elementFontSize","elementFontWeight","elementOpacity","elementPadding"].forEach(id=>$(id).addEventListener("input",()=>applySelectedElement(id)));
 $("resetElementStyle").addEventListener("click",()=>{
  if(!selectedPreviewSelector)return;
  delete settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)];delete settings.elementStyles[selectedPreviewSelector];applySavedElementStyles();

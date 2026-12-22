@@ -20,7 +20,21 @@ h3{font-size:13px;color:#9fe0ff;margin:5px 0 10px}.hint{font-size:12px;color:#9f
 #selection{padding:9px;background:#0a1522;border:1px solid #2b4058;border-radius:9px;font-size:12px;overflow-wrap:anywhere}
 #bulk{width:100%;margin:8px 0}
 #message{color:#a6c1d8;font-size:12px;min-height:18px}
-@media(max-width:800px){main{display:flex;flex-direction:column;padding:8px}#previewWrap{width:100%}#preview{height:54vh;min-height:380px}aside{position:static;width:100%;max-height:none}.field{grid-template-columns:1fr 125px}}
+main{display:flex;flex-direction:column;padding:10px;gap:10px}
+#previewWrap{width:100%}#preview{height:48vh;min-height:300px}
+aside{position:static;width:100%;max-height:none;padding:12px}
+#categoryDock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}
+.category{min-height:64px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;background:#14263a;border:1px solid #35516d;color:#d8eaff;font-size:11px}
+.category .symbol{font-size:21px;line-height:1}.category.active{background:#174b50;border-color:#55d7b2;color:#fff}
+.category-panel{display:none;padding:10px;border:1px solid #2b4058;border-radius:12px;background:#0b1624}
+.category-panel.active{display:block}
+.category-panel h3{margin-top:2px}
+#controls{display:none}
+#scope{width:100%;min-height:42px}
+.field{grid-template-columns:minmax(0,1fr) 125px}
+.field .slider-wrap{grid-column:1/-1}
+#selection{font-size:13px}
+@media(max-width:800px){main{padding:8px}#preview{height:42vh;min-height:270px}.field{grid-template-columns:1fr 105px}#categoryDock{gap:5px}.category{min-height:60px;font-size:10px}}
 </style></head>
 <body>
 <header><strong>KR Alerts · редактор 18 груп</strong>
@@ -147,6 +161,36 @@ function apply(){
  applyRules();say($('scope').value==='all'?'Змінено всі відповідні елементи цього типу.':'Змінено тільки вибраний елемент.');
 }
 setupSliders();
+function buildCategoryDock(){
+ const controls=$('controls'),fields=[...controls.querySelectorAll('.field')];
+ const groups={
+  position:{title:'Положення',icon:'↔',ids:['left','top','padding','margin']},
+  size:{title:'Розмір',icon:'▦',ids:['width','height','radius','borderWidth']},
+  text:{title:'Текст',icon:'Аа',ids:['fontSize','fontWeight','textAlign']},
+  color:{title:'Кольори',icon:'◉',ids:['color','backgroundColor','borderColor','opacity']},
+  extra:{title:'Інше',icon:'⚙',ids:['customProperty','customValue']}
+ };
+ const dock=document.createElement('nav');dock.id='categoryDock';dock.setAttribute('aria-label','Категорії редагування');
+ const panels=document.createElement('div');panels.id='categoryPanels';
+ Object.entries(groups).forEach(([key,g],i)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='category'+(i===0?' active':'');btn.innerHTML='<span class="symbol">'+g.icon+'</span><span>'+g.title+'</span>';btn.addEventListener('click',()=>activate(key));dock.append(btn);
+  const panel=document.createElement('section');panel.className='category-panel'+(i===0?' active':'');panel.dataset.category=key;
+  const title=document.createElement('h3');title.textContent=g.title;panel.append(title);
+  g.ids.forEach(id=>{const field=$(id)?.closest('.field');if(field)panel.append(field)});
+  if(key==='position'||key==='size'||key==='text'){
+   const hint=document.createElement('p');hint.className='hint';hint.textContent=key==='text'?'Розмір шрифту задається шкалою 1–100: пересувай значення, доки текст не стане потрібним.':'Пересувай шкали — зміни одразу видно на графіку.';panel.append(hint);
+  }
+  panels.append(panel);
+ });
+ const scope=$('scope');scope.options[0].textContent='Застосувати до всіх таких елементів у 18 групах';scope.options[1].textContent='Застосувати тільки до вибраного елемента';
+ const scopeLabel=document.createElement('h3');scopeLabel.textContent='Обсяг змін';scopeLabel.style.marginTop='14px';
+ $('selection').after(dock,panels,scopeLabel,scope);
+ function activate(key){dock.querySelectorAll('.category').forEach((b,i)=>b.classList.toggle('active',Object.keys(groups)[i]===key));panels.querySelectorAll('.category-panel').forEach(p=>p.classList.toggle('active',p.dataset.category===key));}
+}
+buildCategoryDock();
+$('fontSizeSlider').min='1';$('fontSizeSlider').max='100';$('fontSizeSlider').step='1';
+$('fontSizeOutput').textContent='— px';
+['color','backgroundColor','borderColor'].forEach(id=>$(id).addEventListener('input',()=>{if(selected)apply()}));
 $('apply').addEventListener('click',apply);
 $('clear').addEventListener('click',()=>{if(!selected)return;const selector=ruleSelector();design[mode]=modeRules().filter(x=>x.selector!==selector);applyRules();say('Властивості цього правила очищено.')});
 $('save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify(design));say('Збережено. Оформлення застосовується до графіка на цьому тестовому сайті та під час його підготовки до зображення.')}catch(e){say('Не вдалося зберегти налаштування в браузері.')}});

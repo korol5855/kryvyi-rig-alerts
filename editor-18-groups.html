@@ -14,7 +14,7 @@ main{padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10p
 #previewLabel{padding:8px 11px;color:#9fb6cc;font-size:12px;border-bottom:1px solid #263b52}
 aside{background:#101c2c;border:1px solid #2b4058;border-radius:12px;padding:12px;position:sticky;top:90px;max-height:calc(100dvh - 105px);overflow:auto}
 h3{font-size:13px;color:#9fe0ff;margin:5px 0 10px}.hint{font-size:12px;color:#9fb3c7;line-height:1.45;margin:7px 0 12px}
-.field{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:8px;margin:8px 0}.field label{font-size:12px;color:#c4d5e5}.field input{width:100%;padding:8px}
+.field{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:8px;margin:8px 0}.field label{font-size:12px;color:#c4d5e5}.field input{width:100%;padding:8px}.field .slider-wrap{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center}.field input[type=range]{width:100%;padding:0;accent-color:#53d7b0;touch-action:pan-y}.field output{font-size:12px;color:#9fe0ff;text-align:right;font-variant-numeric:tabular-nums}.field input[type=number]{display:none}
 .field input[type=color]{height:36px;padding:3px}.field input[type=text]{grid-column:1/-1}
 .row{display:flex;gap:7px;flex-wrap:wrap}.row button{flex:1}
 #selection{padding:9px;background:#0a1522;border:1px solid #2b4058;border-radius:9px;font-size:12px;overflow-wrap:anywhere}
@@ -117,9 +117,23 @@ function fillControls(el){
  $('fontSize').placeholder='Зараз: '+cs.fontSize;$('fontWeight').placeholder='Зараз: '+cs.fontWeight;
  $('padding').placeholder='Зараз: '+cs.paddingTop;$('margin').placeholder='Зараз: '+cs.marginTop;
  $('radius').placeholder='Зараз: '+cs.borderTopLeftRadius;$('opacity').placeholder='Зараз: '+cs.opacity;
+ const vals={width:cs.width,height:cs.height,left:parseFloat(cs.left)||0,top:parseFloat(cs.top)||0,padding:cs.paddingTop,margin:cs.marginTop,fontSize:cs.fontSize,fontWeight:cs.fontWeight,radius:cs.borderTopLeftRadius,borderWidth:cs.borderTopWidth,opacity:Math.round(Number(cs.opacity)*100)};
+ Object.entries(vals).forEach(([id,v])=>setSlider(id,v));
 }
 function toHex(v){const m=(v||'').match(/\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):'#ffffff'}
 const fields={width:['width','px'],height:['height','px'],left:['left','px'],top:['top','px'],padding:['padding','px'],margin:['margin','px'],fontSize:['font-size','px'],fontWeight:['font-weight',''],textAlign:['text-align',''],color:['color',''],backgroundColor:['background-color',''],radius:['border-radius','px'],borderWidth:['border-width','px'],borderColor:['border-color',''],opacity:['opacity','']};
+const sliderLimits={width:[20,1200,1],height:[10,1000,1],left:[-500,500,1],top:[-500,500,1],padding:[0,160,1],margin:[-100,200,1],fontSize:[6,120,1],fontWeight:[100,900,100],radius:[0,100,1],borderWidth:[0,30,1],opacity:[0,100,1]};
+function setupSliders(){
+ Object.keys(sliderLimits).forEach(id=>{
+  const number=$(id),[min,max,step]=sliderLimits[id],wrap=document.createElement('div');wrap.className='slider-wrap';
+  const range=document.createElement('input');range.type='range';range.min=min;range.max=max;range.step=step;range.id=id+'Slider';
+  const out=document.createElement('output');out.id=id+'Output';out.textContent='—';
+  wrap.append(range,out);number.parentElement.append(wrap);
+  range.addEventListener('input',()=>{number.value=range.value;out.textContent=range.value+(id==='opacity'?'%':' px');apply();});
+ });
+}
+function setSlider(id,value){const range=$(id+'Slider'),out=$(id+'Output');if(!range)return;const n=Number.parseFloat(value);if(!Number.isFinite(n))return;range.value=String(Math.max(Number(range.min),Math.min(Number(range.max),n)));out.textContent=range.value+(id==='opacity'?'%':' px');}
+
 function ruleSelector(){return $('scope').value==='one'?selected.path:selected.selector}
 function apply(){
  if(!selected){say('Спочатку натисни на елемент графіка.');return}
@@ -132,7 +146,7 @@ function apply(){
  const selector=ruleSelector();let rules=modeRules(),rule=rules.find(x=>x.selector===selector);if(!rule){rule={selector,props:{}};rules.push(rule)}Object.assign(rule.props,props);
  applyRules();say($('scope').value==='all'?'Змінено всі відповідні елементи цього типу.':'Змінено тільки вибраний елемент.');
 }
-$('apply').addEventListener('click',apply);
+setupSliders();\n$('apply').addEventListener('click',apply);
 $('clear').addEventListener('click',()=>{if(!selected)return;const selector=ruleSelector();design[mode]=modeRules().filter(x=>x.selector!==selector);applyRules();say('Властивості цього правила очищено.')});
 $('save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify(design));say('Збережено. Оформлення застосовується до графіка на цьому тестовому сайті та під час його підготовки до зображення.')}catch(e){say('Не вдалося зберегти налаштування в браузері.')}});
 $('reset').addEventListener('click',()=>{if(!confirm('Скинути всі налаштування лише для «'+names[mode]+'»?'))return;delete design[mode];localStorage.setItem(key,JSON.stringify(design));applyRules();say('Оформлення поточного графіка скинуто.')});

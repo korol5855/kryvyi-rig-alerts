@@ -2,140 +2,127 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KR Alerts — редактор графіків</title>
-<link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
+<title>KR Alerts — повний редактор графіків</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;background:#080e18;color:#e8f2ff;font:14px system-ui,sans-serif}
-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#101c2c;border-bottom:1px solid #263b52;position:sticky;top:0;z-index:20}
-header strong{font-size:14px;margin-right:auto}
-button,select{background:#17283b;color:#e8f2ff;border:1px solid #38516b;border-radius:9px;padding:9px 11px;font:600 13px system-ui}
-button:disabled{opacity:.4}
-#status{font-size:12px;color:#9bb0c5;flex-basis:100%}
-main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px;padding:10px;height:calc(100dvh - 83px);min-height:430px}
-#editor{min-width:0;min-height:0;border:1px solid #263b52;border-radius:12px;overflow:hidden;background:#080d16}
-aside{min-height:0;overflow:auto;background:#101c2c;border:1px solid #263b52;border-radius:12px;padding:12px}
-aside h3{margin:4px 0 9px;font-size:13px;color:#9edfff}
-.help{font-size:12px;line-height:1.5;color:#9bb0c5;margin:0 0 12px}
-#source{position:fixed;left:-12000px;top:0;width:1200px;height:1800px;border:0}
-.gjs-one-bg{background:#101c2c!important}.gjs-two-color{color:#dceaff!important}.gjs-three-bg{background:#18334a!important}.gjs-four-color,.gjs-four-color-h:hover{color:#70d9ff!important}
-.gjs-cv-canvas{top:0!important;width:100%!important;height:100%!important}
-.gjs-frame{background:#080d16}
-@media(max-width:760px){header{position:relative}main{display:flex;flex-direction:column;height:auto;min-height:calc(100dvh - 100px)}#editor{height:58dvh;min-height:420px;flex:none}aside{max-height:38dvh}}
-</style>
-</head>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#080e18;color:#e8f2ff;font:14px system-ui,sans-serif}
+header{position:sticky;top:0;z-index:20;background:#101c2c;border-bottom:1px solid #2b4058;padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header strong{margin-right:auto}button,select,input{font:600 13px system-ui;color:#e8f2ff;background:#17283b;border:1px solid #3a526d;border-radius:9px;padding:9px;min-width:0}button:disabled{opacity:.4}
+#status{flex-basis:100%;font-size:12px;color:#a9bfd3;min-height:16px}
+main{padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;align-items:start}
+#previewWrap{min-width:0;background:#0b1420;border:1px solid #2b4058;border-radius:12px;overflow:hidden}
+#preview{display:block;width:100%;height:70vh;min-height:520px;border:0;background:#080d16}
+#previewLabel{padding:8px 11px;color:#9fb6cc;font-size:12px;border-bottom:1px solid #263b52}
+aside{background:#101c2c;border:1px solid #2b4058;border-radius:12px;padding:12px;position:sticky;top:90px;max-height:calc(100dvh - 105px);overflow:auto}
+h3{font-size:13px;color:#9fe0ff;margin:5px 0 10px}.hint{font-size:12px;color:#9fb3c7;line-height:1.45;margin:7px 0 12px}
+.field{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:8px;margin:8px 0}.field label{font-size:12px;color:#c4d5e5}.field input{width:100%;padding:8px}
+.field input[type=color]{height:36px;padding:3px}.field input[type=text]{grid-column:1/-1}
+.row{display:flex;gap:7px;flex-wrap:wrap}.row button{flex:1}
+#selection{padding:9px;background:#0a1522;border:1px solid #2b4058;border-radius:9px;font-size:12px;overflow-wrap:anywhere}
+#bulk{width:100%;margin:8px 0}
+#message{color:#a6c1d8;font-size:12px;min-height:18px}
+@media(max-width:800px){main{display:flex;flex-direction:column;padding:8px}#previewWrap{width:100%}#preview{height:54vh;min-height:380px}aside{position:static;width:100%;max-height:none}.field{grid-template-columns:1fr 125px}}
+</style></head>
 <body>
-<header>
-<strong>KR Alerts · редактор 18 груп</strong>
-<select id="layout" aria-label="Вибір вигляду графіка">
-<option value="timeline">1 · Шкала</option><option value="intervals">2 · Інтервали відключень</option><option value="upcoming">3 · Найближчі зміни</option><option value="heatmap">4 · Теплова карта</option><option value="groups">5 · Розклад по групах</option><option value="dtek18">6 · DTEK · 18 груп</option><option value="forecast18">7 · Добовий прогноз · 18 груп</option>
-</select>
-<button id="undo" disabled>↶ Назад</button><button id="redo" disabled>↷ Повторити</button>
-<button id="save">Зберегти</button><button id="reset">Скинути режим</button>
-<div id="status">Завантажую оригінальний графік KR Alerts…</div>
-</header>
-<main>
-<div id="editor"></div>
-<aside>
-<p class="help">Торкнися потрібного елемента на графіку або вибери його в дереві. Нижче змінюй лише вибраний елемент. Перемикання між графіками не стирає збережені чернетки.</p>
-<h3>1. Елементи графіка</h3><div id="layers"></div>
-<h3>2. Налаштування вибраного елемента</h3><div id="styles"></div>
-<p class="help">Чернетки зберігаються тільки в цьому браузері. Основний сайт, розклад і Telegram не змінюються.</p>
-</aside>
-</main>
-<iframe id="source" title="Джерело оригінального графіка"></iframe>
-<script src="https://unpkg.com/grapesjs"></script>
+<header><strong>KR Alerts · редактор 18 груп</strong>
+<select id="mode" aria-label="Вибір графіка">
+<option value="timeline">1 · Шкала</option><option value="intervals">2 · Інтервали відключень</option><option value="upcoming">3 · Найближчі зміни</option><option value="heatmap">4 · Теплова карта</option><option value="groups">5 · Розклад по групах</option><option value="dtek18">6 · DTEK · 18 груп</option><option value="forecast18" selected>7 · Добовий прогноз · 18 груп</option></select>
+<button id="save">Зберегти</button><button id="reset">Скинути графік</button><div id="status">Завантажую справжній графік із сайту…</div></header>
+<main><section id="previewWrap"><div id="previewLabel">Натисни на потрібний елемент безпосередньо на графіку</div><iframe id="preview" title="Живий попередній перегляд графіка"></iframe></section>
+<aside><h3>Вибраний елемент</h3><div id="selection">Ще нічого не вибрано. Натисни квадрат, час, цифру або напис на графіку.</div>
+<select id="scope" style="width:100%;margin-top:8px"><option value="all">Змінити всі такі елементи в графіку</option><option value="one">Змінити тільки вибраний елемент</option></select>
+<p class="hint">Режим «усі такі» змінює однакові елементи одразу в усіх 18 групах. Режим «тільки цей» залишає решту без змін.</p>
+<div id="controls">
+<h3>Розмір і положення</h3>
+<div class="field"><label>Ширина (px)</label><input id="width" type="number" step="1" placeholder="Авто"></div>
+<div class="field"><label>Висота (px)</label><input id="height" type="number" step="1" placeholder="Авто"></div>
+<div class="field"><label>Зсув ліворуч / праворуч (px)</label><input id="left" type="number" step="1" placeholder="0"></div>
+<div class="field"><label>Зсув вгору / вниз (px)</label><input id="top" type="number" step="1" placeholder="0"></div>
+<div class="field"><label>Внутрішній відступ (px)</label><input id="padding" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Зовнішній відступ (px)</label><input id="margin" type="number" step="1" placeholder="Без змін"></div>
+<h3>Текст</h3>
+<div class="field"><label>Розмір шрифту (px)</label><input id="fontSize" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Товщина шрифту</label><input id="fontWeight" type="number" min="100" max="900" step="100" placeholder="Без змін"></div>
+<div class="field"><label>Вирівнювання</label><select id="textAlign"><option value="">Без змін</option><option>left</option><option>center</option><option>right</option></select></div>
+<h3>Кольори та оформлення</h3>
+<div class="field"><label>Колір тексту</label><input id="color" type="color" value="#ffffff"></div>
+<div class="field"><label>Фон</label><input id="backgroundColor" type="color" value="#17283b"></div>
+<div class="field"><label>Радіус кутів (px)</label><input id="radius" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Товщина рамки (px)</label><input id="borderWidth" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Колір рамки</label><input id="borderColor" type="color" value="#38516b"></div>
+<div class="field"><label>Прозорість (%)</label><input id="opacity" type="number" min="0" max="100" step="1" placeholder="Без змін"></div>
+<div class="row"><button id="apply">Застосувати</button><button id="clear">Очистити властивості</button></div>
+</div><p class="hint">Налаштування зберігаються окремо для кожного з 7 графіків. Вони накладаються на оригінальний графік, не змінюючи дані розкладу.</p><div id="message"></div></aside></main>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), modes=['timeline','intervals','upcoming','heatmap','groups','dtek18','forecast18'];
-const labels={timeline:'Шкала',intervals:'Інтервали відключень',upcoming:'Найближчі зміни',heatmap:'Теплова карта',groups:'Розклад по групах',dtek18:'DTEK · 18 груп',forecast18:'Добовий прогноз · 18 груп'};
-let sourceReady=false,editor=null,current='timeline',loading=false;
-const source=$('source'),say=t=>$('status').textContent=t;
-source.src='/';
-source.addEventListener('load',()=>{sourceReady=true;say('Джерело відкрите. Чекаю, поки сайт намалює графік…');loadLayout($('layout').value)});
-function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
-async function waitForGraph(mode){
- const d=source.contentDocument,root=d&&d.getElementById('dailySchedulePage');
- if(!root)return null;
- const viewButton=root.querySelector('[data-daily-view="'+mode+'"]');
- if(viewButton)viewButton.click();
- else if(mode!=='timeline')return null;
- if(typeof source.contentWindow.renderGroups==='function')source.contentWindow.renderGroups();
- for(let i=0;i<30;i++){
-  await wait(250);
-  const graph=root.querySelector('#dashTimeline');
-  if(graph&&graph.children.length)return root;
+const names={timeline:'Шкала',intervals:'Інтервали відключень',upcoming:'Найближчі зміни',heatmap:'Теплова карта',groups:'Розклад по групах',dtek18:'DTEK · 18 груп',forecast18:'Добовий прогноз · 18 груп'};
+const key='krr_visual_design_v1';let mode='forecast18',selected=null,selectedInfo=null,applying=false;
+let design=read();
+function read(){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return {}}}
+function modeRules(){return design[mode]||(design[mode]=[])}
+const frame=$('preview');
+frame.src='/';
+function say(t){$('message').textContent=t}
+function cssMode(d,m){const classes=['krr-daily-intervals-view','krr-daily-upcoming-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-dtek18-view','krr-daily-forecast18-view'];classes.forEach(c=>d.body.classList.remove(c));const map={intervals:classes[0],upcoming:classes[1],heatmap:classes[2],groups:classes[3],dtek18:classes[4],forecast18:classes[5]};if(map[m])d.body.classList.add(map[m]);}
+function bootFrame(){
+ const w=frame.contentWindow,d=frame.contentDocument;if(!d||!d.getElementById('dailySchedulePage'))return false;
+ const root=d.getElementById('dailySchedulePage');let node=root;
+ while(node&&node!==d.body){node.style.setProperty('display','block','important');node.style.setProperty('visibility','visible','important');for(const sibling of node.parentElement.children){if(sibling!==node)sibling.style.setProperty('display','none','important')}node=node.parentElement;}
+ d.body.style.cssText='margin:0!important;padding:12px!important;background:#080e18!important;overflow:auto!important';
+ d.querySelectorAll('#dailySchedulePage [data-daily-view]').forEach(b=>{b.hidden=false});
+ cssMode(d,mode);if(typeof w.renderGroups==='function')w.renderGroups();
+ installFrameTools();return true;
+}
+function installFrameTools(){
+ const d=frame.contentDocument;if(!d||d.__krrEditorInstalled)return;d.__krrEditorInstalled=true;
+ const style=d.createElement('style');style.id='krr-editor-overrides';d.head.appendChild(style);
+ const observer=new MutationObserver(()=>{if(!applying)applyRules();});
+ observer.observe(d.getElementById('dashTimeline'),{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+ d.addEventListener('click',ev=>{
+  const target=ev.target.closest('#dashTimeline *');if(!target)return;
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+  const info=identify(target);selected=info;selectedInfo=info;
+  d.querySelectorAll('.krr-editor-selected').forEach(x=>x.classList.remove('krr-editor-selected'));
+  target.classList.add('krr-editor-selected');
+  $('selection').textContent=info.label+' · '+info.tag+(info.classes?' · '+info.classes:'');
+  fillControls(target);say('Вибрано. Обери масове або індивідуальне редагування.');
+ },true);
+ const pickStyle=d.createElement('style');pickStyle.textContent='.krr-editor-selected{outline:3px solid #ffe36a!important;outline-offset:2px!important;cursor:crosshair!important}#dailySchedulePage{max-width:none!important}';d.head.appendChild(pickStyle);
+}
+function identify(el){
+ const classes=[...el.classList].filter(c=>!['current','selected','selected-group','selected-col','is-current','krr-editor-selected'].includes(c));
+ const base=el.tagName.toLowerCase()+(classes.length?'.'+classes.join('.'):'');
+ const path=[];let n=el;while(n&&n.id!=='dashTimeline'&&n.parentElement){const siblings=[...n.parentElement.children].filter(x=>x.tagName===n.tagName);path.unshift(n.tagName.toLowerCase()+':nth-of-type('+(siblings.indexOf(n)+1)+')');n=n.parentElement;}
+ const label=(el.innerText||el.getAttribute('title')||el.getAttribute('aria-label')||el.tagName).trim().replace(/\s+/g,' ').slice(0,90);
+ return {selector:'#dashTimeline '+base,path:'#dashTimeline > '+path.join(' > '),tag:el.tagName.toLowerCase(),classes:classes.join(' '),label};
+}
+function applyRules(){
+ const d=frame.contentDocument;if(!d)return;applying=true;
+ for(const rule of modeRules()){
+  let nodes=[];try{nodes=[...d.querySelectorAll(rule.selector)]}catch(e){}
+  nodes.forEach(el=>Object.entries(rule.props||{}).forEach(([p,v])=>el.style.setProperty(p,v,'important')));
  }
- return root;
+ applying=false;
 }
-function initEditor(){
- if(editor)return;
- editor=grapesjs.init({
-  container:'#editor',height:'100%',width:'auto',fromElement:false,storageManager:false,
-  panels:{defaults:[]},blockManager:{appendTo:'#layers',blocks:[]},
-  layerManager:{appendTo:'#layers',sortable:false},
-  selectorManager:{componentFirst:true},
-  canvas:{styles:[]},
-  styleManager:{appendTo:'#styles',sectors:[
-   {name:'Розмір і положення',open:true,buildProps:['position','top','right','bottom','left','width','height','min-width','max-width','min-height','max-height','margin','padding']},
-   {name:'Текст',open:true,buildProps:['font-size','font-weight','line-height','letter-spacing','text-align','color']},
-   {name:'Колір і вигляд',open:false,buildProps:['background-color','border-color','border-width','border-style','border-radius','opacity','box-shadow']},
-   {name:'Розташування всередині',open:false,buildProps:['display','flex-direction','justify-content','align-items','gap']}
-  ]}
- });
- editor.on('undo redo',syncHistory);
- editor.on('component:selected',()=>say('Елемент вибрано. Зміни застосовуються тільки до нього.'));
- syncHistory();
+function fillControls(el){
+ const cs=frame.contentWindow.getComputedStyle(el),map={width:'width',height:'height',left:'left',top:'top',padding:'paddingTop',margin:'marginTop',fontSize:'fontSize',fontWeight:'fontWeight',textAlign:'textAlign',color:'color',backgroundColor:'backgroundColor',radius:'borderRadius',borderWidth:'borderTopWidth',borderColor:'borderTopColor',opacity:'opacity'};
+ Object.entries(map).forEach(([id,p])=>{const v=cs[p];$(id).value=(id==='color'||id==='backgroundColor'||id==='borderColor')?toHex(v):parseFloat(v)||''});
 }
-function syncHistory(){
- if(!editor)return;
- $('undo').disabled=!editor.UndoManager.hasUndo();
- $('redo').disabled=!editor.UndoManager.hasRedo();
+function toHex(v){const m=(v||'').match(/\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):'#ffffff'}
+const fields={width:['width','px'],height:['height','px'],left:['left','px'],top:['top','px'],padding:['padding','px'],margin:['margin','px'],fontSize:['font-size','px'],fontWeight:['font-weight',''],textAlign:['text-align',''],color:['color',''],backgroundColor:['background-color',''],radius:['border-radius','px'],borderWidth:['border-width','px'],borderColor:['border-color',''],opacity:['opacity','']};
+function ruleSelector(){return $('scope').value==='one'?selected.path:selected.selector}
+function apply(){
+ if(!selected){say('Спочатку натисни на елемент графіка.');return}
+ const props={};Object.entries(fields).forEach(([id,[prop,unit]])=>{const value=$(id).value;if(value!=='')props[prop]=value+unit});
+ if(!Object.keys(props).length){say('Задай хоча б одну властивість.');return}
+ const selector=ruleSelector();let rules=modeRules(),rule=rules.find(x=>x.selector===selector);if(!rule){rule={selector,props:{}};rules.push(rule)}Object.assign(rule.props,props);
+ applyRules();say($('scope').value==='all'?'Змінено всі відповідні елементи цього типу.':'Змінено тільки вибраний елемент.');
 }
-async function loadLayout(mode){
- if(loading)return;
- current=mode;
- if(!sourceReady){say('Чекаю завантаження основної сторінки…');return}
- loading=true;say('Готую «'+labels[mode]+'» з оригінального оформлення…');
- try{
-  const root=await waitForGraph(mode);
-  if(!root){say('Не знайшов контейнер графіка в оригінальній сторінці.');return}
-  const graph=root.cloneNode(true);
-  graph.querySelectorAll('#dailyShareButton,#dailyHideGroupsButton,.daily-share-button,.daily-hide-groups-button').forEach(n=>n.remove());
-  graph.querySelectorAll('script').forEach(n=>n.remove());
-  const d=source.contentDocument;
-  const css=[...d.querySelectorAll('style')].map(n=>n.textContent).join('\n');
-  const draft=(()=>{try{return JSON.parse(localStorage.getItem('krr-editor-draft-v2-'+mode)||'null')}catch(e){return null}})();
-  initEditor();
-  editor.setComponents(draft&&draft.html?draft.html:graph.outerHTML);
-  editor.setStyle(draft&&typeof draft.css==='string'?draft.css:css);
-  await wait(100);
-  const canvasDoc=editor.Canvas.getDocument(),canvasBody=editor.Canvas.getBody();
-  const classes=[...d.body.classList].filter(c=>c.startsWith('krr-daily-')||c==='kr-snow');
-  canvasBody.className=classes.join(' ');
-  canvasDoc.documentElement.setAttribute('data-krr-theme',d.documentElement.getAttribute('data-krr-theme')||'kr-original');
-  canvasDoc.documentElement.style.colorScheme=d.documentElement.style.colorScheme||'dark';
-  canvasBody.style.margin='0';
-  canvasBody.style.padding='12px';
-  canvasBody.style.backgroundColor=getComputedStyle(d.body).backgroundColor||'#080d16';
-  canvasBody.style.color=getComputedStyle(d.body).color||'#edf5ff';
-  editor.UndoManager.clear();syncHistory();
-  say('«'+labels[mode]+'» завантажено з оригінальними стилями. Вибирай елемент на графіку або в дереві.');
- }catch(err){say('Помилка завантаження графіка: '+(err&&err.message?err.message:'невідома помилка'))}
- finally{loading=false}
-}
-$('layout').addEventListener('change',e=>loadLayout(e.target.value));
-$('save').addEventListener('click',()=>{
- if(!editor)return;
- const payload={html:editor.getHtml(),css:editor.getCss(),savedAt:new Date().toISOString()};
- try{localStorage.setItem('krr-editor-draft-v2-'+current,JSON.stringify(payload));say('Чернетку «'+labels[current]+'» збережено.')}catch(e){say('Не вдалося зберегти чернетку в браузері.')}
-});
-$('reset').addEventListener('click',()=>{
- if(!confirm('Скинути всі зміни тільки для поточного вигляду «'+labels[current]+'»?'))return;
- localStorage.removeItem('krr-editor-draft-v2-'+current);loadLayout(current);
-});
-$('undo').addEventListener('click',()=>{if(editor){editor.UndoManager.undo();syncHistory()}});
-$('redo').addEventListener('click',()=>{if(editor){editor.UndoManager.redo();syncHistory()}});
+$('apply').addEventListener('click',apply);
+$('clear').addEventListener('click',()=>{if(!selected)return;const selector=ruleSelector();design[mode]=modeRules().filter(x=>x.selector!==selector);applyRules();say('Властивості цього правила очищено.')});
+$('save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify(design));say('Збережено. Оформлення застосовується до графіка на цьому тестовому сайті та під час його підготовки до зображення.')}catch(e){say('Не вдалося зберегти налаштування в браузері.')}});
+$('reset').addEventListener('click',()=>{if(!confirm('Скинути всі налаштування лише для «'+names[mode]+'»?'))return;delete design[mode];localStorage.setItem(key,JSON.stringify(design));applyRules();say('Оформлення поточного графіка скинуто.')});
+$('mode').addEventListener('change',e=>{mode=e.target.value;selected=null;$('selection').textContent='Вибери елемент на графіку.';bootFrame();applyRules();say('Відкрито «'+names[mode]+'».')});
+frame.addEventListener('load',()=>{let tries=0;const timer=setInterval(()=>{if(bootFrame()||++tries>60){clearInterval(timer);if(tries>60)say('Не вдалося відкрити оригінальний графік. Перевір підключення та онови сторінку.');else{applyRules();say('Графік завантажено. Натискай на будь-який елемент.')}}},250)});
 })();
-</script>
-</body></html>
+</script></body></html>

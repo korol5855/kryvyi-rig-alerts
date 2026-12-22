@@ -139,7 +139,7 @@ async function sendOne(record, change, env) {
   const dateLabel = typeof change.date === "string" ? change.date.split("-").reverse().join(".") : "";
   let title = "🔄 Графік оновлено";
   let body = "Перегляньте новий графік.";
-  if (kind === "install_campaign") {
+  if (kind === "install_campaign" || kind === "daily_greeting") {
     title = change.title;
     body = change.body;
   } else if (kind === "tomorrow_schedule") {
@@ -247,10 +247,12 @@ export async function onRequestPost({ request, env }) {
       const kind = change.kind || "schedule_changed";
       const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
       const installCampaign = kind === "install_campaign";
+      const dailyGreeting = kind === "daily_greeting";
       const reminder = ["reminder_outage", "reminder_power"].includes(kind);
-      if ((!scheduleChange && !reminder && !installCampaign) ||
+      if ((!scheduleChange && !reminder && !installCampaign && !dailyGreeting) ||
           (scheduleChange && (!["today", "tomorrow"].includes(change.day) || typeof change.date !== "string")) ||
           (reminder && (typeof change.date !== "string" || typeof change.time !== "string" || !/^\d{2}:\d{2}$/.test(change.time))) ||
+          (dailyGreeting && (typeof change.date !== "string" || typeof change.title !== "string" || typeof change.body !== "string")) ||
           typeof change.hash !== "string" || !/^[a-f0-9]{64}$/i.test(change.hash) ||
           !Array.isArray(change.groups) ||
           (installCampaign && (typeof change.title !== "string" || typeof change.body !== "string" || typeof change.url !== "string"))) continue;
@@ -259,7 +261,7 @@ export async function onRequestPost({ request, env }) {
       if (!changedGroups.size) continue;
 
       let targets = records.filter((record) => changedGroups.has(record.group));
-      if (installCampaign) {
+      if (installCampaign || dailyGreeting) {
         const seenEndpoints = new Set();
         targets = targets.filter((record) => {
           const endpoint = record.subscription.endpoint;
@@ -314,7 +316,8 @@ export async function onRequestPost({ request, env }) {
           const kind = change.kind || "schedule_changed";
           const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
           const reminder = ["reminder_outage", "reminder_power"].includes(kind);
-          if ((!scheduleChange && !reminder) || typeof change.hash !== "string" ||
+          const dailyGreeting = kind === "daily_greeting";
+          if ((!scheduleChange && !reminder && !dailyGreeting) || typeof change.hash !== "string" ||
               !/^[a-f0-9]{64}$/i.test(change.hash) || !Array.isArray(change.groups)) continue;
           const affected = new Set(change.groups.filter((group) => GROUP_RE.test(group)));
           for (const row of androidRows.results || []) {
@@ -323,7 +326,7 @@ export async function onRequestPost({ request, env }) {
             if (!Array.isArray(selected)) continue;
             const matching = selected.filter((group) => GROUP_RE.test(group) && affected.has(group));
             if (!matching.length) continue;
-            const deliveries = scheduleChange ? [{ group: "", suffix: "all" }] :
+            const deliveries = (scheduleChange || dailyGreeting) ? [{ group: "", suffix: "all" }] :
               matching.map((group) => ({ group, suffix: group }));
             for (const delivery of deliveries) {
               const marker = "android:" + kind + ":" + change.hash + ":" +
@@ -336,7 +339,10 @@ export async function onRequestPost({ request, env }) {
               if (already) { results.skipped++; continue; }
               let title = kind === "tomorrow_schedule" ? "📅 Графік на завтра доступний" : "🔄 Графік оновлено";
               let body = kind === "tomorrow_schedule" ? "Перегляньте актуальний розклад." : "Перегляньте новий графік.";
-              if (kind === "reminder_outage") {
+              if (dailyGreeting) {
+                title = change.title;
+                body = change.body;
+              } else if (kind === "reminder_outage") {
                 title = "⚠️ За 30 хвилин вимкнуть світло";
                 body = "Група " + delivery.group + ": відключення о " + change.time + ".";
               } else if (kind === "reminder_power") {

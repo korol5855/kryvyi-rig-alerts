@@ -19,6 +19,25 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 .status-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.status-head h2{font-size:17px;margin:0}.status-head button{width:auto;margin:0;padding:8px 11px;font-size:12px}
 .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.status-item{min-width:0;padding:10px;border:1px solid #263d52;border-radius:10px;background:#091321}.status-item span,.status-item small{display:block;color:var(--muted);font-size:11px}.status-item strong{display:block;margin:5px 0;font-size:13px;overflow-wrap:anywhere}.ok{color:#49e0a7}.warn{color:#ffc36b}.bad{color:#ff8995}
 @media(max-width:360px){.status-grid{grid-template-columns:1fr}}
+
+/* Remove only the colored tap overlay and pressed shadow from the five admin navigation/actions. */
+#tools .link,
+#tools .link:active,
+#tools .link:focus,
+#tools .link:focus-visible,
+#logout,
+#logout:active,
+#logout:focus,
+#logout:focus-visible,
+#backToClock,
+#backToClock:active,
+#backToClock:focus,
+#backToClock:focus-visible{
+ -webkit-tap-highlight-color:transparent!important;
+ -webkit-touch-callout:none;
+ outline:none!important;
+ box-shadow:none!important;
+}
 </style>
 </head>
 <body>

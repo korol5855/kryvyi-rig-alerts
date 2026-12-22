@@ -77,6 +77,7 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
  "title title"
  "intro intro"
  "notice notice"
+ "mode-tools mode-tools"
  "preview-head controls"
  "preview-frame controls"
  "preview-note actions";
@@ -87,14 +88,12 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
 #graphControls{grid-area:controls;grid-template-columns:1fr 1fr;align-content:start;gap:12px;min-width:0}
 #graphActions{grid-area:actions;align-self:start;margin:0;flex-wrap:wrap}
 #graphPreviewHead{grid-area:preview-head;min-width:0;margin:0}
-#elementEditorTools{grid-area:controls;min-width:0;align-self:start}
+#elementEditorTools{grid-area:mode-tools;min-width:0;align-self:start}
 #graphControls{grid-area:controls;grid-template-columns:1fr 1fr;align-content:start;gap:12px;min-width:0}
 #graphActions{grid-area:actions;align-self:start;margin:0;flex-wrap:wrap}
 #graphPreviewFrame{grid-area:preview-frame;width:100%;height:min(76vh,900px);min-height:680px}
 #graphs.element-editing #graphControls,
 #graphs.element-editing #graphActions{display:none!important}
-#graphs.element-editing #elementEditorTools{grid-area:controls}
-#graphs:not(.element-editing) #elementEditorTools{grid-area:preview-note}
 #graphs:not(.element-editing) #graphPreviewNote{grid-area:preview-note}
 #graphs.element-editing #graphPreviewNote{display:none}
 #graphPreviewNote{grid-area:preview-note;margin:0}
@@ -103,7 +102,7 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
  #graphControls{grid-template-columns:1fr}
 }
 @media(max-width:900px){
- #graphs>.card{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "intro" "notice" "preview-head" "preview-frame" "preview-note" "controls" "actions"}
+ #graphs>.card{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "intro" "notice" "mode-tools" "preview-head" "preview-frame" "preview-note" "controls" "actions"}
  #graphControls{grid-template-columns:1fr 1fr}
  #graphPreviewFrame{height:620px;min-height:520px}
 }

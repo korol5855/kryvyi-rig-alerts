@@ -548,8 +548,8 @@ function selectRelativeElement(direction){if(!selectedPreviewElement)return;cons
 $("selectParentElement").addEventListener("click",()=>selectRelativeElement("parent"));
 $("selectInnerElement").addEventListener("click",()=>selectRelativeElement("child"));
 function applyElementCustomCss(){if(!selectedPreviewSelector)return;const current={...getElementStyle(selectedPreviewSelector)};current.customCss=$("elementCustomCss").value.split("}").join("");settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)]=current;applySavedElementStyles();$("elementEditorStatus").textContent="Додаткові CSS-властивості застосовано лише до вибраного елемента."}
-function readElementText(node){return String(node.innerText||node.textContent||"").trim()}
-function writeElementText(node,value){const walker=node.ownerDocument.createTreeWalker(node,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){const current=walker.currentNode;if(!current.parentElement?.closest("svg,script,style"))nodes.push(current)}if(nodes.length){nodes[0].nodeValue=value;nodes.slice(1).forEach(n=>n.nodeValue="")}else node.appendChild(node.ownerDocument.createTextNode(value))}
+function readElementText(node){if(!node)return "";const direct=[...node.childNodes].filter(child=>child.nodeType===Node.TEXT_NODE).map(child=>child.nodeValue||"").join("").trim();return direct||String(node.innerText||node.textContent||"").trim()}
+function writeElementText(node,value){if(!node)return;const doc=node.ownerDocument;const nodes=[...node.childNodes].filter(child=>child.nodeType===Node.TEXT_NODE);if(nodes.length){nodes[0].nodeValue=value;nodes.slice(1).forEach(textNode=>textNode.remove())}else{const firstElement=node.firstElementChild;if(firstElement){node.insertBefore(doc.createTextNode(value),firstElement)}else node.appendChild(doc.createTextNode(value))}}
 function applySavedTextOverrides(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
  for(const [key,value] of Object.entries(settings.elementTextOverrides||{})){
@@ -587,7 +587,7 @@ function attachElementPicker(){
   let target=event.target;
   if(target&&target.nodeType!==1)target=target.parentElement;
   if(!target)return;
-  const node=target.closest("[data-krr-editor-lock]")||target.closest("button,a,[role=button],.group,.line,.dash-hero,.dash-status-card,.dash-timeline-section,.dash-event,.dash-chip,.panel,.settings-card,.schedule-card")||target;
+  const interactive=target.closest("button,a,[role=button],[data-krr-editor-lock]");const node=interactive||target;
   if(!node||node===doc.body||node===doc.documentElement)return;
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);

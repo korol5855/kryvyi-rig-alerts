@@ -506,10 +506,8 @@ function attachElementPicker(){
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);
  };
- // Capture all common input paths so selection works on touchscreens and desktop.
- doc.addEventListener("pointerdown",pickFromEvent,true);
- doc.addEventListener("touchstart",pickFromEvent,{capture:true,passive:false});
- doc.addEventListener("mousedown",pickFromEvent,true);
+ // Intercept only the completed tap/click: pointer and touch start must remain
+ // untouched so the preview keeps native vertical scrolling and normal gestures.
  doc.addEventListener("click",pickFromEvent,true);
  setPreviewMode(desiredElementMode);applySavedElementStyles();
 }

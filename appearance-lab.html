@@ -206,7 +206,7 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
  <p id="elementEditorHint" class="preview-note">У режимі перегляду кнопки працюють як на сайті. У режимі редагування натисни на потрібний елемент — він не відкриється, а буде вибраний.</p>
  <div id="selectedElementPanel" class="selected-element-panel" hidden><strong id="selectedElementName">Елемент не вибрано</strong><div class="selected-element-fields">
  <label>Текст <input id="elementTextColor" type="color" value="#edf5ff"></label><label>Фон <input id="elementBgColor" type="color" value="#101a29"></label><label>Колір рамки <input id="elementBorderColor" type="color" value="#26384d"></label><label>Заливка іконки <input id="elementFillColor" type="color" value="#53d3ff"></label><label>Контур іконки <input id="elementStrokeColor" type="color" value="#53d3ff"></label><label>Товщина рамки <input id="elementBorderWidth" type="range" min="0" max="8" value="1"></label><label>Заокруглення <input id="elementRadius" type="range" min="0" max="32" value="10"></label><label>Розмір тексту <input id="elementFontSize" type="range" min="9" max="32" value="14"></label><label>Насиченість тексту <select id="elementFontWeight"><option value="400">Звичайний</option><option value="500">Середній</option><option value="600">Напівжирний</option><option value="700">Жирний</option><option value="800">Дуже жирний</option></select></label><label>Прозорість (%) <input id="elementOpacity" type="range" min="10" max="100" value="100"></label><label>Внутрішній відступ <input id="elementPadding" type="range" min="0" max="32" value="0"></label></div>
- <div class="element-mode-buttons"><button type="button" class="btn" id="selectParentElement">Батьківський елемент</button><button type="button" class="btn" id="selectChildElement">Внутрішній елемент</button></div><label class="element-css-label">Додаткові CSS-властивості для цього елемента<textarea id="elementCustomCss" rows="3" placeholder="Наприклад: text-decoration: underline;\nbox-shadow: 0 2px 8px #0004;"></textarea></label><div class="element-mode-buttons"><button type="button" class="btn" id="applyElementCss">Застосувати CSS</button><button type="button" class="btn" id="resetElementStyle">Скинути стиль елемента</button><button type="button" class="btn" id="resetAllElementStyles">Скинути ВСІ зміни елементів</button></div><span class="status" id="elementEditorStatus">Зміни видно одразу в перегляді.</span></div></div><iframe id="graphPreviewFrame" class="preview-frame" title="Реальний графік сайту — попередній перегляд" src="../?appearancePreview=1" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe><p id="graphPreviewNote" class="preview-note">Тут відображається сам графік із сайту, а не демонстраційний макет. Зміни стилю застосовуються до перегляду одразу; публікація — після збереження.</p></div></section><section id="html" class="tab-panel hidden"><div class="card"><h2>HTML вставки та контентні блоки</h2><p class="muted">Додавайте власні блоки в спеціальну область сторінки.</p><div class="notice">Це безпечні додаткові HTML-блоки, а не перезапис системної розмітки. Скрипти, iframe, форми та небезпечні атрибути очищаються.</div><div class="field"><label for="htmlEditor">HTML блоки</label><textarea class="editor" id="htmlEditor" spellcheck="false" placeholder='<section class="custom-site-block"><h2>Мій блок</h2><p>Текст...</p></section>'></textarea></div><div class="editor-tools"><label class="check"><input type="checkbox" id="htmlEnabled"> Показувати додаткові блоки на сайті</label><button class="btn primary" id="applyHtml">Оновити preview</button></div><div class="status" id="htmlStatus"></div></div></section>
+ <div class="element-mode-buttons"><button type="button" class="btn" id="resetElementStyle">Скинути вибраний елемент</button></div><span class="status" id="elementEditorStatus">Зміни видно одразу в перегляді.</span></div></div><iframe id="graphPreviewFrame" class="preview-frame" title="Реальний графік сайту — попередній перегляд" src="../?appearancePreview=1" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe><p id="graphPreviewNote" class="preview-note">Тут відображається сам графік із сайту, а не демонстраційний макет. Зміни стилю застосовуються до перегляду одразу; публікація — після збереження.</p></div></section><section id="html" class="tab-panel hidden"><div class="card"><h2>HTML вставки та контентні блоки</h2><p class="muted">Додавайте власні блоки в спеціальну область сторінки.</p><div class="notice">Це безпечні додаткові HTML-блоки, а не перезапис системної розмітки. Скрипти, iframe, форми та небезпечні атрибути очищаються.</div><div class="field"><label for="htmlEditor">HTML блоки</label><textarea class="editor" id="htmlEditor" spellcheck="false" placeholder='<section class="custom-site-block"><h2>Мій блок</h2><p>Текст...</p></section>'></textarea></div><div class="editor-tools"><label class="check"><input type="checkbox" id="htmlEnabled"> Показувати додаткові блоки на сайті</label><button class="btn primary" id="applyHtml">Оновити preview</button></div><div class="status" id="htmlStatus"></div></div></section>
 <p class="status" id="globalStatus" role="status" aria-live="polite"></p>
 </main></div>
 <script>
@@ -415,10 +415,16 @@ function setPreviewMode(mode){
  const editing=desiredElementMode==="edit";
  $("previewEditMode").classList.toggle("primary",editing);
  $("previewBrowseMode").classList.toggle("primary",!editing);
- $("elementEditorHint").textContent=editing?"Режим редагування: натисни на елемент у сайті. Перехід за кнопками тимчасово вимкнений.":"Режим перегляду: сторінка працює звичайно. Для редагування увімкни режим вибору елемента.";
+ $("elementEditorHint").textContent=editing?"РЕЖИМ РЕДАГУВАННЯ УВІМКНЕНО · торкнись будь-якого елемента в графіку":"РЕЖИМ ПЕРЕГЛЯДУ · сайт працює звичайно";
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;
  $("graphs").classList.toggle("element-editing",editing);
- if(doc)doc.documentElement.dataset.krrEditorMode=editing?"edit":"browse";
+ if(doc){
+  doc.documentElement.dataset.krrEditorMode=editing?"edit":"browse";
+  doc.documentElement.classList.toggle("krr-live-edit-mode",editing);
+  let modeStyle=doc.getElementById("krr-editor-mode-style");
+  if(!modeStyle){modeStyle=doc.createElement("style");modeStyle.id="krr-editor-mode-style";doc.head.append(modeStyle)}
+  modeStyle.textContent=editing?"html.krr-live-edit-mode body{cursor:crosshair!important}html.krr-live-edit-mode body *{cursor:crosshair!important}html.krr-live-edit-mode body *:hover{outline:1px dashed #ffbd4a!important;outline-offset:1px!important}":"";
+ }
  updateElementPanel();
 }
 function applySavedElementStyles(){
@@ -490,18 +496,19 @@ function attachElementPicker(){
  applySitePalette();
  const pickFromEvent=event=>{
   if(doc.documentElement.dataset.krrEditorMode!=="edit")return;
-  const target=event.target;
-  if(!target||typeof target.closest!=="function")return;
-  const node=target.closest("button,a,[role=button],.group,.line,.dash-hero,.dash-status-card,.dash-timeline-section,.dash-event,.dash-chip,.panel,.settings-card,.schedule-card")||target;
+  let target=event.target;
+  if(target&&target.nodeType!==1)target=target.parentElement;
+  if(!target)return;
+  const node=target.closest("button,a,[role=button],.group,.line,.dash-hero,.dash-status-card,.dash-timeline-section,.dash-event,.dash-chip,.panel,.settings-card,.schedule-card")||target.closest("*");
   if(!node||node===doc.body||node===doc.documentElement)return;
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);
  };
- // Pointer capture is essential on touch devices: select on the initial tap,
- // before the site's own handlers can navigate or replace the tapped element.
+ // Capture all common input paths so selection works on touchscreens and desktop.
  doc.addEventListener("pointerdown",pickFromEvent,true);
- // Keep keyboard/assistive-technology activation selectable as well.
- doc.addEventListener("click",event=>{if(event.detail===0)pickFromEvent(event)},true);
+ doc.addEventListener("touchstart",pickFromEvent,{capture:true,passive:false});
+ doc.addEventListener("mousedown",pickFromEvent,true);
+ doc.addEventListener("click",pickFromEvent,true);
  setPreviewMode(desiredElementMode);applySavedElementStyles();
 }
 $("previewBrowseMode").addEventListener("click",()=>setPreviewMode("browse"));
@@ -514,8 +521,8 @@ $("previewPageSelect").addEventListener("change",()=>{
  clearPreviewSelection();applySitePalette();applySavedElementStyles();setPreviewMode("browse");
 });
 ["elementTextColor","elementBgColor","elementBorderColor","elementFillColor","elementStrokeColor","elementBorderWidth","elementRadius","elementFontSize","elementFontWeight","elementOpacity","elementPadding"].forEach(id=>$(id).addEventListener("input",()=>applySelectedElement(id)));
-$("selectParentElement").addEventListener("click",()=>selectRelativeElement("parent"));$("selectChildElement").addEventListener("click",()=>selectRelativeElement("child"));$("applyElementCss").addEventListener("click",applyElementCustomCss);
-$("resetAllElementStyles").addEventListener("click",()=>{if(!confirm("Скинути всі індивідуальні зміни елементів на всіх сторінках?"))return;settings.pageElementStyles={};settings.elementStyles={};settings.semanticElementStyles={};applySavedElementStyles();if(selectedPreviewElement)choosePreviewElement(selectedPreviewElement);$("elementEditorStatus").textContent="Усі індивідуальні стилі елементів скинуто на всіх сторінках."});
+
+
 $("resetElementStyle").addEventListener("click",()=>{
  if(!selectedPreviewSelector)return;
  delete settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)];delete settings.elementStyles[selectedPreviewSelector];applySavedElementStyles();

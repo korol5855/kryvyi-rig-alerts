@@ -290,6 +290,7 @@ function selectPreviewGraph(key){
  }
  const old=doc.getElementById("krr-admin-graph-preview-style");if(old)old.remove();
  syncGraphControlsFromFrame(key,doc);
+ applySitePalette();
  const style=doc.createElement("style");style.id="krr-admin-graph-preview-style";style.textContent=graphStyleCss(key,settings.graphs?.[key]||{});doc.head.append(style);applySavedElementStyles();attachElementPicker();
 }
 function readComputed(doc,selector,property,fallback,rootSelector){
@@ -402,11 +403,21 @@ function setPreviewMode(mode){
 function applySavedElementStyles(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
  doc.getElementById("krr-element-custom-styles")?.remove();
- const rules=Object.entries(settings.elementStyles||{}).map(([selector,v])=>{
+ const entries=Object.entries(settings.pageElementStyles||{}).filter(([key])=>key.startsWith(activePreviewPage+"::")).map(([key,v])=>[key.slice(activePreviewPage.length+2),v]);
+ const legacy=Object.entries(settings.elementStyles||{});
+ const rules=[...legacy,...entries].map(([selector,v])=>{
   if(!v||!selector)return "";
   return selector+"{"+(v.text?"color:"+v.text+" !important;":"")+(v.bg?"background-color:"+v.bg+" !important;":"")+(v.border?"border-color:"+v.border+" !important;":"")+(Number.isFinite(Number(v.radius))?"border-radius:"+v.radius+"px !important;":"")+(Number.isFinite(Number(v.fontSize))?"font-size:"+v.fontSize+"px !important;":"")+"}";
  }).join("\n");
  const style=doc.createElement("style");style.id="krr-element-custom-styles";style.textContent=rules;doc.head.append(style);
+}
+function applySitePalette(){
+ const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
+ doc.getElementById("krr-editor-palette-style")?.remove();
+ const s=readControls();
+ const style=doc.createElement("style");style.id="krr-editor-palette-style";
+ style.textContent=":root{--bg:"+s.bg+"!important;--panel:"+s.panel+"!important;--text:"+s.text+"!important;--muted:"+s.muted+"!important;--cyan:"+s.accent+"!important;--line:"+s.line+"!important;--green:"+s.on+"!important;--red:"+s.off+"!important;--kr-bg:"+s.bg+"!important;--kr-panel:"+s.panel+"!important;--kr-text:"+s.text+"!important;--kr-muted:"+s.muted+"!important;--kr-accent:"+s.accent+"!important;--kr-line:"+s.line+"!important;--kr-on:"+s.on+"!important;--kr-off:"+s.off+"!important}";
+ doc.head.append(style);
 }
 function choosePreviewElement(node){
  if(!node||node===node.ownerDocument.body||node===node.ownerDocument.documentElement)return;
@@ -438,6 +449,7 @@ function applySelectedElement(){
 function attachElementPicker(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
  doc.documentElement.dataset.krrPickerAttached="1";
+ applySitePalette();
  doc.addEventListener("click",event=>{
   if(doc.documentElement.dataset.krrEditorMode!=="edit")return;
   const node=event.target.closest("button,a,[role=button],input,select,textarea,[class],[id]");
@@ -451,10 +463,10 @@ $("previewBrowseMode").addEventListener("click",()=>setPreviewMode("browse"));
 $("previewEditMode").addEventListener("click",()=>setPreviewMode("edit"));
 $("previewPageSelect").addEventListener("change",()=>{
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
- const page=$("previewPageSelect").value;
- const target=page==="settings"?'[data-app-page="settings"]':page==="schedule"?'[data-app-page="schedule"]':'[data-app-page="main"]';
+ activePreviewPage=$("previewPageSelect").value;
+ const target=activePreviewPage==="settings"?'[data-app-page="settings"]':activePreviewPage==="schedule"?'[data-app-page="schedule"]':'[data-app-page="main"]';
  const button=doc.querySelector(target);if(button)button.click();
- clearPreviewSelection();setPreviewMode("browse");
+ clearPreviewSelection();applySitePalette();applySavedElementStyles();setPreviewMode("browse");
 });
 ["elementTextColor","elementBgColor","elementBorderColor","elementRadius","elementFontSize"].forEach(id=>$(id).addEventListener("input",applySelectedElement));
 $("resetElementStyle").addEventListener("click",()=>{

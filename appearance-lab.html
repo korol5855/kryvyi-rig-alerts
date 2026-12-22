@@ -534,30 +534,40 @@ function applySitePalette(){
 }
 function assignDailySemanticRole(node){
  const key=$("graphType").value,x=GRAPH_SELECTORS[key];if(!key.startsWith("daily")||!x)return "";
- const doc=node.ownerDocument,roleByElement=new Map();let selectedRole="";
- const roles=[["status-on",x.segmentOn],["status-off",x.segmentOff],["marker",x.marker],["labels",x.labels],["surface",x.surface],["spacing",x.gap]];
- roles.forEach(([role,selectorList])=>{
-  if(!selectorList)return;
-  selectorList.split(",").forEach(selector=>{
-   const clean=selector.trim();if(!clean)return;
-   let matches=[];try{matches=[...doc.querySelectorAll(x.root+" "+clean)]}catch(e){return}
-   matches.forEach(el=>{
-    if(!roleByElement.has(el))roleByElement.set(el,key+":"+role);
-    if(!selectedRole&&(el===node||el.contains(node)))selectedRole=key+":"+role;
-   });
-  });
- });
- roleByElement.forEach((role,el)=>el.setAttribute("data-krr-semantic-role",role));
- return selectedRole;
+ const doc=node.ownerDocument,root=doc.querySelector(x.root);if(!root)return "";
+ // Match the closest exact component, not any parent that happens to contain the tap.
+ const roles=[["labels",x.labels],["status-on",x.segmentOn],["status-off",x.segmentOff],["marker",x.marker],["surface",x.surface],["spacing",x.gap]];
+ let chosen=null,current=node;
+ while(current&&current!==root.parentElement){
+  for(const [role,list] of roles){
+   if(!list)continue;
+   for(const raw of list.split(",")){
+    const selector=raw.trim();if(!selector)continue;
+    try{if(current.matches(selector)){chosen={role,selector,node:current};break}}catch(e){}
+   }
+   if(chosen)break;
+  }
+  if(chosen||current===root)break;
+  current=current.parentElement;
+ }
+ if(!chosen)return "";
+ const roleId=key+":"+chosen.role+":"+chosen.selector;
+ doc.querySelectorAll("[data-krr-semantic-role]").forEach(el=>el.removeAttribute("data-krr-semantic-role"));
+ let matches=[];try{matches=[...root.querySelectorAll(chosen.selector)]}catch(e){}
+ matches.forEach(el=>el.setAttribute("data-krr-semantic-role",roleId));
+ if(chosen.node===root)chosen.node.setAttribute("data-krr-semantic-role",roleId);
+ return '[data-krr-semantic-role="'+roleId.replace(/"/g,'\\\"')+'"]';
 }
 function choosePreviewElement(node,preserveScope=false){
  if(!node||node===node.ownerDocument.body||node===node.ownerDocument.documentElement)return;
  let selector=previewSelector(node);if(!selector)return;
- if(activePreviewPage==="schedule"&&$("dailyPointwiseToggle")?.getAttribute("aria-pressed")!=="true"){
+ const dailyBulk=activePreviewPage==="schedule"&&$("dailyPointwiseToggle")?.getAttribute("aria-pressed")!=="true";
+ if(dailyBulk){
   const role=assignDailySemanticRole(node);
-  if(role)selector='[data-krr-semantic-role="'+role+'"]';
+  if(role)selector=role;
  }
- selectedPreviewElement=node;selectedPreviewSelector=selector;if(!preserveScope)selectedPreviewScope=activePreviewPage==="main"||$("dailyPointwiseToggle")?.getAttribute("aria-pressed")==="true"?"local":"global";
+ selectedPreviewElement=node;selectedPreviewSelector=selector;
+ if(!preserveScope)selectedPreviewScope=activePreviewPage==="main"||$("dailyPointwiseToggle")?.getAttribute("aria-pressed")==="true"||!dailyBulk?"local":(selector.startsWith("[data-krr-semantic-role=")?"global":"local");
  const computed=node.ownerDocument.defaultView.getComputedStyle(node);
  const toHex=value=>{const m=String(value).match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);return m?"#"+[m[1],m[2],m[3]].map(x=>Number(x).toString(16).padStart(2,"0")).join(""):"#101a29"};
  const v=selectedStyleValue();
@@ -610,11 +620,10 @@ function attachElementPicker(){
  applySitePalette();
  const pickFromEvent=event=>{
   if(doc.documentElement.dataset.krrEditorMode!=="edit")return;
-  let target=event.target;
-  if(target&&target.nodeType!==1)target=target.parentElement;
-  if(!target)return;
-  const hasOwnText=[...target.childNodes].some(child=>child.nodeType===Node.TEXT_NODE&&String(child.nodeValue||"").trim());const interactive=target.closest("button,a,[role=button],[data-krr-editor-lock]");const node=hasOwnText?target:(interactive||target);
+  let node=event.target;
+  if(node&&node.nodeType!==1)node=node.parentElement;
   if(!node||node===doc.body||node===doc.documentElement)return;
+  // Keep the exact tapped element; do not silently promote it to a text-owning ancestor or container.
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);
  };

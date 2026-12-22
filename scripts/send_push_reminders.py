@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send group-specific 30-minute push reminders from the confirmed current schedule."""
+"""Send schedule reminders and daily greetings through the KR Alerts push endpoint."""
 from __future__ import annotations
 
 import hashlib
@@ -76,11 +76,9 @@ def main() -> int:
             if now.strftime("%H:%M") == "04:50":
                 title = "🌞 Доброго ранку!"
                 greeting = "👋 Гарного дня! ☀️"
-                kind = "morning_greeting"
             else:
                 title = "🌙 На добраніч!"
                 greeting = "✨ Солодких снів! 😴"
-                kind = "night_greeting"
             change = {
                 "kind": "daily_greeting",
                 "hash": hashlib.sha256(greeting_key.encode("utf-8")).hexdigest(),
@@ -109,7 +107,7 @@ def main() -> int:
                 sent_greetings.add(greeting_key)
                 greeting_state_path.parent.mkdir(parents=True, exist_ok=True)
                 greeting_state_path.write_text(
-                    json.dumps({"sent": sorted(sent_greetings)[-60:]}, ensure_ascii=False, indent=2) + "\\n",
+                    json.dumps({"sent": sorted(sent_greetings)[-60:]}, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8",
                 )
             except HTTPError as error:

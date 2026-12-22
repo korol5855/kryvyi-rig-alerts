@@ -213,8 +213,8 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
  <section class="graph-workspace choices-collapsed" id="dailyGraphWorkspace"><div class="graph-workspace-head"><h3>БЛОК 2 · ГРАФІКИ 18 ГРУП</h3><button type="button" class="btn graph-workspace-toggle" aria-expanded="false">Обрати графік</button></div><p>Стиль змінюється у відповідному елементі всіх 18 груп. Для одиничного виправлення натисни «Точково».</p><div class="graph-choice-list" id="dailyGraphChoices"><button type="button" class="graph-choice active" data-graph="dailyTimeline">Шкала часу</button><button type="button" class="graph-choice" data-graph="dailyIntervals">Інтервали відключень</button><button type="button" class="graph-choice" data-graph="dailyUpcoming">Найближчі зміни</button><button type="button" class="graph-choice" data-graph="dailyHeatmap">Теплова карта</button><button type="button" class="graph-choice" data-graph="dailyGroups">Розклад по групах</button><button type="button" class="graph-choice" data-graph="dailyDtek18">DTEK · 18 груп</button><button type="button" class="graph-choice" data-graph="dailyForecast18">Прогноз · 18 груп</button></div><button type="button" class="btn" id="dailyPointwiseToggle" aria-pressed="false">Точково</button><span class="status" id="dailyScopeStatus">Режим: редагування відповідних елементів у всіх 18 групах.</span></section>
 </div><div class="field full hidden"><label for="graphType">Тип графіка</label><select id="graphType"><option value="mainClock">Головний графік — 24-годинний циферблат</option><option value="mainTwelve">Головний графік — 12-годинний циферблат</option><option value="mainTimeline">Головний графік — горизонтальна шкала</option><option value="mainAgenda">Головний графік — вертикальний розклад</option><option value="mainDtekGrid">Головний графік — погодинна сітка DTEK</option><option value="mainWeather">Головний графік — добовий прогноз</option><option value="dailyTimeline">Добовий графік — шкала часу</option><option value="dailyIntervals">Добовий графік — інтервали відключень</option><option value="dailyUpcoming">Добовий графік — найближчі зміни</option><option value="dailyHeatmap">Добовий графік — теплова карта</option><option value="dailyGroups">Добовий графік — розклад по групах</option><option value="dailyDtek18">Добовий графік — DTEK · 18 груп</option><option value="dailyForecast18">Добовий графік — прогноз · 18 груп</option></select></div><div class="field"><label for="g_bg">Фон</label><div class="color-row"><input id="g_bg" type="color"><input id="g_bgText" type="text"></div></div><div class="field"><label for="g_text">Текст</label><div class="color-row"><input id="g_text" type="color"><input id="g_textText" type="text"></div></div><div class="field"><label for="g_muted">Другорядний текст</label><div class="color-row"><input id="g_muted" type="color"><input id="g_mutedText" type="text"></div></div><div class="field"><label for="g_accent">Акцент / поточний час</label><div class="color-row"><input id="g_accent" type="color"><input id="g_accentText" type="text"></div></div><div class="field"><label for="g_on">Є світло</label><div class="color-row"><input id="g_on" type="color"><input id="g_onText" type="text"></div></div><div class="field"><label for="g_off">Немає світла</label><div class="color-row"><input id="g_off" type="color"><input id="g_offText" type="text"></div></div><div class="field"><label for="g_border">Межі та сітка</label><div class="color-row"><input id="g_border" type="color"><input id="g_borderText" type="text"></div></div><div class="field full"><label for="g_fontSize">Розмір шрифту</label><input id="g_fontSize" type="range" min="10" max="24"><div class="range-line"><span>10px</span><strong id="g_fontSizeValue"></strong><span>24px</span></div></div><div class="field full"><label for="g_labelSize">Розмір підписів і годин</label><input id="g_labelSize" type="range" min="9" max="20"><div class="range-line"><span>9px</span><strong id="g_labelSizeValue"></strong><span>20px</span></div></div><div class="field full"><label for="g_radius">Заокруглення</label><input id="g_radius" type="range" min="0" max="24"><div class="range-line"><span>0px</span><strong id="g_radiusValue"></strong><span>24px</span></div></div><div class="field full"><label for="g_gap">Відступи</label><input id="g_gap" type="range" min="0" max="20"><div class="range-line"><span>0px</span><strong id="g_gapValue"></strong><span>20px</span></div></div></div><div id="graphActions" class="editor-tools"><button class="btn" id="resetGraph">Скинути стиль цього графіка</button><span class="status" id="graphStatus"></span></div><div id="graphPreviewHead" class="preview-head"><strong>Живий перегляд реального графіка сайту</strong><span class="eyebrow">LIVE SITE</span></div><div id="elementEditorTools" class="element-editor-tools">
  <div class="element-mode-row"><label for="previewPageSelect">Що переглядаємо</label><select id="previewPageSelect"><option value="main">Головна сторінка</option><option value="schedule">Детальний розклад</option><option value="settings">Налаштування</option></select>
- <div class="element-mode-buttons"><button type="button" class="btn primary" id="previewBrowseMode">Перегляд сторінки</button><button type="button" class="btn" id="previewEditMode">Вибрати елемент для редагування</button></div></div>
- <p id="elementEditorHint" class="preview-note">У режимі перегляду кнопки працюють як на сайті. У режимі редагування натисни на потрібний елемент — він не відкриється, а буде вибраний.</p>
+ </div>
+ <p id="elementEditorHint" class="preview-note">Натисни на будь-який елемент графіка — його налаштування з’являться тут, під графіком. Кнопки та переходи сайту продовжують працювати.</p>
  <div id="selectedElementPanel" class="selected-element-panel" hidden><strong id="selectedElementName">Елемент не вибрано</strong><div class="element-scope-picker"><span id="elementScopeDescription">Зміни для вибраного елемента.</span><button type="button" class="btn hidden" id="elementScopeGlobal" aria-pressed="true">Масово</button><button type="button" class="btn hidden" id="elementScopeLocal" aria-pressed="false">Точково</button></div><label class="field full" id="elementTextField">Текст елемента <input id="elementTextContent" type="text" autocomplete="off" placeholder="Текст вибраного елемента"></label><div class="selected-element-fields">
  <label>Текст <input id="elementTextColor" type="color" value="#edf5ff"></label><label>Фон <input id="elementBgColor" type="color" value="#101a29"></label><label>Колір рамки <input id="elementBorderColor" type="color" value="#26384d"></label><label>Заливка іконки <input id="elementFillColor" type="color" value="#53d3ff"></label><label>Контур іконки <input id="elementStrokeColor" type="color" value="#53d3ff"></label><label>Товщина рамки <input id="elementBorderWidth" type="range" min="0" max="8" value="1"></label><label>Заокруглення <input id="elementRadius" type="range" min="0" max="32" value="10"></label><label>Розмір тексту <input id="elementFontSize" type="range" min="9" max="32" value="14"></label><label>Насиченість тексту <select id="elementFontWeight"><option value="400">Звичайний</option><option value="500">Середній</option><option value="600">Напівжирний</option><option value="700">Жирний</option><option value="800">Дуже жирний</option></select></label><label>Гарнітура <select id="elementFontFamily"><option value="inherit">Як на сайті</option><option value="system-ui">System UI</option><option value="Inter">Inter</option><option value="Manrope">Manrope</option><option value="Arial">Arial</option><option value="Roboto">Roboto</option></select></label><label>Ширина (px) <input id="elementWidth" type="number" min="0" max="1200" placeholder="Авто"></label><label>Висота (px) <input id="elementHeight" type="number" min="0" max="1200" placeholder="Авто"></label><label>Міжлітерний інтервал (px) <input id="elementLetterSpacing" type="number" min="-2" max="12" step="0.1"></label><label>Висота рядка (px) <input id="elementLineHeight" type="number" min="8" max="80"></label><label>Зовнішній відступ (px) <input id="elementMargin" type="number" min="0" max="80"></label><label>Прозорість (%) <input id="elementOpacity" type="range" min="10" max="100" value="100"></label><label>Внутрішній відступ <input id="elementPadding" type="range" min="0" max="32" value="0"></label></div>
  <div class="element-mode-buttons"><button type="button" class="btn" id="resetElementStyle">Скинути вибраний елемент</button><button type="button" class="btn" id="resetAllElementStyles">Скинути всі зміни</button></div><span class="status" id="elementEditorStatus">Зміни видно одразу в перегляді.</span></div></div><iframe id="graphPreviewFrame" class="preview-frame" title="Реальний графік сайту — попередній перегляд" src="../?appearancePreview=1" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe><p id="graphPreviewNote" class="preview-note">Тут відображається сам графік із сайту, а не демонстраційний макет. Зміни стилю застосовуються до перегляду одразу; публікація — після збереження.</p></div></section><section id="html" class="tab-panel hidden"><div class="card"><h2>HTML вставки та контентні блоки</h2><p class="muted">Додавайте власні блоки в спеціальну область сторінки.</p><div class="notice">Це безпечні додаткові HTML-блоки, а не перезапис системної розмітки. Скрипти, iframe, форми та небезпечні атрибути очищаються.</div><div class="field"><label for="htmlEditor">HTML блоки</label><textarea class="editor" id="htmlEditor" spellcheck="false" placeholder='<section class="custom-site-block"><h2>Мій блок</h2><p>Текст...</p></section>'></textarea></div><div class="editor-tools"><label class="check"><input type="checkbox" id="htmlEnabled"> Показувати додаткові блоки на сайті</label><button class="btn primary" id="applyHtml">Оновити preview</button></div><div class="status" id="htmlStatus"></div></div></section>
@@ -522,20 +522,15 @@ function clearPreviewSelection(){
  selectedPreviewElement=null;selectedPreviewSelector="";
  updateElementPanel();
 }
-function setPreviewMode(mode){
- desiredElementMode=mode==="edit"?"edit":"browse";
- const editing=desiredElementMode==="edit";
- $("previewEditMode").classList.toggle("primary",editing);
- $("previewBrowseMode").classList.toggle("primary",!editing);
- $("elementEditorHint").textContent=editing?"РЕЖИМ РЕДАГУВАННЯ УВІМКНЕНО · торкнись будь-якого елемента в графіку":"РЕЖИМ ПЕРЕГЛЯДУ · сайт працює звичайно";
+function setPreviewMode(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;
- $("graphs").classList.toggle("element-editing",editing);
+ $("graphs").classList.add("element-editing");
  if(doc){
-  doc.documentElement.dataset.krrEditorMode=editing?"edit":"browse";
-  doc.documentElement.classList.toggle("krr-live-edit-mode",editing);
+  doc.documentElement.dataset.krrEditorMode="edit";
+  doc.documentElement.classList.add("krr-live-edit-mode");
   let modeStyle=doc.getElementById("krr-editor-mode-style");
   if(!modeStyle){modeStyle=doc.createElement("style");modeStyle.id="krr-editor-mode-style";doc.head.append(modeStyle)}
-  modeStyle.textContent=editing?"html.krr-live-edit-mode body{cursor:crosshair!important}html.krr-live-edit-mode body *{cursor:crosshair!important}html.krr-live-edit-mode body *:hover{outline:1px dashed #ffbd4a!important;outline-offset:1px!important}":"";
+  modeStyle.textContent="html.krr-live-edit-mode body{cursor:crosshair!important}html.krr-live-edit-mode body *{cursor:crosshair!important}html.krr-live-edit-mode body *:hover{outline:1px dashed #ffbd4a!important;outline-offset:1px!important}";
  }
  updateElementPanel();
 }
@@ -646,45 +641,21 @@ function attachElementPicker(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
  doc.documentElement.dataset.krrPickerAttached="1";
  applySitePalette();
- let holdTimer=null,holdTarget=null,suppressNextClick=false;
- const interactiveSelector='a,button,input,select,textarea,summary,[role="button"],[role="link"],[contenteditable="true"]';
- const pickNode=node=>{
-  if(node&&node.nodeType!==1)node=node?.parentElement;
+ // Every tap selects the exact element and also lets the site's own controls work.
+ const pickFromEvent=event=>{
+  let node=event.target;if(node&&node.nodeType!==1)node=node.parentElement;
   if(!node||node===doc.body||node===doc.documentElement)return;
   choosePreviewElement(node);
  };
- const pickFromEvent=event=>{
-  if(doc.documentElement.dataset.krrEditorMode!=="edit")return;
-  let node=event.target;if(node&&node.nodeType!==1)node=node.parentElement;
-  if(!node||node===doc.body||node===doc.documentElement)return;
-  if(suppressNextClick){suppressNextClick=false;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();return;}
-  // Normal taps on site controls keep working; press-and-hold selects those controls.
-  if(node.closest(interactiveSelector))return;
-  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();pickNode(node);
- };
  doc.defaultView.addEventListener("click",pickFromEvent,true);
- doc.defaultView.addEventListener("pointerdown",event=>{
-  if(doc.documentElement.dataset.krrEditorMode!=="edit"||event.pointerType==="mouse")return;
-  let node=event.target;if(node&&node.nodeType!==1)node=node.parentElement;
-  if(!node||!node.closest(interactiveSelector))return;
-  holdTarget=node;
-  holdTimer=doc.defaultView.setTimeout(()=>{
-   if(!holdTarget)return;
-   suppressNextClick=true;pickNode(holdTarget);holdTarget=null;holdTimer=null;
-  },550);
- },true);
- const cancelHold=()=>{if(holdTimer!==null)doc.defaultView.clearTimeout(holdTimer);holdTimer=null;holdTarget=null};
- ["pointerup","pointercancel","pointermove"].forEach(type=>doc.defaultView.addEventListener(type,cancelHold,true));
- setPreviewMode(desiredElementMode);applySavedElementStyles();
+ setPreviewMode();applySavedElementStyles();
 }
-$("previewBrowseMode").addEventListener("click",()=>setPreviewMode("browse"));
-$("previewEditMode").addEventListener("click",()=>setPreviewMode("edit"));
 $("previewPageSelect").addEventListener("change",()=>{
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
  activePreviewPage=$("previewPageSelect").value;
  const target=activePreviewPage==="settings"?'[data-app-page="settings"]':activePreviewPage==="schedule"?'[data-app-page="schedule"]':'[data-app-page="main"]';
  const button=doc.querySelector(target);if(button)button.click();
- clearPreviewSelection();applySitePalette();applySavedElementStyles();setPreviewMode("browse");
+ clearPreviewSelection();applySitePalette();applySavedElementStyles();setPreviewMode();
 });
 ["elementTextColor","elementBgColor","elementBorderColor","elementFillColor","elementStrokeColor","elementBorderWidth","elementRadius","elementFontSize","elementFontWeight","elementFontFamily","elementWidth","elementHeight","elementLetterSpacing","elementLineHeight","elementMargin","elementOpacity","elementPadding"].forEach(id=>$(id).addEventListener("input",()=>applySelectedElement(id)));
 $("elementScopeGlobal").addEventListener("click",()=>setElementScope("global"));$("elementScopeLocal").addEventListener("click",()=>setElementScope("local"));$("elementTextContent").addEventListener("input",applySelectedElementText);$("applyElementText").addEventListener("click",applySelectedElementText);

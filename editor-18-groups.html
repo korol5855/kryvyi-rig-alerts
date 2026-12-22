@@ -2,88 +2,140 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KR Alerts — окремий редактор 18 груп</title>
+<title>KR Alerts — редактор графіків</title>
 <link rel="stylesheet" href="https://unpkg.com/grapesjs/dist/css/grapes.min.css">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#080e18;color:#e8f2ff;font:14px system-ui,sans-serif}
-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:#101c2c;border-bottom:1px solid #263b52;position:sticky;top:0;z-index:20}
-header strong{font-size:15px;margin-right:auto}button,select{background:#17283b;color:#e8f2ff;border:1px solid #38516b;border-radius:9px;padding:9px 11px;font:600 13px system-ui}
-button:disabled{opacity:.45}main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:10px;padding:10px;height:calc(100dvh - 58px)}
-#editor{min-width:0;min-height:0;border:1px solid #263b52;border-radius:12px;overflow:hidden;background:#0b1421}
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#080e18;color:#e8f2ff;font:14px system-ui,sans-serif}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#101c2c;border-bottom:1px solid #263b52;position:sticky;top:0;z-index:20}
+header strong{font-size:14px;margin-right:auto}
+button,select{background:#17283b;color:#e8f2ff;border:1px solid #38516b;border-radius:9px;padding:9px 11px;font:600 13px system-ui}
+button:disabled{opacity:.4}
+#status{font-size:12px;color:#9bb0c5;flex-basis:100%}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px;padding:10px;height:calc(100dvh - 83px);min-height:430px}
+#editor{min-width:0;min-height:0;border:1px solid #263b52;border-radius:12px;overflow:hidden;background:#080d16}
 aside{min-height:0;overflow:auto;background:#101c2c;border:1px solid #263b52;border-radius:12px;padding:12px}
-aside h3{margin:4px 0 10px;font-size:13px;color:#9edfff}#status{font-size:12px;color:#9bb0c5;min-width:100%}
-#source{position:fixed;left:-10000px;top:0;width:1200px;height:1800px;border:0}
+aside h3{margin:4px 0 9px;font-size:13px;color:#9edfff}
+.help{font-size:12px;line-height:1.5;color:#9bb0c5;margin:0 0 12px}
+#source{position:fixed;left:-12000px;top:0;width:1200px;height:1800px;border:0}
 .gjs-one-bg{background:#101c2c!important}.gjs-two-color{color:#dceaff!important}.gjs-three-bg{background:#18334a!important}.gjs-four-color,.gjs-four-color-h:hover{color:#70d9ff!important}
-@media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) 240px;height:auto;min-height:calc(100dvh - 58px)}aside{max-height:240px}}
+.gjs-cv-canvas{top:0!important;width:100%!important;height:100%!important}
+.gjs-frame{background:#080d16}
+@media(max-width:760px){header{position:relative}main{display:flex;flex-direction:column;height:auto;min-height:calc(100dvh - 100px)}#editor{height:58dvh;min-height:420px;flex:none}aside{max-height:38dvh}}
 </style>
 </head>
 <body>
 <header>
-<strong>KR Alerts · редактор графіків (окремий тест)</strong>
-<select id="layout" aria-label="Режим графіка">
-<option value="timeline">Шкала</option><option value="intervals">Інтервали відключень</option><option value="upcoming">Найближчі зміни</option><option value="heatmap">Теплова карта</option><option value="groups">Розклад по групах</option><option value="dtek18">DTEK · 18 груп</option><option value="forecast18">Добовий прогноз · 18 груп</option>
+<strong>KR Alerts · редактор 18 груп</strong>
+<select id="layout" aria-label="Вибір вигляду графіка">
+<option value="timeline">1 · Шкала</option><option value="intervals">2 · Інтервали відключень</option><option value="upcoming">3 · Найближчі зміни</option><option value="heatmap">4 · Теплова карта</option><option value="groups">5 · Розклад по групах</option><option value="dtek18">6 · DTEK · 18 груп</option><option value="forecast18">7 · Добовий прогноз · 18 груп</option>
 </select>
-<button id="reload">Завантажити графік</button><button id="save">Зберегти чернетку</button><button id="reset">Скинути режим</button>
-<div id="status">Завантажую оригінальний графік…</div>
+<button id="undo" disabled>↶ Назад</button><button id="redo" disabled>↷ Повторити</button>
+<button id="save">Зберегти</button><button id="reset">Скинути режим</button>
+<div id="status">Завантажую оригінальний графік KR Alerts…</div>
 </header>
-<main><div id="editor"></div><aside><h3>Структура елементів</h3><div id="layers"></div><h3>Властивості вибраного елемента</h3><div id="styles"></div><p style="color:#8da4bc;font-size:11px;line-height:1.5">Це ізольований прототип. Зміни зберігаються лише в цьому браузері як чернетка. Публікація, розклад і Telegram не змінюються.</p></aside></main>
-<iframe id="source" title="Оригінальний рендер графіка"></iframe>
+<main>
+<div id="editor"></div>
+<aside>
+<p class="help">Торкнися потрібного елемента на графіку або вибери його в дереві. Нижче змінюй лише вибраний елемент. Перемикання між графіками не стирає збережені чернетки.</p>
+<h3>1. Елементи графіка</h3><div id="layers"></div>
+<h3>2. Налаштування вибраного елемента</h3><div id="styles"></div>
+<p class="help">Чернетки зберігаються тільки в цьому браузері. Основний сайт, розклад і Telegram не змінюються.</p>
+</aside>
+</main>
+<iframe id="source" title="Джерело оригінального графіка"></iframe>
 <script src="https://unpkg.com/grapesjs"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id), modes=['timeline','intervals','upcoming','heatmap','groups','dtek18','forecast18'];
-let sourceReady=false, editor=null, current='timeline', busy=false;
-const say=t=>$('status').textContent=t;
-const source=$('source');
+const labels={timeline:'Шкала',intervals:'Інтервали відключень',upcoming:'Найближчі зміни',heatmap:'Теплова карта',groups:'Розклад по групах',dtek18:'DTEK · 18 груп',forecast18:'Добовий прогноз · 18 груп'};
+let sourceReady=false,editor=null,current='timeline',loading=false;
+const source=$('source'),say=t=>$('status').textContent=t;
 source.src='/';
-source.addEventListener('load',()=>{sourceReady=true;say('Оригінальна сторінка завантажена. Натисніть «Завантажити графік».')});
-function copyStyles(doc,root){
- const walk=n=>{if(n.nodeType!==1)return;const cs=doc.defaultView.getComputedStyle(n);let style='';for(let i=0;i<cs.length;i++){const k=cs[i];if(k.startsWith('--'))continue;const v=cs.getPropertyValue(k);if(v&&v!=='initial'&&v!=='normal')style+=k+':'+v+';'}if(style)n.setAttribute('style',style);for(const c of [...n.children])walk(c)};
- walk(root);
+source.addEventListener('load',()=>{sourceReady=true;say('Джерело відкрите. Чекаю, поки сайт намалює графік…');loadLayout($('layout').value)});
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function waitForGraph(mode){
+ const d=source.contentDocument,root=d&&d.getElementById('dailySchedulePage');
+ if(!root)return null;
+ const viewButton=root.querySelector('[data-daily-view="'+mode+'"]');
+ if(viewButton)viewButton.click();
+ else if(mode!=='timeline')return null;
+ if(typeof source.contentWindow.renderGroups==='function')source.contentWindow.renderGroups();
+ for(let i=0;i<30;i++){
+  await wait(250);
+  const graph=root.querySelector('#dashTimeline');
+  if(graph&&graph.children.length)return root;
+ }
+ return root;
 }
-function getGraph(){
- const d=source.contentDocument, root=d&&d.getElementById('dailySchedulePage');if(!root)return null;
- const view=root.querySelector('.dash-timeline-scroll');if(!view)return null;
- const clone=view.cloneNode(true);copyStyles(d,clone);
- clone.querySelectorAll('[hidden]').forEach(x=>x.remove());
- return clone;
+function initEditor(){
+ if(editor)return;
+ editor=grapesjs.init({
+  container:'#editor',height:'100%',width:'auto',fromElement:false,storageManager:false,
+  panels:{defaults:[]},blockManager:{appendTo:'#layers',blocks:[]},
+  layerManager:{appendTo:'#layers',sortable:false},
+  selectorManager:{componentFirst:true},
+  canvas:{styles:[]},
+  styleManager:{appendTo:'#styles',sectors:[
+   {name:'Розмір і положення',open:true,buildProps:['position','top','right','bottom','left','width','height','min-width','max-width','min-height','max-height','margin','padding']},
+   {name:'Текст',open:true,buildProps:['font-size','font-weight','line-height','letter-spacing','text-align','color']},
+   {name:'Колір і вигляд',open:false,buildProps:['background-color','border-color','border-width','border-style','border-radius','opacity','box-shadow']},
+   {name:'Розташування всередині',open:false,buildProps:['display','flex-direction','justify-content','align-items','gap']}
+  ]}
+ });
+ editor.on('undo redo',syncHistory);
+ editor.on('component:selected',()=>say('Елемент вибрано. Зміни застосовуються тільки до нього.'));
+ syncHistory();
 }
-function loadLayout(mode){
- if(!sourceReady){say('Ще завантажується основний графік…');return}
- const d=source.contentDocument,button=d.querySelector('[data-daily-view="'+mode+'"]');
- if(button)button.click();
+function syncHistory(){
+ if(!editor)return;
+ $('undo').disabled=!editor.UndoManager.hasUndo();
+ $('redo').disabled=!editor.UndoManager.hasRedo();
+}
+async function loadLayout(mode){
+ if(loading)return;
  current=mode;
- setTimeout(()=>{
-  const graph=getGraph();
-  if(!graph){say('Не вдалося отримати відрендерений графік. Перевіряю джерело.');return}
-  const html=graph.outerHTML;
-  if(!editor){
-   editor=grapesjs.init({container:'#editor',height:'100%',width:'auto',fromElement:false,storageManager:false,panels:{defaults:[]},blockManager:{appendTo:'#layers',blocks:[]},layerManager:{appendTo:'#layers'},selectorManager:{componentFirst:true},styleManager:{appendTo:'#styles',sectors:[
-    {name:'Розміри та позиція',open:true,buildProps:['position','top','right','bottom','left','width','height','min-width','max-width','min-height','max-height','margin','padding']},
-    {name:'Текст',open:false,buildProps:['font-family','font-size','font-weight','line-height','letter-spacing','text-align','color']},
-    {name:'Оформлення',open:false,buildProps:['background-color','border','border-radius','opacity','box-shadow']},
-    {name:'Додатково',open:false,buildProps:['display','flex-direction','justify-content','align-items','gap']}
-   ]}});
-  }
-  editor.setComponents(html);
-  const css=[...d.querySelectorAll('style')].map(x=>x.textContent).join('\n');
-  editor.setStyle(css);
-  say('Завантажено режим «'+$('layout').selectedOptions[0].text+'». Елементи можна вибирати на полотні та в дереві.');
- },350);
+ if(!sourceReady){say('Чекаю завантаження основної сторінки…');return}
+ loading=true;say('Готую «'+labels[mode]+'» з оригінального оформлення…');
+ try{
+  const root=await waitForGraph(mode);
+  if(!root){say('Не знайшов контейнер графіка в оригінальній сторінці.');return}
+  const graph=root.cloneNode(true);
+  graph.querySelectorAll('#dailyShareButton,#dailyHideGroupsButton,.daily-share-button,.daily-hide-groups-button').forEach(n=>n.remove());
+  graph.querySelectorAll('script').forEach(n=>n.remove());
+  const d=source.contentDocument;
+  const css=[...d.querySelectorAll('style')].map(n=>n.textContent).join('\n');
+  const draft=(()=>{try{return JSON.parse(localStorage.getItem('krr-editor-draft-v2-'+mode)||'null')}catch(e){return null}})();
+  initEditor();
+  editor.setComponents(draft&&draft.html?draft.html:graph.outerHTML);
+  editor.setStyle(draft&&typeof draft.css==='string'?draft.css:css);
+  await wait(100);
+  const canvasDoc=editor.Canvas.getDocument(),canvasBody=editor.Canvas.getBody();
+  const classes=[...d.body.classList].filter(c=>c.startsWith('krr-daily-')||c==='kr-snow');
+  canvasBody.className=classes.join(' ');
+  canvasDoc.documentElement.setAttribute('data-krr-theme',d.documentElement.getAttribute('data-krr-theme')||'kr-original');
+  canvasDoc.documentElement.style.colorScheme=d.documentElement.style.colorScheme||'dark';
+  canvasBody.style.margin='0';
+  canvasBody.style.padding='12px';
+  canvasBody.style.backgroundColor=getComputedStyle(d.body).backgroundColor||'#080d16';
+  canvasBody.style.color=getComputedStyle(d.body).color||'#edf5ff';
+  editor.UndoManager.clear();syncHistory();
+  say('«'+labels[mode]+'» завантажено з оригінальними стилями. Вибирай елемент на графіку або в дереві.');
+ }catch(err){say('Помилка завантаження графіка: '+(err&&err.message?err.message:'невідома помилка'))}
+ finally{loading=false}
 }
 $('layout').addEventListener('change',e=>loadLayout(e.target.value));
-$('reload').addEventListener('click',()=>loadLayout($('layout').value));
 $('save').addEventListener('click',()=>{
  if(!editor)return;
- const key='krr-editor-draft-v1-'+current;
  const payload={html:editor.getHtml(),css:editor.getCss(),savedAt:new Date().toISOString()};
- try{localStorage.setItem(key,JSON.stringify(payload));say('Чернетку режиму збережено в цьому браузері.')}catch(e){say('Не вдалося зберегти чернетку: недостатньо місця.')}
+ try{localStorage.setItem('krr-editor-draft-v2-'+current,JSON.stringify(payload));say('Чернетку «'+labels[current]+'» збережено.')}catch(e){say('Не вдалося зберегти чернетку в браузері.')}
 });
 $('reset').addEventListener('click',()=>{
- if(!confirm('Скинути чернетку лише для цього режиму?'))return;
- localStorage.removeItem('krr-editor-draft-v1-'+current);loadLayout(current);
+ if(!confirm('Скинути всі зміни тільки для поточного вигляду «'+labels[current]+'»?'))return;
+ localStorage.removeItem('krr-editor-draft-v2-'+current);loadLayout(current);
 });
-window.addEventListener('load',()=>setTimeout(()=>{if(sourceReady)loadLayout('timeline')},1200));
+$('undo').addEventListener('click',()=>{if(editor){editor.UndoManager.undo();syncHistory()}});
+$('redo').addEventListener('click',()=>{if(editor){editor.UndoManager.redo();syncHistory()}});
 })();
 </script>
 </body></html>

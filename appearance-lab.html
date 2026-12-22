@@ -559,60 +559,61 @@ function applySitePalette(){
  doc.head.append(style);
 }
 function assignDailySemanticRole(node){
- const key=$("graphType").value,x=GRAPH_SELECTORS[key];if(!key.startsWith("daily")||!x)return "";
- const doc=node.ownerDocument,root=doc.querySelector(x.root);if(!root)return "";
- // Match the closest exact component, not any parent that happens to contain the tap.
- const componentSelectors={
-  dailyTimeline:".dash-segment",
-  dailyIntervals:".daily-interval",
-  dailyUpcoming:".daily-upcoming-event",
-  dailyHeatmap:".daily-heat-cell",
-  dailyGroups:".daily-group-period",
-  dailyDtek18:".dtek18-cell",
-  dailyForecast18:".dayweather-hour"
- };
- // Treat every cell/block as one component regardless of its current status color.
- const component=componentSelectors[key]||[x.segmentOn,x.segmentOff].filter(Boolean).join(",");
- const roles=[["component",component],["labels",x.labels],["marker",x.marker],["surface",x.surface],["spacing",x.gap]];
- let chosen=null,current=node;
+ const key=$("graphType").value,x=GRAPH_SELECTORS[key];
+ if(!key.startsWith("daily")||!x)return "";
+ const doc=node.ownerDocument,root=doc.querySelector(x.root);
+ if(!root||!root.contains(node))return "";
+ // Ignore state classes (.on/.off): equivalent cells in all 18 groups share one target.
+ const targets={
+  dailyTimeline:{component:".dash-segment",labels:".dash-hour-track span,.dash-row-label"},
+  dailyIntervals:{component:".daily-interval",labels:".daily-interval-top,.daily-interval-group,.daily-intervals-intro"},
+  dailyUpcoming:{component:".daily-upcoming-event",labels:".daily-upcoming-intro,.daily-upcoming-group"},
+  dailyHeatmap:{component:".daily-heat-cell",labels:".daily-heat-group,.daily-heat-hour-label,.daily-heat-corner,.daily-heat-legend"},
+  dailyGroups:{component:".daily-group-period",labels:".daily-group-number,.daily-group-no-data"},
+  dailyDtek18:{component:".dtek18-cell",labels:".dtek18-group,.dtek18-hours,.dtek18-now-label"},
+  dailyForecast18:{component:".dayweather-hour",labels:".dayweather-group-label,.dayweather-note"}
+ }[key];
+ if(!targets)return "";
+ let current=node;
  while(current&&current!==root.parentElement){
-  for(const [role,list] of roles){
-   if(!list)continue;
-   for(const raw of list.split(",")){
-    const selector=raw.trim();if(!selector)continue;
-    try{if(current.matches(selector)){chosen={role,selector,node:current};break}}catch(e){}
+  for(const role of ["component","labels"]){
+   for(const raw of targets[role].split(",")){
+    const selector=raw.trim();
+    try{if(current.matches(selector))return "#dailySchedulePage "+selector}catch(error){}
    }
-   if(chosen)break;
   }
-  if(chosen||current===root)break;
+  if(current===root)break;
   current=current.parentElement;
  }
- if(!chosen)return "";
- const roleId=key+":"+chosen.role+":"+chosen.selector;
- doc.querySelectorAll("[data-krr-semantic-role]").forEach(el=>el.removeAttribute("data-krr-semantic-role"));
- let matches=[];try{matches=[...root.querySelectorAll(chosen.selector)]}catch(e){}
- matches.forEach(el=>el.setAttribute("data-krr-semantic-role",roleId));
- if(chosen.node===root)chosen.node.setAttribute("data-krr-semantic-role",roleId);
- return '[data-krr-semantic-role="'+roleId.replace(/"/g,'\\\"')+'"]';
+ return "";
 }
+
 function choosePreviewElement(node,preserveScope=false){
  if(!node||node===node.ownerDocument.body||node===node.ownerDocument.documentElement)return;
  let selector=previewSelector(node);if(!selector)return;
  const dailyBulk=activePreviewPage==="schedule"&&$("dailyPointwiseToggle")?.getAttribute("aria-pressed")!=="true";
- if(dailyBulk){
-  const role=assignDailySemanticRole(node);
-  if(role)selector=role;
- }
+ if(dailyBulk){const role=assignDailySemanticRole(node);if(role)selector=role}
  selectedPreviewElement=node;selectedPreviewSelector=selector;
- if(!preserveScope)selectedPreviewScope=activePreviewPage==="main"||$("dailyPointwiseToggle")?.getAttribute("aria-pressed")==="true"||!dailyBulk?"local":(selector.startsWith("[data-krr-semantic-role=")?"global":"local");
+ if(!preserveScope)selectedPreviewScope=activePreviewPage==="main"||$("dailyPointwiseToggle")?.getAttribute("aria-pressed")==="true"||!dailyBulk?"local":(selector.startsWith("#dailySchedulePage ")?"global":"local");
  const computed=node.ownerDocument.defaultView.getComputedStyle(node);
  const toHex=value=>{const m=String(value).match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);return m?"#"+[m[1],m[2],m[3]].map(x=>Number(x).toString(16).padStart(2,"0")).join(""):"#101a29"};
  const v=selectedStyleValue();
- $("selectedElementName").textContent=(node.innerText||node.getAttribute("aria-label")||node.tagName.toLowerCase()).trim().slice(0,75)+" · "+selector.slice(0,100);if($("elementScopeDescription"))$("elementScopeDescription").textContent=selectedPreviewScope==="global"?"Стиль: відповідний тип елемента в усіх 18 групах. Текст змінюється тільки тут.":"Стиль і текст: тільки вибраний елемент.";
- $("elementScopeGlobal").classList.toggle("primary",selectedPreviewScope==="global");$("elementScopeLocal").classList.toggle("primary",selectedPreviewScope==="local");
- $("elementScopeGlobal").setAttribute("aria-pressed",String(selectedPreviewScope==="global"));$("elementScopeLocal").setAttribute("aria-pressed",String(selectedPreviewScope==="local"));
- const ownText=[...node.childNodes].find(child=>child.nodeType===Node.TEXT_NODE);$("elementTextContent").value=ownText?.nodeValue??"";$("elementTextContent").disabled=!ownText;$("elementTextField").hidden=!ownText;
-$("elementFontFamily").value=v.fontFamily||"inherit";$("elementWidth").value=v.width??"";$("elementHeight").value=v.height??"";$("elementLetterSpacing").value=v.letterSpacing??"";$("elementLineHeight").value=v.lineHeight??"";$("elementMargin").value=v.margin??"";
+ $("selectedElementName").textContent=(node.innerText||node.getAttribute("aria-label")||node.tagName.toLowerCase()).trim().slice(0,75);
+ if($("elementScopeDescription"))$("elementScopeDescription").textContent=selectedPreviewScope==="global"?"Масово: цей тип елемента в усіх 18 групах. Текст — тільки вибраний елемент.":"Точково: тільки вибраний елемент.";
+ $("elementScopeGlobal").classList.toggle("primary",selectedPreviewScope==="global");
+ $("elementScopeLocal").classList.toggle("primary",selectedPreviewScope==="local");
+ $("elementScopeGlobal").setAttribute("aria-pressed",String(selectedPreviewScope==="global"));
+ $("elementScopeLocal").setAttribute("aria-pressed",String(selectedPreviewScope==="local"));
+ const ownText=[...node.childNodes].find(child=>child.nodeType===Node.TEXT_NODE);
+ $("elementTextContent").value=ownText?.nodeValue??"";
+ $("elementTextContent").disabled=!ownText;
+ $("elementTextField").hidden=!ownText;
+ $("elementFontFamily").value=v.fontFamily||"inherit";
+ $("elementWidth").value=v.width??"";
+ $("elementHeight").value=v.height??"";
+ $("elementLetterSpacing").value=v.letterSpacing??"";
+ $("elementLineHeight").value=v.lineHeight??"";
+ $("elementMargin").value=v.margin??"";
  $("elementTextColor").value=v.text||toHex(computed.color);
  $("elementBgColor").value=v.bg||toHex(computed.backgroundColor);
  $("elementBorderColor").value=v.border||toHex(computed.borderTopColor);
@@ -624,17 +625,17 @@ $("elementFontFamily").value=v.fontFamily||"inherit";$("elementWidth").value=v.w
  $("elementFontWeight").value=v.fontWeight??(parseInt(computed.fontWeight,10)||400);
  $("elementOpacity").value=v.opacity??Math.round((parseFloat(computed.opacity)||1)*100);
  $("elementPadding").value=v.padding??(parseFloat(computed.paddingTop)||0);
- 
  updateElementPanel();
- requestAnimationFrame(()=> $("selectedElementPanel").scrollIntoView({behavior:"smooth",block:"nearest"}));
+ // Never auto-scroll the outer editor when the selection panel opens.
  const doc=node.ownerDocument;
  doc.querySelectorAll("[data-krr-editor-selected]").forEach(item=>item.removeAttribute("data-krr-editor-selected"));
  node.setAttribute("data-krr-editor-selected","1");
  let style=doc.getElementById("krr-editor-selection-style");
  if(!style){style=doc.createElement("style");style.id="krr-editor-selection-style";doc.head.append(style)}
  style.textContent="[data-krr-editor-mode=edit] *{cursor:crosshair!important}[data-krr-editor-mode=edit] [data-krr-editor-selected]{outline:3px solid #ffbd4a!important;outline-offset:2px!important;box-shadow:0 0 0 5px #ffbd4a30!important}";
- $("elementEditorStatus").textContent="Вибрано. Зміни нижче одразу відображаються в живому перегляді.";
+ $("elementEditorStatus").textContent=selectedPreviewScope==="global"?"Вибрано тип елемента для всіх 18 груп.":"Вибрано тільки цей елемент.";
 }
+
 function applyElementCustomCss(){if(!selectedPreviewSelector)return;const current={...getElementStyle(selectedPreviewSelector)};current.customCss=$("elementCustomCss").value.split("}").join("");settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)]=current;applySavedElementStyles();$("elementEditorStatus").textContent="Додаткові CSS-властивості застосовано лише до вибраного елемента."}
 function applySelectedElement(controlId){
  if(!selectedPreviewSelector)return;
@@ -652,16 +653,23 @@ function writeOwnText(node,value){const textNode=node&&[...node.childNodes].find
 function applySavedTextOverrides(){const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;for(const [key,value] of Object.entries(settings.elementTextOverrides||{})){const split=key.indexOf("::"),scope=key.slice(0,split),selector=key.slice(split+2);if(scope.startsWith("page:")&&scope!=="page:"+activePreviewPage)continue;try{doc.querySelectorAll(selector).forEach(node=>writeOwnText(node,value))}catch(e){}}}
 function applySelectedElementText(){if(!selectedPreviewElement||$("elementTextContent").disabled)return;const value=$("elementTextContent").value,selector=uniquePreviewSelector(selectedPreviewElement),key="page:"+activePreviewPage+"::"+selector;settings.elementTextOverrides=settings.elementTextOverrides||{};settings.elementTextOverrides[key]=value;writeOwnText(selectedPreviewElement,value);try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(error){}$("elementEditorStatus").textContent="Текст змінено тільки в цьому вибраному елементі."}
 function attachElementPicker(){
- const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
+ const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;
+ if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
  doc.documentElement.dataset.krrPickerAttached="1";
  applySitePalette();
- // Preserve native document and nested scroll containers in the embedded site.
-  const pickFromEvent=event=>{
+ const pickFromEvent=event=>{
   let node=event.target;if(node&&node.nodeType!==1)node=node.parentElement;
   if(!node||node===doc.body||node===doc.documentElement)return;
+  const key=$("graphType").value,x=GRAPH_SELECTORS[key],root=x&&doc.querySelector(x.root);
+  if(!root||!root.contains(node))return;
+  // A tap selects the component; it must not trigger site navigation or controls.
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);
  };
  doc.defaultView.addEventListener("click",pickFromEvent,true);
+ let scrollStyle=doc.getElementById("krr-editor-scroll-style");
+ if(!scrollStyle){scrollStyle=doc.createElement("style");scrollStyle.id="krr-editor-scroll-style";doc.head.append(scrollStyle)}
+ scrollStyle.textContent="html,body{height:auto!important;min-height:100%!important;overflow:auto!important;overscroll-behavior:contain!important}body{touch-action:pan-y!important}*{-webkit-overflow-scrolling:touch}";
  setPreviewMode();applySavedElementStyles();
 }
 $("previewPageSelect").addEventListener("change",()=>{
@@ -718,6 +726,8 @@ init();
 </style>
 
 <style id="appearance-simple-editor">
+#graphPreviewFrame{overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}#selectedElementPanel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
 html,body{height:100%;overflow:hidden}.app{display:block;min-height:100vh}.sidebar,.topbar,.tabs,.category-tabs,.focus-editor-bar,#visual,#css,#html,#globalStatus,#graphIntro,#graphNotice,#graphPreviewHead,#graphPreviewNote,#graphControls,#graphActions{display:none!important}#standaloneAdminTools{position:fixed;z-index:10000;top:10px;right:10px;display:flex;gap:6px}#standaloneAdminTools button{font-size:12px;min-height:34px;padding:6px 10px}body.admin-tool-open{overflow:auto!important;height:auto!important}body.admin-tool-open main{height:auto;min-height:100dvh;padding:16px!important;display:block}body.admin-tool-open #standaloneAdminTools{position:sticky;top:8px;justify-content:flex-end;margin-bottom:12px}body.admin-tool-open #css,body.admin-tool-open #html{display:block!important;max-width:1000px;margin:0 auto}body.admin-tool-open #css .card,body.admin-tool-open #html .card{padding:16px}body.admin-tool-open #graphs,body.admin-tool-open #elementEditorTools{display:none!important}body.admin-tool-open #cssEditor,body.admin-tool-open #htmlEditor{width:100%;min-height:45vh}body.admin-tool-open #adminToolsChooser{display:flex!important}#adminToolsChooser{display:none;gap:8px;justify-content:flex-end;margin:0 0 12px}body.admin-tool-open #adminToolsChooser{display:flex!important}
 #graphControls{display:block!important}#graphControls>.field,#graphControls>.graph-control-section{display:none!important}.graph-workspaces{display:grid!important}main{height:100dvh;min-height:0;padding:0!important;display:flex;flex-direction:column;gap:0}#graphs{display:block!important;min-height:0;flex:1}#graphs>.card{height:100%;min-height:0;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex!important;flex-direction:column;gap:0!important;background:transparent!important}
 #elementEditorTools{display:flex!important;flex-direction:column;gap:8px;margin:0!important;padding:10px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:#0b1420!important}#elementEditorTools>.element-mode-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#elementEditorTools>.element-mode-row>label{display:none}#elementEditorTools .element-mode-buttons{display:flex;flex:1;gap:8px}#elementEditorTools .element-mode-buttons .btn{min-height:40px}#elementEditorHint{margin:0!important}

@@ -454,7 +454,7 @@ function previewSelector(node){
 }
 function updateElementPanel(){
  const panel=$("selectedElementPanel"),hasSelection=!!selectedPreviewSelector;
- panel.hidden=!hasSelection&&desiredElementMode!=="edit";
+ panel.hidden=!hasSelection;
  if(!hasSelection)$("selectedElementName").textContent="Спочатку натисни на потрібний елемент у графіку нижче.";
  panel.querySelectorAll("input,select,textarea,#resetElementStyle,#applyElementText,#selectParentElement,#selectInnerElement").forEach(control=>{control.disabled=!hasSelection});
  $("elementScopeGlobal").disabled=!hasSelection;$("elementScopeLocal").disabled=!hasSelection;
@@ -661,7 +661,7 @@ main{height:100dvh;min-height:0;padding:0!important;display:flex;flex-direction:
  const refreshFields=()=>{const node=frame?.contentDocument?.querySelector("[data-krr-editor-selected]");if(!node)return;const cs=node.ownerDocument.defaultView.getComputedStyle(node),txt=String(node.innerText||node.textContent||"").trim(),svg=node.tagName.toLowerCase()==="svg"||!!node.querySelector("svg"),bg=cs.backgroundColor!=="rgba(0, 0, 0, 0)"&&cs.backgroundColor!=="transparent",border=parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=="none";
  const map={elementTextContent:!!txt,applyElementText:!!txt,elementTextColor:!!txt,elementFontFamily:!!txt,elementFontSize:!!txt,elementFontWeight:!!txt,elementLetterSpacing:!!txt,elementLineHeight:!!txt,elementBgColor:bg,elementBorderColor:border,elementBorderWidth:border,elementFillColor:svg,elementStrokeColor:svg,elementRadius:node.tagName.toLowerCase()!=="path",elementWidth:true,elementHeight:true,elementMargin:true,elementPadding:true,elementOpacity:true};
  for(const [id,show] of Object.entries(map)){const el=$(id);if(el){const wrap=el.closest("label,.field")||el;wrap.style.display=show?"":"none"}}};
- const panel=$("selectedElementPanel");if(panel)new MutationObserver(refreshFields).observe(panel,{subtree:true,childList:true,characterData:true,attributes:true});
+ const panel=$("selectedElementPanel");if(panel)new MutationObserver(refreshFields).observe(panel,{subtree:true,childList:true,characterData:true});
  frame?.addEventListener("load",()=>{const doc=frame.contentDocument;if(doc)new MutationObserver(refreshFields).observe(doc.body,{subtree:true,attributes:true,attributeFilter:["data-krr-editor-selected"]})});
 })();
 </script>

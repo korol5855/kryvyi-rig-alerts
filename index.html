@@ -3933,90 +3933,22 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 (() => {
   const output = document.getElementById("uniqueVisitorCount");
   if (!output) return;
-
-  const ID_KEY = "krr_alerts_unique_visitor_id_v1";
-  const REGISTERED_KEY = "krr_alerts_unique_visitor_registered_v1";
-  const COUNT_KEY = "krr_alerts_unique_visitor_count_v1";
-  const COUNT_TIME_KEY = "krr_alerts_unique_visitor_count_time_v1";
-  const CACHE_TTL = 10 * 60 * 1000;
-  const endpoint = "/api/visitors";
-
-  const label = document.getElementById("uniqueVisitorLabel");
-  const pigeonWord = (count) => {
-    const n = Math.abs(count) % 100;
-    const last = n % 10;
-    if (n > 10 && n < 20) return "унікальних голубів";
-    if (last === 1) return "унікальний голуб";
-    if (last >= 2 && last <= 4) return "унікальні голуби";
-    return "унікальних голубів";
-  };
-
-  const render = (value) => {
-    const count = Number(value);
-    if (!Number.isSafeInteger(count) || count < 0) return;
-    output.textContent = new Intl.NumberFormat("uk-UA").format(count);
-    if (label) label.textContent = pigeonWord(count);
-    try {
-      localStorage.setItem(COUNT_KEY, String(count));
-      localStorage.setItem(COUNT_TIME_KEY, String(Date.now()));
-    } catch {}
-  };
-
-  try {
-    const cached = Number(localStorage.getItem(COUNT_KEY));
-    if (Number.isSafeInteger(cached) && cached >= 0) {
-      output.textContent = new Intl.NumberFormat("uk-UA").format(cached);
-    }
-  } catch {}
-
+  const endpoint = "/api/push/audience-count";
+  const format = (value) => new Intl.NumberFormat("uk-UA").format(value);
   async function update() {
-    let visitorId = "";
-    let registered = false;
-    let storageAvailable = true;
-
     try {
-      visitorId = localStorage.getItem(ID_KEY) || "";
-      registered = localStorage.getItem(REGISTERED_KEY) === "1";
-      if (!visitorId && window.crypto?.randomUUID) {
-        visitorId = crypto.randomUUID();
-        localStorage.setItem(ID_KEY, visitorId);
-        localStorage.removeItem(REGISTERED_KEY);
-      }
-    } catch {
-      storageAvailable = false;
-    }
-
-    try {
-      let response;
-      if (storageAvailable && visitorId && !registered) {
-        response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: visitorId }),
-          cache: "no-store"
-        });
-        if (response.ok) {
-          const data = await response.json();
-          render(data.count);
-          localStorage.setItem(REGISTERED_KEY, "1");
-          return;
-        }
-      }
-
-      let cachedAt = 0;
-      try { cachedAt = Number(localStorage.getItem(COUNT_TIME_KEY) || 0); } catch {}
-      if (Date.now() - cachedAt < CACHE_TTL && cachedAt > 0) return;
-
-      response = await fetch(endpoint, { cache: "no-store" });
+      const response = await fetch(endpoint, { cache: "no-store" });
       if (!response.ok) return;
       const data = await response.json();
-      render(data.count);
+      const count = Number(data.count);
+      if (!Number.isSafeInteger(count) || count < 0) return;
+      output.textContent = format(count);
     } catch {
-      // The visitor counter must never interfere with the schedule or push UI.
+      // Keep the last displayed value if the audience endpoint is temporarily unavailable.
     }
   }
-
   update();
+  window.setInterval(update, 10 * 60 * 1000);
 })();
 </script>
 

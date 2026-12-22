@@ -439,29 +439,22 @@ body:not(.admin-tool-open) #selectedElementPanel input,body:not(.admin-tool-open
 body:not(.admin-tool-open) #editorDirections{display:none!important}
 @media(max-width:560px){body:not(.admin-tool-open) #graphPreviewFrame{height:66dvh!important;min-height:460px!important}body:not(.admin-tool-open) #selectedElementPanel .selected-element-fields{grid-template-columns:minmax(0,1fr)!important}}
 </style>
-<script id="appearance-editor-panel-placement">(()=>{const panel=document.getElementById("selectedElementPanel");const frame=document.getElementById("graphPreviewFrame");if(panel&&frame)frame.insertAdjacentElement("afterend",panel)})();</script>
 </body></html>`;$("preview").srcdoc=documentHtml}
 function applyAll(){settings=readControls();settings.themePalettes=settings.themePalettes||JSON.parse(JSON.stringify(DEFAULT_THEME_PALETTES));settings.themePalettes[activeAppearanceTheme]=Object.fromEntries(colorKeys.map(k=>[k,settings[k]]));settings.activeTheme=activeAppearanceTheme;buildPreview(settings);renderGraph();applySitePalette();try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(e){}}
 function fill(value){settings={...DEFAULTS,...value,elementStyles:{...(value?.elementStyles||{})},pageElementStyles:{...(value?.pageElementStyles||{})},semanticElementStyles:{...(value?.semanticElementStyles||{})},elementTextOverrides:{...(value?.elementTextOverrides||{})},themePalettes:{...JSON.parse(JSON.stringify(DEFAULT_THEME_PALETTES)),...(value?.themePalettes||{})},graphs:{...GRAPH_DEFAULTS,...(value?.graphs||{})}};activeAppearanceTheme=settings.activeTheme||"kr-original";const activePalette=settings.themePalettes[activeAppearanceTheme]||DEFAULT_THEME_PALETTES["kr-original"];for(const key of colorKeys)settings[key]=activePalette[key]||settings[key];for(const key of colorKeys)syncControl(key,settings[key]);for(const key of ["font","shadow","fontSize","headingSize","radius","contentWidth","cardOpacity"])syncControl(key,settings[key]);$("customCss").value=settings.customCss||"";$("cssEditor").value=settings.css||"";$("htmlEditor").value=settings.html||"";$("htmlEnabled").checked=!!settings.htmlEnabled;buildPreview(settings);renderGraph()}
 colorKeys.forEach(key=>{$(key).addEventListener("input",()=>{$(key+"Text").value=$(key).value;applyAll()});$(key+"Text").addEventListener("change",()=>{const value=$(key+"Text").value.trim();if(/^#[0-9a-f]{6}$/i.test(value)){$(key).value=value;applyAll()}else setStatus("Неправильний формат кольору: "+key,"error")})});
 ["font","fontSize","headingSize","radius","contentWidth","cardOpacity","shadow","customCss"].forEach(key=>$(key).addEventListener("input",applyAll));
-document.querySelectorAll(".graph-choice").forEach(button=>button.addEventListener("click",()=>{const key=button.dataset.graph;$("graphType").value=key;document.querySelectorAll(".graph-choice").forEach(b=>b.classList.toggle("active",b===button));renderGraph();}));
-document.querySelectorAll(".graph-workspace-toggle").forEach(button=>button.addEventListener("click",()=>{
- const workspace=button.closest(".graph-workspace");
- const opening=workspace.classList.contains("choices-collapsed");
- workspace.classList.toggle("choices-collapsed",!opening);
- button.setAttribute("aria-expanded",String(opening));
- button.textContent=opening?"Закрити вибір":"Обрати графік";
-}));
-document.querySelectorAll(".graph-choice").forEach(button=>button.addEventListener("click",()=>{
- const workspace=button.closest(".graph-workspace");
- if(!workspace)return;
- workspace.classList.add("choices-collapsed");
- const toggle=workspace.querySelector(".graph-workspace-toggle");
- if(toggle){toggle.setAttribute("aria-expanded","false");toggle.textContent="Обрати графік";}
-}));
-
-$("dailyPointwiseToggle").addEventListener("click",()=>{const active=$("dailyPointwiseToggle").getAttribute("aria-pressed")!=="true";$("dailyPointwiseToggle").setAttribute("aria-pressed",String(active));$("dailyPointwiseToggle").classList.toggle("primary",active);$("dailyScopeStatus").textContent=active?"Режим: зміни тільки для вибраного елемента.":"Режим: редагування відповідних елементів у всіх 18 групах.";if(selectedPreviewElement)choosePreviewElement(selectedPreviewElement);});
+// Delegated selector handling survives panel/layout updates.
+ const graphWorkspaces=$("graphControls");
+ graphWorkspaces?.addEventListener("click",event=>{
+  const toggle=event.target.closest(".graph-workspace-toggle");
+  if(toggle){const workspace=toggle.closest(".graph-workspace");if(!workspace)return;const opening=workspace.classList.contains("choices-collapsed");workspace.classList.toggle("choices-collapsed",!opening);toggle.setAttribute("aria-expanded",String(opening));toggle.textContent=opening?"Закрити вибір":"Обрати графік";return;}
+  const choice=event.target.closest(".graph-choice");if(!choice)return;
+  const workspace=choice.closest(".graph-workspace"),key=choice.dataset.graph;if(!workspace||!key||!GRAPH_DEFAULTS[key])return;
+  $("graphType").value=key;document.querySelectorAll(".graph-choice").forEach(item=>item.classList.toggle("active",item===choice));renderGraph();workspace.classList.add("choices-collapsed");
+  const button=workspace.querySelector(".graph-workspace-toggle");if(button){button.setAttribute("aria-expanded","false");button.textContent="Обрати графік";}
+ });
+ $("dailyPointwiseToggle").addEventListener("click",()=>{const active=$("dailyPointwiseToggle").getAttribute("aria-pressed")!=="true";$("dailyPointwiseToggle").setAttribute("aria-pressed",String(active));$("dailyPointwiseToggle").classList.toggle("primary",active);$("dailyScopeStatus").textContent=active?"Режим: зміни тільки для вибраного елемента.":"Режим: редагування відповідних елементів у всіх 18 групах.";if(selectedPreviewElement)choosePreviewElement(selectedPreviewElement);});
 $("graphType").addEventListener("change",()=>{renderGraph();});
 $("graphPreviewFrame").addEventListener("load",()=>{selectPreviewGraph($("graphType").value)});["bg","text","muted","accent","on","off","border"].forEach(k=>{$("g_"+k).addEventListener("input",()=>{$("g_"+k+"Text").value=$("g_"+k).value;applyAll()});$("g_"+k+"Text").addEventListener("change",()=>{const v=$("g_"+k+"Text").value.trim();if(/^#[0-9a-f]{6}$/i.test(v)){$("g_"+k).value=v;applyAll()}else setStatus("Неправильний колір графіка","error")})});["fontSize","labelSize","radius","gap"].forEach(k=>$("g_"+k).addEventListener("input",applyAll));$("resetGraph").addEventListener("click",()=>{settings.graphs[$("graphType").value]={...GRAPH_DEFAULTS[$("graphType").value]};renderGraph();applyAll();$("graphStatus").textContent="Стиль скинуто."});document.querySelectorAll("[data-preset]").forEach(button=>button.addEventListener("click",()=>{const presets={dark:{bg:"#080d16",panel:"#101a29",text:"#edf5ff",muted:"#91a4ba",accent:"#53d3ff",line:"#26384d",on:"#34e3a4",off:"#ff5a6a"},light:{bg:"#edf4fa",panel:"#ffffff",text:"#1b3044",muted:"#60788d",accent:"#247da8",line:"#c7d9e8",on:"#159b70",off:"#d94e60"},blue:{bg:"#091522",panel:"#10263a",text:"#e8f4ff",muted:"#93b1c8",accent:"#5dc8ff",line:"#28506b",on:"#43d6a0",off:"#ff697b"},violet:{bg:"#120f1b",panel:"#211a2e",text:"#f1eaff",muted:"#b5a6c9",accent:"#b895ff",line:"#45375c",on:"#63d6ab",off:"#ff8293"}};fill({...readControls(),...presets[button.dataset.preset]})}));
 document.querySelectorAll(".tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(item=>{const active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active))});document.querySelectorAll(".tab-panel").forEach(panel=>panel.classList.toggle("hidden",panel.id!==tab.dataset.tab))}));
@@ -829,6 +822,11 @@ body:not(.admin-tool-open) #graphs:not(.element-editing) #graphPreviewFrame{flex
  #graphs.element-editing .selected-element-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #graphs.element-editing #selectedElementPanel .element-mode-buttons{grid-template-columns:minmax(0,1fr)!important}
 }
+/* Keep graph selectors above the preview and reliably tappable on mobile. */
+body:not(.admin-tool-open) #graphs #graphControls{display:block!important;position:relative!important;z-index:30!important;width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important;pointer-events:auto!important}
+body:not(.admin-tool-open) #graphs #graphControls .graph-workspaces{display:grid!important;position:relative!important;z-index:31!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important;height:auto!important;overflow:visible!important;pointer-events:auto!important}
+body:not(.admin-tool-open) #graphs .graph-workspace,body:not(.admin-tool-open) #graphs .graph-workspace-head,body:not(.admin-tool-open) #graphs .graph-workspace-toggle,body:not(.admin-tool-open) #graphs .graph-choice-list,body:not(.admin-tool-open) #graphs .graph-choice{position:relative!important;z-index:32!important;pointer-events:auto!important;touch-action:manipulation!important}
+body:not(.admin-tool-open) #graphs #graphPreviewFrame{position:relative!important;z-index:1!important}
 </style>
 <div id="editorStart" hidden></div>
 <div id="editorDirections" aria-label="Переміщення сторінкою"><button type="button" data-dir="up" aria-label="Вгору">↑</button><button type="button" data-dir="left" aria-label="Ліворуч">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Праворуч">→</button></div>

@@ -5935,6 +5935,20 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
 }
 </style>
 
+
+<style id="krr-daytabs-no-touch-ripple">
+/* Remove the colored touch overlay/shadow only from the Today/Tomorrow day selectors. */
+.daytabs > button.tab,
+.daytabs > button.tab:active,
+.daytabs > button.tab:focus,
+.daytabs > button.tab:focus-visible,
+.daytabs > button.tab.active{
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+</style>
+
 </body>
 
 </html>

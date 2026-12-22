@@ -3686,6 +3686,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const rect=root.getBoundingClientRect();
   const width=Math.max(1,Math.ceil(root.scrollWidth||rect.width));
   const height=Math.max(1,Math.ceil(root.scrollHeight||rect.height));
+  if(width>32000||height>32000)throw new Error("Графік перевищує технічний ліміт браузера. Його не обрізано.");
   let sendDesign={};try{sendDesign=JSON.parse(localStorage.getItem("krr_send_graph_editor_test_v1")||"{}")||{}}catch(e){}
   const canvas=await render(root,{
    backgroundColor:null,scale:3,
@@ -3715,7 +3716,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      const index=typeof value==="object"?(value.index||0):0,replacement=typeof value==="object"?value.value:value;
      if(texts[index])texts[index].nodeValue=String(replacement);
     }
-    if(clonedRoot){const bounds=clonedRoot.getBoundingClientRect(),fullWidth=Math.max(clonedRoot.scrollWidth,Math.ceil(bounds.width)),fullHeight=Math.max(clonedRoot.scrollHeight,Math.ceil(bounds.height));clonedRoot.style.setProperty("min-width",fullWidth+"px","important");clonedRoot.style.setProperty("min-height",fullHeight+"px","important");}
+    if(clonedRoot){const bounds=clonedRoot.getBoundingClientRect(),fullWidth=Math.max(clonedRoot.scrollWidth,Math.ceil(bounds.width)),fullHeight=Math.max(clonedRoot.scrollHeight,Math.ceil(bounds.height));if(fullWidth>32000||fullHeight>32000)throw new Error("Графік перевищує технічний ліміт браузера. Його не обрізано.");clonedRoot.style.setProperty("min-width",fullWidth+"px","important");clonedRoot.style.setProperty("min-height",fullHeight+"px","important");}
    }
   });
   if(!canvas||!canvas.width||!canvas.height)throw new Error("Не вдалося захопити графік.");

@@ -5904,6 +5904,25 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   }catch(error){console.warn("[KRR appearance] Could not load published appearance settings.",error)}
 })();
 </script>
+
+<style id="kr-snow-animation-toggle-shared-final">
+/* Shared KR Snow palette for the animation switch on web, PWA and Android WebView. */
+html[data-krr-theme="kr-snow"] .animation-setting-panel .animation-toggle{
+  background:#d8ebf7!important;
+  border-color:#5b9fc3!important;
+}
+html[data-krr-theme="kr-snow"] .animation-setting-panel .animation-toggle .animation-toggle-knob{
+  background:#247da8!important;
+}
+html[data-krr-theme="kr-snow"] .animation-setting-panel .animation-toggle[aria-checked="true"]{
+  background:#eadff5!important;
+  border-color:#7650a8!important;
+}
+html[data-krr-theme="kr-snow"] .animation-setting-panel .animation-toggle[aria-checked="true"] .animation-toggle-knob{
+  background:#7650a8!important;
+}
+</style>
+
 </body>
 
 </html>

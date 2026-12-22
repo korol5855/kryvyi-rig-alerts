@@ -3562,7 +3562,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   button.textContent=hidden?"Показати виділення":"Сховати групи";
   button.title=hidden?"Показати підсвічування вибраних груп":"Приховати підсвічування вибраних груп";
   const share=document.getElementById("dailyShareButton");
-  if(share&&share.textContent.trim()==="Відправити")share.textContent="Підготувати";
+  if(share&&share.textContent.trim()==="Відправити")share.textContent="Графік для відправлення";
   if(share)share.dataset.preparedInvalid="1";
   const status=document.getElementById("scheduleStatus");
   if(status)status.textContent=hidden?"Підсвічування вибраних груп приховано. Сам вибір груп не змінено.":"Підсвічування вибраних груп відновлено.";
@@ -3812,17 +3812,22 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  async function makeUniversalBlob(){
   const root=activeGraph(),capture=await captureGraph(root);
-  const pad=120,contentX=pad,contentY=300,contentW=capture.width/3,contentH=capture.height/3,footer=190,W=contentW+pad*2,H=contentY+contentH+footer;
-  if(W>16000||H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
+  const pad=120,contentX=pad,contentW=capture.width/3,contentH=capture.height/3,footer=190,W=contentW+pad*2;
+  if(W>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
+  const title=activeModeTitle(),subtitle=(dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText();
+  const measure=document.createElement("canvas").getContext("2d");if(!measure)throw new Error("Браузер не підтримує створення PNG.");
+  function wrapLines(text,font,maxWidth){measure.font=font;const words=String(text).split(/\\s+/),lines=[];let line="";for(const word of words){const next=line?line+" "+word:word;if(line&&measure.measureText(next).width>maxWidth){lines.push(line);line=word}else line=next}if(line)lines.push(line);return lines.length?lines:[""]}
+  const titleFont="900 76px Arial",subtitleFont="600 34px Arial",titleLines=wrapLines(title,titleFont,W-pad*2),subtitleLines=wrapLines(subtitle,subtitleFont,W-pad*2),titleLineH=88,subtitleLineH=44;
+  const titleY=104,subtitleY=titleY+titleLines.length*titleLineH+24,contentY=subtitleY+subtitleLines.length*subtitleLineH+54,H=contentY+contentH+footer;
+  if(H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
   const outputScale=3,canvas=document.createElement("canvas");canvas.width=Math.ceil(W*outputScale);canvas.height=Math.ceil(H*outputScale);
   const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
   c.scale(outputScale,outputScale);c.fillStyle="#000000";c.fillRect(0,0,W,H);
   c.save();c.globalAlpha=.16;c.fillStyle="#ffffff";c.font="800 34px Arial";c.textAlign="center";
   for(let y=180;y<H;y+=260)for(let x=250;x<W;x+=760)c.fillText("@krrig_alerts",x,y);
   c.restore();
-  const title=activeModeTitle(),subtitle=(dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#ffffff";c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
-  c.fillStyle="#b8c4ce";c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#ffffff";c.font=titleFont;titleLines.forEach((line,i)=>c.fillText(line,pad,titleY+i*titleLineH,W-pad*2));
+  c.fillStyle="#b8c4ce";c.font=subtitleFont;subtitleLines.forEach((line,i)=>c.fillText(line,pad,subtitleY+i*subtitleLineH,W-pad*2));
   c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);
   const footerY=H-100;c.strokeStyle="rgba(255,255,255,.28)";c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-54);c.lineTo(W-pad,footerY-54);c.stroke();
   c.textBaseline="middle";c.fillStyle="#c7c7c7";c.font="600 30px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY,(W-pad*2)*.58);

@@ -1808,7 +1808,7 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on"><i class="daily-count-dot"></i>— зі світлом</span><span class="daily-count-off">— без світла<i class="daily-count-dot"></i></span></div>
- <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Підготувати графік для відправлення">Підготувати</button><button type="button" class="dash-view-button daily-hide-groups-button" id="dailyHideGroupsButton" aria-pressed="false" title="Приховати підсвічування вибраних груп">Сховати групи</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button><button type="button" data-daily-view="forecast18" role="menuitemradio" aria-checked="false">Добовий прогноз · 18 груп</button></div></div>
+ <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Відкрити графік для відправлення">Графік для відправлення</button><button type="button" class="dash-view-button daily-hide-groups-button" id="dailyHideGroupsButton" aria-pressed="false" title="Приховати підсвічування вибраних груп">Сховати групи</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button><button type="button" data-daily-view="forecast18" role="menuitemradio" aria-checked="false">Добовий прогноз · 18 груп</button></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 
@@ -2647,7 +2647,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const sec0=secondsNow(),sig=dayKey+'|'+activeGroup+'|'+Math.floor(sec0/60);
   if(sig===lastSig&&schedule===lastSchedule){tick(sec0);return}
   lastSig=sig;lastSchedule=schedule;
-  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
+  const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0]));if(window.__krrSendGraphEditor){let layoutData={};try{layoutData=JSON.parse(localStorage.getItem('krr_send_graph_editor_test_v1')||'{}')||{}}catch(e){}const cls=document.body.classList,graphKey=cls.contains('krr-daily-forecast18-view')?'dailyForecast18':cls.contains('krr-daily-dtek18-view')?'dailyDtek18':cls.contains('krr-daily-heatmap-view')?'dailyHeatmap':cls.contains('krr-daily-groups-view')?'dailyGroups':cls.contains('krr-daily-upcoming-view')?'dailyUpcoming':cls.contains('krr-daily-intervals-view')?'dailyIntervals':'dailyTimeline',order=layoutData.layouts?.[graphKey]?.order;if(Array.isArray(order)){const rank=new Map(order.map((key,index)=>[key,index]));keys.sort((a,b)=>(rank.get(a)??999)-(rank.get(b)??999))}}const sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
   keys.forEach(k=>{const todayEntry=entryForExpectedDate(k,'today',localDateKey());const s=currentIndicator(todayEntry,'today');if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
   const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.innerHTML='<span class="daily-count-on"><i class="daily-count-dot"></i>'+on.length+' '+(on.length===1?'група зі світлом':'груп зі світлом')+'</span><span class="daily-count-off">'+off.length+' без світла<i class="daily-count-dot"></i></span>';
   const e=activeGroup?entryFor(activeGroup):null,p=e?period(e,sec,activeGroup):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);const viewGroupLabel=$('dashViewGroupLabel');if(viewGroupLabel){viewGroupLabel.textContent=activeGroup?'ГРУПА '+displayGroup(activeGroup):'';viewGroupLabel.hidden=!activeGroup||viewMode!=='agenda'}
@@ -2673,6 +2673,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   tick(sec);
   renderGroupSwitch();
  }
+ window.__krrApplySendGraphLayout=()=>{lastSig="";render()};
  function renderGroupSwitch(){
   const box=$('dashGroupSwitch');if(!box)return;
   const groups=[selectedGroup,selectedGroup2].filter(Boolean);
@@ -3562,13 +3563,32 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   button.textContent=hidden?"Показати виділення":"Сховати групи";
   button.title=hidden?"Показати підсвічування вибраних груп":"Приховати підсвічування вибраних груп";
   const share=document.getElementById("dailyShareButton");
-  if(share&&share.textContent.trim()==="Відправити")share.textContent="Підготувати";
+  if(share&&share.textContent.trim()==="Відправити")share.textContent="Графік для відправлення";
   if(share)share.dataset.preparedInvalid="1";
+  const preview=document.getElementById("krrSendPreviewDialog");if(preview?.open)preview.close();
   const status=document.getElementById("scheduleStatus");
   if(status)status.textContent=hidden?"Підсвічування вибраних груп приховано. Сам вибір груп не змінено.":"Підсвічування вибраних груп відновлено.";
  });
 })();
 </script>
+<style id="krr-send-preview-style">
+#krrSendPreviewDialog{width:min(96vw,1120px);max-width:none;max-height:94dvh;padding:0;border:1px solid rgba(150,190,220,.28);border-radius:18px;background:#080d14;color:#eef6ff;box-shadow:0 24px 80px #000b}
+#krrSendPreviewDialog::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(5px)}
+#krrSendPreviewDialog .krr-send-head,#krrSendPreviewDialog .krr-send-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px}
+#krrSendPreviewDialog .krr-send-head{border-bottom:1px solid rgba(160,195,225,.18);font-weight:800}
+#krrSendPreviewDialog .krr-send-foot{border-top:1px solid rgba(160,195,225,.18);flex-wrap:wrap}
+#krrSendPreviewDialog .krr-send-close{width:38px;height:38px;padding:0;border:1px solid rgba(160,195,225,.25);border-radius:10px;background:#142338;color:#fff;font-size:23px}
+#krrSendPreviewDialog .krr-send-image-wrap{padding:10px;background:#000;max-height:76dvh;overflow:auto}
+#krrSendPreviewDialog #krrSendPreviewImage{display:block;width:100%;height:auto;max-height:74dvh;object-fit:contain;margin:auto}
+#krrSendPreviewDialog #krrSendNow{min-height:42px;padding:9px 18px;border:1px solid #287da0;border-radius:10px;background:#123d52;color:#a1eaff;font-weight:800}
+#krrSendPreviewDialog .krr-send-note{font-size:12px;color:#9fb2c5}
+@media(max-width:600px){#krrSendPreviewDialog{width:100vw;max-width:100vw;max-height:96dvh;border-radius:16px}#krrSendPreviewDialog .krr-send-image-wrap{max-height:78dvh}#krrSendPreviewDialog #krrSendPreviewImage{max-height:76dvh}}
+</style>
+<dialog id="krrSendPreviewDialog" aria-label="Попередній перегляд графіка для відправлення">
+ <div class="krr-send-head"><strong>Графік для відправлення</strong><button class="krr-send-close" id="krrSendPreviewClose" type="button" aria-label="Закрити">×</button></div>
+ <div class="krr-send-image-wrap"><img id="krrSendPreviewImage" alt="Готове зображення графіка для відправлення"></div>
+ <div class="krr-send-foot"><span class="krr-send-note">Перевір зображення перед відправленням.</span><button id="krrSendNow" type="button">Відправити в Telegram</button></div>
+</dialog>
 <script id="daily-share-working-handler">
 (function(){
  const button=document.getElementById("dailyShareButton");
@@ -3577,6 +3597,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  const status=()=>document.getElementById("scheduleStatus");
  const dateText=()=>{const raw=document.getElementById("scheduleDate")?.textContent?.trim()||"";const match=raw.match(/\d{2}\.\d{2}\.\d{4}\s*$/);return match?match[0].trim():new Date().toLocaleDateString("uk-UA")};
  const filename="kryvyi-rig-alerts-grafik.png";
+ const previewDialog=document.getElementById("krrSendPreviewDialog"),previewImage=document.getElementById("krrSendPreviewImage"),previewClose=document.getElementById("krrSendPreviewClose"),sendNow=document.getElementById("krrSendNow");let previewUrl="";
+ function showPreview(blob){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(blob);if(previewImage)previewImage.src=previewUrl;if(previewDialog&&typeof previewDialog.showModal==="function"&&!previewDialog.open)previewDialog.showModal()}
+ function closePreview(){if(previewDialog?.open)previewDialog.close();if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=""}if(previewImage)previewImage.removeAttribute("src")}
+ if(previewClose)previewClose.addEventListener("click",()=>{preparedShareFile=null;button.textContent="Графік для відправлення";closePreview()});
+ if(previewDialog)previewDialog.addEventListener("close",()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=""}if(preparedShareFile){preparedShareFile=null;button.textContent="Графік для відправлення"}});
+ if(sendNow)sendNow.addEventListener("click",()=>{if(preparedShareFile)button.click()});
  function roundBox(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
  function shareText(){
   const now=new Date();
@@ -3654,190 +3680,67 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   return window.__krrHtml2CanvasPromise;
  }
  async function captureGraph(root){
+  if(!root)throw new Error("Не знайдено графік для експорту.");
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const render=await loadHtml2Canvas();
-  // Rebuild the selected view on a wide export-only canvas. The live page and its data remain untouched.
-  const exportWidth=1800;
+  const rect=root.getBoundingClientRect();
+  const width=Math.max(1,Math.ceil(root.scrollWidth||rect.width));
+  const height=Math.max(1,Math.ceil(root.scrollHeight||rect.height));
+  if(width>32000||height>32000)throw new Error("Графік перевищує технічний ліміт браузера. Його не обрізано.");
+  let sendDesign={};try{sendDesign=JSON.parse(localStorage.getItem("krr_send_graph_editor_test_v1")||"{}")||{}}catch(e){}
   const canvas=await render(root,{
-   backgroundColor:"#102b40",
-   scale:3,
-   width:exportWidth,
-   windowWidth:exportWidth,
-   windowHeight:1200,
-   scrollX:0,scrollY:0,useCORS:true,allowTaint:false,imageTimeout:5000,logging:false,removeContainer:true,
+   backgroundColor:null,scale:3,
+   scrollX:0,scrollY:0,useCORS:true,allowTaint:false,imageTimeout:10000,logging:false,removeContainer:true,
    onclone:clonedDocument=>{
-    const clonedRoot=root.id?clonedDocument.getElementById(root.id):clonedDocument.querySelector("#dailySchedulePage #dashTimeline");
-    if(!clonedRoot)return;
-    clonedRoot.style.cssText+=";display:block!important;overflow:visible!important;width:"+exportWidth+"px!important;min-width:"+exportWidth+"px!important;max-width:none!important;max-height:none!important;height:auto!important;box-sizing:border-box!important;margin:0 auto!important";
-    const style=clonedDocument.createElement("style");
-    style.textContent=`
-     #dashTimeline{width:1800px!important;min-width:1800px!important;max-width:none!important;overflow:visible!important}
-     /* Timeline: export at full readable scale; retain the original CSS colors without dimming elapsed segments. */
-     #dashTimeline .dash-hours,#dashTimeline .dash-row{display:grid!important;grid-template-columns:140px minmax(0,1fr)!important;gap:16px!important;min-height:76px!important;align-items:center!important}
-     #dashTimeline .dash-row-label{width:128px!important;min-width:128px!important;height:58px!important;font-size:26px!important}
-     #dashTimeline .dash-track{height:54px!important;min-height:54px!important;border-radius:10px!important}
-     #dashTimeline .dash-segment{top:1px!important;bottom:1px!important;filter:none!important;opacity:1!important}
-     #dashTimeline .dash-segment.elapsed{opacity:1!important;filter:none!important}
-     /* Standard timeline export: preserve the live outage red and the gold current-time marker. */
-     #dashTimeline .dash-segment.off{
-      background:repeating-linear-gradient(135deg,#ff586c 0 5px,#c53d51 5px 9px)!important;
-      background-color:#c53d51!important;opacity:1!important;filter:none!important;
+    const clonedRoot=root.id?clonedDocument.getElementById(root.id):null;
+    if(clonedRoot){clonedRoot.style.setProperty("overflow","visible","important");clonedRoot.style.setProperty("max-height","none","important");}
+    const body=clonedDocument.body,graphKey=body.classList.contains("krr-daily-forecast18-view")?"dailyForecast18":body.classList.contains("krr-daily-dtek18-view")?"dailyDtek18":body.classList.contains("krr-daily-heatmap-view")?"dailyHeatmap":body.classList.contains("krr-daily-groups-view")?"dailyGroups":body.classList.contains("krr-daily-upcoming-view")?"dailyUpcoming":body.classList.contains("krr-daily-intervals-view")?"dailyIntervals":"dailyTimeline",savedOrder=sendDesign.layouts&&sendDesign.layouts[graphKey]&&sendDesign.layouts[graphKey].order;
+    if(clonedRoot&&Array.isArray(savedOrder)){
+     const rank=new Map(savedOrder.map((key,index)=>[key,index]));
+     const sortNodes=(nodes,keyOf)=>nodes.sort((a,b)=>(rank.get(keyOf(a))??999)-(rank.get(keyOf(b))??999));
+     const moveSorted=(nodes,keyOf,before=null)=>{const sorted=sortNodes(nodes,keyOf),parent=sorted[0]?.parentElement;if(parent)sorted.forEach(node=>parent.insertBefore(node,before&&before.parentElement===parent?before:null))};
+     if(graphKey==="dailyTimeline")moveSorted([...clonedRoot.querySelectorAll(".dash-row[data-timeline-row]")],n=>n.getAttribute("data-timeline-row"),clonedRoot.querySelector(".dash-now"));
+     if(graphKey==="dailyDtek18")moveSorted([...clonedRoot.querySelectorAll(".dtek18-row")],n=>n.querySelector(".dtek18-group")?.textContent?.trim());
+     if(graphKey==="dailyGroups")moveSorted([...clonedRoot.querySelectorAll(".daily-group-row")],n=>n.querySelector(".daily-group-number")?.textContent?.trim());
+     if(graphKey==="dailyForecast18")moveSorted([...clonedRoot.querySelectorAll(".dayweather-layout")],n=>(n.querySelector(".dayweather-group-label")?.textContent||"").replace(/^ГРУПА\s*/i,"").trim());
+     if(graphKey==="dailyHeatmap"){
+      const reorderCells=(parent,selector,fixed)=>{if(!parent)return;const nodes=[...parent.querySelectorAll(selector)],sorted=sortNodes(nodes,n=>n.getAttribute("data-dash-group")||n.textContent.trim());sorted.forEach(n=>parent.appendChild(n))};
+      const head=clonedRoot.querySelector(".daily-heat-head");if(head){const nodes=[...head.querySelectorAll(".daily-heat-group")];sortNodes(nodes,n=>n.getAttribute("data-dash-group")||n.textContent.trim()).forEach(n=>head.appendChild(n))}
+      clonedRoot.querySelectorAll(".daily-heat-hour-row").forEach(row=>{const nodes=[...row.querySelectorAll(".daily-heat-cell")];sortNodes(nodes,n=>{const title=n.getAttribute("title")||"";return title.split(" · ")[0]});nodes.forEach(n=>row.appendChild(n))});
      }
-     #dashTimeline .dash-segment.on{
-      background:linear-gradient(90deg,#159c76,#43e8ad)!important;opacity:1!important;filter:none!important;
-     }
-     #dashTimeline .dash-now{
-      display:block!important;width:3px!important;z-index:20!important;
-      background:linear-gradient(180deg,#ffe9a6 0%,#ffd166 18%,#e6a92c 100%)!important;
-      box-shadow:0 0 4px #ffd166,0 0 11px #ffd166,0 0 22px rgba(255,209,102,.6)!important;
-     }
-     #dashTimeline .dash-now span{
-      display:block!important;background:#ffd166!important;color:#251900!important;
-      white-space:nowrap!important;z-index:21!important;
-     }
-     #dashTimeline .dash-hour-track span{font-size:19px!important}
-     /* Heatmap: keep the explanatory heading and legend on the live page, but omit them from the shared PNG. */
-     #dashTimeline .daily-heat-intro,#dashTimeline .daily-heat-legend{display:none!important}
-     #dashTimeline .daily-heat-grid-vertical{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;gap:9px!important;visibility:visible!important}
-     #dashTimeline .daily-heat-head,#dashTimeline .daily-heat-hour-row{display:grid!important;grid-template-columns:112px repeat(var(--heat-groups),minmax(0,1fr))!important;gap:6px!important;width:100%!important;min-width:0!important;align-items:stretch!important;visibility:visible!important}
-     #dashTimeline .daily-heat-head{min-height:64px!important}
-     #dashTimeline .daily-heat-group{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:58px!important;padding:6px 2px!important;font-size:25px!important;line-height:1.1!important;font-weight:900!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;visibility:visible!important;opacity:1!important}
-     #dashTimeline .daily-heat-hour-label{display:flex!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;font-size:25px!important;line-height:1.1!important;font-weight:900!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;visibility:visible!important;opacity:1!important}
-     #dashTimeline .daily-heat-hour-row{min-height:64px!important}
-     #dashTimeline .daily-heat-cell{display:block!important;width:100%!important;height:54px!important;min-width:0!important;border:2px solid #ffffff55!important;border-radius:7px!important;visibility:visible!important;opacity:1!important}
-
-     /* Daily forecast: reduce the outer frame and give the 24 hourly tiles more room. */
-     #dashTimeline .daily-forecast18-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:start!important}
-     #dashTimeline .dayweather-layout{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:10px!important;border:1px solid #294761!important;border-radius:13px!important;background:#0b1c2c!important;break-inside:avoid!important;box-shadow:none!important}
-     #dashTimeline .dayweather-group-label{font-size:36px!important;line-height:1.1!important;margin:0 0 10px!important;font-weight:900!important;letter-spacing:0!important}
-     #dashTimeline .dayweather-card{padding:8px!important;border-radius:10px!important}
-     #dashTimeline .dayweather-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important;align-items:stretch!important}
-     #dashTimeline .dayweather-hour{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:3px!important;border-radius:9px!important;overflow:visible!important;filter:none!important;opacity:1!important;transform:none!important;text-shadow:none!important}
-     #dashTimeline .dayweather-hour b{display:block!important;margin:0!important;color:#ffffff!important;font-family:"IBM Plex Mono",monospace!important;font-size:38px!important;font-weight:900!important;line-height:1!important;letter-spacing:0!important;font-variant-numeric:tabular-nums!important;font-synthesis:none!important;white-space:nowrap!important;text-shadow:none!important;filter:none!important;opacity:1!important}
-     #dashTimeline .dayweather-hour b sup{font-size:19px!important;line-height:1!important;vertical-align:super!important}
-     #dashTimeline .dayweather-hour span{font-size:17px!important;line-height:1.1!important;font-weight:850!important;color:#ffffff!important;text-shadow:none!important;filter:none!important;opacity:1!important}
-     #dashTimeline .dayweather-hour i{font-size:18px!important;line-height:1!important;font-weight:900!important;padding:4px 6px!important;opacity:1!important;text-shadow:none!important}
-     #dashTimeline .dayweather-weather em{font-size:16px!important;font-weight:850!important;color:#ffffff!important;text-shadow:none!important;filter:none!important;opacity:1!important}
-     /* DTEK 18: preserve the native DTEK chart — one group per row and all 24 hours left-to-right. */
-     #dashTimeline .dtek18-grid{width:100%!important;max-width:none!important;margin:0!important;padding-top:32px!important;box-sizing:border-box!important;overflow:visible!important}
-     #dashTimeline .dtek18-rows{display:flex!important;flex-direction:column!important;gap:7px!important;align-items:stretch!important}
-     #dashTimeline .dtek18-row{display:grid!important;grid-template-columns:132px minmax(0,1fr)!important;flex-direction:initial!important;align-items:stretch!important;gap:10px!important;margin:0!important;padding:6px!important;min-height:90px!important;border:1px solid #31516d!important;border-radius:11px!important;background:#102b40!important;break-inside:avoid!important}
-     #dashTimeline .dtek18-row.selected{margin:0!important;padding:6px!important;border:1px solid rgba(107,220,255,.8)!important;border-radius:11px!important}
-     #dashTimeline .dtek18-group{align-self:stretch!important;min-width:0!important;min-height:74px!important;padding:0 12px!important;border-radius:8px!important;font-size:30px!important}
-     #dashTimeline .dtek18-hours{display:grid!important;grid-template-columns:repeat(24,minmax(0,1fr))!important;gap:3px!important;min-width:0!important}
-     #dashTimeline .dtek18-cell{min-width:0!important;min-height:74px!important;padding:0!important;border-radius:6px!important;font-size:27px!important;letter-spacing:0!important;overflow:visible!important}
-     #dashTimeline .dtek18-now{top:36px!important;bottom:0!important;width:3px!important}
-     #dashTimeline .dtek18-now-label{display:block!important;top:0!important;font-size:17px!important;padding:6px 10px!important;border-radius:8px!important}
-     /* Heatmap: one legible cell for every hour/group pair, without color overlays or filters. */
-     #dashTimeline .daily-heat-grid-vertical{gap:9px!important}
-     #dashTimeline .daily-heat-head,#dashTimeline .daily-heat-hour-row{grid-template-columns:112px repeat(var(--heat-groups),minmax(0,1fr))!important;gap:6px!important}
-     #dashTimeline .daily-heat-group{min-height:58px!important;font-size:21px!important;border-radius:8px!important}
-     #dashTimeline .daily-heat-hour-label{font-size:21px!important}
-     #dashTimeline .daily-heat-hour-row{min-height:64px!important}
-     #dashTimeline .daily-heat-cell{height:54px!important;border-radius:7px!important}
-     #dashTimeline .daily-heat-intro strong{font-size:31px!important}
-     #dashTimeline .daily-heat-intro span{font-size:21px!important}
-     #dashTimeline .daily-heat-legend{gap:22px!important;font-size:20px!important;margin:22px 0!important}
-     /* Per-group schedule: two broad columns with large group labels and time ranges. */
-     #dashTimeline .daily-groups-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important}
-     #dashTimeline .daily-group-row{grid-template-columns:130px minmax(0,1fr)!important;gap:18px!important;padding:22px!important;border-radius:16px!important;break-inside:avoid!important}
-     #dashTimeline .daily-group-number{min-height:76px!important;font-size:30px!important;border-radius:11px!important}
-     #dashTimeline .daily-group-periods{gap:10px!important}
-     #dashTimeline .daily-group-period{min-width:180px!important;padding:18px 19px!important;border-radius:10px!important;box-shadow:none!important;filter:none!important;opacity:1!important;transform:none!important;background-image:none!important}
-     #dashTimeline .daily-group-period b{font-size:24px!important}
-     #dashTimeline .daily-group-period:not(.on):not(.off){border:1px solid #34516d!important;background:#142b40!important}
-     #dashTimeline .daily-group-period.off{border:1px solid #874450!important;background:#321e2a!important;box-shadow:none!important}
-     #dashTimeline .daily-group-period.on{border:1px solid #286b59!important;background:#102d2a!important;box-shadow:none!important}
-     #dashTimeline .daily-group-row{border:1px solid #29435c!important;background:linear-gradient(145deg,#102237,#0b1726)!important;box-shadow:none!important}
-     #dashTimeline .daily-group-row.selected{border:1px solid #36c9f2!important;box-shadow:none!important}
-     #dashTimeline .daily-group-number{border:1px solid #34516d!important;background:#142b40!important;color:#ffe082!important;box-shadow:none!important}
-     #dashTimeline .daily-group-row.selected .daily-group-number{color:var(--cyan,#58dfff)!important}
-     #dashTimeline .daily-group-no-data{font-size:20px!important}
-     /* Upcoming changes and outage intervals: larger stacked event cards and group chips. */
-     #dashTimeline .daily-upcoming-event,#dashTimeline .daily-interval{padding:28px 30px!important;margin:0 0 18px!important;border-radius:18px!important;break-inside:avoid!important}
-     #dashTimeline .daily-upcoming-event-head strong,#dashTimeline .daily-interval-top strong{font-size:36px!important}
-     #dashTimeline .daily-upcoming-event-head span,#dashTimeline .daily-interval-top small,#dashTimeline .daily-interval-top em{font-size:22px!important}
-     #dashTimeline .daily-upcoming-group,#dashTimeline .daily-interval-group{min-width:92px!important;min-height:64px!important;padding:15px 20px!important;font-size:25px!important;border-radius:12px!important}
-     #dashTimeline .daily-upcoming-intro strong,#dashTimeline .daily-intervals-intro strong{font-size:31px!important}
-     #dashTimeline .daily-upcoming-intro span,#dashTimeline .daily-intervals-intro span{font-size:21px!important}
-     /* Final heatmap label sizing for the shared PNG only. */
-     #dashTimeline .daily-heat-head,#dashTimeline .daily-heat-hour-row{grid-template-columns:150px repeat(var(--heat-groups),minmax(0,1fr))!important;gap:7px!important}
-     #dashTimeline .daily-heat-group{min-height:68px!important;padding:7px 3px!important;font-size:32px!important;line-height:1!important;font-weight:950!important;letter-spacing:-.6px!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;background:#18364f!important;border:2px solid #6d91ad!important;border-radius:9px!important;text-shadow:0 2px 3px #000!important}
-     #dashTimeline .daily-heat-hour-label{font-size:32px!important;line-height:1!important;font-weight:950!important;letter-spacing:0!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;text-shadow:0 2px 3px #000!important}
-     #dashTimeline .daily-heat-head{min-height:72px!important}
-     #dashTimeline .daily-heat-hour-row{min-height:68px!important}
-     /* Force readable heatmap labels in the PNG clone; override mobile page typography. */
-     #dailySchedulePage #dashTimeline .daily-heat-head,
-     #dailySchedulePage #dashTimeline .daily-heat-hour-row{grid-template-columns:190px repeat(var(--heat-groups),minmax(0,1fr))!important;gap:7px!important}
-     #dailySchedulePage #dashTimeline .daily-heat-group{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:76px!important;padding:8px 4px!important;font-family:Arial,sans-serif!important;font-size:42px!important;line-height:1!important;font-weight:900!important;letter-spacing:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:#18364f!important;border:2px solid #8eb4d0!important;border-radius:10px!important;text-shadow:0 2px 3px #000!important;visibility:visible!important;opacity:1!important}
-     #dailySchedulePage #dashTimeline .daily-heat-hour-label{display:flex!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;padding-left:4px!important;font-family:Arial,sans-serif!important;font-size:42px!important;line-height:1!important;font-weight:900!important;letter-spacing:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 3px #000!important;visibility:visible!important;opacity:1!important}
-     #dailySchedulePage #dashTimeline .daily-heat-head{min-height:80px!important}
-     #dailySchedulePage #dashTimeline .daily-heat-hour-row{min-height:70px!important}
-     /* Do not recolor, brighten, darken, blend, or fade status tiles in exported artwork. */
-     #dashTimeline .dayweather-hour,#dashTimeline .dtek18-cell,#dashTimeline .daily-heat-cell,#dashTimeline .daily-group-period,#dashTimeline .dash-segment{filter:none!important;mix-blend-mode:normal!important;background-blend-mode:normal!important;opacity:1!important}
-     /* Upcoming changes: enlarge typography and group chips in the PNG clone only. */
-     #dashTimeline .daily-upcoming-intro{gap:10px!important;margin:8px 0 16px!important}
-     #dashTimeline .daily-upcoming-intro strong{font-size:46px!important;line-height:1.15!important}
-     #dashTimeline .daily-upcoming-intro span{display:none!important}
-     #dashTimeline .daily-upcoming-event{padding:38px 42px!important;margin:0 0 24px!important;border-radius:24px!important;border-left-width:8px!important;break-inside:avoid!important}
-     #dashTimeline .daily-upcoming-event-head{gap:24px!important;margin-bottom:22px!important}
-     #dashTimeline .daily-upcoming-event-head strong{font-size:54px!important;line-height:1.2!important}
-     #dashTimeline .daily-upcoming-event-head span{font-size:46px!important;line-height:1.2!important;font-weight:900!important}
-     #dashTimeline .daily-upcoming-groups{gap:14px!important}
-     #dashTimeline .daily-upcoming-group{min-width:150px!important;min-height:108px!important;padding:24px 30px!important;border-width:3px!important;border-radius:18px!important;font-size:42px!important;line-height:1.1!important}
-     #dashTimeline .daily-upcoming-empty{padding:38px!important;font-size:32px!important;line-height:1.35!important}
-     #dashTimeline .dayweather-hour:after{display:none!important}
-     #dashTimeline *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-    `;
-    clonedDocument.head.appendChild(style);
-    clonedRoot.style.overflow="visible";
-    // Recalculate the DTEK current-time marker in the export clone.
-    // Its live-page coordinate is invalid after the export layout widens to 1800px.
-    const dtekGrid=clonedRoot.querySelector(".dtek18-grid");
-    const dtekHours=dtekGrid&&dtekGrid.querySelector(".dtek18-hours");
-    const dtekLine=dtekGrid&&dtekGrid.querySelector(".dtek18-now");
-    const dtekLabel=dtekGrid&&dtekGrid.querySelector(".dtek18-now-label");
-    if(dtekGrid&&dtekHours&&dtekLine){
-     const kyivParts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
-     const kyivHour=Number(kyivParts.find(part=>part.type==="hour")?.value||0);
-     const kyivMinute=Number(kyivParts.find(part=>part.type==="minute")?.value||0);
-     const progress=(kyivHour*60+kyivMinute)/1440;
-     const gridRect=dtekGrid.getBoundingClientRect(),hoursRect=dtekHours.getBoundingClientRect();
-     const markerX=hoursRect.left-gridRect.left+hoursRect.width*progress;
-     dtekLine.style.left=markerX+"px";
-     if(dtekLabel){
-      dtekLabel.style.left=markerX+"px";
-      const showRight=progress<=0.5;
-      dtekLabel.style.transform=showRight?"translateX(0)":"translateX(-100%)";
-      dtekLabel.style.marginLeft=showRight?"5px":"-5px";
+     if(graphKey==="dailyIntervals"||graphKey==="dailyUpcoming"){
+      const selector=graphKey==="dailyIntervals"?".daily-interval-groups":".daily-upcoming-groups",buttons=graphKey==="dailyIntervals"?".daily-interval-group":".daily-upcoming-group";
+      clonedRoot.querySelectorAll(selector).forEach(parent=>{const nodes=[...parent.querySelectorAll(buttons)];sortNodes(nodes,n=>n.getAttribute("data-dash-group")||n.textContent.trim()).forEach(n=>parent.appendChild(n))});
      }
     }
-    // Standard 24-hour timeline: recalculate its marker after the export-only 1800px layout.
-    const timelineLine=clonedRoot.querySelector("#dashTimeline .dash-now");
-    const timelineTrack=clonedRoot.querySelector("#dashTimeline .dash-track");
-    if(timelineLine&&timelineTrack&&!clonedDocument.body.classList.contains("tomorrow-static")){
-     const timelineRect=clonedRoot.querySelector("#dashTimeline").getBoundingClientRect();
-     const trackRect=timelineTrack.getBoundingClientRect();
-     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
-     const getPart=type=>Number(parts.find(part=>part.type===type)?.value||0);
-     const progress=(getPart("hour")*3600+getPart("minute")*60+getPart("second"))/86400;
-     const markerX=trackRect.left-timelineRect.left+trackRect.width*progress;
-     timelineLine.style.left=markerX+"px";
-     timelineLine.style.top="30px";
-     const timelineLabel=timelineLine.querySelector("span");
-     if(timelineLabel){
-      timelineLabel.style.left=progress<=0.5?"4px":"-4px";
-      timelineLabel.style.right="auto";
-      timelineLabel.style.transform=progress<=0.5?"translateX(0)":"translateX(-100%)";
-      timelineLabel.style.marginLeft="0";
+    const map={color:"color",background:"background",border:"border-color",fill:"background-color",fontSize:"font-size",width:"width",height:"height",radius:"border-radius",padding:"padding",margin:"margin",opacity:"opacity",borderWidth:"border-width",fontWeight:"font-weight",textAlign:"text-align",letterSpacing:"letter-spacing",shadow:"box-shadow",textTransform:"text-transform",minWidth:"min-width",minHeight:"min-height",gridColumns:"grid-template-columns",order:"order"};
+    for(const [id,values] of Object.entries(sendDesign.styles||{})){
+     const parts=id.split("::");parts.shift();const selector=parts.join("::");if(!selector)continue;
+     let nodes=[];try{nodes=[...clonedDocument.querySelectorAll(selector)]}catch(e){}
+     for(const node of nodes){
+      for(const [key,value] of Object.entries(values||{})){
+       if(key==="x"||key==="y")continue;
+       const property=map[key]||key;let css=String(value);
+       if(["fontSize","width","height","radius","padding","margin","borderWidth","letterSpacing","minWidth","minHeight"].includes(key))css=(["width","height"].includes(key)&&Number(value)===0)?"auto":Number(value)+"px";
+       if(key==="gridColumns"){css="repeat("+Math.max(1,Math.min(6,Number(value)||1))+",minmax(0,1fr))";node.style.setProperty("display","grid","important")}if(key==="order")css=String(Number(value)||0);
+       if(key==="opacity")css=String(Math.max(0,Math.min(100,Number(value)))/100);
+       node.style.setProperty(property,css,"important");
+      }
+      if(values&&(values.x!==undefined||values.y!==undefined))node.style.setProperty("translate",(Number(values.x)||0)+"px "+(Number(values.y)||0)+"px","important");
      }
     }
+    for(const [id,value] of Object.entries(sendDesign.texts||{})){
+     const parts=id.split("::");parts.shift();const selector=parts.join("::");let node;try{node=clonedDocument.querySelector(selector)}catch(e){}
+     if(!node)continue;const walker=clonedDocument.createTreeWalker(node,NodeFilter.SHOW_TEXT),texts=[];let textNode;while(textNode=walker.nextNode())texts.push(textNode);
+     const index=typeof value==="object"?(value.index||0):0,replacement=typeof value==="object"?value.value:value;
+     if(texts[index])texts[index].nodeValue=String(replacement);
+    }
+    if(clonedRoot){const bounds=clonedRoot.getBoundingClientRect(),fullWidth=Math.max(clonedRoot.scrollWidth,Math.ceil(bounds.width)),fullHeight=Math.max(clonedRoot.scrollHeight,Math.ceil(bounds.height));if(fullWidth>32000||fullHeight>32000)throw new Error("Графік перевищує технічний ліміт браузера. Його не обрізано.");clonedRoot.style.setProperty("min-width",fullWidth+"px","important");clonedRoot.style.setProperty("min-height",fullHeight+"px","important");}
    }
   });
-  const context=canvas.getContext("2d");
-  if(!context)throw new Error("Не вдалося створити полотно для активного графіка.");
-  try{context.getImageData(0,0,1,1)}catch(error){throw new Error("Браузер заблокував зображення через зовнішній ресурс. Онови сторінку й повтори спробу.")}
-  if(!canvas.width||!canvas.height)throw new Error("Не вдалося перемалювати вибраний вигляд.");
-  if(canvas.width>32000||canvas.height>32000)throw new Error("Зображення перевищує технічний ліміт браузера. Розклад не обрізано — потрібно розбити його на кілька частин.");
+  if(!canvas||!canvas.width||!canvas.height)throw new Error("Не вдалося захопити графік.");
+  if(canvas.width>32000||canvas.height>32000)throw new Error("Графік перевищує технічний ліміт браузера. Його не обрізано.");
   return {canvas,width:canvas.width,height:canvas.height};
  }
  function makeLegacyTimelineBlob(list){
@@ -3933,28 +3836,26 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  }
  async function makeUniversalBlob(){
   const root=activeGraph(),capture=await captureGraph(root);
-  // captureGraph is already rendered at 2x. Use its CSS-sized dimensions here so the final 2x canvas places source pixels 1:1 instead of enlarging them again.
-  const pad=120,contentX=pad,contentY=300,contentW=capture.width/3,contentH=capture.height/3,footer=190,W=contentW+pad*2,H=contentY+contentH+footer;
-  if(W>16000||H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
-  // Render the complete composition at 2x, including every text label and the frame.
-  const outputScale=3,canvas=document.createElement("canvas");canvas.width=W*outputScale;canvas.height=H*outputScale;
-  const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
-  const snow=document.documentElement.dataset.krrTheme==="kr-snow";
-  const p=snow?{bg0:"#edf4fa",bg1:"#e4eef6",panel0:"#ffffff",panel1:"#f4f9fd",edge:"rgba(93,132,160,.25)",watermark:"#a9c4d7",title:"#1b3044",sub:"#60788d",footerLine:"rgba(112,151,177,.28)",footer:"#60788d",link:"#247da8"}:{bg0:"#091724",bg1:"#0c1c2b",panel0:"#102b40",panel1:"#10283b",edge:"rgba(160,207,238,.16)",watermark:"#a9c9df",title:"#ffffff",sub:"#c5d6e5",footerLine:"rgba(135,190,220,.28)",footer:"#c0d0df",link:"#70dfff"};
-  c.scale(outputScale,outputScale);
-  const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
-  const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,p.bg0);bg.addColorStop(1,p.bg1);c.fillStyle=bg;c.fillRect(0,0,W,H);
-  round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,p.panel0);panel.addColorStop(1,p.panel1);c.fillStyle=panel;c.strokeStyle=p.edge;c.lineWidth=1;c.fill();c.stroke();
-  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.045;c.fillStyle=p.watermark;c.font="800 44px Arial";
-  for(let y=-H;y<H;y+=250)for(let x=-W;x<W;x+=700)c.fillText("@krrig_alerts",x,y);
-  c.restore();
+  const pad=120,contentX=pad,contentW=capture.width/3,contentH=capture.height/3,footer=190,W=contentW+pad*2;
+  if(W>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
   const title=activeModeTitle(),subtitle=(dayKey==="tomorrow"?"ЗАВТРА":"СЬОГОДНІ")+" · "+dateText();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
-  c.fillStyle=p.sub;c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
-  c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
-  const footerY=H-100;c.strokeStyle=p.footerLine;c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-54);c.lineTo(W-pad,footerY-54);c.stroke();
-  c.textBaseline="middle";c.fillStyle=p.footer;c.font="600 30px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY,(W-pad*2)*.58);
-  c.fillStyle=p.link;c.font="800 30px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY,(W-pad*2)*.38);
+  const measure=document.createElement("canvas").getContext("2d");if(!measure)throw new Error("Браузер не підтримує створення PNG.");
+  function wrapLines(text,font,maxWidth){measure.font=font;const words=String(text).split(/\\s+/),lines=[];let line="";for(const word of words){const next=line?line+" "+word:word;if(line&&measure.measureText(next).width>maxWidth){lines.push(line);line=word}else line=next}if(line)lines.push(line);return lines.length?lines:[""]}
+  const titleFont="900 76px Arial",subtitleFont="600 34px Arial",titleLines=wrapLines(title,titleFont,W-pad*2),subtitleLines=wrapLines(subtitle,subtitleFont,W-pad*2),titleLineH=88,subtitleLineH=44;
+  const titleY=104,subtitleY=titleY+titleLines.length*titleLineH+24,contentY=subtitleY+subtitleLines.length*subtitleLineH+54,H=contentY+contentH+footer;
+  if(H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
+  const outputScale=3,canvas=document.createElement("canvas");canvas.width=Math.ceil(W*outputScale);canvas.height=Math.ceil(H*outputScale);
+  const c=canvas.getContext("2d");if(!c)throw new Error("Браузер не підтримує створення PNG.");
+  c.scale(outputScale,outputScale);c.fillStyle="#000000";c.fillRect(0,0,W,H);
+  c.save();c.globalAlpha=.16;c.fillStyle="#ffffff";c.font="800 34px Arial";c.textAlign="center";
+  for(let y=180;y<H;y+=260)for(let x=250;x<W;x+=760)c.fillText("@krrig_alerts",x,y);
+  c.restore();
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle="#ffffff";c.font=titleFont;titleLines.forEach((line,i)=>c.fillText(line,pad,titleY+i*titleLineH,W-pad*2));
+  c.fillStyle="#b8c4ce";c.font=subtitleFont;subtitleLines.forEach((line,i)=>c.fillText(line,pad,subtitleY+i*subtitleLineH,W-pad*2));
+  c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);
+  const footerY=H-100;c.strokeStyle="rgba(255,255,255,.28)";c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-54);c.lineTo(W-pad,footerY-54);c.stroke();
+  c.textBaseline="middle";c.fillStyle="#c7c7c7";c.font="600 30px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY,(W-pad*2)*.58);
+  c.fillStyle="#ffffff";c.font="800 30px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY,(W-pad*2)*.38);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  let preparedShareFile=null,preparedShareText="";
@@ -3964,7 +3865,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";
    try{
     const blob=await makeUniversalBlob();preparedShareFile=new File([blob],filename,{type:"image/png"});preparedShareText=shareText();
-    button.textContent="Відправити";
+    button.textContent="Відправити";showPreview(blob);
     if(status())status().textContent="Графік підготовлено. Натисни «Відправити», щоб відкрити меню поширення.";
    }catch(e){
     const message=e?.message||"Не вдалося сформувати PNG.";if(status())status().textContent=message;window.alert(message);
@@ -3983,7 +3884,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     });
     const accepted=window.KRAlertsNative.shareImage(base64,filename,"Графік відключень · Кривий Ріг",preparedShareText);
     if(!accepted)throw new Error("Android не зміг підготувати картинку для поширення.");
-    preparedShareFile=null;
+    preparedShareFile=null;closePreview();button.textContent="Графік для відправлення";
     if(status())status().textContent="Відкриваємо системне меню поширення…";
    }catch(e){
     if(status())status().textContent=e?.message||"Не вдалося відкрити поширення.";
@@ -3992,12 +3893,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   }
   // Browser version keeps the native Web Share API.
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   try{const pending=navigator.share({title:"Графік відключень · Кривий Ріг",text:preparedShareText,files:[file]});preparedShareFile=null;await pending;if(status())status().textContent="Графік передано у вікно поширення."}
+   try{const pending=navigator.share({title:"Графік відключень · Кривий Ріг",text:preparedShareText,files:[file]});await pending;preparedShareFile=null;closePreview();button.textContent="Графік для відправлення";if(status())status().textContent="Графік передано у вікно поширення."}
    catch(e){if(e?.name==="AbortError"){if(status())status().textContent="Поширення скасовано."}else{if(status())status().textContent=e?.message||"Не вдалося відкрити поширення."}}
    return;
   }
   const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
-  preparedShareFile=null;
+  preparedShareFile=null;closePreview();button.textContent="Графік для відправлення";
   try{await navigator.clipboard.writeText(preparedShareText);if(status())status().textContent="PNG завантажено, текст графіка скопійовано — встав його в Telegram."}
   catch(e){if(status())status().textContent="PNG завантажено. Буфер обміну недоступний у цьому браузері."}
  }
@@ -5991,6 +5892,34 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
   box-shadow:none!important;
 }
 </style>
+<script id="krr-appearance-test-sync">
+(()=>{"use strict";
+const KEY="krr_appearance_editor_test_v2";
+function apply(){
+ let data;try{data=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return}
+ for(const [id,v] of Object.entries(data.styles||{})){
+  const parts=id.split("::"),group=parts.shift(),sel=parts.join("::");let nodes=[];
+  try{nodes=[...document.querySelectorAll(sel)]}catch(e){}
+  for(const n of nodes)for(const [k,z0] of Object.entries(v||{})){
+   const map={color:"color",background:"background",border:"border-color",fill:"background-color",fontSize:"font-size",width:"width",height:"height",radius:"border-radius",padding:"padding",margin:"margin",opacity:"opacity",borderWidth:"border-width",fontWeight:"font-weight",textAlign:"text-align",letterSpacing:"letter-spacing",shadow:"box-shadow",textTransform:"text-transform",minWidth:"min-width",minHeight:"min-height",gridColumns:"grid-template-columns",order:"order"};
+   let p=map[k]||k,z=String(z0);if(["fontSize","width","height","radius","padding","margin","borderWidth","letterSpacing","minWidth","minHeight"].includes(k))z=(["width","height"].includes(k)&&Number(z0)===0)?"auto":Number(z0)+"px";if(k==="gridColumns"){z="repeat("+Math.max(1,Math.min(6,Number(z0)||1))+",minmax(0,1fr))";n.style.setProperty("display","grid","important")}if(k==="order")z=String(Number(z0)||0);if(k==="opacity")z=String(Math.max(0,Math.min(100,Number(z0)))/100);
+   n.style.setProperty(p,z,"important");
+  }
+  if(v&&(v.x!==undefined||v.y!==undefined)){n.style.setProperty("translate",(Number(v.x)||0)+"px "+(Number(v.y)||0)+"px","important")}
+ }
+ for(const [id,v] of Object.entries(data.texts||{})){
+  const parts=id.split("::"),group=parts.shift(),sel=parts.join("::");let n;try{n=document.querySelector(sel)}catch(e){}if(!n)continue;
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let arr=[],x;while(x=w.nextNode())arr.push(x);
+  const index=typeof v==="object"?(v.index||0):0,value=typeof v==="object"?v.value:v;
+  if(arr[index])arr[index].nodeValue=value;
+ }
+}
+let queued=false;const run=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;apply()})};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+new MutationObserver(run).observe(document.documentElement,{subtree:true,childList:true});
+window.addEventListener("storage",e=>{if(e.key===KEY)run()});
+})();
+</script>
 </body>
 
 </html>

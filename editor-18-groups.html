@@ -180,6 +180,7 @@ function buildCategoryDock(){
   if(key==='position'||key==='size'||key==='text'){
    const hint=document.createElement('p');hint.className='hint';hint.textContent=key==='text'?'Розмір шрифту задається шкалою 1–100: пересувай значення, доки текст не стане потрібним.':'Пересувай шкали — зміни одразу видно на графіку.';panel.append(hint);
   }
+  if(key==='extra'){const actions=controls.querySelector('.row');if(actions)panel.append(actions)}
   panels.append(panel);
  });
  const scope=$('scope');scope.options[0].textContent='Застосувати до всіх таких елементів у 18 групах';scope.options[1].textContent='Застосувати тільки до вибраного елемента';

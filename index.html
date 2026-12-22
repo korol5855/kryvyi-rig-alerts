@@ -5949,6 +5949,28 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
 }
 </style>
 
+
+<style id="krr-group-action-buttons-no-touch-ripple">
+/* Remove only the colored tap overlay and pressed shadow from group selection/actions. */
+#groupChoiceActions button,
+#groupChoiceActions button:active,
+#groupChoiceActions button:focus,
+#groupChoiceActions button:focus-visible,
+#groupPickerGrid .group-choice,
+#groupPickerGrid .group-choice:active,
+#groupPickerGrid .group-choice:focus,
+#groupPickerGrid .group-choice:focus-visible,
+#dashCompareView #compareAddSecond,
+#dashCompareView #compareAddSecond:active,
+#dashCompareView #compareAddSecond:focus,
+#dashCompareView #compareAddSecond:focus-visible{
+  -webkit-tap-highlight-color:transparent!important;
+  -webkit-touch-callout:none;
+  outline:none!important;
+  box-shadow:none!important;
+}
+</style>
+
 </body>
 
 </html>

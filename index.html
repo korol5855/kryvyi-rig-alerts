@@ -5905,6 +5905,28 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 })();
 </script>
 
+
+
+<style id="kr-original-animation-toggle-blue-final">
+/* Shared animation switch: clear blue capsule and blue outline in KR Original. */
+html:not([data-krr-theme="kr-snow"]) .animation-setting-panel .animation-toggle{
+  background:#164f70!important;
+  background-color:#164f70!important;
+  border-color:#53bfff!important;
+}
+html:not([data-krr-theme="kr-snow"]) .animation-setting-panel .animation-toggle .animation-toggle-knob{
+  background:#53bfff!important;
+}
+html:not([data-krr-theme="kr-snow"]) .animation-setting-panel .animation-toggle[aria-checked="true"]{
+  background:#164f70!important;
+  background-color:#164f70!important;
+  border-color:#53bfff!important;
+}
+html:not([data-krr-theme="kr-snow"]) .animation-setting-panel .animation-toggle[aria-checked="true"] .animation-toggle-knob{
+  background:#53bfff!important;
+}
+</style>
+
 <style id="kr-snow-animation-toggle-shared-final">
 /* Shared KR Snow palette for the animation switch on web, PWA and Android WebView. */
 html[data-krr-theme="kr-snow"] .animation-setting-panel .animation-toggle{

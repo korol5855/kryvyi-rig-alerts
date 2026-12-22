@@ -380,22 +380,20 @@ function init(){try{const saved=localStorage.getItem("krr_appearance_lab_v1");if
 /* Click-to-edit mode for the real site preview. */
 settings.elementStyles=settings.elementStyles||{};
 settings.pageElementStyles=settings.pageElementStyles||{};
+settings.semanticElementStyles=settings.semanticElementStyles||{};
 let selectedPreviewElement=null, selectedPreviewSelector="", activePreviewPage="main";
 function pageStyleKey(selector){return activePreviewPage+"::"+selector;}
-function getElementStyle(selector){return settings.pageElementStyles[pageStyleKey(selector)]||settings.elementStyles[selector]||{};}
+function getElementStyle(selector){return settings.semanticElementStyles[selector]||settings.pageElementStyles[pageStyleKey(selector)]||settings.elementStyles[selector]||{};}
 function previewSelector(node){
  if(!node||node.nodeType!==1)return "";
- if(node.id)return "#"+CSS.escape(node.id);
- const parts=[];let cur=node;
- while(cur&&cur.nodeType===1&&cur!==cur.ownerDocument.body){
-  if(cur.id){parts.unshift("#"+CSS.escape(cur.id));break}
-  let part=cur.tagName.toLowerCase();
-  if(cur.classList?.length)part+="."+[...cur.classList].slice(0,2).map(x=>CSS.escape(x)).join(".");
-  const siblings=cur.parentElement?[...cur.parentElement.children].filter(x=>x.tagName===cur.tagName):[];
-  if(siblings.length>1)part+=":nth-of-type("+(siblings.indexOf(cur)+1)+")";
-  parts.unshift(part);cur=cur.parentElement;
+ const classes=[...node.classList].filter(x=>!["active","selected","current","hover","focus","editing","is-active","is-selected"].includes(x));
+ let selector=node.tagName.toLowerCase();
+ if(classes.length)selector+="."+classes.map(x=>CSS.escape(x)).join(".");
+ for(const attr of ["data-state","aria-pressed","role"]){
+  const value=node.getAttribute(attr);
+  if(value)selector+="["+attr+"="+JSON.stringify(value)+"]";
  }
- return parts.join(" > ");
+ return selector;
 }
 function clearPreviewSelection(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
@@ -415,9 +413,10 @@ function setPreviewMode(mode){
 function applySavedElementStyles(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
  doc.getElementById("krr-element-custom-styles")?.remove();
+ const semantic=Object.entries(settings.semanticElementStyles||{});
  const entries=Object.entries(settings.pageElementStyles||{}).filter(([key])=>key.startsWith(activePreviewPage+"::")).map(([key,v])=>[key.slice(activePreviewPage.length+2),v]);
  const legacy=Object.entries(settings.elementStyles||{});
- const rules=[...legacy,...entries].map(([selector,v])=>{
+ const rules=[...semantic,...legacy,...entries].map(([selector,v])=>{
   if(!v||!selector)return "";
   const declarations={text:"color:"+v.text+" !important;",bg:"background-color:"+v.bg+" !important;",border:"border-color:"+v.border+" !important;",fill:"fill:"+v.fill+" !important;",stroke:"stroke:"+v.stroke+" !important;",borderWidth:"border-width:"+v.borderWidth+"px !important;",radius:"border-radius:"+v.radius+"px !important;",fontSize:"font-size:"+v.fontSize+"px !important;",fontWeight:"font-weight:"+v.fontWeight+" !important;",opacity:"opacity:"+(Number(v.opacity)/100)+" !important;",padding:"padding:"+v.padding+"px !important;"};return selector+"{"+Object.keys(declarations).filter(key=>Object.prototype.hasOwnProperty.call(v,key)).map(key=>declarations[key]).join("")+(v.customCss? v.customCss.replaceAll("</style",""): "")+"}";
  }).join("\n");
@@ -465,7 +464,7 @@ function applySelectedElement(controlId){
  const field=map[controlId];if(!field)return;
  const current={...getElementStyle(selectedPreviewSelector)};
  current[field[0]]=field[1]==="number"?Number($(controlId).value):$(controlId).value;
- settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)]=current;
+ settings.semanticElementStyles[selectedPreviewSelector]=current;
  applySavedElementStyles();
  $("elementEditorStatus").textContent="Змінено лише параметр «"+({text:"текст",bg:"фон",border:"колір рамки",fill:"заливка іконки",stroke:"контур іконки",borderWidth:"товщина рамки",radius:"заокруглення",fontSize:"розмір тексту",fontWeight:"насиченість тексту",opacity:"прозорість",padding:"внутрішній відступ"}[field[0]])+"». Інші властивості не змінювалися.";
 }
@@ -493,7 +492,7 @@ $("previewPageSelect").addEventListener("change",()=>{
 });
 ["elementTextColor","elementBgColor","elementBorderColor","elementFillColor","elementStrokeColor","elementBorderWidth","elementRadius","elementFontSize","elementFontWeight","elementOpacity","elementPadding"].forEach(id=>$(id).addEventListener("input",()=>applySelectedElement(id)));
 $("selectParentElement").addEventListener("click",()=>selectRelativeElement("parent"));$("selectChildElement").addEventListener("click",()=>selectRelativeElement("child"));$("applyElementCss").addEventListener("click",applyElementCustomCss);
-$("resetAllElementStyles").addEventListener("click",()=>{if(!confirm("Скинути всі індивідуальні зміни елементів на всіх сторінках?"))return;settings.pageElementStyles={};settings.elementStyles={};applySavedElementStyles();if(selectedPreviewElement)choosePreviewElement(selectedPreviewElement);$("elementEditorStatus").textContent="Усі індивідуальні стилі елементів скинуто на всіх сторінках."});
+$("resetAllElementStyles").addEventListener("click",()=>{if(!confirm("Скинути всі індивідуальні зміни елементів на всіх сторінках?"))return;settings.pageElementStyles={};settings.elementStyles={};settings.semanticElementStyles={};applySavedElementStyles();if(selectedPreviewElement)choosePreviewElement(selectedPreviewElement);$("elementEditorStatus").textContent="Усі індивідуальні стилі елементів скинуто на всіх сторінках."});
 $("resetElementStyle").addEventListener("click",()=>{
  if(!selectedPreviewSelector)return;
  delete settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)];delete settings.elementStyles[selectedPreviewSelector];applySavedElementStyles();
@@ -550,11 +549,14 @@ body.category-other #css,body.category-other #html{display:block!important}
   document.body.classList.remove("category-elements","category-colors","category-groups","category-graphs","category-other");document.body.classList.add("category-"+id);
   nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.category===id)));
   panels.forEach(p=>p.classList.add("hidden"));
-  if(id==="elements"){document.getElementById("visual")?.classList.remove("hidden");document.getElementById("graphs")?.classList.remove("hidden")}
+  if(id==="elements"||id==="groups"||id==="graphs")document.getElementById("graphs")?.classList.remove("hidden");
   if(id==="colors")document.getElementById("visual")?.classList.remove("hidden");
-  if(id==="groups"||id==="graphs")document.getElementById("graphs")?.classList.remove("hidden");
   if(id==="other"){document.getElementById("css")?.classList.remove("hidden");document.getElementById("html")?.classList.remove("hidden")}
-  if(id==="elements"||id==="groups"){const select=document.getElementById("previewPageSelect");if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}))}document.getElementById("previewBrowseMode")?.click()}
+  const graphControls=document.getElementById("graphControls"),graphActions=document.getElementById("graphActions");
+  const elementMode=id==="elements"||id==="groups";
+  if(graphControls)graphControls.hidden=elementMode;
+  if(graphActions)graphActions.hidden=elementMode;
+  if(id==="elements"||id==="groups"){const select=document.getElementById("previewPageSelect");if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}))}document.getElementById("previewEditMode")?.click()}
   if(id==="graphs")document.getElementById("previewBrowseMode")?.click();
  };
  nav.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(b)show(b.dataset.category)});

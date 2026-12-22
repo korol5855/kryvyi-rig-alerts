@@ -1732,6 +1732,20 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
 </section>
 
 
+<style id="animation-setting-style">
+.animation-setting-panel .push-settings-main{grid-template-columns:42px minmax(0,1fr) 52px}
+.animation-setting-panel .push-settings-copy p{margin:0;color:#d8e7f5;font-size:12px;font-weight:750;line-height:1.35}
+.animation-setting-panel .push-settings-copy .animation-setting-note{display:block;margin-top:4px;color:#91a7bd;font-size:10px;font-weight:500;line-height:1.35}
+.animation-toggle{position:relative;display:flex;align-items:center;width:48px;height:28px;padding:3px;border:1px solid #456078;border-radius:99px;background:#26394b;cursor:pointer;transition:background .18s,border-color .18s;box-shadow:inset 0 1px 2px #0003}
+.animation-toggle .animation-toggle-knob{display:block;width:20px;height:20px;border-radius:50%;background:#d7e2ec;box-shadow:0 1px 4px #0005;transform:translateX(0);transition:transform .18s,background .18s}
+.animation-toggle[aria-checked="true"]{justify-content:flex-end;background:#16845f;border-color:#25a77c}
+.animation-toggle[aria-checked="true"] .animation-toggle-knob{background:#fff;transform:translateX(0)}
+.animation-toggle:focus-visible{outline:2px solid #53d3ff;outline-offset:3px}
+:root[data-krr-theme="kr-snow"] .animation-toggle{background:#d9e5ed;border-color:#afc3d1}
+:root[data-krr-theme="kr-snow"] .animation-toggle .animation-toggle-knob{background:#fff}
+:root[data-krr-theme="kr-snow"] .animation-toggle[aria-checked="true"]{background:#16845f;border-color:#16845f}
+@media(max-width:600px){.animation-setting-panel .push-settings-main{grid-template-columns:38px minmax(0,1fr) 48px;gap:9px}.animation-setting-panel .push-settings-symbol{width:38px;height:38px}}
+</style>
 <section id="secondaryInfoPage" aria-label="Налаштування">
 <section class="dash-section push-settings-panel" aria-labelledby="pushSettingsTitle">
  <div class="push-settings-main">
@@ -1754,7 +1768,19 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
  </div>
 </section>
 
-
+<section class="dash-section push-settings-panel animation-setting-panel" aria-labelledby="animationSettingTitle">
+ <div class="push-settings-main">
+  <div class="push-settings-symbol" aria-hidden="true">◉</div>
+  <div class="push-settings-copy">
+   <h2 id="animationSettingTitle">Анімація завантаження</h2>
+   <p id="animationToggleLabel">Вимкнути анімацію</p>
+   <span class="animation-setting-note">Радар і привітання під час відкриття застосунку.</span>
+  </div>
+  <button class="animation-toggle" id="animationToggle" type="button" role="switch" aria-checked="false" aria-label="Вимкнути анімацію">
+   <span class="animation-toggle-knob"></span>
+  </button>
+ </div>
+</section>
 
 <div class="settings-community" aria-label="Наші спільноти">
  
@@ -3025,13 +3051,45 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 </style>
 
 
+<script id="krr-animation-preference-controller">
+(function(){
+ const KEY='krr_alerts_disable_intro_v1';
+ const toggle=document.getElementById('animationToggle');
+ const label=document.getElementById('animationToggleLabel');
+ if(!toggle||!label)return;
+ let disabled=false;
+ try{disabled=localStorage.getItem(KEY)==='1'}catch(e){}
+ function render(){
+  const action=disabled?'Увімкнути анімацію':'Вимкнути анімацію';
+  toggle.setAttribute('aria-checked',String(disabled));
+  toggle.setAttribute('aria-label',action);
+  label.textContent=action;
+ }
+ toggle.addEventListener('click',()=>{
+  const previous=disabled;
+  disabled=!disabled;
+  try{localStorage.setItem(KEY,disabled?'1':'0')}
+  catch(e){disabled=previous}
+  render();
+ });
+ window.addEventListener('storage',event=>{
+  if(event.key!==KEY)return;
+  disabled=event.newValue==='1';
+  render();
+ });
+ render();
+})();
+</script>
+
 <script id="krr-launch-controller">
 (function(){
  const splash=document.getElementById('krrIntro');
  if(!splash)return;
  const body=document.body;
  const navigation=performance.getEntriesByType('navigation')[0];
- const skipIntro=!!navigation&&navigation.type==='reload';
+ let animationDisabled=false;
+ try{animationDisabled=localStorage.getItem('krr_alerts_disable_intro_v1')==='1'}catch(e){}
+ const skipIntro=animationDisabled||(!!navigation&&navigation.type==='reload');
  const finish=()=>{
   splash.remove();
   body.classList.remove('krr-intro-running');

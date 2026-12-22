@@ -701,6 +701,18 @@ function attachElementPicker(){
  let scrollStyle=doc.getElementById("krr-editor-scroll-style");
  if(!scrollStyle){scrollStyle=doc.createElement("style");scrollStyle.id="krr-editor-scroll-style";doc.head.append(scrollStyle)}
  scrollStyle.textContent="html,body{height:auto!important;min-height:100%!important;overflow:auto!important;overscroll-behavior:contain!important}body{touch-action:pan-y!important}*{-webkit-overflow-scrolling:touch}";
+ // Let the live page scroll inside its own frame on touch screens.
+ doc.documentElement.style.setProperty("height","100%","important");
+ doc.documentElement.style.setProperty("min-height","100%","important");
+ doc.documentElement.style.setProperty("overflow-y","auto","important");
+ doc.documentElement.style.setProperty("overflow-x","hidden","important");
+ doc.documentElement.style.setProperty("touch-action","pan-y","important");
+ doc.body.style.setProperty("min-height","100%","important");
+ doc.body.style.setProperty("height","auto","important");
+ doc.body.style.setProperty("overflow","visible","important");
+ doc.body.style.setProperty("touch-action","pan-y","important");
+ frame.style.setProperty("touch-action","pan-y pan-x","important");
+ frame.style.setProperty("-webkit-overflow-scrolling","touch");
  setPreviewMode();applySavedElementStyles();
 }
 $("previewPageSelect").addEventListener("change",()=>{
@@ -897,6 +909,18 @@ html.krr-editor-open body #graphs #elementEditorTools,html.krr-editor-open body 
 #graphs.element-editing:not(.has-element-selection) #elementEditorTools{display:none!important}
 #graphs.element-editing.has-element-selection #elementEditorTools{display:flex!important}
 #graphs.element-editing.has-element-selection #selectedElementPanel:not([hidden]){display:grid!important}
+
+/* Final scroll contract: outer editor page and live-site iframe scroll independently. */
+html.krr-editor-open,html.krr-editor-open body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important}
+html.krr-editor-open body main{display:block!important;height:auto!important;min-height:100dvh!important;overflow:visible!important}
+html.krr-editor-open body #graphs{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}
+html.krr-editor-open body #graphs>.card{display:flex!important;flex-direction:column!important;align-items:stretch!important;height:auto!important;min-height:0!important;overflow:visible!important}
+html.krr-editor-open body #graphs #graphPreviewFrame{display:block!important;flex:0 0 auto!important;width:100%!important;height:70dvh!important;min-height:460px!important;max-height:760px!important;margin:0!important;overflow:auto!important;overscroll-behavior:contain!important;touch-action:pan-y pan-x!important;-webkit-overflow-scrolling:touch!important}
+html.krr-editor-open body #graphs #elementEditorTools,html.krr-editor-open body #graphs #selectedElementPanel{position:relative!important;inset:auto!important;flex:0 0 auto!important;width:100%!important;max-height:none!important;overflow:visible!important}
+html.krr-editor-open body #graphs #selectedElementPanel[hidden]{display:none!important}
+html.krr-editor-open body #graphs #elementEditorTools{display:flex!important;flex-direction:column!important}
+html.krr-editor-open body #graphs #graphControls,html.krr-editor-open body #graphs #graphActions,html.krr-editor-open body #graphs #graphPreviewNote{display:none!important}
+@media(max-width:560px){html.krr-editor-open body #graphs #graphPreviewFrame{height:68dvh!important;min-height:440px!important;max-height:720px!important}}
 </style>
 <div id="editorStart" hidden></div>
 <div id="editorDirections" aria-label="Переміщення сторінкою"><button type="button" data-dir="up" aria-label="Вгору">↑</button><button type="button" data-dir="left" aria-label="Ліворуч">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Праворуч">→</button></div>

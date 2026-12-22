@@ -105,15 +105,25 @@ function applyRules(){
  applying=false;
 }
 function fillControls(el){
- const cs=frame.contentWindow.getComputedStyle(el),map={width:'width',height:'height',left:'left',top:'top',padding:'paddingTop',margin:'marginTop',fontSize:'fontSize',fontWeight:'fontWeight',textAlign:'textAlign',color:'color',backgroundColor:'backgroundColor',radius:'borderRadius',borderWidth:'borderTopWidth',borderColor:'borderTopColor',opacity:'opacity'};
- Object.entries(map).forEach(([id,p])=>{const v=cs[p];$(id).value=(id==='color'||id==='backgroundColor'||id==='borderColor')?toHex(v):parseFloat(v)||''});
+ const cs=frame.contentWindow.getComputedStyle(el);
+ ['width','height','left','top','padding','margin','fontSize','fontWeight','radius','borderWidth','opacity'].forEach(id=>{$(id).value='';});
+ ['textAlign'].forEach(id=>{$(id).value='';});
+ const colors={color:cs.color,backgroundColor:cs.backgroundColor,borderColor:cs.borderTopColor};
+ Object.entries(colors).forEach(([id,v])=>{$(id).value=toHex(v);$(id).dataset.initial=$(id).value;});
+ $('width').placeholder='Зараз: '+cs.width;$('height').placeholder='Зараз: '+cs.height;
+ $('fontSize').placeholder='Зараз: '+cs.fontSize;$('fontWeight').placeholder='Зараз: '+cs.fontWeight;
+ $('padding').placeholder='Зараз: '+cs.paddingTop;$('margin').placeholder='Зараз: '+cs.marginTop;
+ $('radius').placeholder='Зараз: '+cs.borderTopLeftRadius;$('opacity').placeholder='Зараз: '+cs.opacity;
 }
 function toHex(v){const m=(v||'').match(/\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):'#ffffff'}
 const fields={width:['width','px'],height:['height','px'],left:['left','px'],top:['top','px'],padding:['padding','px'],margin:['margin','px'],fontSize:['font-size','px'],fontWeight:['font-weight',''],textAlign:['text-align',''],color:['color',''],backgroundColor:['background-color',''],radius:['border-radius','px'],borderWidth:['border-width','px'],borderColor:['border-color',''],opacity:['opacity','']};
 function ruleSelector(){return $('scope').value==='one'?selected.path:selected.selector}
 function apply(){
  if(!selected){say('Спочатку натисни на елемент графіка.');return}
- const props={};Object.entries(fields).forEach(([id,[prop,unit]])=>{const value=$(id).value;if(value!=='')props[prop]=value+unit});
+ const props={};Object.entries(fields).forEach(([id,[prop,unit]])=>{const value=$(id).value;if(value!==''&&(!(id==='color'||id==='backgroundColor'||id==='borderColor')||value!==$(id).dataset.initial))props[prop]=value+unit});
+ if((props.left!==undefined||props.top!==undefined))props.position='relative';
+ const frameDoc=frame.contentDocument,chosen=frameDoc.querySelector(selected.path);
+ if(chosen&&(['width','height'].some(p=>props[p]!==undefined))&&frame.contentWindow.getComputedStyle(chosen).display==='inline')props.display='inline-block';
  if(!Object.keys(props).length){say('Задай хоча б одну властивість.');return}
  const selector=ruleSelector();let rules=modeRules(),rule=rules.find(x=>x.selector===selector);if(!rule){rule={selector,props:{}};rules.push(rule)}Object.assign(rule.props,props);
  applyRules();say($('scope').value==='all'?'Змінено всі відповідні елементи цього типу.':'Змінено тільки вибраний елемент.');

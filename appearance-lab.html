@@ -562,7 +562,18 @@ function assignDailySemanticRole(node){
  const key=$("graphType").value,x=GRAPH_SELECTORS[key];if(!key.startsWith("daily")||!x)return "";
  const doc=node.ownerDocument,root=doc.querySelector(x.root);if(!root)return "";
  // Match the closest exact component, not any parent that happens to contain the tap.
- const roles=[["labels",x.labels],["status-on",x.segmentOn],["status-off",x.segmentOff],["marker",x.marker],["surface",x.surface],["spacing",x.gap]];
+ const componentSelectors={
+  dailyTimeline:".dash-segment",
+  dailyIntervals:".daily-interval",
+  dailyUpcoming:".daily-upcoming-event",
+  dailyHeatmap:".daily-heat-cell",
+  dailyGroups:".daily-group-period",
+  dailyDtek18:".dtek18-cell",
+  dailyForecast18:".dayweather-hour"
+ };
+ // Treat every cell/block as one component regardless of its current status color.
+ const component=componentSelectors[key]||[x.segmentOn,x.segmentOff].filter(Boolean).join(",");
+ const roles=[["component",component],["labels",x.labels],["marker",x.marker],["surface",x.surface],["spacing",x.gap]];
  let chosen=null,current=node;
  while(current&&current!==root.parentElement){
   for(const [role,list] of roles){

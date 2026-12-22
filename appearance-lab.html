@@ -87,7 +87,16 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
 #graphControls{grid-area:controls;grid-template-columns:1fr 1fr;align-content:start;gap:12px;min-width:0}
 #graphActions{grid-area:actions;align-self:start;margin:0;flex-wrap:wrap}
 #graphPreviewHead{grid-area:preview-head;min-width:0;margin:0}
+#elementEditorTools{grid-area:controls;min-width:0;align-self:start}
+#graphControls{grid-area:controls;grid-template-columns:1fr 1fr;align-content:start;gap:12px;min-width:0}
+#graphActions{grid-area:actions;align-self:start;margin:0;flex-wrap:wrap}
 #graphPreviewFrame{grid-area:preview-frame;width:100%;height:min(76vh,900px);min-height:680px}
+#graphs.element-editing #graphControls,
+#graphs.element-editing #graphActions{display:none!important}
+#graphs.element-editing #elementEditorTools{grid-area:controls}
+#graphs:not(.element-editing) #elementEditorTools{grid-area:preview-note}
+#graphs:not(.element-editing) #graphPreviewNote{grid-area:preview-note}
+#graphs.element-editing #graphPreviewNote{display:none}
 #graphPreviewNote{grid-area:preview-note;margin:0}
 @media(max-width:1100px){
  #graphs>.card{grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);column-gap:14px}
@@ -397,8 +406,9 @@ function setPreviewMode(mode){
  $("previewEditMode").classList.toggle("primary",editing);
  $("previewBrowseMode").classList.toggle("primary",!editing);
  $("elementEditorHint").textContent=editing?"Режим редагування: натисни на елемент у сайті. Перехід за кнопками тимчасово вимкнений.":"Режим перегляду: сторінка працює звичайно. Для редагування увімкни режим вибору елемента.";
- const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc)return;
- doc.documentElement.dataset.krrEditorMode=editing?"edit":"browse";
+ const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;
+ $("graphs").classList.toggle("element-editing",editing);
+ if(doc)doc.documentElement.dataset.krrEditorMode=editing?"edit":"browse";
 }
 function applySavedElementStyles(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
@@ -435,6 +445,7 @@ function choosePreviewElement(node){
  $("elementRadius").value=v.radius??(parseFloat(computed.borderTopLeftRadius)||0);
  $("elementFontSize").value=v.fontSize??(parseFloat(computed.fontSize)||14);
  $("selectedElementPanel").hidden=false;
+ requestAnimationFrame(()=> $("selectedElementPanel").scrollIntoView({behavior:"smooth",block:"nearest"}));
  let style=node.ownerDocument.getElementById("krr-editor-selection-style");
  if(!style){style=node.ownerDocument.createElement("style");style.id="krr-editor-selection-style";node.ownerDocument.head.append(style)}
  style.textContent="[data-krr-editor-mode=edit] *{cursor:crosshair!important}[data-krr-editor-mode=edit] "+selector+"{outline:2px solid #ffbd4a!important;outline-offset:2px!important}";

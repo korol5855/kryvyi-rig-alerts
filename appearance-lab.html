@@ -360,71 +360,7 @@ function buildPreview(s){const css=safeCss(s.customCss+"\n"+s.css),font=s.font==
 :root{--bg:${s.bg};--panel:${s.panel};--text:${s.text};--muted:${s.muted};--accent:${s.accent};--line:${s.line};--on:${s.on};--off:${s.off};--radius:${s.radius}px;--font:${font};--base:${s.fontSize}px;--h1:${s.headingSize}px;--content:${s.contentWidth}px;--card-opacity:${opacity}}
 *{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--text);font:var(--base)/1.55 var(--font),sans-serif}.wrap{max-width:var(--content);margin:auto}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.logo{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--on));display:grid;place-items:center;color:#07131c;font-weight:900}h1{font-size:var(--h1);line-height:1.1;margin:16px 0 6px}p{color:var(--muted)}.panel{background:color-mix(in srgb,var(--panel) calc(var(--card-opacity)*100%),transparent);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:14px 0;box-shadow:${shadow}}.tag{display:inline-block;padding:5px 10px;border-radius:20px;background:color-mix(in srgb,var(--on) 15%,transparent);color:var(--on);font-weight:800;font-size:12px}.line{height:12px;border-radius:8px;background:linear-gradient(90deg,var(--on) 0 40%,var(--off) 40% 70%,var(--on) 70%);margin:14px 0}.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cell{padding:12px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 85%,transparent)}.cell b{display:block;font-size:20px}.btn{display:inline-block;padding:9px 12px;border-radius:9px;border:1px solid var(--accent);color:var(--accent);font-weight:700;margin-right:6px}.extra{margin-top:14px}.extra:empty{display:none}@media(max-width:450px){body{padding:12px}.columns{grid-template-columns:1fr}h1{font-size:28px}}
 ${css}`;const documentHtml=`<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${styles}</style></head><body><div class="wrap"><header class="top"><div class="logo">КР</div><div><b>КРИВИЙ РІГ ALERTS</b><div style="color:var(--muted);font-size:11px">ГРАФІКИ ВІДКЛЮЧЕНЬ · ДЕМО</div></div></header><h1>Графік електроенергії</h1><p>Орієнтовний стан електропостачання на сьогодні</p><section class="panel"><span class="tag">● ЕЛЕКТРОЕНЕРГІЯ Є</span><h2>Ваша група: 1.1</h2><div class="line"></div><div class="columns"><div class="cell"><small>Наступне ввімкнення</small><b>14:00</b></div><div class="cell"><small>Наступне вимкнення</small><b>18:00</b></div></div></section><section class="panel"><h2>Графік на 24 години</h2><p>Приклад періодів зі світлом та без світла</p><div class="line"></div><div class="columns"><div class="cell"><b style="color:var(--on)">Є світло</b><small>Період доступності</small></div><div class="cell"><b style="color:var(--off)">Немає світла</b><small>Період відключення</small></div></div></section><section class="panel"><span class="btn">Сьогодні</span><span class="btn">Завтра</span><span class="btn">Налаштування</span></section><div class="extra">${extra}</div></div>
-<style id="appearance-five-category-ui">
-.tabs.legacy-tabs{display:none!important}
-.category-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 18px}
-.category-tab{min-width:0;padding:11px 8px;border:1px solid #304960;border-radius:11px;background:#101d2c;color:#aebfd0;font-weight:750;font-size:12px;line-height:1.25}
-.category-tab[aria-selected="true"]{background:#153047;border-color:#53d3ff70;color:#a8eaff;box-shadow:inset 0 0 0 1px #53d3ff18}
-body.category-elements #visual .card:first-child .control-grid,
-body.category-elements #visual .card:first-child .preset-row{display:none!important}
-body.category-elements #visual .card:first-child>h2:after{content:" — базові параметри";color:#91a4ba;font-weight:500}
-body.category-colors #visual details{display:none!important}
-body.category-elements #graphs #graphControls,
-body.category-elements #graphs #graphActions,
-body.category-groups #graphs #graphControls,
-body.category-groups #graphs #graphActions{display:none!important}
-body.category-elements #graphs #elementEditorTools,
-body.category-groups #graphs #elementEditorTools{display:grid!important}
-body.category-elements #graphs #graphPreviewNote,
-body.category-groups #graphs #graphPreviewNote{display:block!important}
-body.category-graphs #graphs #elementEditorTools{display:none!important}
-body.category-other #visual,body.category-other #graphs{display:none!important}
-body.category-other #css,body.category-other #html{display:block!important}
-@media(max-width:700px){.category-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.category-tab{font-size:11px;padding:10px 7px}.category-tab:last-child{grid-column:1/-1}}
-</style>
-<script id="appearance-five-category-controller">
-(()=>{
- const oldTabs=document.querySelector(".tabs");
- if(oldTabs)oldTabs.classList.add("legacy-tabs");
- const nav=document.createElement("div");
- nav.className="category-tabs";
- nav.setAttribute("role","tablist");
- nav.setAttribute("aria-label","Категорії редактора оформлення");
- const categories=[
-  ["elements","Елементи та розміри"],
-  ["colors","Кольори та теми"],
-  ["groups","Оформлення 18 черг"],
-  ["graphs","Індивідуальні графіки"],
-  ["other","Інші інструменти (як зараз)"]
- ];
- categories.forEach(([id,label],i)=>{
-  const b=document.createElement("button");
-  b.type="button";b.className="category-tab";b.dataset.category=id;
-  b.textContent=label;b.setAttribute("role","tab");b.setAttribute("aria-selected",String(i===0));
-  nav.append(b);
- });
- oldTabs?.after(nav);
- const panels=["visual","css","graphs","html"].map(id=>document.getElementById(id)).filter(Boolean);
- const show=(id)=>{
-  document.body.classList.remove("category-elements","category-colors","category-groups","category-graphs","category-other");
-  document.body.classList.add("category-"+id);
-  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.category===id)));
-  panels.forEach(p=>p.classList.add("hidden"));
-  if(id==="elements"){document.getElementById("visual")?.classList.remove("hidden");document.getElementById("graphs")?.classList.remove("hidden");}
-  if(id==="colors"){document.getElementById("visual")?.classList.remove("hidden");}
-  if(id==="groups"||id==="graphs"){document.getElementById("graphs")?.classList.remove("hidden");}
-  if(id==="other"){document.getElementById("css")?.classList.remove("hidden");document.getElementById("html")?.classList.remove("hidden");}
-  if(id==="elements"||id==="groups"){
-   const select=document.getElementById("previewPageSelect");
-   if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}));}
-   document.getElementById("previewBrowseMode")?.click();
-  }
-  if(id==="graphs")document.getElementById("previewBrowseMode")?.click();
- };
- nav.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(b)show(b.dataset.category)});
- show("elements");
-})();
-</script>
+
 
 </body></html>`;$("preview").srcdoc=documentHtml}
 function applyAll(){settings=readControls();buildPreview(settings);renderGraph()}
@@ -587,4 +523,42 @@ init();
   box-shadow:none!important;
 }
 </style>
+
+<style id="appearance-five-category-ui">
+.tabs.legacy-tabs{display:none!important}
+.category-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 18px}
+.category-tab{min-width:0;padding:11px 8px;border:1px solid #304960;border-radius:11px;background:#101d2c;color:#aebfd0;font-weight:750;font-size:12px;line-height:1.25}
+.category-tab[aria-selected="true"]{background:#153047;border-color:#53d3ff70;color:#a8eaff;box-shadow:inset 0 0 0 1px #53d3ff18}
+body.category-elements #visual .card:first-child .control-grid,body.category-elements #visual .card:first-child .preset-row{display:none!important}
+body.category-colors #visual details{display:none!important}
+body.category-elements #graphs #graphControls,body.category-elements #graphs #graphActions,body.category-groups #graphs #graphControls,body.category-groups #graphs #graphActions{display:none!important}
+body.category-elements #graphs #elementEditorTools,body.category-groups #graphs #elementEditorTools{display:grid!important}
+body.category-graphs #graphs #elementEditorTools{display:none!important}
+body.category-other #visual,body.category-other #graphs{display:none!important}
+body.category-other #css,body.category-other #html{display:block!important}
+@media(max-width:700px){.category-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.category-tab{font-size:11px;padding:10px 7px}.category-tab:last-child{grid-column:1/-1}}
+</style>
+<script id="appearance-five-category-controller">
+(()=>{
+ const oldTabs=document.querySelector(".tabs");if(oldTabs)oldTabs.classList.add("legacy-tabs");
+ const nav=document.createElement("div");nav.className="category-tabs";nav.setAttribute("role","tablist");nav.setAttribute("aria-label","Категорії редактора оформлення");
+ const categories=[["elements","Елементи та розміри"],["colors","Кольори та теми"],["groups","Оформлення 18 черг"],["graphs","Індивідуальні графіки"],["other","Інші інструменти (як зараз)"]];
+ categories.forEach(([id,label],i)=>{const b=document.createElement("button");b.type="button";b.className="category-tab";b.dataset.category=id;b.textContent=label;b.setAttribute("role","tab");b.setAttribute("aria-selected",String(i===0));nav.append(b)});
+ oldTabs?.after(nav);
+ const panels=["visual","css","graphs","html"].map(id=>document.getElementById(id)).filter(Boolean);
+ const show=id=>{
+  document.body.classList.remove("category-elements","category-colors","category-groups","category-graphs","category-other");document.body.classList.add("category-"+id);
+  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.category===id)));
+  panels.forEach(p=>p.classList.add("hidden"));
+  if(id==="elements"){document.getElementById("visual")?.classList.remove("hidden");document.getElementById("graphs")?.classList.remove("hidden")}
+  if(id==="colors")document.getElementById("visual")?.classList.remove("hidden");
+  if(id==="groups"||id==="graphs")document.getElementById("graphs")?.classList.remove("hidden");
+  if(id==="other"){document.getElementById("css")?.classList.remove("hidden");document.getElementById("html")?.classList.remove("hidden")}
+  if(id==="elements"||id==="groups"){const select=document.getElementById("previewPageSelect");if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}))}document.getElementById("previewBrowseMode")?.click()}
+  if(id==="graphs")document.getElementById("previewBrowseMode")?.click();
+ };
+ nav.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(b)show(b.dataset.category)});
+ show("elements");
+})();
+</script>
 </body></html>

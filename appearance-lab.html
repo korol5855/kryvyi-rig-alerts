@@ -555,16 +555,58 @@ body.category-other #visual,body.category-other #graphs{display:none!important}
 body.category-other #css,body.category-other #html{display:block!important}
 @media(max-width:700px){.category-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.category-tab{font-size:11px;padding:10px 7px}.category-tab:last-child{grid-column:1/-1}}
 </style>
+<style id="appearance-focused-editor">
+/* A selected category becomes a clean, standalone editor view. */
+body.category-focused .sidebar,
+body.category-focused .topbar,
+body.category-focused .category-tabs,
+body.category-focused .legacy-tabs{display:none!important}
+body.category-focused main{padding-top:14px}
+.focus-editor-bar{display:none;align-items:center;gap:12px;margin:0 0 14px}
+body.category-focused .focus-editor-bar{display:flex}
+.focus-editor-back{flex:0 0 auto;min-height:42px}
+.focus-editor-title{font-size:16px;font-weight:800;color:#dceeff}
+body.category-focused #visual,
+body.category-focused #graphs,
+body.category-focused #css,
+body.category-focused #html{display:none!important}
+body.category-focused.category-elements #graphs,
+body.category-focused.category-groups #graphs,
+body.category-focused.category-graphs #graphs,
+body.category-focused.category-colors #visual,
+body.category-focused.category-other #css,
+body.category-focused.category-other #html{display:block!important}
+body.category-focused.category-other #css,
+body.category-focused.category-other #html{margin-bottom:14px}
+@media(max-width:560px){body.category-focused main{padding:10px 9px 24px}.focus-editor-bar{margin-bottom:10px}.focus-editor-title{font-size:14px}}
+</style>
 <script id="appearance-five-category-controller">
 (()=>{
  const oldTabs=document.querySelector(".tabs");if(oldTabs)oldTabs.classList.add("legacy-tabs");
  const nav=document.createElement("div");nav.className="category-tabs";nav.setAttribute("role","tablist");nav.setAttribute("aria-label","Категорії редактора оформлення");
  const categories=[["elements","Елементи та розміри"],["colors","Кольори та теми"],["groups","Оформлення 18 черг"],["graphs","Індивідуальні графіки"],["other","Інші інструменти (як зараз)"]];
- categories.forEach(([id,label],i)=>{const b=document.createElement("button");b.type="button";b.className="category-tab";b.dataset.category=id;b.textContent=label;b.setAttribute("role","tab");b.setAttribute("aria-selected",String(i===0));nav.append(b)});
+ categories.forEach(([id,label])=>{const b=document.createElement("button");b.type="button";b.className="category-tab";b.dataset.category=id;b.textContent=label;b.setAttribute("role","tab");b.setAttribute("aria-selected","false");nav.append(b)});
  oldTabs?.after(nav);
- const panels=["visual","css","graphs","html"].map(id=>document.getElementById(id)).filter(Boolean);
- const show=id=>{
-  document.body.classList.remove("category-elements","category-colors","category-groups","category-graphs","category-other");document.body.classList.add("category-"+id);
+ const panels=["visual","css","html","graphs"].map(id=>document.getElementById(id)).filter(Boolean);
+ const main=document.querySelector("main");
+ const bar=document.createElement("div");bar.className="focus-editor-bar";
+ const back=document.createElement("button");back.type="button";back.className="btn focus-editor-back";back.textContent="← Назад";
+ const title=document.createElement("div");title.className="focus-editor-title";
+ bar.append(back,title);nav.after(bar);
+ let activeCategory="";
+ const labels=Object.fromEntries(categories);
+ const home=()=>{
+  activeCategory="";document.body.classList.remove("category-focused","category-elements","category-colors","category-groups","category-graphs","category-other");
+  nav.classList.remove("hidden");panels.forEach(p=>p.classList.add("hidden"));
+  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected","false"));
+  bar.classList.add("hidden");
+ };
+ const open=id=>{
+  if(!labels[id])return;
+  activeCategory=id;document.body.classList.add("category-focused");
+  document.body.classList.remove("category-elements","category-colors","category-groups","category-graphs","category-other");
+  document.body.classList.add("category-"+id);
+  nav.classList.add("hidden");bar.classList.remove("hidden");title.textContent=labels[id];
   nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.category===id)));
   panels.forEach(p=>p.classList.add("hidden"));
   if(id==="elements"||id==="groups"||id==="graphs")document.getElementById("graphs")?.classList.remove("hidden");
@@ -574,11 +616,16 @@ body.category-other #css,body.category-other #html{display:block!important}
   const elementMode=id==="elements"||id==="groups";
   if(graphControls)graphControls.style.display=elementMode?"none":"";
   if(graphActions)graphActions.style.display=elementMode?"none":"";
-  if(id==="elements"||id==="groups"){const select=document.getElementById("previewPageSelect");if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}))}document.getElementById("previewEditMode")?.click()}
+  if(id==="elements"||id==="groups"){
+   const select=document.getElementById("previewPageSelect");
+   if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}))}
+   document.getElementById("previewEditMode")?.click();
+  }
   if(id==="graphs")document.getElementById("previewBrowseMode")?.click();
  };
- nav.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(b)show(b.dataset.category)});
- show("elements");
+ nav.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(b)open(b.dataset.category)});
+ back.addEventListener("click",home);
+ home();
 })();
 </script>
 </body></html>

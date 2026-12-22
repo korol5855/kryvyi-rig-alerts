@@ -82,8 +82,8 @@ def main() -> int:
         greeting_key = now.strftime("%Y-%m-%d") + ":" + greeting_event
         if greeting_key not in sent_greetings:
             if greeting_event == "morning":
-                title = "Добрий ранок Кривий Ріг!👋"
-                greeting = "Бажаємо гарного тихого дня ❤️"
+                title = "Добрий ранок, Кривий Ріг!"
+                greeting = ""
             else:
                 title = "Тихої ночі 🌙"
                 greeting = ""

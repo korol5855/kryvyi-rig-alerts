@@ -39,6 +39,18 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
    <p class="status" id="stChecked">Перевірку ще не виконано.</p>
    <p class="muted" style="margin:8px 0 0">Це перевірка доступності сайту й опублікованих даних. Статус Telegram-публікації та фонових завдань буде додано окремо після підключення серверного журналу.</p>
   </section>
+  <section class="status-panel" id="pushStatus">
+   <div class="status-head"><h2>Push-сповіщення</h2><button id="checkPush" type="button">Перевірити</button></div>
+   <div class="status-grid">
+    <article class="status-item"><span>Сховище сповіщень</span><strong id="psDb">Перевіряємо…</strong><small id="psDbInfo">D1 · PUSH_DB</small></article>
+    <article class="status-item"><span>Браузерні Push</span><strong id="psBrowser">Перевіряємо…</strong><small id="psBrowserInfo">Web Push · VAPID</small></article>
+    <article class="status-item"><span>Android Push</span><strong id="psAndroid">Перевіряємо…</strong><small id="psAndroidInfo">Firebase · FCM</small></article>
+    <article class="status-item"><span>Активні підписки</span><strong id="psAudience">Перевіряємо…</strong><small id="psAudienceInfo">Браузер + Android</small></article>
+    <article class="status-item"><span>Остання успішна відправка</span><strong id="psLast">Перевіряємо…</strong><small id="psLastInfo">За журналом успішних доставок</small></article>
+   </div>
+   <p class="status" id="psChecked">Перевірку ще не виконано.</p>
+   <p class="muted" style="margin:8px 0 0">Перевіряється конфігурація, база підписок і факт останньої успішної відправки. Помилки окремих доставок, які ще не потрапили до журналу, тут не визначаються.</p>
+  </section>
   <section class="status-panel" id="workflowStatus">
    <div class="status-head"><h2>Фонові процеси</h2><button id="checkWorkflows" type="button">Оновити</button></div>
    <div class="status-grid">
@@ -56,7 +68,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
 
 async function checkSession(){
- try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";runSystemCheck()}}
+ try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";runSystemCheck();runPushCheck();runPushCheck()}}
  catch{}
 }
 document.getElementById("loginForm").addEventListener("submit",async event=>{
@@ -74,6 +86,7 @@ document.getElementById("logout").addEventListener("click",async()=>{
 });
 document.getElementById("checkSystem").addEventListener("click",runSystemCheck);
 document.getElementById("checkWorkflows").addEventListener("click",runWorkflowCheck);
+document.getElementById("checkPush").addEventListener("click",runPushCheck);
 async function runWorkflowCheck(){
  const btn=document.getElementById("checkWorkflows");
  if(btn)btn.disabled=true;
@@ -108,7 +121,30 @@ async function runWorkflowCheck(){
  }
  if(btn)btn.disabled=false;
 }
-async function runSystemCheck(){
+async async function runPushCheck(){
+ const btn=document.getElementById("checkPush");if(btn)btn.disabled=true;
+ const set=(id,value,cls,infoId,info)=>{const e=document.getElementById(id);if(e){e.textContent=value;e.className=cls||""}if(infoId&&info!==undefined)document.getElementById(infoId).textContent=info};
+ try{
+  const response=await fetch("../api/admin/push-diagnostics?check="+Date.now(),{cache:"no-store",credentials:"include"});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||("HTTP "+response.status));
+  set("psDb",data.database.ok?"Працює":"Помилка",data.database.ok?"ok":"bad","psDbInfo",data.database.info);
+  set("psBrowser",data.browser.configured?"Налаштовано":"Не налаштовано",data.browser.configured?"ok":"bad","psBrowserInfo",data.browser.info);
+  set("psAndroid",data.android.configured?"Налаштовано":"Не налаштовано",data.android.configured?"ok":"warn","psAndroidInfo",data.android.info);
+  set("psAudience",String(data.audience.total),data.audience.total>0?"ok":"warn","psAudienceInfo","Браузер: "+data.audience.browser+" · Android: "+data.audience.android);
+  set("psLast",data.lastSuccess?new Date(data.lastSuccess).toLocaleString("uk-UA"):"Ще немає",data.lastSuccess?"ok":"warn","psLastInfo",data.lastSuccess?"Остання зафіксована успішна доставка":"У журналі немає успішних відправок");
+  document.getElementById("psChecked").textContent="Перевірено: "+new Date().toLocaleTimeString("uk-UA");
+ }catch(error){
+  set("psDb","Не вдалося перевірити","bad","psDbInfo",String(error.message||error));
+  set("psBrowser","Не перевірено","warn","psBrowserInfo","Немає відповіді від діагностики");
+  set("psAndroid","Не перевірено","warn","psAndroidInfo","Немає відповіді від діагностики");
+  set("psAudience","—","warn","psAudienceInfo","Дані недоступні");
+  set("psLast","—","warn","psLastInfo","Дані недоступні");
+  document.getElementById("psChecked").textContent="Помилка перевірки Push.";
+ }
+ if(btn)btn.disabled=false;
+}
+function runSystemCheck(){
  const btn=document.getElementById("checkSystem");if(btn)btn.disabled=true;
  const set=(id,value,cls,infoId,info)=>{const e=document.getElementById(id);if(e){e.textContent=value;e.className=cls||""}if(infoId&&info!==undefined)document.getElementById(infoId).textContent=info};
  try{

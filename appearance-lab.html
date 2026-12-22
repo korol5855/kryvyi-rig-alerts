@@ -316,6 +316,7 @@ function selectPreviewGraph(key){
  doc.head.append(isolate);
  const old=doc.getElementById("krr-admin-graph-preview-style");if(old)old.remove();
  syncGraphControlsFromFrame(key,doc);
+ if(key.startsWith("daily")){const roleRoot=doc.querySelector(GRAPH_SELECTORS[key].root);if(roleRoot)assignDailySemanticRole(roleRoot);}
  applySitePalette();
  const style=doc.createElement("style");style.id="krr-admin-graph-preview-style";style.textContent=graphStyleCss(key,settings.graphs?.[key]||{});doc.head.append(style);applySavedElementStyles();attachElementPicker();
 }

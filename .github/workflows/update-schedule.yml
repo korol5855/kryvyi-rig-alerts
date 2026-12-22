@@ -479,9 +479,10 @@ jobs:
             exit 0
           fi
           curl --fail --silent --show-error --max-time 25 \
-            -X POST "https://kryvyi-rig-alerts.pages.dev/api/push/notify" \
+            -X POST "https://svitlo.krrigalerts.pp.ua/api/push/notify" \
             -H "Authorization: Bearer $PUSH_NOTIFY_SECRET" \
             -H "Content-Type: application/json" \
+            -H "User-Agent: KR-Alerts-Push/1.0 (+https://svitlo.krrigalerts.pp.ua)" \
             --data-binary @push-payload.json
 
       - name: Mark Export Studio design as published

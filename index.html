@@ -3703,7 +3703,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      if(graphKey==="dailyTimeline")moveSorted([...clonedRoot.querySelectorAll(".dash-row[data-timeline-row]")],n=>n.getAttribute("data-timeline-row"),clonedRoot.querySelector(".dash-now"));
      if(graphKey==="dailyDtek18")moveSorted([...clonedRoot.querySelectorAll(".dtek18-row")],n=>n.querySelector(".dtek18-group")?.textContent?.trim());
      if(graphKey==="dailyGroups")moveSorted([...clonedRoot.querySelectorAll(".daily-group-row")],n=>n.querySelector(".daily-group-number")?.textContent?.trim());
-     if(graphKey==="dailyForecast18")moveSorted([...clonedRoot.querySelectorAll(".dayweather-layout")],n=>(n.querySelector(".dayweather-group-label")?.textContent||"").replace(/^ГРУПА\\s*/i,"").trim());
+     if(graphKey==="dailyForecast18")moveSorted([...clonedRoot.querySelectorAll(".dayweather-layout")],n=>(n.querySelector(".dayweather-group-label")?.textContent||"").replace(/^ГРУПА\s*/i,"").trim());
      if(graphKey==="dailyHeatmap"){
       const reorderCells=(parent,selector,fixed)=>{if(!parent)return;const nodes=[...parent.querySelectorAll(selector)],sorted=sortNodes(nodes,n=>n.getAttribute("data-dash-group")||n.textContent.trim());sorted.forEach(n=>parent.appendChild(n))};
       const head=clonedRoot.querySelector(".daily-heat-head");if(head){const nodes=[...head.querySelectorAll(".daily-heat-group")];sortNodes(nodes,n=>n.getAttribute("data-dash-group")||n.textContent.trim()).forEach(n=>head.appendChild(n))}

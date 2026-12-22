@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 from build_push_payload import _reminders_for_schedule
 
 TZ = ZoneInfo("Europe/Kyiv")
-ENDPOINT = "https://kryvyi-rig-alerts.pages.dev/api/push/notify"
+ENDPOINT = "https://svitlo.krrigalerts.pp.ua/api/push/notify"
 
 
 def main() -> int:
@@ -47,6 +47,7 @@ def main() -> int:
             "Authorization": "Bearer " + secret,
             "Content-Type": "application/json",
             "Accept": "application/json",
+            "User-Agent": "KR-Alerts-Push/1.0 (+https://svitlo.krrigalerts.pp.ua)",
         },
         method="POST",
     )

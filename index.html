@@ -1808,7 +1808,7 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
  </div>
  <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-off"></i>Без світла</span><span><i class="tl-unknown"></i>Немає даних</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on"><i class="daily-count-dot"></i>— зі світлом</span><span class="daily-count-off">— без світла<i class="daily-count-dot"></i></span></div>
- <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Підготувати графік для відправлення">Підготувати</button><button type="button" class="dash-view-button daily-hide-groups-button" id="dailyHideGroupsButton" aria-pressed="false" title="Приховати підсвічування вибраних груп">Сховати групи</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button><button type="button" data-daily-view="forecast18" role="menuitemradio" aria-checked="false">Добовий прогноз · 18 груп</button></div></div>
+ <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Відкрити графік для відправлення">Графік для відправлення</button><button type="button" class="dash-view-button daily-hide-groups-button" id="dailyHideGroupsButton" aria-pressed="false" title="Приховати підсвічування вибраних груп">Сховати групи</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button><button type="button" data-daily-view="forecast18" role="menuitemradio" aria-checked="false">Добовий прогноз · 18 груп</button></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
 </section>
 
@@ -3569,6 +3569,24 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  });
 })();
 </script>
+<style id="krr-send-preview-style">
+#krrSendPreviewDialog{width:min(96vw,1120px);max-width:none;max-height:94dvh;padding:0;border:1px solid rgba(150,190,220,.28);border-radius:18px;background:#080d14;color:#eef6ff;box-shadow:0 24px 80px #000b}
+#krrSendPreviewDialog::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(5px)}
+#krrSendPreviewDialog .krr-send-head,#krrSendPreviewDialog .krr-send-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px}
+#krrSendPreviewDialog .krr-send-head{border-bottom:1px solid rgba(160,195,225,.18);font-weight:800}
+#krrSendPreviewDialog .krr-send-foot{border-top:1px solid rgba(160,195,225,.18);flex-wrap:wrap}
+#krrSendPreviewDialog .krr-send-close{width:38px;height:38px;padding:0;border:1px solid rgba(160,195,225,.25);border-radius:10px;background:#142338;color:#fff;font-size:23px}
+#krrSendPreviewDialog .krr-send-image-wrap{padding:10px;background:#000;max-height:76dvh;overflow:auto}
+#krrSendPreviewDialog #krrSendPreviewImage{display:block;width:100%;height:auto;max-height:74dvh;object-fit:contain;margin:auto}
+#krrSendPreviewDialog #krrSendNow{min-height:42px;padding:9px 18px;border:1px solid #287da0;border-radius:10px;background:#123d52;color:#a1eaff;font-weight:800}
+#krrSendPreviewDialog .krr-send-note{font-size:12px;color:#9fb2c5}
+@media(max-width:600px){#krrSendPreviewDialog{width:100vw;max-width:100vw;max-height:96dvh;border-radius:16px}#krrSendPreviewDialog .krr-send-image-wrap{max-height:78dvh}#krrSendPreviewDialog #krrSendPreviewImage{max-height:76dvh}}
+</style>
+<dialog id="krrSendPreviewDialog" aria-label="Попередній перегляд графіка для відправлення">
+ <div class="krr-send-head"><strong>Графік для відправлення</strong><button class="krr-send-close" id="krrSendPreviewClose" type="button" aria-label="Закрити">×</button></div>
+ <div class="krr-send-image-wrap"><img id="krrSendPreviewImage" alt="Готове зображення графіка для відправлення"></div>
+ <div class="krr-send-foot"><span class="krr-send-note">Перевір зображення перед відправленням.</span><button id="krrSendNow" type="button">Відправити в Telegram</button></div>
+</dialog>
 <script id="daily-share-working-handler">
 (function(){
  const button=document.getElementById("dailyShareButton");
@@ -3577,6 +3595,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  const status=()=>document.getElementById("scheduleStatus");
  const dateText=()=>{const raw=document.getElementById("scheduleDate")?.textContent?.trim()||"";const match=raw.match(/\d{2}\.\d{2}\.\d{4}\s*$/);return match?match[0].trim():new Date().toLocaleDateString("uk-UA")};
  const filename="kryvyi-rig-alerts-grafik.png";
+ const previewDialog=document.getElementById("krrSendPreviewDialog"),previewImage=document.getElementById("krrSendPreviewImage"),previewClose=document.getElementById("krrSendPreviewClose"),sendNow=document.getElementById("krrSendNow");let previewUrl="";
+ function showPreview(blob){if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(blob);if(previewImage)previewImage.src=previewUrl;if(previewDialog&&typeof previewDialog.showModal==="function"&&!previewDialog.open)previewDialog.showModal()}
+ function closePreview(){if(previewDialog?.open)previewDialog.close();if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=""}if(previewImage)previewImage.removeAttribute("src")}
+ if(previewClose)previewClose.addEventListener("click",()=>{preparedShareFile=null;button.textContent="Графік для відправлення";closePreview()});
+ if(previewDialog)previewDialog.addEventListener("close",()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=""}if(preparedShareFile){preparedShareFile=null;button.textContent="Графік для відправлення"}});
+ if(sendNow)sendNow.addEventListener("click",()=>{if(preparedShareFile)button.click()});
  function roundBox(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
  function shareText(){
   const now=new Date();
@@ -3812,7 +3836,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";
    try{
     const blob=await makeUniversalBlob();preparedShareFile=new File([blob],filename,{type:"image/png"});preparedShareText=shareText();
-    button.textContent="Відправити";
+    button.textContent="Відправити";showPreview(blob);
     if(status())status().textContent="Графік підготовлено. Натисни «Відправити», щоб відкрити меню поширення.";
    }catch(e){
     const message=e?.message||"Не вдалося сформувати PNG.";if(status())status().textContent=message;window.alert(message);
@@ -3831,7 +3855,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     });
     const accepted=window.KRAlertsNative.shareImage(base64,filename,"Графік відключень · Кривий Ріг",preparedShareText);
     if(!accepted)throw new Error("Android не зміг підготувати картинку для поширення.");
-    preparedShareFile=null;
+    preparedShareFile=null;closePreview();button.textContent="Графік для відправлення";
     if(status())status().textContent="Відкриваємо системне меню поширення…";
    }catch(e){
     if(status())status().textContent=e?.message||"Не вдалося відкрити поширення.";
@@ -3840,12 +3864,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   }
   // Browser version keeps the native Web Share API.
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   try{const pending=navigator.share({title:"Графік відключень · Кривий Ріг",text:preparedShareText,files:[file]});preparedShareFile=null;await pending;if(status())status().textContent="Графік передано у вікно поширення."}
+   try{const pending=navigator.share({title:"Графік відключень · Кривий Ріг",text:preparedShareText,files:[file]});await pending;preparedShareFile=null;closePreview();button.textContent="Графік для відправлення";if(status())status().textContent="Графік передано у вікно поширення."}
    catch(e){if(e?.name==="AbortError"){if(status())status().textContent="Поширення скасовано."}else{if(status())status().textContent=e?.message||"Не вдалося відкрити поширення."}}
    return;
   }
   const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
-  preparedShareFile=null;
+  preparedShareFile=null;closePreview();button.textContent="Графік для відправлення";
   try{await navigator.clipboard.writeText(preparedShareText);if(status())status().textContent="PNG завантажено, текст графіка скопійовано — встав його в Telegram."}
   catch(e){if(status())status().textContent="PNG завантажено. Буфер обміну недоступний у цьому браузері."}
  }

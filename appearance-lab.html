@@ -554,8 +554,8 @@ body.category-other #css,body.category-other #html{display:block!important}
   if(id==="other"){document.getElementById("css")?.classList.remove("hidden");document.getElementById("html")?.classList.remove("hidden")}
   const graphControls=document.getElementById("graphControls"),graphActions=document.getElementById("graphActions");
   const elementMode=id==="elements"||id==="groups";
-  if(graphControls)graphControls.hidden=elementMode;
-  if(graphActions)graphActions.hidden=elementMode;
+  if(graphControls)graphControls.style.display=elementMode?"none":"";
+  if(graphActions)graphActions.style.display=elementMode?"none":"";
   if(id==="elements"||id==="groups"){const select=document.getElementById("previewPageSelect");if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}))}document.getElementById("previewEditMode")?.click()}
   if(id==="graphs")document.getElementById("previewBrowseMode")?.click();
  };

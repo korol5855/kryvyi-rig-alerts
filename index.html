@@ -3058,7 +3058,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  try{disabled=localStorage.getItem(KEY)==='1'}catch(e){}
  function render(){
   const action=disabled?'Увімкнути анімацію':'Вимкнути анімацію';
-  toggle.setAttribute('aria-checked',String(disabled));
+  toggle.setAttribute('aria-checked',String(!disabled));
   toggle.setAttribute('aria-label',action);
   label.textContent=action;
  }

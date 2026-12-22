@@ -241,4 +241,17 @@ $("logout").addEventListener("click",async()=>{await fetch("../api/admin/logout"
 async function init(){try{const response=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const session=await response.json();if(!session.authenticated){location.replace("./");return}const config=await fetch("../api/admin/appearance",{cache:"no-store",credentials:"include"});if(config.status===401){location.replace("./");return}if(config.ok){const data=await config.json();fill(data.settings||DEFAULTS)}else fill(DEFAULTS)}catch(error){fill(DEFAULTS);setStatus("Не вдалося завантажити налаштування: "+error.message,"error")}}
 init();
 </script>
+
+<style id="krr-global-no-button-tap-effect">
+/* Site-wide: suppress only the browser pressed/tap highlight on interactive controls. */
+:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.link){
+  -webkit-tap-highlight-color:transparent!important;
+  -webkit-touch-callout:none;
+}
+:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.link):active,
+:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.link):focus{
+  outline:none!important;
+  box-shadow:none!important;
+}
+</style>
 </body></html>

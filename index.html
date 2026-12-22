@@ -3029,7 +3029,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  if(!splash)return;
  const body=document.body;
  const navigation=performance.getEntriesByType('navigation')[0];
- const skipIntro=!!window.KRAlertsNative||(!!navigation&&navigation.type==='reload');
+ const skipIntro=!!navigation&&navigation.type==='reload';
  const finish=()=>{
   splash.remove();
   body.classList.remove('krr-intro-running');

@@ -3564,6 +3564,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const share=document.getElementById("dailyShareButton");
   if(share&&share.textContent.trim()==="Відправити")share.textContent="Графік для відправлення";
   if(share)share.dataset.preparedInvalid="1";
+  const preview=document.getElementById("krrSendPreviewDialog");if(preview?.open)preview.close();
   const status=document.getElementById("scheduleStatus");
   if(status)status.textContent=hidden?"Підсвічування вибраних груп приховано. Сам вибір груп не змінено.":"Підсвічування вибраних груп відновлено.";
  });

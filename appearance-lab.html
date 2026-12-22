@@ -530,14 +530,35 @@ function applySitePalette(){
  style.textContent=":root{--bg:"+s.bg+"!important;--panel:"+s.panel+"!important;--text:"+s.text+"!important;--muted:"+s.muted+"!important;--cyan:"+s.accent+"!important;--line:"+s.line+"!important;--green:"+s.on+"!important;--red:"+s.off+"!important;--kr-bg:"+s.bg+"!important;--kr-panel:"+s.panel+"!important;--kr-text:"+s.text+"!important;--kr-muted:"+s.muted+"!important;--kr-accent:"+s.accent+"!important;--kr-line:"+s.line+"!important;--kr-on:"+s.on+"!important;--kr-off:"+s.off+"!important}";
  doc.head.append(style);
 }
+function assignDailySemanticRole(node){
+ const key=$("graphType").value,x=GRAPH_SELECTORS[key];if(!key.startsWith("daily")||!x)return "";
+ const doc=node.ownerDocument;doc.querySelectorAll("[data-krr-semantic-role]").forEach(el=>el.removeAttribute("data-krr-semantic-role"));
+ const roles=[["status-on",x.segmentOn],["status-off",x.segmentOff],["marker",x.marker],["labels",x.labels],["surface",x.surface],["spacing",x.gap]];
+ for(const [role,selectorList] of roles){
+  if(!selectorList)continue;
+  for(const selector of selectorList.split(",")){
+   const clean=selector.trim();if(!clean)continue;
+   let matches=[];try{matches=[...doc.querySelectorAll(x.root+" "+clean)]}catch(e){continue}
+   const target=matches.find(el=>el===node||el.contains(node));
+   if(!target)continue;
+   matches.forEach(el=>el.setAttribute("data-krr-semantic-role",key+":"+role));
+   return key+":"+role;
+  }
+ }
+ return "";
+}
 function choosePreviewElement(node,preserveScope=false){
  if(!node||node===node.ownerDocument.body||node===node.ownerDocument.documentElement)return;
- const selector=previewSelector(node);if(!selector)return;
- selectedPreviewElement=node;selectedPreviewSelector=selector;if(!preserveScope)selectedPreviewScope=activePreviewPage==="main"||!$("dailyPointwiseToggle")||$("dailyPointwiseToggle").getAttribute("aria-pressed")!=="true"?"global":"local";
+ let selector=previewSelector(node);if(!selector)return;
+ if(activePreviewPage==="schedule"&&$("dailyPointwiseToggle")?.getAttribute("aria-pressed")!=="true"){
+  const role=assignDailySemanticRole(node);
+  if(role)selector='[data-krr-semantic-role="'+role+'"]';
+ }
+ selectedPreviewElement=node;selectedPreviewSelector=selector;if(!preserveScope)selectedPreviewScope=activePreviewPage==="main"||$("dailyPointwiseToggle")?.getAttribute("aria-pressed")==="true"?"local":"global";
  const computed=node.ownerDocument.defaultView.getComputedStyle(node);
  const toHex=value=>{const m=String(value).match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);return m?"#"+[m[1],m[2],m[3]].map(x=>Number(x).toString(16).padStart(2,"0")).join(""):"#101a29"};
  const v=selectedStyleValue();
- $("selectedElementName").textContent=(node.innerText||node.getAttribute("aria-label")||node.tagName.toLowerCase()).trim().slice(0,75)+" · "+selector.slice(0,100);
+ $("selectedElementName").textContent=(node.innerText||node.getAttribute("aria-label")||node.tagName.toLowerCase()).trim().slice(0,75)+" · "+selector.slice(0,100);if($("elementScopeDescription"))$("elementScopeDescription").textContent=selectedPreviewScope==="global"?"Стиль: відповідний тип елемента в усіх 18 групах. Текст змінюється тільки тут.":"Стиль і текст: тільки вибраний елемент.";
  $("elementScopeGlobal").classList.toggle("primary",selectedPreviewScope==="global");$("elementScopeLocal").classList.toggle("primary",selectedPreviewScope==="local");
  $("elementScopeGlobal").setAttribute("aria-pressed",String(selectedPreviewScope==="global"));$("elementScopeLocal").setAttribute("aria-pressed",String(selectedPreviewScope==="local"));
  const ownText=[...node.childNodes].find(child=>child.nodeType===Node.TEXT_NODE);$("elementTextContent").value=ownText?.nodeValue??"";$("elementTextContent").disabled=!ownText;$("elementTextField").hidden=!ownText;
@@ -579,7 +600,7 @@ function applySelectedElement(controlId){
 function readOwnText(node){const textNode=node&&[...node.childNodes].find(child=>child.nodeType===Node.TEXT_NODE);return textNode?textNode.nodeValue:""}
 function writeOwnText(node,value){const textNode=node&&[...node.childNodes].find(child=>child.nodeType===Node.TEXT_NODE);if(textNode)textNode.nodeValue=value}
 function applySavedTextOverrides(){const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;for(const [key,value] of Object.entries(settings.elementTextOverrides||{})){const split=key.indexOf("::"),scope=key.slice(0,split),selector=key.slice(split+2);if(scope.startsWith("page:")&&scope!=="page:"+activePreviewPage)continue;try{doc.querySelectorAll(selector).forEach(node=>writeOwnText(node,value))}catch(e){}}}
-function applySelectedElementText(){if(!selectedPreviewElement||$("elementTextContent").disabled)return;const value=$("elementTextContent").value,selector=selectedPreviewScope==="local"?selectedStyleKey():selectedPreviewSelector,key=(selectedPreviewScope==="local"?"page:"+activePreviewPage:"global")+"::"+selector;settings.elementTextOverrides=settings.elementTextOverrides||{};settings.elementTextOverrides[key]=value;const doc=selectedPreviewElement.ownerDocument;try{const nodes=selectedPreviewScope==="global"?doc.querySelectorAll(selector):[selectedPreviewElement];nodes.forEach(node=>writeOwnText(node,value))}catch(e){writeOwnText(selectedPreviewElement,value)}try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(error){}$("elementEditorStatus").textContent=selectedPreviewScope==="global"?"Текст змінено в усіх однакових елементах.":"Текст змінено тільки тут."}
+function applySelectedElementText(){if(!selectedPreviewElement||$("elementTextContent").disabled)return;const value=$("elementTextContent").value,selector=uniquePreviewSelector(selectedPreviewElement),key="page:"+activePreviewPage+"::"+selector;settings.elementTextOverrides=settings.elementTextOverrides||{};settings.elementTextOverrides[key]=value;writeOwnText(selectedPreviewElement,value);try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(error){}$("elementEditorStatus").textContent="Текст змінено тільки в цьому вибраному елементі."}
 function attachElementPicker(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;if(!doc||doc.documentElement.dataset.krrPickerAttached==="1")return;
  doc.documentElement.dataset.krrPickerAttached="1";

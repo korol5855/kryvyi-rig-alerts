@@ -50,6 +50,9 @@ h3{font-size:13px;color:#9fe0ff;margin:5px 0 10px}.hint{font-size:12px;color:#9f
 <div class="field"><label>Товщина рамки (px)</label><input id="borderWidth" type="number" step="1" placeholder="Без змін"></div>
 <div class="field"><label>Колір рамки</label><input id="borderColor" type="color" value="#38516b"></div>
 <div class="field"><label>Прозорість (%)</label><input id="opacity" type="number" min="0" max="100" step="1" placeholder="Без змін"></div>
+<h3>Додаткові CSS-властивості</h3>
+<div class="field"><label>CSS-властивість</label><input id="customProperty" type="text" placeholder="наприклад transform"></div>
+<div class="field"><label>Значення</label><input id="customValue" type="text" placeholder="наприклад scale(1.2)"></div>
 <div class="row"><button id="apply">Застосувати</button><button id="clear">Очистити властивості</button></div>
 </div><p class="hint">Налаштування зберігаються окремо для кожного з 7 графіків. Вони накладаються на оригінальний графік, не змінюючи дані розкладу.</p><div id="message"></div></aside></main>
 <script>
@@ -120,7 +123,8 @@ const fields={width:['width','px'],height:['height','px'],left:['left','px'],top
 function ruleSelector(){return $('scope').value==='one'?selected.path:selected.selector}
 function apply(){
  if(!selected){say('Спочатку натисни на елемент графіка.');return}
- const props={};Object.entries(fields).forEach(([id,[prop,unit]])=>{const value=$(id).value;if(value!==''&&(!(id==='color'||id==='backgroundColor'||id==='borderColor')||value!==$(id).dataset.initial))props[prop]=value+unit});
+ const props={};Object.entries(fields).forEach(([id,[prop,unit]])=>{const value=$(id).value;if(value!==''&&(!(id==='color'||id==='backgroundColor'||id==='borderColor')||value!==$(id).dataset.initial))props[prop]=id==='opacity'?String(Math.max(0,Math.min(100,Number(value)))/100):value+unit});
+ const customProp=$('customProperty').value.trim(),customVal=$('customValue').value.trim();if(customProp&&customVal&&/^[a-zA-Z-]+$/.test(customProp))props[customProp]=customVal;
  if((props.left!==undefined||props.top!==undefined))props.position='relative';
  const frameDoc=frame.contentDocument,chosen=frameDoc.querySelector(selected.path);
  if(chosen&&(['width','height'].some(p=>props[p]!==undefined))&&frame.contentWindow.getComputedStyle(chosen).display==='inline')props.display='inline-block';

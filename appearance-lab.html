@@ -508,6 +508,7 @@ function previewSelector(node){
 }
 function updateElementPanel(){
  const panel=$("selectedElementPanel"),hasSelection=!!selectedPreviewSelector;
+ $("graphs").classList.toggle("has-element-selection",hasSelection);
  panel.hidden=!hasSelection;
  if(!hasSelection)$("selectedElementName").textContent="Спочатку натисни на потрібний елемент у графіку нижче.";
  panel.querySelectorAll("input,select,#resetElementStyle").forEach(control=>{control.disabled=!hasSelection});$("elementTextContent").disabled=!hasSelection;
@@ -831,6 +832,10 @@ html.krr-editor-open body #graphs{display:block!important;height:auto!important;
 html.krr-editor-open body #graphs>.card{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;overflow:visible!important}
 html.krr-editor-open body #graphs #graphPreviewFrame{flex:none!important;height:68dvh!important;min-height:460px!important;max-height:760px!important;overflow:auto!important;touch-action:pan-y pan-x!important;-webkit-overflow-scrolling:touch!important}
 html.krr-editor-open body #graphs #elementEditorTools,html.krr-editor-open body #graphs #selectedElementPanel{flex:none!important;position:relative!important;max-height:none!important;overflow:visible!important}
+/* Show the editing controls only after the user taps a concrete graph element. */
+#graphs.element-editing:not(.has-element-selection) #elementEditorTools{display:none!important}
+#graphs.element-editing.has-element-selection #elementEditorTools{display:flex!important}
+#graphs.element-editing.has-element-selection #selectedElementPanel:not([hidden]){display:grid!important}
 </style>
 <div id="editorStart" hidden></div>
 <div id="editorDirections" aria-label="Переміщення сторінкою"><button type="button" data-dir="up" aria-label="Вгору">↑</button><button type="button" data-dir="left" aria-label="Ліворуч">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Праворуч">→</button></div>

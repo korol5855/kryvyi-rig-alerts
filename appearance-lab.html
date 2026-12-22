@@ -525,6 +525,8 @@ function clearPreviewSelection(){
 function setPreviewMode(){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;
  $("graphs").classList.add("element-editing");
+ document.documentElement.classList.add("krr-editor-open");
+ document.body.classList.add("krr-editor-open");
  if(doc){
   doc.documentElement.dataset.krrEditorMode="edit";
   doc.documentElement.classList.add("krr-live-edit-mode");
@@ -822,6 +824,13 @@ body:not(.admin-tool-open) #graphs #graphPreviewFrame{position:relative!importan
 #graphs.element-editing #elementEditorTools{order:2!important;position:static!important;inset:auto!important;float:none!important;transform:none!important;display:flex!important;flex-direction:column!important;z-index:auto!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important}
 #graphs.element-editing #selectedElementPanel:not([hidden]){position:static!important;inset:auto!important;float:none!important;transform:none!important;z-index:auto!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important}
 #graphs.element-editing #graphPreviewFrame,#graphs.element-editing #elementEditorTools,#graphs.element-editing #selectedElementPanel{box-sizing:border-box!important}
+/* Unlock the outer editor page after selecting an element. */
+html.krr-editor-open,html.krr-editor-open body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+html.krr-editor-open body main{display:block!important;height:auto!important;min-height:100dvh!important;overflow:visible!important}
+html.krr-editor-open body #graphs{display:block!important;height:auto!important;min-height:0!important;flex:none!important;overflow:visible!important}
+html.krr-editor-open body #graphs>.card{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;overflow:visible!important}
+html.krr-editor-open body #graphs #graphPreviewFrame{flex:none!important;height:68dvh!important;min-height:460px!important;max-height:760px!important;overflow:auto!important;touch-action:pan-y pan-x!important;-webkit-overflow-scrolling:touch!important}
+html.krr-editor-open body #graphs #elementEditorTools,html.krr-editor-open body #graphs #selectedElementPanel{flex:none!important;position:relative!important;max-height:none!important;overflow:visible!important}
 </style>
 <div id="editorStart" hidden></div>
 <div id="editorDirections" aria-label="Переміщення сторінкою"><button type="button" data-dir="up" aria-label="Вгору">↑</button><button type="button" data-dir="left" aria-label="Ліворуч">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Праворуч">→</button></div>

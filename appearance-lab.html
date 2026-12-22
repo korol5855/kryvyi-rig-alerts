@@ -156,7 +156,7 @@ main{min-width:0;padding:24px clamp(14px,3vw,38px) 40px}.topbar{display:flex;ali
 }
 
 
-.element-editor-tools{display:grid;gap:12px;margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1725}.element-mode-row{display:grid;gap:9px}.element-mode-row>label{font-size:12px;font-weight:750;color:#c6d8e8}.element-mode-row select{width:100%;padding:10px;border-radius:9px;border:1px solid #344b60;background:#091321;color:var(--text)}.element-mode-buttons{display:flex;gap:8px;flex-wrap:wrap}.element-mode-buttons .btn{flex:1}.selected-element-panel{padding-top:12px;border-top:1px solid var(--line);display:grid;gap:10px}.selected-element-panel[hidden]{display:none}.selected-element-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.selected-element-fields label{display:grid;gap:5px;font-size:11px;color:#c6d8e8}.element-css-label{display:grid;gap:6px;font-size:11px;color:#c6d8e8}.element-css-label textarea{width:100%;resize:vertical;min-height:64px;border:1px solid #344b60;border-radius:9px;background:#091321;color:var(--text);padding:9px;font:12px/1.5 ui-monospace,monospace}.selected-element-fields input[type=color]{width:100%;height:35px}.selected-element-fields input[type=range]{width:100%}@media(max-width:560px){.element-editor-tools{padding:10px}.element-mode-buttons{display:grid;grid-template-columns:1fr}.selected-element-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.element-editor-tools{display:grid;gap:12px;margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b1725}.element-mode-row{display:grid;gap:9px}.element-mode-row>label{font-size:12px;font-weight:750;color:#c6d8e8}.element-mode-row select{width:100%;padding:10px;border-radius:9px;border:1px solid #344b60;background:#091321;color:var(--text)}.element-mode-buttons{display:flex;gap:8px;flex-wrap:wrap}.element-mode-buttons .btn{flex:1}.selected-element-panel{padding-top:12px;border-top:1px solid var(--line);display:grid;gap:10px}.selected-element-panel[hidden]{display:none}.selected-element-panel :disabled{opacity:.42;cursor:not-allowed}.selected-element-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.selected-element-fields label{display:grid;gap:5px;font-size:11px;color:#c6d8e8}.element-css-label{display:grid;gap:6px;font-size:11px;color:#c6d8e8}.element-css-label textarea{width:100%;resize:vertical;min-height:64px;border:1px solid #344b60;border-radius:9px;background:#091321;color:var(--text);padding:9px;font:12px/1.5 ui-monospace,monospace}.selected-element-fields input[type=color]{width:100%;height:35px}.selected-element-fields input[type=range]{width:100%}@media(max-width:560px){.element-editor-tools{padding:10px}.element-mode-buttons{display:grid;grid-template-columns:1fr}.selected-element-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -395,11 +395,17 @@ function previewSelector(node){
  }
  return selector;
 }
+function updateElementPanel(){
+ const panel=$("selectedElementPanel"),hasSelection=!!selectedPreviewSelector;
+ panel.hidden=!hasSelection&&desiredElementMode!=="edit";
+ if(!hasSelection)$("selectedElementName").textContent="Спочатку натисни на потрібний елемент у графіку нижче.";
+ panel.querySelectorAll("input,select,textarea,button").forEach(control=>{control.disabled=!hasSelection});
+}
 function clearPreviewSelection(){
- const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
- doc.getElementById("krr-editor-selection-style")?.remove();
+ const doc=$("graphPreviewFrame").contentDocument;
+ if(doc)doc.getElementById("krr-editor-selection-style")?.remove();
  selectedPreviewElement=null;selectedPreviewSelector="";
- $("selectedElementPanel").hidden=true;
+ updateElementPanel();
 }
 function setPreviewMode(mode){
  desiredElementMode=mode==="edit"?"edit":"browse";
@@ -410,6 +416,7 @@ function setPreviewMode(mode){
  const frame=$("graphPreviewFrame"),doc=frame?.contentDocument;
  $("graphs").classList.toggle("element-editing",editing);
  if(doc)doc.documentElement.dataset.krrEditorMode=editing?"edit":"browse";
+ updateElementPanel();
 }
 function applySavedElementStyles(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
@@ -451,7 +458,7 @@ function choosePreviewElement(node){
  $("elementOpacity").value=v.opacity??Math.round((parseFloat(computed.opacity)||1)*100);
  $("elementPadding").value=v.padding??(parseFloat(computed.paddingTop)||0);
  $("elementCustomCss").value=v.customCss||"";
- $("selectedElementPanel").hidden=false;
+ updateElementPanel();
  requestAnimationFrame(()=> $("selectedElementPanel").scrollIntoView({behavior:"smooth",block:"nearest"}));
  let style=node.ownerDocument.getElementById("krr-editor-selection-style");
  if(!style){style=node.ownerDocument.createElement("style");style.id="krr-editor-selection-style";node.ownerDocument.head.append(style)}

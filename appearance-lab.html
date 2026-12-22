@@ -381,7 +381,7 @@ function init(){try{const saved=localStorage.getItem("krr_appearance_lab_v1");if
 settings.elementStyles=settings.elementStyles||{};
 settings.pageElementStyles=settings.pageElementStyles||{};
 settings.semanticElementStyles=settings.semanticElementStyles||{};
-let selectedPreviewElement=null, selectedPreviewSelector="", activePreviewPage="main";
+let selectedPreviewElement=null, selectedPreviewSelector="", activePreviewPage="main", desiredElementMode="browse";
 function pageStyleKey(selector){return activePreviewPage+"::"+selector;}
 function getElementStyle(selector){return settings.semanticElementStyles[selector]||settings.pageElementStyles[pageStyleKey(selector)]||settings.elementStyles[selector]||{};}
 function previewSelector(node){
@@ -402,7 +402,8 @@ function clearPreviewSelection(){
  $("selectedElementPanel").hidden=true;
 }
 function setPreviewMode(mode){
- const editing=mode==="edit";
+ desiredElementMode=mode==="edit"?"edit":"browse";
+ const editing=desiredElementMode==="edit";
  $("previewEditMode").classList.toggle("primary",editing);
  $("previewBrowseMode").classList.toggle("primary",!editing);
  $("elementEditorHint").textContent=editing?"Режим редагування: натисни на елемент у сайті. Перехід за кнопками тимчасово вимкнений.":"Режим перегляду: сторінка працює звичайно. Для редагування увімкни режим вибору елемента.";
@@ -466,6 +467,7 @@ function applySelectedElement(controlId){
  current[field[0]]=field[1]==="number"?Number($(controlId).value):$(controlId).value;
  settings.semanticElementStyles[selectedPreviewSelector]=current;
  applySavedElementStyles();
+ try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(error){}
  $("elementEditorStatus").textContent="Змінено лише параметр «"+({text:"текст",bg:"фон",border:"колір рамки",fill:"заливка іконки",stroke:"контур іконки",borderWidth:"товщина рамки",radius:"заокруглення",fontSize:"розмір тексту",fontWeight:"насиченість тексту",opacity:"прозорість",padding:"внутрішній відступ"}[field[0]])+"». Інші властивості не змінювалися.";
 }
 function attachElementPicker(){
@@ -479,7 +481,7 @@ function attachElementPicker(){
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);
  },true);
- setPreviewMode("browse");applySavedElementStyles();
+ setPreviewMode(desiredElementMode);applySavedElementStyles();
 }
 $("previewBrowseMode").addEventListener("click",()=>setPreviewMode("browse"));
 $("previewEditMode").addEventListener("click",()=>setPreviewMode("edit"));
@@ -532,6 +534,12 @@ body.category-elements #visual .card:first-child > .control-grid,body.category-e
 body.category-colors #visual details{display:none!important}
 body.category-elements #graphs #graphControls,body.category-elements #graphs #graphActions,body.category-groups #graphs #graphControls,body.category-groups #graphs #graphActions{display:none!important}
 body.category-elements #graphs #elementEditorTools,body.category-groups #graphs #elementEditorTools{display:grid!important}
+body.category-elements #graphs #graphIntro,body.category-elements #graphs #graphNotice,body.category-elements #graphs #graphPreviewHead,body.category-elements #graphs #graphPreviewNote,
+body.category-groups #graphs #graphIntro,body.category-groups #graphs #graphNotice,body.category-groups #graphs #graphPreviewHead,body.category-groups #graphs #graphPreviewNote{display:none!important}
+body.category-elements #graphs>.card>h2,body.category-groups #graphs>.card>h2{display:none!important}
+body.category-elements #graphs.element-editing #graphPreviewFrame,body.category-groups #graphs.element-editing #graphPreviewFrame{grid-area:preview-frame;min-height:560px}
+body.category-elements #graphs>.card,body.category-groups #graphs>.card{grid-template-areas:"mode-tools mode-tools" "preview-frame preview-frame" "controls controls" "actions actions"}
+@media(max-width:900px){body.category-elements #graphs>.card,body.category-groups #graphs>.card{grid-template-areas:"mode-tools" "preview-frame" "controls" "actions"}}
 body.category-graphs #graphs #elementEditorTools{display:none!important}
 body.category-other #visual,body.category-other #graphs{display:none!important}
 body.category-other #css,body.category-other #html{display:block!important}

@@ -728,6 +728,87 @@ body:not(.admin-tool-open) #graphs:not(.element-editing) #graphPreviewFrame{flex
 .graph-workspace.choices-collapsed>#dailyPointwiseToggle,
 .graph-workspace.choices-collapsed>#dailyScopeStatus{display:none!important}
 .graph-workspace.choices-collapsed{padding:9px 11px}
+
+/* Editing mode: keep every control in normal flow; never layer the editor over the site. */
+#graphs.element-editing>.card{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:12px!important;
+}
+#graphs.element-editing #elementEditorTools{
+ position:relative!important;
+ z-index:3!important;
+ display:grid!important;
+ width:100%!important;
+ min-width:0!important;
+ height:auto!important;
+ overflow:visible!important;
+ padding:12px!important;
+ margin:0!important;
+ background:#101d2c!important;
+ border:1px solid #42617b!important;
+ border-radius:12px!important;
+ box-sizing:border-box!important;
+}
+#graphs.element-editing .element-mode-buttons{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:8px!important;
+ width:100%!important;
+}
+#graphs.element-editing .element-mode-buttons .btn{
+ width:100%!important;
+ min-width:0!important;
+ min-height:42px!important;
+ white-space:normal!important;
+}
+#graphs.element-editing #selectedElementPanel{
+ position:relative!important;
+ inset:auto!important;
+ z-index:4!important;
+ display:grid!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ height:auto!important;
+ max-height:none!important;
+ overflow:visible!important;
+ box-sizing:border-box!important;
+ margin:0!important;
+ padding:12px!important;
+ background:#17283a!important;
+ color:#f0f6fc!important;
+ border:1px solid #52718a!important;
+ border-radius:10px!important;
+ box-shadow:none!important;
+}
+#graphs.element-editing #selectedElementPanel[hidden]{display:none!important}
+#graphs.element-editing #selectedElementPanel label,
+#graphs.element-editing #selectedElementPanel strong,
+#graphs.element-editing #selectedElementPanel span{color:#e3edf6!important}
+#graphs.element-editing #selectedElementPanel input,
+#graphs.element-editing #selectedElementPanel select,
+#graphs.element-editing #selectedElementPanel textarea{max-width:100%;min-width:0;box-sizing:border-box}
+#graphs.element-editing #graphPreviewFrame{
+ position:relative!important;
+ z-index:1!important;
+ display:block!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ margin:0!important;
+}
+#graphs.element-editing #graphPreviewHead{position:relative!important;z-index:1!important}
+#graphs.element-editing #graphControls,
+#graphs.element-editing #graphActions,
+#graphs.element-editing #graphPreviewNote{display:none!important}
+@media(max-width:560px){
+ #graphs.element-editing>.card{padding:10px!important;gap:10px!important}
+ #graphs.element-editing #elementEditorTools{padding:10px!important}
+ #graphs.element-editing .selected-element-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #graphs.element-editing #selectedElementPanel .element-mode-buttons{grid-template-columns:minmax(0,1fr)!important}
+}
 </style>
 <div id="editorStart" hidden></div>
 <div id="editorDirections" aria-label="Переміщення сторінкою"><button type="button" data-dir="up" aria-label="Вгору">↑</button><button type="button" data-dir="left" aria-label="Ліворуч">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Праворуч">→</button></div>

@@ -1925,17 +1925,19 @@ async function loadSchedule(){
  loadingSchedule=true;
  $('refresh').disabled=true;$('scheduleStatus').textContent='Оновлюємо дані…';
  try{
-  // Both files are requested at the same time instead of one after another.
-  const [current,previous]=await Promise.allSettled([fetchJson(API,'schedule.json'),fetchJson(PREVIOUS_API,'previous-schedule.json')]);
-  if(current.status!=='fulfilled')throw current.reason;
-  const raw=current.value;
+  // The comparison file is non-critical: refresh it in parallel without delaying the live schedule.
+  fetchJson(PREVIOUS_API,'previous-schedule.json').then(value=>{
+   const prev=stripWeeklyForecast(value);
+   if(prev&&prev['1.1']&&prev['18.1']){
+    previousSchedule=prev;
+    try{localStorage.setItem('krr_alerts_previous_schedule_v1',JSON.stringify(prev))}catch(e){}
+    if(schedule)renderGroups();
+   }
+  }).catch(()=>{});
+  const raw=await fetchJson(API,'schedule.json');
   if(!raw||typeof raw!=='object'||!raw['1.1']||!raw['18.1'])throw new Error('Файл графіка ще не оновлений');
   schedule=stripWeeklyForecast(raw);dataStale=false;lastLoadAt=Date.now();
   try{localStorage.setItem(CACHE_KEY,JSON.stringify(schedule))}catch(e){}
-  if(previous.status==='fulfilled'){
-   const prev=stripWeeklyForecast(previous.value);
-   if(prev&&prev['1.1']&&prev['18.1']){previousSchedule=prev;try{localStorage.setItem('krr_alerts_previous_schedule_v1',JSON.stringify(prev))}catch(e){}}
-  }
   renderGroups();
  }catch(e){
   dataStale=true;

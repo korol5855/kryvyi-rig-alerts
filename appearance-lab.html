@@ -587,7 +587,7 @@ function attachElementPicker(){
   let target=event.target;
   if(target&&target.nodeType!==1)target=target.parentElement;
   if(!target)return;
-  const interactive=target.closest("button,a,[role=button],[data-krr-editor-lock]");const node=interactive||target;
+  const hasOwnText=[...target.childNodes].some(child=>child.nodeType===Node.TEXT_NODE&&String(child.nodeValue||"").trim());const interactive=target.closest("button,a,[role=button],[data-krr-editor-lock]");const node=hasOwnText?target:(interactive||target);
   if(!node||node===doc.body||node===doc.documentElement)return;
   event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
   choosePreviewElement(node);

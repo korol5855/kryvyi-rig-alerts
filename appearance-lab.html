@@ -639,104 +639,30 @@ init();
 }
 </style>
 
-<style id="appearance-five-category-ui">
-.tabs.legacy-tabs{display:none!important}
-.category-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 18px}
-.category-tab{min-width:0;padding:11px 8px;border:1px solid #304960;border-radius:11px;background:#101d2c;color:#aebfd0;font-weight:750;font-size:12px;line-height:1.25}
-.category-tab[aria-selected="true"]{background:#153047;border-color:#53d3ff70;color:#a8eaff;box-shadow:inset 0 0 0 1px #53d3ff18}
-body.category-elements #visual .card:first-child > .control-grid,body.category-elements #visual .card:first-child > .preset-row{display:none!important}
-body.category-colors #visual details{display:none!important}
-body.category-elements #graphs #graphControls,body.category-elements #graphs #graphActions,body.category-groups #graphs #graphControls,body.category-groups #graphs #graphActions{display:none!important}
-body.category-elements #graphs #elementEditorTools,body.category-groups #graphs #elementEditorTools{display:grid!important}
-body.category-elements #graphs #graphIntro,body.category-elements #graphs #graphNotice,body.category-elements #graphs #graphPreviewHead,body.category-elements #graphs #graphPreviewNote,
-body.category-groups #graphs #graphIntro,body.category-groups #graphs #graphNotice,body.category-groups #graphs #graphPreviewHead,body.category-groups #graphs #graphPreviewNote{display:none!important}
-body.category-elements #graphs>.card>h2,body.category-groups #graphs>.card>h2{display:none!important}
-body.category-elements #graphs.element-editing #graphPreviewFrame,body.category-groups #graphs.element-editing #graphPreviewFrame{grid-area:preview-frame;min-height:560px}
-body.category-elements #graphs>.card,body.category-groups #graphs>.card{grid-template-areas:"mode-tools mode-tools" "preview-frame preview-frame" "controls controls" "actions actions"}
-@media(max-width:900px){body.category-elements #graphs>.card,body.category-groups #graphs>.card{grid-template-areas:"mode-tools" "preview-frame" "controls" "actions"}}
-body.category-graphs #graphs #elementEditorTools{display:none!important}
-body.category-other #visual,body.category-other #graphs{display:none!important}
-body.category-other #css,body.category-other #html{display:block!important}
-@media(max-width:700px){.category-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.category-tab{font-size:11px;padding:10px 7px}.category-tab:last-child{grid-column:1/-1}}
+<style id="appearance-simple-editor">
+html,body{height:100%;overflow:hidden}.app{display:block;min-height:100vh}.sidebar,.topbar,.tabs,.category-tabs,.focus-editor-bar,#visual,#css,#html,#globalStatus,#graphIntro,#graphNotice,#graphPreviewHead,#graphPreviewNote,#graphControls,#graphActions{display:none!important}
+main{height:100dvh;min-height:0;padding:0!important;display:flex;flex-direction:column;gap:0}#graphs{display:block!important;min-height:0;flex:1}#graphs>.card{height:100%;min-height:0;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex!important;flex-direction:column;gap:0!important;background:transparent!important}
+#elementEditorTools{display:flex!important;flex-direction:column;gap:8px;margin:0!important;padding:10px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:#0b1420!important}#elementEditorTools>.element-mode-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#elementEditorTools>.element-mode-row>label{display:none}#elementEditorTools .element-mode-buttons{display:flex;flex:1;gap:8px}#elementEditorTools .element-mode-buttons .btn{min-height:40px}#elementEditorHint{margin:0!important}
+#graphPreviewFrame{display:block!important;flex:1;width:100%!important;height:auto!important;min-height:0!important;border:0!important;border-radius:0!important}#selectedElementPanel{max-height:44dvh;overflow:auto;padding:12px!important;background:#101a29!important;border-top:1px solid #36536b!important}#selectedElementPanel[hidden]{display:none!important}.element-scope-picker{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.element-scope-picker .btn{padding:7px 10px}.selected-element-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}#elementTextContent{width:100%;min-height:54px}#elementEditorTools .element-mode-row select,#elementEditorTools .advanced-element-picker{display:none!important}
+#editorStart{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:#080d16}#editorStart[hidden]{display:none}.editor-start-inner{width:min(440px,100%);display:grid;gap:14px;text-align:center}.editor-start-inner h1{font-size:25px;margin:0}.editor-start-inner p{margin:0;color:#91a4ba}.editor-start-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.editor-start-actions .btn{min-height:56px;font-size:16px}
+#editorDirections{display:none;position:absolute;z-index:5;right:12px;bottom:18px;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px;pointer-events:none}body.editor-mode-edit #editorDirections{display:grid}#editorDirections button{pointer-events:auto;border:1px solid #52718a;border-radius:9px;background:#12263aee;color:#eaf6ff;font-size:18px}#editorDirections button:nth-child(1){grid-column:2;grid-row:1}#editorDirections button:nth-child(2){grid-column:1;grid-row:2}#editorDirections button:nth-child(3){grid-column:2;grid-row:2}#editorDirections button:nth-child(4){grid-column:3;grid-row:2}
+@media(max-width:560px){#elementEditorTools{padding:7px!important}#selectedElementPanel{max-height:48dvh}.selected-element-fields{gap:8px}.editor-start-inner h1{font-size:22px}}
 </style>
-<style id="appearance-focused-editor">
-/* A selected category becomes a clean, standalone editor view. */
-body.category-focused .sidebar,
-body.category-focused .topbar,
-body.category-focused .category-tabs,
-body.category-focused .legacy-tabs{display:none!important}
-body.category-focused main{padding-top:14px}
-.focus-editor-bar{display:none;align-items:center;gap:12px;margin:0 0 14px}
-body.category-focused .focus-editor-bar{display:flex}
-.focus-editor-back{flex:0 0 auto;min-height:42px}
-.focus-editor-title{font-size:16px;font-weight:800;color:#dceeff}
-body.category-focused #visual,
-body.category-focused #graphs,
-body.category-focused #css,
-body.category-focused #html{display:none!important}
-body.category-focused.category-elements #graphs,
-body.category-focused.category-groups #graphs,
-body.category-focused.category-graphs #graphs,
-body.category-focused.category-colors #visual,
-body.category-focused.category-other #css,
-body.category-focused.category-other #html{display:block!important}
-body.category-focused.category-other #css,
-body.category-focused.category-other #html{margin-bottom:14px}
-@media(max-width:560px){body.category-focused main{padding:10px 9px 24px}.focus-editor-bar{margin-bottom:10px}.focus-editor-title{font-size:14px}}
-</style>
-<style id="appearance-element-tools-visibility-fix">
-/* Keep the styling controls available while selecting elements in the live preview. */
-body.category-focused.category-elements #graphs #graphControls,
-body.category-focused.category-groups #graphs #graphControls{display:grid!important}
-body.category-focused.category-elements #graphs #graphActions,
-body.category-focused.category-groups #graphs #graphActions{display:flex!important}
-body.category-focused.category-elements #graphs #elementEditorTools,
-body.category-focused.category-groups #graphs #elementEditorTools{display:grid!important}
-body.category-focused.category-elements #graphs #selectedElementPanel:not([hidden]),
-body.category-focused.category-groups #graphs #selectedElementPanel:not([hidden]){display:grid!important}
-</style>
-<script id="appearance-five-category-controller">
+<div id="editorStart"><div class="editor-start-inner"><h1>Редактор оформлення</h1><p>Обери режим роботи з живим сайтом.</p><div class="editor-start-actions"><button type="button" class="btn primary" id="startBrowse">Перегляд</button><button type="button" class="btn" id="startEdit">Редагування</button></div></div></div>
+<div id="editorDirections" aria-label="Переміщення сторінкою"><button type="button" data-dir="up" aria-label="Вгору">↑</button><button type="button" data-dir="left" aria-label="Ліворуч">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Праворуч">→</button></div>
+<script id="appearance-simple-editor-controller">
 (()=>{
- const oldTabs=document.querySelector(".tabs");if(oldTabs)oldTabs.classList.add("legacy-tabs");
- const nav=document.createElement("div");nav.className="category-tabs";nav.setAttribute("role","tablist");nav.setAttribute("aria-label","Категорії редактора оформлення");
- const categories=[["elements","Елементи та розміри"],["colors","Кольори та теми"],["groups","Оформлення 18 черг"],["graphs","Індивідуальні графіки"],["other","Інші інструменти (як зараз)"]];
- categories.forEach(([id,label])=>{const b=document.createElement("button");b.type="button";b.className="category-tab";b.dataset.category=id;b.textContent=label;b.setAttribute("role","tab");b.setAttribute("aria-selected","false");nav.append(b)});
- oldTabs?.after(nav);
- const panels=["visual","css","html","graphs"].map(id=>document.getElementById(id)).filter(Boolean);
- const bar=document.createElement("div");bar.className="focus-editor-bar";
- const back=document.createElement("button");back.type="button";back.className="btn focus-editor-back";back.textContent="← Назад";
- const title=document.createElement("div");title.className="focus-editor-title";
- const themeQuick=document.createElement("div");themeQuick.className="quick-theme-buttons";themeQuick.innerHTML='<button type="button" class="btn" data-quick-theme="kr-original">KR Original</button><button type="button" class="btn" data-quick-theme="kr-snow">KR Snow</button>';
- const topThemes=themeQuick.cloneNode(true);topThemes.classList.add("quick-theme-buttons-top");document.querySelector(".topbar")?.append(topThemes);
- bar.append(back,title,themeQuick);nav.after(bar);
- const labels=Object.fromEntries(categories);
- const home=()=>{
-  document.body.classList.remove("category-focused","category-elements","category-colors","category-groups","category-graphs","category-other");
-  nav.classList.remove("hidden");panels.forEach(p=>p.classList.add("hidden"));
-  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected","false"));bar.classList.add("hidden");
-  document.querySelector(".topbar")?.classList.remove("hidden");
- };
- const open=id=>{
-  if(!labels[id])return;
-  document.body.classList.add("category-focused");
-  document.body.classList.remove("category-elements","category-colors","category-groups","category-graphs","category-other");
-  document.body.classList.add("category-"+id);
-  nav.classList.add("hidden");bar.classList.remove("hidden");title.textContent=labels[id];
-  document.querySelector(".topbar")?.classList.add("hidden");
-  nav.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.category===id)));
-  panels.forEach(p=>p.classList.add("hidden"));
-  if(["elements","groups","graphs","colors"].includes(id))document.getElementById("graphs")?.classList.remove("hidden");
-  if(id==="colors")document.getElementById("visual")?.classList.remove("hidden");
-  if(id==="other"){document.getElementById("css")?.classList.remove("hidden");document.getElementById("html")?.classList.remove("hidden")}
-  const select=document.getElementById("previewPageSelect");
-  if(id==="elements"||id==="groups"){
-   if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}))}
-   document.getElementById("previewEditMode")?.click();
-  }else if(id==="graphs"||id==="colors"){if(id==="colors"&&select){select.value="main";select.dispatchEvent(new Event("change",{bubbles:true}))}document.getElementById("previewBrowseMode")?.click();}
- };
- nav.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(b)open(b.dataset.category)});
- back.addEventListener("click",home);
- home();
+ const $=id=>document.getElementById(id),frame=$("graphPreviewFrame"),start=$("editorStart");
+ const enter=mode=>{start.hidden=true;document.body.classList.toggle("editor-mode-edit",mode==="edit");$("previewBrowseMode").classList.toggle("primary",mode==="browse");$("previewEditMode").classList.toggle("primary",mode==="edit");$("previewBrowseMode").textContent="Перегляд";$("previewEditMode").textContent="Редагування";if(typeof setPreviewMode==="function")setPreviewMode(mode)};
+ $("startBrowse").addEventListener("click",()=>enter("browse"));$("startEdit").addEventListener("click",()=>enter("edit"));
+ $("previewBrowseMode").addEventListener("click",()=>enter("browse"));$("previewEditMode").addEventListener("click",()=>enter("edit"));
+ $("editorDirections").addEventListener("click",e=>{const b=e.target.closest("button[data-dir]");if(!b)return;const d=b.dataset.dir,win=frame.contentWindow;if(!win)return;win.scrollBy({top:d==="up"?-260:d==="down"?260:0,left:d==="left"?-220:d==="right"?220:0,behavior:"smooth"})});
+ if(frame){frame.loading="eager";frame.addEventListener("load",()=>{if(typeof setPreviewMode==="function")setPreviewMode("browse")})}
+ const refreshFields=()=>{const node=frame?.contentDocument?.querySelector("[data-krr-editor-selected]");if(!node)return;const cs=node.ownerDocument.defaultView.getComputedStyle(node),txt=String(node.innerText||node.textContent||"").trim(),svg=node.tagName.toLowerCase()==="svg"||!!node.querySelector("svg"),bg=cs.backgroundColor!=="rgba(0, 0, 0, 0)"&&cs.backgroundColor!=="transparent",border=parseFloat(cs.borderTopWidth)>0&&cs.borderTopStyle!=="none";
+ const map={elementTextContent:!!txt,applyElementText:!!txt,elementTextColor:!!txt,elementFontFamily:!!txt,elementFontSize:!!txt,elementFontWeight:!!txt,elementLetterSpacing:!!txt,elementLineHeight:!!txt,elementBgColor:bg,elementBorderColor:border,elementBorderWidth:border,elementFillColor:svg,elementStrokeColor:svg,elementRadius:node.tagName.toLowerCase()!=="path",elementWidth:true,elementHeight:true,elementMargin:true,elementPadding:true,elementOpacity:true};
+ for(const [id,show] of Object.entries(map)){const el=$(id);if(el){const wrap=el.closest("label,.field")||el;wrap.style.display=show?"":"none"}}};
+ const panel=$("selectedElementPanel");if(panel)new MutationObserver(refreshFields).observe(panel,{subtree:true,childList:true,characterData:true,attributes:true});
+ frame?.addEventListener("load",()=>{const doc=frame.contentDocument;if(doc)new MutationObserver(refreshFields).observe(doc.body,{subtree:true,attributes:true,attributeFilter:["data-krr-editor-selected"]})});
 })();
 </script>
 </body></html>

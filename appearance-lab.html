@@ -532,20 +532,21 @@ function applySitePalette(){
 }
 function assignDailySemanticRole(node){
  const key=$("graphType").value,x=GRAPH_SELECTORS[key];if(!key.startsWith("daily")||!x)return "";
- const doc=node.ownerDocument;doc.querySelectorAll("[data-krr-semantic-role]").forEach(el=>el.removeAttribute("data-krr-semantic-role"));
+ const doc=node.ownerDocument,roleByElement=new Map();let selectedRole="";
  const roles=[["status-on",x.segmentOn],["status-off",x.segmentOff],["marker",x.marker],["labels",x.labels],["surface",x.surface],["spacing",x.gap]];
- for(const [role,selectorList] of roles){
-  if(!selectorList)continue;
-  for(const selector of selectorList.split(",")){
-   const clean=selector.trim();if(!clean)continue;
-   let matches=[];try{matches=[...doc.querySelectorAll(x.root+" "+clean)]}catch(e){continue}
-   const target=matches.find(el=>el===node||el.contains(node));
-   if(!target)continue;
-   matches.forEach(el=>el.setAttribute("data-krr-semantic-role",key+":"+role));
-   return key+":"+role;
-  }
- }
- return "";
+ roles.forEach(([role,selectorList])=>{
+  if(!selectorList)return;
+  selectorList.split(",").forEach(selector=>{
+   const clean=selector.trim();if(!clean)return;
+   let matches=[];try{matches=[...doc.querySelectorAll(x.root+" "+clean)]}catch(e){return}
+   matches.forEach(el=>{
+    if(!roleByElement.has(el))roleByElement.set(el,key+":"+role);
+    if(!selectedRole&&(el===node||el.contains(node)))selectedRole=key+":"+role;
+   });
+  });
+ });
+ roleByElement.forEach((role,el)=>el.setAttribute("data-krr-semantic-role",role));
+ return selectedRole;
 }
 function choosePreviewElement(node,preserveScope=false){
  if(!node||node===node.ownerDocument.body||node===node.ownerDocument.documentElement)return;

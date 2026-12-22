@@ -541,8 +541,8 @@ function selectRelativeElement(direction){if(!selectedPreviewElement)return;cons
 $("selectParentElement").addEventListener("click",()=>selectRelativeElement("parent"));
 $("selectInnerElement").addEventListener("click",()=>selectRelativeElement("child"));
 function applyElementCustomCss(){if(!selectedPreviewSelector)return;const current={...getElementStyle(selectedPreviewSelector)};current.customCss=$("elementCustomCss").value.split("}").join("");settings.pageElementStyles[pageStyleKey(selectedPreviewSelector)]=current;applySavedElementStyles();$("elementEditorStatus").textContent="Додаткові CSS-властивості застосовано лише до вибраного елемента."}
-function readElementText(node){return [...node.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join("").trim()||String(node.innerText||node.textContent||"").trim()}
-function writeElementText(node,value){const nodes=[...node.childNodes].filter(n=>n.nodeType===3);if(nodes.length){nodes[0].nodeValue=value;nodes.slice(1).forEach(n=>n.remove())}else node.appendChild(node.ownerDocument.createTextNode(value))}
+function readElementText(node){return String(node.innerText||node.textContent||"").trim()}
+function writeElementText(node,value){const walker=node.ownerDocument.createTreeWalker(node,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode()){const current=walker.currentNode;if(!current.parentElement?.closest("svg,script,style"))nodes.push(current)}if(nodes.length){nodes[0].nodeValue=value;nodes.slice(1).forEach(n=>n.nodeValue="")}else node.appendChild(node.ownerDocument.createTextNode(value))}
 function applySavedTextOverrides(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
  for(const [key,value] of Object.entries(settings.elementTextOverrides||{})){
@@ -730,7 +730,7 @@ body.category-focused.category-groups #graphs #selectedElementPanel:not([hidden]
   if(id==="elements"||id==="groups"){
    if(select){select.value=id==="groups"?"schedule":"main";select.dispatchEvent(new Event("change",{bubbles:true}))}
    document.getElementById("previewEditMode")?.click();
-  }else if(id==="graphs"||id==="colors")document.getElementById("previewBrowseMode")?.click();
+  }else if(id==="graphs"||id==="colors"){if(id==="colors"&&select){select.value="main";select.dispatchEvent(new Event("change",{bubbles:true}))}document.getElementById("previewBrowseMode")?.click();}
  };
  nav.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(b)open(b.dataset.category)});
  back.addEventListener("click",home);

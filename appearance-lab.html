@@ -568,17 +568,49 @@ function setPreviewMode(){
  }
  updateElementPanel();
 }
+const editorInlineOriginals=new WeakMap();
+const editorInlineStyledNodes=new Set();
+function restoreEditorInlineStyles(){
+ for(const node of editorInlineStyledNodes){
+  const saved=editorInlineOriginals.get(node);
+  if(saved)for(const [property,original] of saved){
+   if(original.value)node.style.setProperty(property,original.value,original.priority);
+   else node.style.removeProperty(property);
+  }
+ }
+ editorInlineStyledNodes.clear();
+}
 function applySavedElementStyles(){
  const doc=$("graphPreviewFrame").contentDocument;if(!doc)return;
+ restoreEditorInlineStyles();
  doc.getElementById("krr-element-custom-styles")?.remove();
  const semantic=Object.entries(settings.semanticElementStyles||{});
  const entries=Object.entries(settings.pageElementStyles||{}).filter(([key])=>key.startsWith(activePreviewPage+"::")).map(([key,v])=>[key.slice(activePreviewPage.length+2),v]);
  const legacy=Object.entries(settings.elementStyles||{});
- const rules=[...semantic,...legacy,...entries].map(([selector,v])=>{
-  if(!v||!selector)return "";
-  const declarations={text:"color:"+v.text+" !important;",bg:"background-color:"+v.bg+" !important;",border:"border-color:"+v.border+" !important;",fill:"fill:"+v.fill+" !important;",stroke:"stroke:"+v.stroke+" !important;",borderWidth:"border-width:"+v.borderWidth+"px !important;",radius:"border-radius:"+v.radius+"px !important;",fontSize:"font-size:"+v.fontSize+"px !important;",fontWeight:"font-weight:"+v.fontWeight+" !important;",fontFamily:"font-family:"+v.fontFamily+" !important;",width:"width:"+v.width+"px !important;",height:"height:"+v.height+"px !important;",letterSpacing:"letter-spacing:"+v.letterSpacing+"px !important;",lineHeight:"line-height:"+v.lineHeight+"px !important;",margin:"margin:"+v.margin+"px !important;",opacity:"opacity:"+(Number(v.opacity)/100)+" !important;",padding:"padding:"+v.padding+"px !important;"};return ":is(#krr-editor-style-specificity,"+selector+"){"+Object.keys(declarations).filter(key=>Object.prototype.hasOwnProperty.call(v,key)).map(key=>declarations[key]).join("")+(v.customCss? v.customCss.replaceAll("</style",""): "")+"}";
- }).join("\n");
- const style=doc.createElement("style");style.id="krr-element-custom-styles";style.textContent=rules;doc.head.append(style);applySavedTextOverrides();
+ const all=[...semantic,...legacy,...entries];
+ const declarations={text:["color",v=>v],bg:["background-color",v=>v],border:["border-color",v=>v],fill:["fill",v=>v],stroke:["stroke",v=>v],borderWidth:["border-width",v=>v+"px"],radius:["border-radius",v=>v+"px"],fontSize:["font-size",v=>v+"px"],fontWeight:["font-weight",v=>String(v)],fontFamily:["font-family",v=>v],width:["width",v=>v+"px"],height:["height",v=>v+"px"],letterSpacing:["letter-spacing",v=>v+"px"],lineHeight:["line-height",v=>v+"px"],margin:["margin",v=>v+"px"],opacity:["opacity",v=>String(Number(v)/100)],padding:["padding",v=>v+"px"]};
+ const rules=[];
+ for(const [selector,value] of all){
+  if(!selector||!value)continue;
+  const css=Object.keys(declarations).filter(key=>Object.prototype.hasOwnProperty.call(value,key)).map(key=>declarations[key][0]+":"+declarations[key][1](value[key])+" !important;").join("");
+  if(css)rules.push(":is(#krr-editor-style-specificity,"+selector+"){"+css+"}");
+  if(value.customCss)rules.push(":is(#krr-editor-style-specificity,"+selector+"){"+String(value.customCss).replaceAll("</style","").replaceAll("}","")+"}");
+  try{
+   doc.querySelectorAll(selector).forEach(node=>{
+    let saved=editorInlineOriginals.get(node);
+    if(!saved){saved=new Map();editorInlineOriginals.set(node,saved)}
+    for(const key of Object.keys(declarations)){
+     if(!Object.prototype.hasOwnProperty.call(value,key))continue;
+     const [property,format]=declarations[key];
+     if(!saved.has(property))saved.set(property,{value:node.style.getPropertyValue(property),priority:node.style.getPropertyPriority(property)});
+     node.style.setProperty(property,format(value[key]),"important");
+    }
+    editorInlineStyledNodes.add(node);
+   });
+  }catch(error){}
+ }
+ const style=doc.createElement("style");style.id="krr-element-custom-styles";style.textContent=rules.join("\n");doc.head.append(style);
+ applySavedTextOverrides();
 }
 function setAppearanceTheme(name){activeAppearanceTheme=name==="kr-snow"?"kr-snow":"kr-original";settings.activeTheme=activeAppearanceTheme;settings.themePalettes=settings.themePalettes||JSON.parse(JSON.stringify(DEFAULT_THEME_PALETTES));const palette=settings.themePalettes[activeAppearanceTheme]||DEFAULT_THEME_PALETTES[activeAppearanceTheme];for(const key of colorKeys){settings[key]=palette[key];syncControl(key,palette[key])}document.querySelectorAll("[data-quick-theme]").forEach(b=>b.classList.toggle("primary",b.dataset.quickTheme===activeAppearanceTheme));const doc=$("graphPreviewFrame").contentDocument;if(doc)doc.documentElement.setAttribute("data-krr-theme",activeAppearanceTheme);applySitePalette();applySavedElementStyles();try{localStorage.setItem("krr_appearance_lab_v1",JSON.stringify(settings))}catch(e){}}
 function applySitePalette(){

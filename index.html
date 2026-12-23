@@ -2515,7 +2515,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const currentClass=isPinnedGroup(key)&&h===currentHour?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
-     const snowTheme=document.documentElement.dataset.krrTheme==='kr-snow',colors=snowTheme?{on:'#b8dfcb',off:'#efc5cc',unknown:'#e5dcf2'}:{on:'#38c998',off:'#e66b79',unknown:'#64748b'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a);
+     const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow',colors=snowTheme?{on:'#b8dfcb',off:'#efc5cc',unknown:'#e5dcf2'}:{on:'#38c998',off:'#e66b79',unknown:'#64748b'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a);
      const stops=[];
      segments.forEach(segment=>{
       const from=Math.max(0,Math.min(100,(segment.a-start)/60*100)),to=Math.max(0,Math.min(100,(segment.b-start)/60*100)),color=colors[segment.type]||colors.unknown;
@@ -3213,7 +3213,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  body.krr-daily-heatmap-view .daily-heat-cell{height:19px;border-radius:3px;background:#64748b}
  body.krr-daily-heatmap-view .daily-heat-cell.on{background:linear-gradient(180deg,#38c998,#218565)}
  body.krr-daily-heatmap-view .daily-heat-cell.off{background:linear-gradient(180deg,#e66b79,#ad3e50)}
- body.krr-daily-heatmap-view .daily-heat-cell.mixed{background:linear-gradient(180deg,#2fbd8b 50%,#d95768 50%)}
+ body.krr-daily-heatmap-view .daily-heat-cell.mixed{/* inline chronological gradient */}
  body.krr-daily-groups-view .dash-timeline{display:flex;flex-direction:column;gap:8px}
  body.krr-daily-groups-view .daily-groups-list{display:flex;flex-direction:column;gap:7px}
  body.krr-daily-groups-view .daily-group-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:start;padding:10px;border:1px solid #29435c;border-radius:11px;background:linear-gradient(145deg,#102237,#0b1726)}
@@ -6471,7 +6471,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 :root[data-krr-theme="kr-snow"] .dtek18-cell.on{background:#d8f1e7!important;color:#075d43!important;-webkit-text-fill-color:#075d43!important;border-color:#9ed8c1!important}
 :root[data-krr-theme="kr-snow"] .dtek18-cell.off{background:#fbe4e7!important;color:#922d3d!important;-webkit-text-fill-color:#922d3d!important;border-color:#e8aeb7!important}
 :root[data-krr-theme="kr-snow"] .dtek18-cell.unknown{background:#e9eff4!important;color:#526779!important;-webkit-text-fill-color:#526779!important;border-color:#d2dee7!important}
-:root[data-krr-theme="kr-snow"] .dtek18-cell.mixed{background:#e7edf2!important;color:#344f62!important;-webkit-text-fill-color:#344f62!important;border-color:#c8d8e4!important}
+:root[data-krr-theme="kr-snow"] .dtek18-cell.mixed{color:#344f62!important;-webkit-text-fill-color:#344f62!important;border-color:#c8d8e4!important}
 :root[data-krr-theme="kr-snow"] .dtek18-now{background:#7650a8!important;box-shadow:0 0 5px rgba(118,80,168,.35)!important}
 :root[data-krr-theme="kr-snow"] .dtek18-now-label{background:#eee6f7!important;border-color:#b99bdc!important;color:#493264!important;-webkit-text-fill-color:#493264!important;text-shadow:none!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dash-hours{background:linear-gradient(180deg,#f8fbfd,#e9f1f6)!important;border-color:#c8d8e4!important;box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(42,76,103,.07)!important}
@@ -7111,7 +7111,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.on{background:#bfe5d0!important;border:1px solid #82c5a2!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.off{background:#f0c4cb!important;border:1px solid #dc929e!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.unknown{background:#dce5eb!important;border:1px solid #bdcbd5!important}
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.mixed{background:linear-gradient(90deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;border:1px solid #aebfc9!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.mixed{border:1px solid #aebfc9!important}
 
 /* DTEK 18 groups: preserve each hour's inline split gradient. */
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dtek18-cell{background-color:#e2eaf0!important;border:1px solid #bdcbd5!important;color:#40596a!important;-webkit-text-fill-color:#40596a!important;text-shadow:none!important}
@@ -8948,8 +8948,8 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  background:linear-gradient(180deg,#f4f8fa,var(--kr-unknown))!important;border-color:var(--kr-unknown-edge)!important;color:#40586a!important;
 }
 /* Mixed hour cells retain a clearly split green/red treatment. */
-#dailySchedulePage .daily-heat-cell.mixed{background:linear-gradient(180deg,#2c9b6b 0 50%,#c94e60 50% 100%)!important;border-color:#b4c5d1!important}
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.mixed{background:linear-gradient(180deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important}
+#dailySchedulePage .daily-heat-cell.mixed{border-color:#b4c5d1!important}
+/* Snow mixed heatmap color comes from chronological inline gradient. */
 /* Selected groups are unmistakable but remain in the theme palette. */
 :root:not([data-krr-theme="kr-snow"]) #dailySchedulePage :is(.daily-group-row.selected,.dtek18-row.selected,.dayweather-layout.selected-group-card){
  border-color:#ffd166!important;box-shadow:0 0 0 2px rgba(255,209,102,.32),0 0 10px rgba(255,209,102,.18)!important;
@@ -9025,15 +9025,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 ){
  background:#e5edf2!important;border-color:#a8bac7!important;color:#40586a!important;
 }
-/* Mixed cells keep both states visible, using the same card colors. */
-:root:not([data-krr-daily-shell="snow"]) #dailySchedulePage .daily-heat-cell.mixed,
-:root:not([data-krr-daily-shell="snow"]) #dailySchedulePage .dtek18-cell.mixed{
- background:linear-gradient(180deg,#176c4c 0 50%,#922f3b 50% 100%)!important;border-color:#91a5b8!important;
-}
-:root[data-krr-daily-shell="snow"] #dailySchedulePage .daily-heat-cell.mixed,
-:root[data-krr-daily-shell="snow"] #dailySchedulePage .dtek18-cell.mixed{
- background:linear-gradient(180deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;border-color:#a8bac7!important;
-}
+/* Mixed cells retain chronological inline gradients from schedule intervals. */
 /* Forecast mixed cells keep the inline time-ordered gradient generated from schedule intervals. */
 </style>
 
@@ -9721,23 +9713,5 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 
 <!-- FINAL: hidden group selection must return the primary timeline to its exact base appearance -->
 
-<!-- Mixed-period orientation is specific to each schedule view. -->
-<style id="kr-mixed-period-orientation-by-view">
-/* Typical map: hours run horizontally, so split mixed periods top/bottom. */
-body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.mixed{
- background:linear-gradient(180deg,#176c4c 0 50%,#922f3b 50% 100%)!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.mixed,
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.mixed{
- background:linear-gradient(180deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;
-}
-/* DTEK 18 groups: retain the already-correct left/right split. */
-body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed{
- background:linear-gradient(90deg,#176c4c 0 50%,#922f3b 50% 100%)!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed,
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed{
- background:linear-gradient(90deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;
-}
-/* Daily forecast 18 groups: preserve the inline, time-proportional 90deg gradient. */
-</style>
+<!-- Mixed-hour colors and orientation are generated from chronological schedule segments. -->
+

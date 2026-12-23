@@ -2230,7 +2230,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(result.state==='on'&&key){
    const todayParts=parts(e).sort((a,b)=>a.a-b.a);
    const hasEarlierOutage=todayParts.some(slot=>slot.type==='off'&&slot.b<=m);
-   if(!hasEarlierOutage){
+   if(!hasEarlierOutage||result.b>=1440){
     let eventMinute=null,dayOffset=0;
     const todayOff=todayParts.find(slot=>slot.type==='off'&&slot.a>=m);
     if(todayOff&&result.b<1440){

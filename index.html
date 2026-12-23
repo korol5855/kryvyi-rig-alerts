@@ -9737,3 +9737,49 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#
 body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff20!important}
 :root[data-krr-theme="kr-snow"] body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#bdcbd5!important}
 </style>
+
+
+<!-- KR FIX: DTEK split-cell palette, neutral edges, and no blue graph frames -->
+<style id="kr-dtek18-split-colors-and-neutral-edges">
+/* Use one palette decision for both the inline mixed segments and solid cells. */
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.on{
+ background:#176c4c!important;border-color:#43d69a!important;color:#fff!important;
+}
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.off{
+ background:#922f3b!important;border-color:#f17b8a!important;color:#fff!important;
+}
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.unknown{
+ background:#52677e!important;border-color:#91a5b8!important;color:#fff!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.on{
+ background:#bfe5d0!important;border-color:#65b98c!important;color:#174d36!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.off{
+ background:#f0c4cb!important;border-color:#d87988!important;color:#702b36!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.unknown{
+ background:#e5edf2!important;border-color:#a8bac7!important;color:#40586a!important;
+}
+/* Mixed gradients stop at the inside edge: no red/green bleed into opposite borders. */
+#dailySchedulePage .dtek18-cell.mixed{
+ background-origin:padding-box!important;
+ background-clip:padding-box!important;
+ border:1px solid #71869a!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.mixed{
+ border-color:#b9cbd7!important;
+}
+/* Remove every legacy current-column outline/shadow, regardless of theme. */
+body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:0!important;outline-offset:0!important;box-shadow:none!important;
+}
+/* Snow page-two graph surfaces: retain their fills, remove the unwanted blue frames. */
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heatmap,.daily-heat-grid-vertical,.daily-heatmap-grid,
+ .dtek18-grid,.dtek18-rows,.dtek-grid-card,.dtek-grid-layout,
+ .dtek-grid-status,.dayweather-layout,.dayweather-card,.dayweather-grid,
+ .twelve-intervals,.daily-groups-list
+){
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+</style>

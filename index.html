@@ -9014,3 +9014,35 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  background-color:initial;
 }
 </style>
+
+
+<!-- KR SNOW DAILY GRAPH: SINGLE CONTINUOUS BLUE SURFACE -->
+<style id="kr-snow-daily-graph-one-surface">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-scroll{
+ background:linear-gradient(145deg,#e4f0f7 0%,#dcebf5 48%,#cfe2ef 100%)!important;
+ background-color:#dcebf5!important;
+ border:0!important;
+ box-shadow:none!important;
+ border-radius:12px!important;
+}
+/* The chart canvas and row labels sit directly on the same blue surface. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline{
+ background:transparent!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-row,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-row-label,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-hour-track span{
+ background:transparent!important;
+ box-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-row-label{
+ border-color:transparent!important;
+ color:#28516c!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-hour-track{
+ border-bottom-color:rgba(73,105,132,.22)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-hour-track span{
+ color:#496984!important;
+}
+</style>

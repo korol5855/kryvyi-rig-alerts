@@ -9913,6 +9913,38 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 
+
+<!-- KR SNOW: REMOVE INNER BLUE GRAPH LAYERS IN THE THREE 18-GROUP VIEWS -->
+<style id="kr-snow-three-18-group-views-white-graph-surface">
+/* Keep the outer blue frame and the white timeline canvas. Remove only nested blue fills
+   beneath the graph; retain white group cards and all colored schedule cells. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-groups-view #dailySchedulePage .daily-groups-list,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-groups-view #dailySchedulePage .daily-group-periods,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-grid,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-rows,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-hours,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-grid{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-groups-view #dailySchedulePage .daily-group-row,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-row{
+ background:#fff!important;
+ background-color:#fff!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{
+ background:#fff!important;
+ background-color:#fff!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+</style>
+
 <!-- KR SNOW TOMORROW HEATMAP: REMOVE INNER BLUE LAYER -->
 <style id="kr-snow-tomorrow-heatmap-remove-inner-blue">
 /* Keep the white heatmap panel; remove only the extra pale-blue surface behind the grid on tomorrow's empty preview. */

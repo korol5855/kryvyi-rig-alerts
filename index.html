@@ -9730,16 +9730,30 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 
 <!-- FINAL: hidden group selection must return the primary timeline to its exact base appearance -->
 
-<!-- FIX: all mixed green/red cells in the 18-group schedules split left-to-right. -->
-<style id="kr-18group-mixed-cells-horizontal-final">
-body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.mixed,
-body.krr-schedule-tab-view #dailySchedulePage .daily-heat-cell.mixed{
+<!-- Mixed-period orientation is specific to each schedule view. -->
+<style id="kr-mixed-period-orientation-by-view">
+/* Typical map: hours run horizontally, so split mixed periods top/bottom. */
+body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.mixed{
+ background:linear-gradient(180deg,#176c4c 0 50%,#922f3b 50% 100%)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.mixed,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.mixed{
+ background:linear-gradient(180deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;
+}
+/* DTEK 18 groups: retain the already-correct left/right split. */
+body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed{
  background:linear-gradient(90deg,#176c4c 0 50%,#922f3b 50% 100%)!important;
 }
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.mixed,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-cell.mixed,
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.mixed,
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-cell.mixed{
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed{
+ background:linear-gradient(90deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;
+}
+/* Daily forecast 18 groups: split left/right. */
+body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.mixed{
+ background:linear-gradient(90deg,#176c4c 0 50%,#922f3b 50% 100%)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.mixed,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.mixed{
  background:linear-gradient(90deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;
 }
 </style>

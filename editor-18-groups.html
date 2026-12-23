@@ -63,7 +63,7 @@ const palettes=[
  {bg:'#000000',card:'#080808',stroke:'#303030',on:'#267247',off:'#a82f38',text:'#ffffff',muted:'#aaaaaa'}
 ];
 const uid=()=>Math.random().toString(36).slice(2,10);
-let schedules=null,templates=[],current=0,selected=null,drag=null,day='today',loaded=false;
+let schedules=null,templates=[],current=0,selected=null,drag=null,day='today',loaded=false,restored=null;
 const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const safe=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=()=>templates[current],find=id=>get()?.items.find(o=>o.id===id);
@@ -143,7 +143,7 @@ async function loadSchedule(){
   schedules=await r.json();
   const keys=Object.keys(schedules).filter(k=>/^\d+\.1$/.test(k));
   if(keys.length!==18)throw Error('У schedule.json знайдено '+keys.length+' груп замість 18');
-  day=$('day').value;rebuildTemplates();current=0;selected=null;loaded=true;
+  day=$('day').value;rebuildTemplates();if(restored&&restored.day===day&&Array.isArray(restored.templates)&&restored.templates.length===7)templates=restored.templates;restored=null;current=0;selected=null;loaded=true;
   const d=schedules['1.1']?.[day]?.date;
   $('dateInfo').textContent=(day==='today'?'Сьогодні':'Завтра')+(d?' · '+new Date(d).toLocaleDateString('uk-UA'):'')+' · усі 18 груп';
   renderTabs();render();setStatus('Готово: завантажено реальні дані всіх 18 груп у кожен із 7 макетів.');

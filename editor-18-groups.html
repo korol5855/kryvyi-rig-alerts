@@ -202,18 +202,18 @@ function buildCategoryDock(){
   if(key==='position'||key==='size'||key==='text'){
    const hint=document.createElement('p');hint.className='hint';hint.textContent=key==='text'?'Розмір шрифту задається шкалою 1–100: пересувай значення, доки текст не стане потрібним.':'Пересувай шкали — зміни одразу видно на графіку.';panel.append(hint);
   }
-  if(key==='extra'){const actions=controls.querySelector('.row');if(actions)panel.append(actions)}
+  
   panels.append(panel);
  });
  const scope=$('scope');scope.options[0].textContent='Застосувати до всіх таких елементів у 18 групах';scope.options[1].textContent='Застосувати тільки до вибраного елемента';
  const scopeLabel=document.createElement('h3');scopeLabel.textContent='Обсяг змін';scopeLabel.style.marginTop='14px';
- $('selection').after(dock,panels,scopeLabel,scope);
+ $('selection').after(dock,panels,scopeLabel,scope);const actions=controls.querySelector('.row');if(actions)scope.after(actions);
  function activate(key){dock.querySelectorAll('.category').forEach((b,i)=>b.classList.toggle('active',Object.keys(groups)[i]===key));panels.querySelectorAll('.category-panel').forEach(p=>p.classList.toggle('active',p.dataset.category===key));}
 }
 buildCategoryDock();
 $('fontSizeSlider').min='1';$('fontSizeSlider').max='100';$('fontSizeSlider').step='1';
 $('fontSizeOutput').textContent='— px';
-['color','backgroundColor','borderColor'].forEach(id=>$(id).addEventListener('input',()=>{if(selected)apply()}));
+['color','backgroundColor','borderColor'].forEach(id=>$(id).addEventListener('input',()=>{if(selected)apply()}));\n['textAlign','fontFamily','textTransform','borderStyle','verticalAlign'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));\n['boxShadow','transform'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));
 $('apply').addEventListener('click',apply);
 $('clear').addEventListener('click',()=>{if(!selected)return;const selector=ruleSelector();design[mode]=modeRules().filter(x=>x.selector!==selector);applyRules();say('Властивості цього правила очищено.')});
 $('save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify(design));say('Збережено. Оформлення застосовується до графіка на цьому тестовому сайті та під час його підготовки до зображення.')}catch(e){say('Не вдалося зберегти налаштування в браузері.')}});

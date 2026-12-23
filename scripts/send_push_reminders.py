@@ -16,6 +16,17 @@ from build_push_payload import _reminders_for_schedule
 
 TZ = ZoneInfo("Europe/Kyiv")
 ENDPOINT = "https://svitlo.krrigalerts.pp.ua/api/push/notify"
+GREETING_CATCH_UP_MINUTES = 15
+
+
+def _greeting_event_for_time(now: datetime) -> str | None:
+    """Return a greeting event during its 15-minute catch-up window."""
+    minute_of_day = now.hour * 60 + now.minute
+    for event, target_minute in (("morning", 6 * 60), ("night", 22 * 60)):
+        elapsed = minute_of_day - target_minute
+        if 0 <= elapsed <= GREETING_CATCH_UP_MINUTES:
+            return event
+    return None
 
 
 def main() -> int:
@@ -64,13 +75,8 @@ def main() -> int:
     else:
         print("No confirmed group transitions are 29–31 minutes away.")
 
-    # Daily greetings: once per event, within one minute before/after Kyiv local time.
-    minute_of_day = now.hour * 60 + now.minute
-    greeting_event = None
-    if abs(minute_of_day - (6 * 60)) <= 1:
-        greeting_event = "morning"
-    elif abs(minute_of_day - (22 * 60)) <= 1:
-        greeting_event = "night"
+    # Catch up briefly if GitHub Actions starts late; persisted state prevents duplicates.
+    greeting_event = _greeting_event_for_time(now)
 
     if greeting_event:
         greeting_state_path = Path(".runtime-state/daily-greeting-state.json")

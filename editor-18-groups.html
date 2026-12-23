@@ -32,7 +32,7 @@ details.panel[open]>.panel-title{color:var(--text)}
 #scheduleSimulationStatus{margin-top:9px;padding:9px 10px;border-radius:8px;background:#0a1725;border:1px solid #29415a}
 #scheduleSimulationStatus.active{color:var(--green);border-color:#286c58}
 #scheduleSimulationStatus.error{color:var(--red);border-color:#75404a}
-</style></head>
+</style><style id="live-editor-style">#legacyWorkspace{display:none!important}#liveGraph{min-width:760px;transform-origin:top left}#liveGraph .krr-editor-selected{outline:2px solid #55dcff!important;outline-offset:2px;cursor:move!important}#liveWrap{background:#000!important}#elementText,#elementFont,#elementWidth,#elementHeight{width:100%;min-width:0;border:1px solid #314b65;background:#091522;color:var(--text);border-radius:8px;padding:8px;font:inherit}</style></head>
 <body>
 <header><div class="brand">КРИВИЙ РІГ ALERTS <small>РЕДАКТОР ГРАФІКІВ · ТЕСТОВА ВЕРСІЯ</small></div><div class="head-actions"><button id="reset">Скинути</button><button id="connectGithub" hidden>Перевірити GitHub</button><button class="primary" id="saveConfig" hidden>Зберегти налаштування</button><button id="exportJson">Експорт JSON</button><button id="loadConfig">Імпорт JSON</button><button class="primary" id="exportPng">Експортувати PNG</button><input id="configFile" type="file" accept="application/json,.json" hidden></div></header>
 <main>
@@ -90,9 +90,14 @@ details.panel[open]>.panel-title{color:var(--text)}
 </details>
 </aside>
 <section class="workspace">
+<div class="toolbar"><div><strong>Редактор реального графіка</strong><div class="muted">Обери один із семи виглядів KR Alerts. Натисни елемент, щоб редагувати його; перетягни для переміщення.</div></div><div class="preset-row"><label class="muted" for="sourceView">Вигляд</label><select id="sourceView"><option value="timeline">Шкала</option><option value="intervals">Інтервали відключень</option><option value="upcoming">Найближчі зміни</option><option value="heatmap">Теплова карта</option><option value="groups">Розклад по групах</option><option value="dtek18">DTEK · 18 груп</option><option value="forecast18">Добовий прогноз · 18 груп</option></select><label class="muted" for="sourceDay">День</label><select id="sourceDay"><option value="today">Сьогодні</option><option value="tomorrow">Завтра</option></select><button id="sourceReload">Оновити</button></div></div>
+<div class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px">
+<div class="field" style="margin:0"><label>Текст елемента</label><input id="elementText" type="text"></div><div class="field" style="margin:0"><label>Розмір шрифту</label><input id="elementFont" type="number" min="6" max="100" value="14"></div><div class="field" style="margin:0"><label>Колір тексту</label><input id="elementColor" type="color" value="#ffffff"></div><div class="field" style="margin:0"><label>Колір фону</label><input id="elementBg" type="color" value="#000000"></div><div class="field" style="margin:0"><label>Ширина</label><input id="elementWidth" type="number" min="1"></div><div class="field" style="margin:0"><label>Висота</label><input id="elementHeight" type="number" min="1"></div><button class="primary" id="applyElement">Застосувати</button><button id="clearElement">Скинути елемент</button></div>
+<div class="canvas-wrap" id="liveWrap" style="padding:0;display:block;min-height:420px;overflow:auto;background:#000"><iframe id="liveGraph" title="Графік KR Alerts" src="./index.html?editorSource=1" style="display:block;width:100%;height:900px;border:0;background:#000"></iframe></div><div class="status" id="liveStatus">Завантаження графіка з тестової копії…</div>
+<div id="legacyWorkspace" hidden>
 <div class="toolbar"><div><strong>Попередній перегляд</strong><div class="muted">Натисни на дату або логотип на полотні, щоб вибрати елемент. Перетягни його для зміни позиції.</div></div><div class="preset-row"><label class="muted" for="sampleRows">Часових рядків</label><select id="sampleRows" aria-label="Кількість часових рядків" style="border:1px solid var(--line);border-radius:10px;background:#142438;color:var(--text);padding:9px"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select><button class="primary" id="generateSample">Згенерувати тестовий графік</button><button id="fit">Вписати</button><button id="actual">100%</button><button id="sample" hidden>Згенерувати та надіслати</button></div></div>
 <div class="canvas-wrap" id="canvasWrap"><canvas id="preview" aria-label="Чорне полотно редактора графіків"></canvas></div><div class="status" id="status" role="status"></div>
-</section>
+</div></section>
 </main>
 <div class="footer-note">Тестова копія редактора. Зміни тут не публікуються в Telegram і не змінюють production.</div>
 <script>
@@ -469,5 +474,18 @@ init();
   box-shadow:none!important;
 }
 </style>
-</body>
+<script id="live-graph-editor">(()=>{
+const $=id=>document.getElementById(id),frame=$('liveGraph');let selected=null,drag=null;
+function msg(s){$('liveStatus').textContent=s}
+function boot(){try{const d=frame.contentDocument;if(!d||!d.querySelector('#dailySchedulePage')){msg('Не вдалося відкрити графік тестової копії.');return}d.body.style.background='#000';d.documentElement.style.background='#000';d.querySelector('[data-app-page="schedule"]')?.click();setTimeout(choose,900);
+d.addEventListener('click',e=>{const el=e.target.closest('#dashTimeline *');if(!el||el.closest('button'))return;e.preventDefault();e.stopPropagation();pick(el)},true);
+d.addEventListener('pointerdown',e=>{if(!selected||!selected.contains(e.target))return;drag={x:e.clientX,y:e.clientY,l:selected.offsetLeft,t:selected.offsetTop};selected.style.position='relative'},true);
+d.addEventListener('pointermove',e=>{if(!drag||!selected)return;selected.style.left=(drag.l+e.clientX-drag.x)+'px';selected.style.top=(drag.t+e.clientY-drag.y)+'px'},true);d.addEventListener('pointerup',()=>drag=null,true);msg('Графік завантажено. Натискай на його елементи для редагування.')}catch(e){msg('Помилка: '+e.message)}}
+function choose(){const d=frame.contentDocument;if(!d)return;const menu=d.querySelector('#dailyViewMenu'),btn=d.querySelector('#dailyViewButton');if(btn&&menu?.hidden)btn.click();d.querySelector('[data-daily-view="'+$('sourceView').value+'"]')?.click();d.querySelector('[data-day="'+$('sourceDay').value+'"]')?.click();setTimeout(()=>msg('Відкрито: '+$('sourceView').selectedOptions[0].text),400)}
+function hex(v){const m=v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);return m?'#'+m.slice(1,4).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):null}
+function pick(el){selected?.classList.remove('krr-editor-selected');selected=el;el.classList.add('krr-editor-selected');const cs=frame.contentWindow.getComputedStyle(el);$('elementText').value=el.innerText||el.textContent||'';$('elementFont').value=parseFloat(cs.fontSize)||14;$('elementColor').value=hex(cs.color)||'#ffffff';$('elementBg').value=hex(cs.backgroundColor)||'#000000';$('elementWidth').value=Math.round(el.getBoundingClientRect().width)||'';$('elementHeight').value=Math.round(el.getBoundingClientRect().height)||''}
+$('applyElement').onclick=()=>{if(!selected){msg('Спочатку вибери елемент на графіку.');return}if(selected.children.length===0)selected.textContent=$('elementText').value;selected.style.fontSize=$('elementFont').value+'px';selected.style.color=$('elementColor').value;selected.style.backgroundColor=$('elementBg').value;if($('elementWidth').value)selected.style.width=$('elementWidth').value+'px';if($('elementHeight').value)selected.style.height=$('elementHeight').value;msg('Зміни застосовано до вибраного елемента.')};
+$('clearElement').onclick=()=>{if(!selected)return;selected.removeAttribute('style');selected.classList.remove('krr-editor-selected');selected=null;msg('Стилі елемента скинуто.')};
+$('sourceView').onchange=choose;$('sourceDay').onchange=choose;$('sourceReload').onclick=()=>frame.contentWindow.location.reload();frame.addEventListener('load',()=>setTimeout(boot,1400));
+})();</script></body>
 </html>

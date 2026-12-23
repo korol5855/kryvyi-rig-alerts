@@ -7,12 +7,12 @@ import subprocess
 from pathlib import Path
 
 html = Path("index.html").read_text(encoding="utf-8")
-blocks = re.findall(r"<script\\b([^>]*)>(.*?)</script\\s*>", html, flags=re.IGNORECASE | re.DOTALL)
+blocks = re.findall(r"<script\b([^>]*)>(.*?)</script\s*>", html, flags=re.IGNORECASE | re.DOTALL)
 checked = 0
 for index, (attributes, source) in enumerate(blocks, start=1):
-    if re.search(r"\\bsrc\\s*=", attributes, flags=re.IGNORECASE):
+    if re.search(r"\bsrc\s*=", attributes, flags=re.IGNORECASE):
         continue
-    script_type = re.search(r"""\\btype\\s*=\\s*["']([^"']+)["']""", attributes, flags=re.IGNORECASE)
+    script_type = re.search(r"""\btype\s*=\s*["']([^"']+)["']""", attributes, flags=re.IGNORECASE)
     if script_type and script_type.group(1).lower() not in {"text/javascript", "application/javascript", "module"}:
         continue
     result = subprocess.run(
@@ -24,7 +24,7 @@ for index, (attributes, source) in enumerate(blocks, start=1):
     )
     if result.returncode:
         raise SystemExit(
-            f"Inline script #{index} failed syntax check:\\n{result.stderr or result.stdout}"
+            f"Inline script #{index} failed syntax check:\n{result.stderr or result.stdout}"
         )
     checked += 1
 

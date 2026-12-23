@@ -216,7 +216,9 @@ function buildCategoryDock(){
 buildCategoryDock();
 $('fontSizeSlider').min='1';$('fontSizeSlider').max='100';$('fontSizeSlider').step='1';
 $('fontSizeOutput').textContent='— px';
-['color','backgroundColor','borderColor'].forEach(id=>$(id).addEventListener('input',()=>{if(selected)apply()}));\n['textAlign','fontFamily','textTransform','borderStyle','verticalAlign'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));\n['boxShadow','transform'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));
+['color','backgroundColor','borderColor'].forEach(id=>$(id).addEventListener('input',()=>{if(selected)apply()}));
+['textAlign','fontFamily','textTransform','borderStyle','verticalAlign'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));
+['boxShadow','transform'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));
 $('apply').addEventListener('click',apply);
 $('clear').addEventListener('click',()=>{if(!selected)return;const selector=ruleSelector();design[mode]=modeRules().filter(x=>x.selector!==selector);applyRules();say('Властивості цього правила очищено.')});
 $('save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify(design));say('Збережено. Оформлення застосовується до графіка на цьому тестовому сайті та під час його підготовки до зображення.')}catch(e){say('Не вдалося зберегти налаштування в браузері.')}});

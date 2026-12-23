@@ -74,9 +74,9 @@ function importGraph(){
    const r=n.getBoundingClientRect(),cs=w.getComputedStyle(n);
    if(!visible(r))return;
    if(isHour||isDtekCell){
-    const raw=(n.textContent||'').replace(/\\s+/g,' ').trim();
-    const label=isHour?(n.querySelector('b')?.textContent||'').replace(/\\s+/g,'').trim():raw;
-    const normalized=isHour&&/^\\d{4}$/.test(label)?label.slice(0,2)+':'+label.slice(2):isDtekCell&&/^\\d{2}$/.test(label)?label+':00':label;
+    const raw=(n.textContent||'').replace(/\s+/g,' ').trim();
+    const label=isHour?(n.querySelector('b')?.textContent||'').replace(/\s+/g,'').trim():raw;
+    const normalized=isHour&&/^\d{4}$/.test(label)?label.slice(0,2)+':'+label.slice(2):isDtekCell&&/^\d{2}$/.test(label)?label+':00':label;
     make(n,idx,'square','rect','',n);
     const textNode=isHour?n.querySelector('b'):n;
     if(textNode){
@@ -96,7 +96,7 @@ function importGraph(){
    else if(/dayweather-card|dayweather-layout|daily-group-row|daily-interval|daily-upcoming-event/.test(cls))kind='card';
    else if(/daily-heat-hour-label|daily-group-period|daily-upcoming-event-head|daily-interval-top/.test(cls))kind='time';
    else if(!text&&hasPaint)kind='shape';
-   else if(/^\\d{1,2}:\\d{2}(?:\\s*[–-]\\s*\\d{1,2}:\\d{2})?$/.test(text))kind='clock';
+   else if(/^\d{1,2}:\d{2}(?:\s*[–-]\s*\d{1,2}:\d{2})?$/.test(text))kind='clock';
    make(n,idx,kind,text?'text':'rect',text,n);
   });
   if(!list.length)return false;

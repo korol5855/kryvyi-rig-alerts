@@ -67,7 +67,7 @@ $('export').onclick=()=>{
   let fill=o.bg==='transparent'?'none':(o.bg||'none');
   const css=o.backgroundImage||'';
   if(/^linear-gradient\(/i.test(css)){
-   const inner=css.slice(css.indexOf('(')+1,-1),tokens=inner.split(/,(?![^()]*\))/).map(x=>x.trim()),angle=/^(-?\d+(?:\.\d+)?deg)/i.exec(tokens[0]||'');
+   const inner=css.slice(css.indexOf('(')+1,-1),tokens=inner.split(/,\s*(?=(?:#[0-9a-f]{3,8}|rgba?\(|[a-z]+\s))/i).map(x=>x.trim()),angle=/^(-?\d+(?:\.\d+)?deg)/i.exec(tokens[0]||'');
    if(angle)tokens.shift();
    const stops=tokens.map((token,i)=>{const m=token.match(/(#[0-9a-f]{3,8}|rgba?\([^)]*\)|[a-z]+)\s*(-?\d+(?:\.\d+)?%)?/i);if(!m)return '';return '<stop offset="'+(m[2]||((i/Math.max(1,tokens.length-1))*100)+'%')+'" stop-color="'+esc(m[1])+'"/>'}).join('');
    if(stops){const id='grad'+index;defs.push('<linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="0%">'+stops+'</linearGradient>');fill='url(#'+id+')'}

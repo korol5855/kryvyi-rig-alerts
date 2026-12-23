@@ -6199,6 +6199,32 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 </style>
 
+
+<!-- KR ORIGINAL: RESTORE NON-GREEN SELECTED GROUP HIGHLIGHT -->
+<style id="kr-original-selected-groups-restore-original-accent">
+/* Selection is a UI state, not a power-status state. Restore the original warm accent for selected groups in KR Original. */
+:root:not([data-krr-theme="kr-snow"]) #dailySchedulePage :is(
+ .daily-group-row.selected,.dtek18-row.selected,.dayweather-layout.selected-group-card
+){
+ border-color:#ffd166!important;
+ box-shadow:0 0 0 1px rgba(255,209,102,.32),0 0 9px rgba(255,209,102,.16)!important;
+}
+:root:not([data-krr-theme="kr-snow"]) #dailySchedulePage :is(
+ .daily-group-row.selected .daily-group-number,
+ .daily-heat-group.selected,
+ .dtek18-row.selected .dtek18-group,
+ .daily-upcoming-group.selected-group,
+ .daily-interval-group.selected-group
+){
+ background:linear-gradient(180deg,#80652b 0%,#4b3c20 100%)!important;
+ background-color:#4b3c20!important;
+ border-color:#ffe08a!important;
+ color:#fff4ca!important;
+ -webkit-text-fill-color:#fff4ca!important;
+ box-shadow:0 0 7px rgba(255,209,102,.38)!important;
+}
+</style>
+
 </body>
 
 </html>

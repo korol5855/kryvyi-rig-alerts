@@ -219,7 +219,7 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json();
     const changes = Array.isArray(body.changes) ? body.changes : [];
     const reminders = Array.isArray(body.reminders) ? body.reminders : [];
-    if ((!changes.length && !reminders.length) || changes.length > 4 || reminders.length > 72) {
+    if ((!changes.length && !reminders.length) || changes.length > 4 || reminders.length > 90) {
       return Response.json({ error: "invalid_notifications" }, { status: 400 });
     }
     const notifications = [...changes, ...reminders];

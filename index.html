@@ -9719,81 +9719,38 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 
 
 <!-- KR ORIGINAL PREVIEW: SUBTLE DEPTH AND BUTTON SHEEN -->
-<style id="kr-original-preview-depth-polish">
-/* Preview only: preserve KR Original hues, dimensions, geometry and behaviour.
-   The Snow theme (including its detailed-schedule shell) is explicitly excluded. */
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) body{
- background-image:
-  radial-gradient(ellipse at 50% -18%,rgba(34,83,119,.25) 0%,rgba(15,42,66,.12) 38%,transparent 66%),
-  radial-gradient(ellipse at 100% 20%,rgba(22,55,82,.10),transparent 48%)!important;
-}
-/* A restrained top-to-bottom sheen adds depth without changing the underlying palette. */
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
- .panel,.card,.settings-card,.schedule-card,.dash-hero,.dash-status-card,
- .dash-timeline-section,.utility-bar,#dailySchedulePage,#secondaryInfoPage,
- .schedule-details,.daily-interval,.daily-upcoming-event,.daily-group-row,
- .daily-intervals-empty,.daily-upcoming-empty,.group-choice,.group-picker-summary
-){
- background-image:linear-gradient(145deg,rgba(255,255,255,.055) 0%,rgba(255,255,255,.012) 46%,rgba(0,0,0,.12) 100%)!important;
- box-shadow:inset 0 1px 0 rgba(174,216,245,.075),inset 0 -1px 0 rgba(0,0,0,.16),0 5px 18px rgba(0,0,0,.12)!important;
-}
-/* Keep existing button colors; add only a soft glass-like highlight. */
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
- .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
- .group-mode-switch button,.tg-link,.vd-tabs span
-){
- background-image:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.035) 42%,rgba(0,0,0,.12) 100%)!important;
-}
-/* Existing yellow selected states stay yellow; the extra halo is deliberately restrained. */
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
- .group-choice[aria-pressed="true"],.tab.active,.dash-view-button[aria-pressed="true"]
-){
- filter:drop-shadow(0 2px 5px rgba(255,209,102,.10));
-}
-</style>
-
-
 <!-- KR ORIGINAL PREVIEW: MATTE GRAPHITE-NAVY PALETTE -->
-<style id="kr-original-preview-matte-graphite">
-/* Color-only palette pass: calm matte surfaces, clear tonal hierarchy, no glass or glow.
-   Existing dimensions, spacing, typography, shapes, state colors and behavior stay intact. */
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) body{
- background-color:#0a111c!important;
- background-image:linear-gradient(180deg,#0d1724 0%,#0a111c 48%,#080e17 100%)!important;
+
+
+<!-- KR ORIGINAL PREVIEW: OLED BLACK + CYAN BUTTON SHEEN + TURQUOISE ACCENT -->
+<style id="kr-original-preview-cyan-button-sheen">
+/* Preview only. Keep the existing OLED-dark surfaces, branding, group/status colors,
+   layout, sizing, typography, borders and interactions unchanged. */
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]){
+ --gold:#43c9dc;
+ --kr-warning:#43c9dc;
 }
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
- .panel,.card,.settings-card,.schedule-card,.dash-hero,.dash-status-card,
- .dash-timeline-section,.utility-bar,#dailySchedulePage,#secondaryInfoPage,
- .schedule-details,.daily-intervals-empty,.daily-upcoming-empty,.group-picker-summary
-){
- background-color:#131f2e!important;
- background-image:none!important;
- border-color:#2a3c50!important;
- box-shadow:none!important;
-}
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
- .group,.group-choice,.daily-group-row,.daily-upcoming-event
-){
- background-color:#172536!important;
- background-image:none!important;
- border-color:#30465d!important;
- box-shadow:none!important;
-}
+/* Restrained blue-to-cyan depth on controls only; no broad card or page gradients. */
 :root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
  .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
  .group-mode-switch button,.tg-link,.vd-tabs span
 ){
- background-color:#1a2a3d!important;
- background-image:none!important;
- border-color:#354b62!important;
- box-shadow:none!important;
+ background-image:linear-gradient(118deg,#10283b 0%,#123b52 48%,#15506a 100%)!important;
+ border-color:#28617a!important;
+ box-shadow:inset 0 1px 0 rgba(159,224,245,.12),0 2px 8px rgba(0,0,0,.22)!important;
 }
+/* Active controls get a slightly brighter cyan end, without changing their shape. */
 :root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
  .tab.active,.dash-view-button[aria-pressed="true"],
  .group-choice[aria-pressed="true"]
 ){
- background-color:#20364a!important;
- border-color:#54718b!important;
- box-shadow:none!important;
+ background-image:linear-gradient(118deg,#12364c 0%,#15506a 52%,#17627a 100%)!important;
+ border-color:#43c9dc!important;
+}
+/* Replace only the former gold accent treatment with cool turquoise. */
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
+ .notice,.notice:not(.error)
+){
+ border-left-color:#43c9dc!important;
 }
 </style>

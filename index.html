@@ -8370,3 +8370,90 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 </style>
 
+<!-- KR SNOW PAGE TWO GRAPH FINISH PASS -->
+<style id="kr-snow-page-two-graph-finish">
+/* Graph backing: light blue like the individual schedule canvas, distinct from the white page. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-timeline-section,.dash-timeline-scroll,.daily-heatmap,.daily-heat-grid-vertical,
+ .daily-heatmap-grid,.dtek18-grid,.dtek18-rows,.dtek-grid-card,.dtek-grid-layout,
+ .dtek-grid-status,.dayweather-layout,.dayweather-card,.dayweather-grid,
+ .twelve-intervals,.daily-groups-list,.daily-group-row,.daily-intervals-list
+){
+ background:linear-gradient(145deg,#edf4fa 0%,#e4eef6 100%)!important;
+ background-color:#e8f1f7!important;border-color:#c7d9e8!important;
+ color:#29485e!important;box-shadow:0 3px 10px rgba(42,76,103,.06)!important;
+}
+/* Remove leftover dark gradient on group cards/rows and neutral time blocks only. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dtek18-row,.daily-group-row,.daily-interval,.daily-upcoming-event,
+ .daily-group-period:not(.on):not(.off),.dayweather-layout
+){
+ background:linear-gradient(145deg,#edf4fa 0%,#e4eef6 100%)!important;
+ background-color:#e8f1f7!important;border-color:#c7d9e8!important;
+}
+/* Make labels readable on pale surfaces; status-cell fills and interval colors remain untouched. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-hours,.dash-hour-track span,.dash-row-label,.daily-heat-group,
+ .daily-heat-hour-label,.daily-heat-corner,.dtek18-group,.dtek-grid-title,
+ .dtek-grid-heading,.dayweather-group-label,.dayweather-weather,
+ .dayweather-weather em,.daily-group-number,.daily-interval-top strong,
+ .daily-interval-top small,.daily-interval-top em,.daily-upcoming-event-head,
+ .daily-upcoming-intro,.daily-intervals-intro,.daily-heat-legend,
+ .dtek-grid-legend,.dayweather-legend,.twelve-group-label,.twelve-interval-heading
+){
+ color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dayweather-hour b,.dayweather-hour span,.dayweather-hour em,
+ .dtek-grid-hour,.daily-heat-group,.daily-heat-hour-label
+){color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.on{
+ color:#176a4c!important;-webkit-text-fill-color:#176a4c!important;text-shadow:none!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.off{
+ color:#922d3d!important;-webkit-text-fill-color:#922d3d!important;text-shadow:none!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.unknown,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.mixed{
+ color:#40596a!important;-webkit-text-fill-color:#40596a!important;text-shadow:none!important}
+/* Violet replaces every remaining yellow selected-group/current-hour outline and marker. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-group.selected,.daily-group-row.selected,.daily-group-row.selected .daily-group-number,
+ .dtek18-row.selected,.dtek18-row.selected .dtek18-group,
+ .dash-row.selected .dash-track,.dash-row.selected .dash-row-label,
+ .daily-interval-group.selected-group,.daily-upcoming-group.selected-group,
+ .dayweather-layout.selected-group-card,.daily-heat-cell.selected-col,
+ .daily-heat-hour-label.current-time-hour
+){
+ border-color:#b99bdc!important;outline-color:#b99bdc!important;
+ box-shadow:0 0 0 1px rgba(185,155,220,.2)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-group.selected,.daily-group-row.selected .daily-group-number,
+ .dtek18-row.selected .dtek18-group,.daily-interval-group.selected-group,
+ .daily-upcoming-group.selected-group
+){
+ background:linear-gradient(135deg,#f5f0fb 0%,#eee6f7 55%,#e4d8f1 100%)!important;
+ color:#493264!important;-webkit-text-fill-color:#493264!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:2px solid #9874c7!important;outline-offset:-2px!important;
+ box-shadow:inset 0 0 0 2px #9874c7,0 0 7px rgba(152,116,199,.25)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-now,.dash-scale-now,.dtek18-now
+){
+ background:#9874c7!important;background-color:#9874c7!important;
+ box-shadow:0 0 0 1px rgba(152,116,199,.2),0 0 8px rgba(152,116,199,.3)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-now::before,.dash-now::after,.dash-scale-now::before
+){background:#9874c7!important;box-shadow:0 0 7px rgba(152,116,199,.45)!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-now span,.dtek18-now-label,.daily-heat-hour-label.current-time-hour,
+ .dayweather-hour i,.dtek-grid-hour i
+){
+ background:linear-gradient(135deg,#f5f0fb,#e4d8f1)!important;
+ border-color:#b99bdc!important;color:#493264!important;
+ -webkit-text-fill-color:#493264!important;text-shadow:none!important;
+}
+</style>
+

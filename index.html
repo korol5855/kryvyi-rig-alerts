@@ -35,8 +35,7 @@
 (function(){
   var theme="kr-original";
   try { theme=localStorage.getItem("krr_alerts_theme_v1")||theme; } catch(e) {}
-  var savedPage="";try{savedPage=localStorage.getItem("krr_alerts_last_page_v1")||""}catch(e){}
-  document.documentElement.setAttribute("data-krr-theme",theme==="kr-snow"&&savedPage==="schedule"?"kr-original":theme);
+  document.documentElement.setAttribute("data-krr-theme",theme);
   if(theme==="kr-snow") document.documentElement.setAttribute("data-krr-daily-shell","snow");
 })();
 </script>
@@ -5199,7 +5198,8 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   function applyTheme(name,persist){
     if(!palettes[name])name="kr-original";
     var schedulePage=document.body.classList.contains("krr-schedule-tab-view");
-    var effective=schedulePage?"kr-original":name;
+    var is18GroupView=document.body.classList.contains("krr-daily-dtek18-view")||document.body.classList.contains("krr-daily-forecast18-view");
+    var effective=schedulePage&&is18GroupView?"kr-original":name;
     root.setAttribute("data-krr-theme",effective);
     if(persist!==false){try{localStorage.setItem("krr_alerts_theme_v1",name)}catch(e){}}
     var p=palettes[name],meta=document.querySelector('meta[name="theme-color"]');
@@ -6070,9 +6070,10 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
   try{chosen=localStorage.getItem(storageKey)||chosen}catch(e){}
   const onSchedule=body.classList.contains('krr-schedule-tab-view');
   const is18=body.classList.contains('krr-daily-dtek18-view')||body.classList.contains('krr-daily-forecast18-view');
-  const effective=chosen==='kr-snow'&&onSchedule?'kr-original':chosen;
+  const lockGraphTheme=onSchedule&&is18;
+  const effective=chosen==='kr-snow'&&lockGraphTheme?'kr-original':chosen;
   if(root.getAttribute('data-krr-theme')!==effective)root.setAttribute('data-krr-theme',effective);
-  if(chosen==='kr-snow'&&onSchedule&&is18)root.setAttribute('data-krr-daily-shell','snow');
+  if(chosen==='kr-snow'&&lockGraphTheme)root.setAttribute('data-krr-daily-shell','snow');
   else root.removeAttribute('data-krr-daily-shell');
  }
  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class','data-krr-theme']});

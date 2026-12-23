@@ -9716,3 +9716,52 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
  box-shadow:0 0 0 1px rgba(128,84,181,.18),0 2px 8px rgba(112,70,159,.10)!important;
 }
 </style>
+
+
+<!-- KR ORIGINAL PREVIEW: SUBTLE DEPTH AND BUTTON SHEEN -->
+<!-- KR ORIGINAL PREVIEW: MATTE GRAPHITE-NAVY PALETTE -->
+
+
+<!-- KR ORIGINAL PREVIEW: stronger button gradient + violet replaces yellow accent -->
+<style id="kr-original-preview-cyan-button-sheen">
+/* Keep OLED black, existing blue identity, status/group colors and all geometry. */
+:root[data-krr-theme="kr-original"]{
+ --gold:#9b82ff!important;
+ --kr-warning:#9b82ff!important;
+}
+/* Make the button treatment visibly different: deep blue -> vivid cyan -> blue. */
+:root[data-krr-theme="kr-original"] button.btn,
+:root[data-krr-theme="kr-original"] .btn,
+:root[data-krr-theme="kr-original"] .tab,
+:root[data-krr-theme="kr-original"] .header-settings-button,
+:root[data-krr-theme="kr-original"] .header-theme-button,
+:root[data-krr-theme="kr-original"] .dash-view-button,
+:root[data-krr-theme="kr-original"] .group-mode-switch button{
+ background:linear-gradient(112deg,#123451 0%,#087d9d 48%,#155b83 100%)!important;
+ border:1px solid #36c9f2!important;
+ color:#eafaff!important;
+ box-shadow:inset 0 1px 0 rgba(210,248,255,.28),0 3px 12px rgba(0,157,202,.22)!important;
+}
+/* Selected controls receive a brighter cyan-violet edge, without changing shape. */
+:root[data-krr-theme="kr-original"] .tab.active,
+:root[data-krr-theme="kr-original"] button[aria-pressed="true"]{
+ background:linear-gradient(112deg,#14516e 0%,#078eaa 55%,#365b9d 100%)!important;
+ border-color:#69e4ff!important;
+ box-shadow:inset 0 1px 0 rgba(230,252,255,.35),0 0 12px rgba(54,201,242,.24)!important;
+}
+/* Replace hard-coded yellow time markers and current-column accents too. */
+:root[data-krr-theme="kr-original"] .dash-now,
+:root[data-krr-theme="kr-original"] .dtek18-now{
+ background:#9b82ff!important;
+ box-shadow:0 0 5px #9b82ff,0 0 12px rgba(155,130,255,.72)!important;
+}
+:root[data-krr-theme="kr-original"] .dash-now span,
+:root[data-krr-theme="kr-original"] .dtek18-now-label{
+ border-color:#b8a8ff!important;
+ background:linear-gradient(180deg,#c2b5ff,#8d70f2)!important;
+ color:#171126!important;
+}
+:root[data-krr-theme="kr-original"] body.krr-daily-heatmap-view .daily-heat-cell.selected-col{
+ box-shadow:inset 0 0 0 2px #9b82ff,0 0 8px rgba(155,130,255,.62)!important;
+}
+</style>

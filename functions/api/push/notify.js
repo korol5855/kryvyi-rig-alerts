@@ -225,7 +225,24 @@ export async function onRequestPost({ request, env }) {
       Array.isArray(item.groups) ? item.groups.filter((group) => GROUP_RE.test(group)) : []
     ))];
     let records = [];
-    if (requestedGroups.length) {
+    const hasGlobalBroadcast = notifications.some((item) =>
+      ["schedule_changed", "tomorrow_schedule", "daily_greeting"].includes(item.kind || "schedule_changed")
+    );
+    if (hasGlobalBroadcast) {
+      const stored = await env.PUSH_DB.prepare(
+        "SELECT id, group_id, subscription_json FROM push_subscriptions"
+      ).all();
+      records = (stored.results || []).flatMap((row) => {
+        try {
+          const subscription = JSON.parse(row.subscription_json);
+          return GROUP_RE.test(row.group_id) && subscription
+            ? [{ id: row.id, group: row.group_id, subscription }]
+            : [];
+        } catch {
+          return [];
+        }
+      });
+    } else if (requestedGroups.length) {
       const placeholders = requestedGroups.map(() => "?").join(", ");
       const stored = await env.PUSH_DB.prepare(
         "SELECT id, group_id, subscription_json FROM push_subscriptions WHERE group_id IN (" + placeholders + ")"
@@ -248,6 +265,7 @@ export async function onRequestPost({ request, env }) {
       const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
       const installCampaign = kind === "install_campaign";
       const dailyGreeting = kind === "daily_greeting";
+      const globalBroadcast = scheduleChange || dailyGreeting;
       const reminder = ["reminder_outage", "reminder_power"].includes(kind);
       if ((!scheduleChange && !reminder && !installCampaign && !dailyGreeting) ||
           (scheduleChange && (!["today", "tomorrow"].includes(change.day) || typeof change.date !== "string")) ||
@@ -258,10 +276,12 @@ export async function onRequestPost({ request, env }) {
           (installCampaign && (typeof change.title !== "string" || typeof change.body !== "string" || typeof change.url !== "string"))) continue;
 
       const changedGroups = new Set(change.groups.filter((group) => GROUP_RE.test(group)));
-      if (!changedGroups.size) continue;
+      if (!changedGroups.size && !globalBroadcast) continue;
 
-      let targets = records.filter((record) => changedGroups.has(record.group));
-      if (installCampaign || dailyGreeting) {
+      let targets = globalBroadcast
+        ? records
+        : records.filter((record) => changedGroups.has(record.group));
+      if (installCampaign || globalBroadcast) {
         const seenEndpoints = new Set();
         targets = targets.filter((record) => {
           const endpoint = record.subscription.endpoint;
@@ -317,16 +337,20 @@ export async function onRequestPost({ request, env }) {
           const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
           const reminder = ["reminder_outage", "reminder_power"].includes(kind);
           const dailyGreeting = kind === "daily_greeting";
+          const globalBroadcast = scheduleChange || dailyGreeting;
           if ((!scheduleChange && !reminder && !dailyGreeting) || typeof change.hash !== "string" ||
               !/^[a-f0-9]{64}$/i.test(change.hash) || !Array.isArray(change.groups)) continue;
           const affected = new Set(change.groups.filter((group) => GROUP_RE.test(group)));
           for (const row of androidRows.results || []) {
-            let selected;
-            try { selected = JSON.parse(row.groups_json); } catch { continue; }
-            if (!Array.isArray(selected)) continue;
-            const matching = selected.filter((group) => GROUP_RE.test(group) && affected.has(group));
-            if (!matching.length) continue;
-            const deliveries = (scheduleChange || dailyGreeting) ? [{ group: "", suffix: "all" }] :
+            let matching = [];
+            if (!globalBroadcast) {
+              let selected;
+              try { selected = JSON.parse(row.groups_json); } catch { continue; }
+              if (!Array.isArray(selected)) continue;
+              matching = selected.filter((group) => GROUP_RE.test(group) && affected.has(group));
+              if (!matching.length) continue;
+            }
+            const deliveries = globalBroadcast ? [{ group: "", suffix: "all" }] :
               matching.map((group) => ({ group, suffix: group }));
             for (const delivery of deliveries) {
               const marker = "android:" + kind + ":" + change.hash + ":" +

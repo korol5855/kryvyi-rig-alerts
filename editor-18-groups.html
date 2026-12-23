@@ -1,149 +1,457 @@
 <!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>KR Alerts — незалежний редактор шаблонів</title>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111e">
+<title>KR Alerts — редактор графіків (тест)</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080e18;color:#e8f2ff;font:14px system-ui,sans-serif}header{position:sticky;top:0;z-index:10;background:#101c2c;border-bottom:1px solid #30465e;padding:9px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}header strong{margin-right:auto}button,select,input,textarea{font:600 13px system-ui;color:#e8f2ff;background:#17283b;border:1px solid #3a526d;border-radius:8px;padding:8px;min-width:0}button{cursor:pointer}#status{flex-basis:100%;font-size:12px;color:#a9bfd3}main{display:flex;flex-direction:column;gap:14px;padding:10px;align-items:stretch}#work{min-width:0}#toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#toolbar button{white-space:nowrap;flex:0 0 auto}#viewport{overflow:auto;max-height:none;background:#111;border:1px solid #344b63;border-radius:10px;padding:16px;overscroll-behavior:contain}#canvas{position:relative;margin:0 auto;background:#000;width:900px;height:1200px;overflow:visible;box-shadow:0 4px 25px #0009;touch-action:pan-x pan-y} .obj{position:absolute;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;touch-action:none;cursor:move}.obj.selected{outline:2px solid #ffe36a;outline-offset:1px}.canvas-resize{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;border-radius:4px;background:#55d6ff;border:2px solid #07111c;cursor:nwse-resize;z-index:99999;touch-action:none}.group-box{position:absolute;border:1px dashed #ffe36a;pointer-events:none;z-index:99990}.group-resize{position:absolute;width:13px;height:13px;background:#ffe36a;border:2px solid #111;border-radius:3px;pointer-events:auto;z-index:99999}.group-resize[data-dir=n]{left:calc(50% - 6px);top:-6px;cursor:ns-resize}.group-resize[data-dir=s]{left:calc(50% - 6px);bottom:-6px;cursor:ns-resize}.group-resize[data-dir=e]{right:-6px;top:calc(50% - 6px);cursor:ew-resize}.group-resize[data-dir=w]{left:-6px;top:calc(50% - 6px);cursor:ew-resize}.group-resize[data-dir=ne]{right:-6px;top:-6px;cursor:nesw-resize}.group-resize[data-dir=nw]{left:-6px;top:-6px;cursor:nwse-resize}.group-resize[data-dir=se]{right:-6px;bottom:-6px;cursor:nwse-resize}.group-resize[data-dir=sw]{left:-6px;bottom:-6px;cursor:nesw-resize}.obj .resize[data-dir=n]{left:calc(50% - 6px);top:-6px;cursor:ns-resize}.obj .resize[data-dir=s]{left:calc(50% - 6px);bottom:-6px;cursor:ns-resize}.obj .resize[data-dir=e]{right:-6px;top:calc(50% - 6px);cursor:ew-resize}.obj .resize[data-dir=w]{left:-6px;top:calc(50% - 6px);cursor:ew-resize}.obj .resize[data-dir=ne]{right:-6px;top:-6px;cursor:nesw-resize}.obj .resize[data-dir=nw]{left:-6px;top:-6px;cursor:nwse-resize}.obj .resize[data-dir=se]{right:-6px;bottom:-6px;cursor:nwse-resize}.obj .resize[data-dir=sw]{left:-6px;bottom:-6px;cursor:nesw-resize}.field input[type=range]{width:100%;accent-color:#ffe36a;padding:0;height:22px}.field .numwrap{display:grid;gap:3px}.field input[type=number]{width:100%}.field output{font-size:11px;color:#9fe0ff;text-align:right}.editPanel[hidden]{display:none!important}#editTabs button.active{background:#235079;border-color:#72c8ff}#paletteList{display:grid;gap:7px}.palette-row{display:grid;grid-template-columns:1fr 48px 90px;gap:6px;align-items:center;padding:6px;background:#142438;border-radius:8px}.palette-row code{font-size:11px}aside{width:100%;background:#101c2c;border:1px solid #30465e;border-radius:10px;padding:12px;max-height:none;overflow:visible;position:static}h3{font-size:13px;color:#9fe0ff;margin:6px 0 9px}.field{display:grid;grid-template-columns:1fr 112px;gap:6px;align-items:center;margin:7px 0}.field label{font-size:12px;color:#c4d5e5}.field input{width:100%}.field input[type=color]{height:35px;padding:2px}.hint{font-size:11px;line-height:1.4;color:#9fb3c7}.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1}#source{position:fixed;left:-10000px;top:0;width:1100px;height:1000px;border:0;opacity:0;pointer-events:none}@media(max-width:760px){main{display:flex;padding:7px}aside{display:block;position:static;width:100%;max-height:none;overflow:visible;border:1px solid #30465e;box-shadow:none;border-radius:10px}#viewport{height:auto;max-height:65dvh;min-height:260px;padding:8px}#canvas{transform-origin:top left}header{gap:5px}header strong{width:100%}#toolbar{margin-bottom:2px}.hint-desktop{display:none}}
-</style></head><body>
-<header><strong>KR Alerts · незалежний редактор шаблонів</strong><select id="mode"><option value="timeline">1 · Шкала</option><option value="intervals">2 · Інтервали відключень</option><option value="upcoming">3 · Найближчі зміни</option><option value="heatmap">4 · Теплова карта</option><option value="groups">5 · Розклад по групах</option><option value="dtek18">6 · DTEK · 18 груп</option><option value="forecast18" selected>7 · Добовий прогноз · 18 груп</option></select><button id="save">Зберегти шаблон</button><button id="reset">Скинути цей шаблон</button><div id="status">Оберіть один із 7 шаблонів — його основа завантажується автоматично.</div></header>
-<main><section id="work"><div id="toolbar"><button id="panMode" aria-pressed="true">✋ Огляд полотна</button><button id="addText">＋ Текст</button><button id="addRect">＋ Квадрат / блок</button><button id="addLine">＋ Лінія</button><button id="export">Експорт PNG</button></div><div id="viewport"><div id="canvas"></div></div><p class="hint">Спочатку переміщуйтеся по полотну в режимі огляду — елементи не зсуваються. Для пересування самих елементів вимкніть режим огляду кнопкою зверху. Жовта рамка масштабує вибрану групу; Shift + натискання додає елементи. Shift + натискання додає об’єкти до виділення. У панелі властивостей можна змінювати стиль і розмір одного об’єкта або цілої групи; масова зміна розміру не пересуває об’єкти.</p></section>
-<aside id="editorPanel"><h3 id="panelTitle">Редагування вибраного блока</h3><div class="row" id="editTabs"><button data-tab="element" class="active">Елемент</button><button data-tab="background">Фон</button><button data-tab="palette">Усі кольори</button></div><div id="selectedInfo" class="hint">Виберіть елемент на полотні.</div><div class="field"><label>Застосувати зміни до</label><select id="editScope"><option value="one">Тільки цього об’єкта</option><option value="selected">Усіх виділених</option><option value="type">Усіх елементів цього типу</option></select></div>
-<section class="editPanel" id="panel-element">
-<div class="field"><label>Тип</label><select id="type"><option value="text">Текст</option><option value="rect">Прямокутник</option><option value="line">Лінія</option></select></div>
-<div class="field"><label>Текст</label><textarea id="txt" rows="3" style="grid-column:1/-1;width:100%"></textarea></div>
-<div class="field"><label>X</label><input id="x" type="number"></div><div class="field"><label>Y</label><input id="y" type="number"></div><div class="field"><label>Ширина</label><input id="w" type="number"></div><div class="field"><label>Висота</label><input id="h" type="number"></div>
-<div class="field"><label>Колір тексту / лінії</label><input id="color" type="color"></div><div class="field"><label>Фон</label><input id="bg" type="color"></div><div class="field"><label>Колір рамки</label><input id="border" type="color"></div><div class="field"><label>Товщина рамки</label><input id="bw" type="number" min="0" max="30"></div><div class="field"><label>Радіус кутів</label><input id="radius" type="number" min="0" max="200"></div><div class="field"><label>Розмір шрифту</label><input id="font" type="number" min="6" max="200"></div><div class="field"><label>Товщина шрифту</label><select id="weight"><option>400</option><option>500</option><option>600</option><option>700</option><option>800</option><option>900</option></select></div><div class="field"><label>Вирівнювання</label><select id="align"><option>left</option><option>center</option><option>right</option></select></div><div class="field"><label>Прозорість (%)</label><input id="opacity" type="number" min="0" max="100"></div><div class="row"><button id="apply">Застосувати</button><button id="front">На передній план</button></div><div class="row"><button id="duplicate">Дублювати</button><button id="delete">Видалити</button></div><p id="msg" class="hint"></p></section>
-<section class="editPanel" id="panel-background" hidden><h3>Фон / уся композиція</h3><p class="hint">Ці повзунки пересувають і масштабують увесь графік на полотні, не змінюючи розміри окремих квадратів.</p>
-<div class="field"><label>Вліво ↔ вправо</label><input id="bgMoveX" type="range" min="-500" max="500" value="0"></div><div class="field"><label>Вгору ↕ вниз</label><input id="bgMoveY" type="range" min="-700" max="700" value="0"></div><div class="field"><label>Збільшення / зменшення</label><input id="bgScale" type="range" min="25" max="300" value="100"></div><div class="row"><button id="resetBgTransform">Скинути положення</button></div>
-<div class="field"><label>Колір самого полотна</label><input id="canvasBgPanel" type="color" value="#000000"></div><div class="field"><label>Розмір полотна · ширина</label><input id="cw" type="number" value="900" min="200" max="4000" step="10"></div><div class="field"><label>Висота</label><input id="ch" type="number" value="1200" min="200" max="6000" step="10"></div><div class="row"><button id="applySize">Застосувати розмір</button></div><input id="canvasBg" type="color" value="#000000" hidden><button id="applyCanvasBg" hidden>Застосувати фон</button><div class="hint">Вибір фону відкриває ці окремі налаштування. Для пересування по полотну користуйся режимом огляду зверху.</div></section>
-<section class="editPanel" id="panel-palette" hidden><h3>Усі кольори цього шаблону</h3><p class="hint">Кожен знайдений колір можна замінити глобально — у всіх блоках, заливках, тексті, рамках і градієнтах, де він використовується.</p><div id="paletteList"></div></section></aside></main><iframe id="source" title="Джерело графіка"></iframe>
+:root{color-scheme:dark;--bg:#08111e;--panel:#101d2d;--panel2:#142438;--line:#29415a;--text:#edf6ff;--muted:#91a8bd;--cyan:#55dcff;--green:#72e6bd;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -20%,#16405a 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;background:#08111eeF;border-bottom:1px solid var(--line);backdrop-filter:blur(18px)}
+.brand{font-weight:850;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;font-weight:600}.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:1px solid var(--line);border-radius:10px;background:#142438;color:var(--text);padding:9px 13px;font:inherit;font-weight:700;cursor:pointer}button.primary{background:#0e7898;border-color:#23b9e0;color:#fff}button:hover,.btn:hover{border-color:var(--cyan)}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1600px;margin:auto;padding:18px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px}.sidebar{display:flex;flex-direction:column;gap:12px;min-width:0}.panel{background:linear-gradient(145deg,#122236,#0e1928);border:1px solid var(--line);border-radius:15px;padding:14px}.panel h2{font-size:14px;margin:0 0 12px;letter-spacing:.02em}.panel h3{font-size:12px;color:var(--cyan);margin:14px 0 8px}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:11px;color:#b3c6d8;font-weight:650}.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%;min-width:0;border:1px solid #314b65;background:#091522;color:var(--text);border-radius:8px;padding:8px;font:inherit}.field input[type=color]{width:100%;height:35px;border:1px solid #314b65;border-radius:8px;background:#091522;padding:3px}.field input[type=range]{width:100%;accent-color:var(--cyan)}.field input[type=file]{width:100%;font-size:11px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.inline{display:flex;align-items:center;gap:8px}.inline input[type=checkbox]{accent-color:var(--cyan)}.muted{color:var(--muted);font-size:11px}.workspace{min-width:0}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.toolbar .muted{font-size:12px}.canvas-wrap{position:relative;overflow:auto;max-height:calc(100vh - 150px);min-height:300px;display:grid;place-items:start center;padding:16px;background:#000;border:1px solid #343b45;border-radius:15px}.canvas-wrap canvas{display:block;max-width:100%;height:auto;box-shadow:0 12px 50px #0009;touch-action:none}.canvas-wrap .empty{padding:70px 20px;text-align:center;color:var(--muted)}.status{margin-top:9px;color:var(--muted);font-size:12px;min-height:18px}.status.error{color:var(--red)}.preset-row{display:flex;gap:7px;flex-wrap:wrap}.group-list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:210px;overflow:auto}.group-chip{padding:7px 4px;font-size:11px}.group-chip.active{border-color:var(--cyan);background:#10364a;color:var(--cyan)}.danger{color:#ffaaaa}.help{font-size:11px;color:var(--muted);line-height:1.5}.footer-note{max-width:1600px;margin:0 auto;padding:0 18px 22px;color:#7890a8;font-size:11px}
+@media(max-width:980px){main{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{grid-row:1}.canvas-wrap{max-height:none}.canvas-wrap canvas{max-width:min(100%,720px)}}
+@media(max-width:620px){header{padding:11px 12px;align-items:flex-start}.head-actions button{padding:8px;font-size:11px}main{padding:10px;gap:10px}.sidebar{grid-template-columns:1fr}.panel{padding:12px}.canvas-wrap{padding:6px;min-height:180px}.toolbar{align-items:flex-start}}
+body{font-family:"Aptos","Aptos Display",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:14px;font-weight:800;letter-spacing:.02em;user-select:none}
+.panel-title::-webkit-details-marker{display:none}
+.panel-title::after{content:"";width:8px;height:8px;flex:0 0 8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .18s ease;margin:0 4px 4px 0}
+details.panel:not([open])>.panel-title::after{transform:rotate(-45deg);margin-bottom:0}
+details.panel>.panel-title{margin:0 0 12px}
+details.panel:not([open])>.panel-title{margin:0}
+details.panel{transition:border-color .18s ease,background .18s ease}
+details.panel[open]>.panel-title{color:var(--text)}
+@media(prefers-reduced-motion:reduce){.panel-title::after{transition:none}}
+</style>
+<style>
+#scheduleSimulationPanel .help{line-height:1.55}
+#scheduleSimulationPanel .inline{align-items:stretch;flex-wrap:wrap}
+#scheduleSimulationPanel .inline button{flex:1 1 130px}
+#scheduleSimulationStatus{margin-top:9px;padding:9px 10px;border-radius:8px;background:#0a1725;border:1px solid #29415a}
+#scheduleSimulationStatus.active{color:var(--green);border-color:#286c58}
+#scheduleSimulationStatus.error{color:var(--red);border-color:#75404a}
+</style></head>
+<body>
+<header><div class="brand">КРИВИЙ РІГ ALERTS <small>РЕДАКТОР ГРАФІКІВ · ТЕСТОВА ВЕРСІЯ</small></div><div class="head-actions"><button id="reset">Скинути</button><button id="connectGithub" hidden>Перевірити GitHub</button><button class="primary" id="saveConfig" hidden>Зберегти налаштування</button><button id="exportJson">Експорт JSON</button><button id="loadConfig">Імпорт JSON</button><button class="primary" id="exportPng">Експортувати PNG</button><input id="configFile" type="file" accept="application/json,.json" hidden></div></header>
+<main>
+<aside class="sidebar">
+<details class="panel" open><summary class="panel-title">Джерела та шаблон</summary>
+<div class="field"><label>Фоновий шаблон PNG</label><input id="templateFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+<div class="field"><label>Логотип (накладання поверх шаблону)</label><input id="logoFile" type="file" accept="image/*"></div>
+<div class="two"><div class="field"><label>Ширина логотипа, %</label><input id="logoWidth" type="number" min="1" max="60" step="1"></div><div class="field"><label>Прозорість, %</label><input id="logoOpacity" type="number" min="0" max="100"></div></div>
+<div class="two"><div class="field"><label>Логотип X, %</label><input id="logoX" type="number" min="0" max="100"></div><div class="field"><label>Логотип Y, %</label><input id="logoY" type="number" min="0" max="100"></div></div>
+<div class="muted">Початковий фон: assets/schedule-template.png. Збереження та публікація працюють через захищений серверний доступ GitHub.</div></details>
+<details class="panel" open><summary class="panel-title">Дата та заголовок</summary>
+<div class="field"><label>Текст дати</label><input id="dateText" type="text"></div>
+<div class="two"><div class="field"><label>Розмір шрифту</label><input id="dateSize" type="number" min="10" max="180"></div><div class="field"><label>Колір</label><input id="dateColor" type="color"></div></div>
+<div class="two"><div class="field"><label>X, %</label><input id="dateX" type="number" min="0" max="100"></div><div class="field"><label>Y, %</label><input id="dateY" type="number" min="0" max="100"></div></div>
+<div class="field"><label>Шрифт</label><select id="fontFamily"><option value="Arial">Arial</option><option value="Aptos">Aptos</option><option value="Aptos Display">Aptos Display</option><option value="Inter">Inter</option><option value="system-ui">System UI</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option></select></div>
+</details>
+<details class="panel" open><summary class="panel-title">Сітка 18 груп</summary>
+<div class="two"><div class="field"><label>Квадратів у рядку</label><select id="columns"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></div><div class="field"><label>Відступ між картками, %</label><input id="gap" type="number" min="0" max="8" step=".1"></div></div>
+<div class="two"><div class="field"><label>Початок X, %</label><input id="gridX" type="number" min="0" max="40" step=".1"></div><div class="field"><label>Початок Y, %</label><input id="gridY" type="number" min="0" max="50" step=".1"></div></div>
+<div class="two"><div class="field"><label>Ширина сітки, %</label><input id="gridW" type="number" min="20" max="100" step=".1"></div><div class="field"><label>Висота сітки, %</label><input id="gridH" type="number" min="20" max="100" step=".1"></div></div>
+<div class="field"><label>Масштаб тексту часу, %</label><input id="timeScale" type="range" min="40" max="180"></div>
+<div class="two"><div class="field"><label>Колір часу</label><input id="timeColor" type="color"></div><div class="field"><label>Колір нового часу</label><input id="newColor" type="color"></div></div>
+<div class="field"><label>Колір скасованого часу</label><input id="oldColor" type="color"></div>
+<div class="group-list" id="groupList"></div>
+<h3>Трансформер вибраної колонки</h3>
+<div class="field"><label>Позиція та розмір колонки, % від полотна</label></div>
+<div class="two"><div class="field"><label>X</label><input id="colX" type="number" step=".1"></div><div class="field"><label>Y</label><input id="colY" type="number" step=".1"></div></div>
+<div class="two"><div class="field"><label>Ширина</label><input id="colW" type="number" min="1" max="100" step=".1"></div><div class="field"><label>Висота</label><input id="colH" type="number" min="1" max="100" step=".1"></div></div>
+<div class="inline"><button id="resetColumn">Скинути трансформацію колонки</button></div>
+<div class="help">На полотні: перетягування всередині рамки — переміщення; маркери по кутах і сторонах — зміна розміру.</div>
+<div class="field"><label>Текст вибраної групи (рядки через кому)</label><textarea id="groupText" rows="3"></textarea></div>
+<div class="help">Редагування груп тут змінює лише текст PNG. JSON графіка та автоматична публікація не змінюються.</div>
+</details>
+<details class="panel" open id="scheduleSimulationPanel">
+<summary class="panel-title">Тестування змін графіка</summary>
+<p class="help">Випадково змінює часи відключень у різних групах, щоб перевірити оформлення оновленого PNG для Telegram. Старі скасовані години залишаються перекресленими, нові години додаються кольором налаштування «Колір нових годин». Реальний графік ДТЕК не змінюється.</p>
+<div class="field"><label for="simulationDay">День графіка</label><select id="simulationDay"><option value="today">Сьогодні</option><option value="tomorrow">Завтра</option></select></div>
+<div class="inline"><button class="primary" id="applyScheduleSimulation">Згенерувати випадкові зміни</button><button id="resetScheduleSimulation" disabled>Показати реальний графік</button></div>
+<div class="help" id="scheduleSimulationStatus" role="status" aria-live="polite">Актуальні дані завантажуються автоматично. Кнопка «Згенерувати та надіслати» оновлює дані та публікує PNG.</div>
+</details>
+<details class="panel" open id="telegramPublicationPanel">
+<summary class="panel-title">Telegram — автоматична публікація</summary>
+<div class="help">Публікація виконується вже налаштованим ботом через GitHub Actions. Токен залишається тільки в GitHub Secrets.</div>
+<div class="field"><label for="telegramChatId">ID Telegram-групи або каналу</label><input id="telegramChatId" type="text" inputmode="text" placeholder="-1001234567890" autocomplete="off"></div>
+<div class="inline"><input id="telegramAutoPublish" type="checkbox"><label for="telegramAutoPublish">Автоматично надсилати оновлений графік</label></div>
+<div class="field"><label>Налаштований бот</label><div class="muted" id="telegramBotIdentity">Використовується бот із секрету TELEGRAM_BOT_TOKEN</div></div>
+<div class="field"><label>Стан публікації</label><div class="muted" id="telegramPublicationStatus" role="status" aria-live="polite">Налаштування ще не перевірено.</div></div>
+<div class="help">ID групи зберігається в export-settings.json репозиторію. Це не токен доступу. Якщо поле порожнє, використовується TELEGRAM_CHAT_ID із GitHub Secrets.</div>
+</details>
+<details class="panel" open><summary class="panel-title">Водяний знак</summary>
+<div class="inline"><input id="watermarkEnabled" type="checkbox"><label for="watermarkEnabled">Показувати водяний знак</label></div>
+<div class="field"><label>Текст</label><input id="watermarkText" type="text"></div>
+<div class="two"><div class="field"><label>Розмір</label><input id="watermarkSize" type="number" min="8" max="120"></div><div class="field"><label>Прозорість, %</label><input id="watermarkOpacity" type="number" min="0" max="100"></div></div>
+<div class="two"><div class="field"><label>Колір</label><input id="watermarkColor" type="color"></div><div class="field"><label>Кут, °</label><input id="watermarkAngle" type="number" min="-90" max="90"></div></div>
+</details>
+</aside>
+<section class="workspace">
+<div class="toolbar"><div><strong>Попередній перегляд</strong><div class="muted">Натисни на дату або логотип на полотні, щоб вибрати елемент. Перетягни його для зміни позиції.</div></div><div class="preset-row"><label class="muted" for="sampleRows">Часових рядків</label><select id="sampleRows" aria-label="Кількість часових рядків" style="border:1px solid var(--line);border-radius:10px;background:#142438;color:var(--text);padding:9px"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select><button class="primary" id="generateSample">Згенерувати тестовий графік</button><button id="fit">Вписати</button><button id="actual">100%</button><button id="sample" hidden>Згенерувати та надіслати</button></div></div>
+<div class="canvas-wrap" id="canvasWrap"><canvas id="preview" aria-label="Чорне полотно редактора графіків"></canvas></div><div class="status" id="status" role="status"></div>
+</section>
+</main>
+<div class="footer-note">Тестова копія редактора. Зміни тут не публікуються в Telegram і не змінюють production.</div>
 <script>
-(()=>{const $=id=>document.getElementById(id),modes=['timeline','intervals','upcoming','heatmap','groups','dtek18','forecast18'],names={timeline:'Шкала',intervals:'Інтервали відключень',upcoming:'Найближчі зміни',heatmap:'Теплова карта',groups:'Розклад по групах',dtek18:'DTEK · 18 груп',forecast18:'Добовий прогноз · 18 груп'},store='krr_export_canvas_templates_v1';let mode=$('mode').value,templates=load(),objects=[],selected=null,selectedIds=new Set(),drag=null,panMode=true,bgTransform={x:0,y:0,scale:100};
-function load(){try{return JSON.parse(localStorage.getItem(store)||'{}')}catch(e){return {}}}function say(t){$('status').textContent=t}function current(){return templates[mode]||(templates[mode]={width:900,height:1200,background:'#000000',objects:[]})}function setTab(name){$('editorPanel').classList.add('open');document.querySelectorAll('.editPanel').forEach(p=>p.hidden=p.id!=='panel-'+name);document.querySelectorAll('#editTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='palette')renderPalette();if(name==='background')$('canvasBgPanel').value=toHex(current().background,'#000000')}function persist(){current().objects=objects;current().width=Number($('cw').value);current().height=Number($('ch').value);current().bgTransform={...bgTransform};try{localStorage.setItem(store,JSON.stringify(templates));$('msg').textContent='Збережено локально для цього шаблону.'}catch(e){$('msg').textContent='Помилка збереження.'}}
-function render(){const c=$('canvas');c.style.width=current().width+'px';c.style.height=current().height+'px';c.style.background=current().background;c.innerHTML='';const sc=bgTransform.scale/100;objects.forEach(o=>{const el=document.createElement('div');el.className='obj'+(selectedIds.has(o.id)||o.id===selected?' selected':'');el.dataset.id=o.id;el.style.cssText='left:'+(o.x*sc+bgTransform.x)+'px;top:'+(o.y*sc+bgTransform.y)+'px;width:'+(o.w*sc)+'px;height:'+(o.h*sc)+'px;color:'+o.color+';background:'+o.bg+';'+(o.backgroundImage&&o.backgroundImage!=='none'?'background-image:'+o.backgroundImage+';':'')+'border:'+o.bw+'px '+(o.borderStyle||'solid')+' '+o.border+';border-radius:'+o.radius+'px;font:'+o.weight+' '+o.font+'px/'+(o.lineHeight||1.25)+' '+(o.fontFamily||'system-ui,sans-serif')+';text-align:'+o.align+';opacity:'+o.opacity/100+';z-index:'+(o.z||1)+';display:flex;align-items:center;justify-content:'+(o.align==='left'?'flex-start':o.align==='right'?'flex-end':'center')+';';if(o.type==='line'){el.style.background='transparent';el.style.border='0';el.style.height=Math.max(2,o.bw||3)+'px';el.style.backgroundColor=o.color}el.textContent=o.text||'';c.append(el)});const picked=objects.filter(o=>selectedIds.has(o.id)||o.id===selected);if(picked.length){const sc=bgTransform.scale/100,minX=Math.min(...picked.map(o=>o.x*sc+bgTransform.x)),minY=Math.min(...picked.map(o=>o.y*sc+bgTransform.y)),maxX=Math.max(...picked.map(o=>(o.x+o.w)*sc+bgTransform.x)),maxY=Math.max(...picked.map(o=>(o.y+o.h)*sc+bgTransform.y));const box=document.createElement('div');box.className='group-box';box.style.cssText='left:'+minX+'px;top:'+minY+'px;width:'+Math.max(8,maxX-minX)+'px;height:'+Math.max(8,maxY-minY)+'px';['n','ne','e','se','s','sw','w','nw'].forEach(dir=>{const h=document.createElement('i');h.className='group-resize';h.dataset.dir=dir;box.append(h)});c.append(box)}const handle=document.createElement('i');handle.className='canvas-resize';handle.title='Змінити розмір усього полотна';c.append(handle);$('canvasBg').value=toHex(current().background,'#000000');if(selected)fill()}
-function obj(type='rect',x=40,y=40,w=240,h=80,text=''){return {id:'o'+Date.now()+Math.random().toString(36).slice(2,7),type,kind:type==='rect'?'square':undefined,x,y,w,h,text,color:'#ffffff',bg:type==='text'?'transparent':'#173149',border:'#49647c',bw:type==='text'?0:1,radius:8,font:24,weight:700,align:'left',opacity:100,z:objects.length+1}}
-function add(type){const o=obj(type,40+objects.length*12,40+objects.length*12,type==='line'?240:260,type==='text'?70:90,type==='text'?'Новий текст':'');objects.push(o);selected=o.id;render();say('Додано незалежний об’єкт.')}
-function toHex(v,fallback='#ffffff'){if(!v||v==='transparent')return fallback;if(/^#[0-9a-f]{6}$/i.test(v))return v;const m=String(v).match(/rgba?\(([^)]+)\)/i);if(m){const p=m[1].split(',').map(x=>parseFloat(x.trim()));if(p.length>=3)return '#'+p.slice(0,3).map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')}return fallback}function fill(){const o=objects.find(v=>v.id===selected);if(!o)return;$('editorPanel').classList.add('open');$('panelTitle').textContent=o.kind==='clock'?'Налаштування часу':o.kind==='square'?'Налаштування квадрата':o.type==='text'?'Налаштування тексту':o.type==='line'?'Налаштування лінії':'Налаштування блока';const fieldIds=['txt','type','color','bg','border','bw','radius','font','weight','align','opacity'];fieldIds.forEach(id=>{const el=$(id);if(el)el.closest('.field').style.display=''});if(o.type==='line'){['txt','type','bg','border','radius','font','weight','align'].forEach(id=>{const el=$(id);if(el)el.closest('.field').style.display='none'})}else if(o.type==='text'){['type','bg','border','bw','radius'].forEach(id=>{const el=$(id);if(el)el.closest('.field').style.display='none'})}else{['type'].forEach(id=>{const el=$(id);if(el)el.closest('.field').style.display='none'})}$('selectedInfo').textContent=(selectedIds.size>1?selectedIds.size+' елементів вибрано · ':'')+(o.kind==='clock'?'Часовий блок':o.kind==='square'?'Квадрат / комірка':o.type)+' · '+o.id;['type','txt','x','y','w','h','color','bg','border','bw','radius','font','weight','align','opacity'].forEach(id=>{const k={txt:'text',x:'x',y:'y',w:'w',h:'h',bg:'bg',bw:'bw',font:'font'}[id]||id;const el=$(id);el.value=el.type==='color'?toHex(o[k],id==='bg'?'#173149':'#ffffff'):(o[k]??'');const range=$(id+'Range');if(range){range.value=Number(o[k])||0;const out=$(id+'Out');if(out)out.textContent=range.value}})}
-function editTargets(){const base=objects.find(o=>o.id===selected);if(!base)return [];const scope=$('editScope')?.value||'one';if(scope==='one')return [base];if(scope==='selected')return objects.filter(o=>selectedIds.has(o.id)||o.id===selected);if(scope==='type')return objects.filter(o=>base.kind?o.kind===base.kind:o.type===base.type);return [base]}
-function apply(){const targets=editTargets();if(!targets.length)return;const map={type:'type',txt:'text',x:'x',y:'y',w:'w',h:'h',color:'color',bg:'bg',border:'border',bw:'bw',radius:'radius',font:'font',weight:'weight',align:'align',opacity:'opacity'};targets.forEach(o=>Object.entries(map).forEach(([id,k])=>{if(targets.length>1&&['type','text','x','y'].includes(k))return;const el=$(id);if(!el)return;const v=el.value;o[k]=['x','y','w','h','bw','radius','font','opacity'].includes(k)?Number(v):v}));render();persist();say('Зміни застосовано до '+targets.length+' елементів.')}
-$('canvas').addEventListener('pointerdown',e=>{
- const canvas=$('canvas'),el=e.target.closest('.obj'),v=$('viewport'),r=canvas.getBoundingClientRect();
- if(e.target.classList.contains('group-resize')){const picked=objects.filter(o=>selectedIds.has(o.id)||o.id===selected),bounds={minX:Math.min(...picked.map(o=>o.x)),minY:Math.min(...picked.map(o=>o.y)),maxX:Math.max(...picked.map(o=>o.x+o.w)),maxY:Math.max(...picked.map(o=>o.y+o.h))};drag={groupResize:true,x:e.clientX,y:e.clientY,dir:e.target.dataset.dir,scaleX:r.width/current().width,scaleY:r.height/current().height,bounds,items:picked.map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h}))};e.preventDefault();return}if(e.target.classList.contains('canvas-resize')){drag={canvas:true,x:e.clientX,y:e.clientY,w:current().width,h:current().height,scaleX:r.width/current().width,scaleY:r.height/current().height};e.preventDefault();return}
- if(!el){if(!panMode){setTab('background');$('selectedInfo').textContent='Вибрано фон полотна та всю композицію.';say('Відкрито окремі налаштування фону.');e.preventDefault();return}drag={pan:true,x:e.clientX,y:e.clientY,left:v.scrollLeft,top:v.scrollTop};e.preventDefault();return}
- const id=el.dataset.id;
- if(panMode){if(e.shiftKey){if(selectedIds.has(id))selectedIds.delete(id);else selectedIds.add(id);selected=id}else if(!selectedIds.has(id)){selected=id;selectedIds=new Set([id])}else selected=id;setTab('element');render();drag={pan:true,x:e.clientX,y:e.clientY,left:v.scrollLeft,top:v.scrollTop};e.preventDefault();return}
- if(e.shiftKey){if(selectedIds.has(id))selectedIds.delete(id);else selectedIds.add(id);selected=id}
- else if(!selectedIds.has(id)){selected=id;selectedIds=new Set([id])}else selected=id;
- setTab('element');const targets=objects.filter(o=>selectedIds.has(o.id)||o.id===selected),bounds={minX:Math.min(...targets.map(o=>o.x)),minY:Math.min(...targets.map(o=>o.y)),maxX:Math.max(...targets.map(o=>o.x+o.w)),maxY:Math.max(...targets.map(o=>o.y+o.h))};
- drag={id,x:e.clientX,y:e.clientY,resize:e.target.classList.contains('resize'),dir:e.target.dataset.dir||'se',scaleX:r.width/current().width,scaleY:r.height/current().height,items:targets.map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h})),bounds};render();e.preventDefault()
-});
-window.addEventListener('pointermove',e=>{
- if(!drag)return;
- if(drag.pan){const v=$('viewport');v.scrollLeft=drag.left-(e.clientX-drag.x);v.scrollTop=drag.top-(e.clientY-drag.y);return}if(drag.groupResize){const dx=(e.clientX-drag.x)/drag.scaleX,dy=(e.clientY-drag.y)/drag.scaleY,b=drag.bounds,dir=drag.dir,nw=Math.max(8,b.maxX-b.minX+(dir.includes('e')?dx:dir.includes('w')?-dx:0)),nh=Math.max(8,b.maxY-b.minY+(dir.includes('s')?dy:dir.includes('n')?-dy:0)),sx=nw/Math.max(1,b.maxX-b.minX),sy=nh/Math.max(1,b.maxY-b.minY),originX=dir.includes('w')?b.maxX-nw:b.minX,originY=dir.includes('n')?b.maxY-nh:b.minY;drag.items.forEach(it=>{const o=objects.find(v=>v.id===it.id);if(o){o.x=originX+(it.x-b.minX)*sx;o.y=originY+(it.y-b.minY)*sy;o.w=Math.max(8,it.w*sx);o.h=Math.max(8,it.h*sy)}});render();return}
- if(drag.canvas){const dx=(e.clientX-drag.x)/drag.scaleX,dy=(e.clientY-drag.y)/drag.scaleY;current().width=Math.max(200,Math.min(4000,drag.w+dx));current().height=Math.max(200,Math.min(6000,drag.h+dy));$('cw').value=Math.round(current().width);$('ch').value=Math.round(current().height);render();return}
- const dx=(e.clientX-drag.x)/drag.scaleX,dy=(e.clientY-drag.y)/drag.scaleY;
- if(drag.resize){
-  const b=drag.bounds,nw=Math.max(8,b.maxX-b.minX+(drag.dir.includes('e')?dx:drag.dir.includes('w')?-dx:0)),nh=Math.max(8,b.maxY-b.minY+(drag.dir.includes('s')?dy:drag.dir.includes('n')?-dy:0));
-  const sx=nw/Math.max(1,b.maxX-b.minX),sy=nh/Math.max(1,b.maxY-b.minY);
-  drag.items.forEach(it=>{const o=objects.find(x=>x.id===it.id);if(!o)return;o.x=b.minX+(it.x-b.minX)*sx;o.y=b.minY+(it.y-b.minY)*sy;o.w=Math.max(8,it.w*sx);o.h=Math.max(8,it.h*sy)});
- }else drag.items.forEach(it=>{const o=objects.find(x=>x.id===it.id);if(o){o.x=it.x+dx;o.y=it.y+dy}});
- render()
-});
-window.addEventListener('pointerup',()=>{if(drag){drag=null;persist()}});
-$('panMode').onclick=()=>{panMode=!panMode;$('panMode').textContent=panMode?'✋ Переміщення полотна: УВІМК.':'✥ Переміщення елементів: УВІМК.';$('panMode').setAttribute('aria-pressed',String(panMode));say(panMode?'Режим огляду: перетягування рухає полотно, елементи не зсуваються.':'Режим редагування: перетягування рухає вибрані елементи.')};$('apply').onclick=()=>{apply();persist()};$('addText').onclick=()=>add('text');$('addRect').onclick=()=>add('rect');$('addLine').onclick=()=>add('line');$('delete').onclick=()=>{objects=objects.filter(o=>!selectedIds.has(o.id)&&o.id!==selected);selected=null;selectedIds.clear();render();persist()};$('applyCanvasBg').onclick=()=>{current().background=$('canvasBg').value;render();persist();say('Колір фону полотна застосовано.')};['color','bg','border'].forEach(id=>$(id).addEventListener('change',()=>{const targets=editTargets();targets.forEach(o=>o[id]=$(id).value);render();persist();say('Колір застосовано до '+targets.length+' елементів.')}));$('duplicate').onclick=()=>{const o=objects.find(v=>v.id===selected);if(o){const n={...o,id:'o'+Date.now(),x:o.x+20,y:o.y+20,z:objects.length+1};objects.push(n);selected=n.id;render();persist()}};$('front').onclick=()=>{const o=objects.find(v=>v.id===selected);if(o){o.z=Math.max(0,...objects.map(v=>v.z||0))+1;render();persist()}};$('save').onclick=persist;
-$('applySize').onclick=()=>{current().width=Math.max(200,Math.min(4000,Number($('cw').value)||900));current().height=Math.max(200,Math.min(6000,Number($('ch').value)||1200));render();persist()};
-$('reset').onclick=()=>{if(!confirm('Скинути лише цей шаблон?'))return;delete templates[mode];objects=[];selected=null;selectedIds.clear();loadMode();say('Шаблон скинуто.')};
-function loadMode(){ $('editorPanel').classList.remove('open');mode=$('mode').value;bgTransform={x:0,y:0,scale:100,...(current().bgTransform||{})};$('bgMoveX').value=bgTransform.x;$('bgMoveY').value=bgTransform.y;$('bgScale').value=bgTransform.scale;panMode=true;$('panMode').textContent='✋ Переміщення полотна: УВІМК.';$('panMode').setAttribute('aria-pressed','true');const t=current();objects=t.objects||[];$('cw').value=t.width||900;$('ch').value=t.height||1200;selected=null;selectedIds.clear();render();say('Відкрито окремий шаблон: '+names[mode]+'.');if(typeof activateSource==='function'){activateSource();if(!t.objects||!t.objects.length)importGraph()}}
-$('mode').onchange=loadMode;
-function importGraph(){
- const f=$('source'),d=f.contentDocument,w=f.contentWindow;
- try{
-  if(!d||!d.querySelector('#dailySchedulePage'))return false;
-  activateSource();
-  const root=d.querySelector('#dailySchedulePage'),graph=root.querySelector('#dashTimeline')||root;
-  const base=graph.getBoundingClientRect(),list=[],nodes=[graph,...graph.querySelectorAll('*')],skip=new Set();
-  const classText=n=>typeof n.className==='string'?n.className:'';
-  const visible=(r)=>r.width>=2&&r.height>=2&&r.bottom>base.top&&r.top<base.bottom&&r.right>base.left&&r.left<base.right;
-  const make=(n,idx,kind,type,text,rectNode=n)=>{
-   const r=n.getBoundingClientRect(),cs=w.getComputedStyle(rectNode),textNode=n,ts=w.getComputedStyle(textNode);
-   if(!visible(r))return;
-   const bg=cs.backgroundColor,bi=cs.backgroundImage,border=cs.borderTopWidth!=='0px'&&cs.borderTopStyle!=='none';
-   list.push({id:'src'+idx+'_'+kind,type,kind,x:Math.round(r.left-base.left),y:Math.round(r.top-base.top),w:Math.max(4,Math.round(r.width)),h:Math.max(4,Math.round(r.height)),text:text||'',color:rgb(ts.color),bg:rgb(bg),backgroundImage:bi,border:rgb(cs.borderTopColor),borderStyle:cs.borderTopStyle,bw:parseFloat(cs.borderTopWidth)||0,radius:parseFloat(cs.borderTopLeftRadius)||0,font:Math.max(8,parseFloat(ts.fontSize)||14),weight:parseInt(ts.fontWeight)||500,align:ts.textAlign||'left',opacity:Math.round(parseFloat(cs.opacity||'1')*100),z:idx*2+(kind==='clock'?1:0),lineHeight:parseFloat(ts.lineHeight)||0,fontFamily:ts.fontFamily||'system-ui'});
-  };
-  nodes.forEach((n,idx)=>{
-   if(skip.has(n))return;
-   const cls=classText(n),isHour=n.classList?.contains('dayweather-hour'),isDtekCell=n.classList?.contains('dtek18-cell');
-   const r=n.getBoundingClientRect(),cs=w.getComputedStyle(n);
-   if(!visible(r))return;
-   if(isHour||isDtekCell){
-    const raw=(n.textContent||'').replace(/\s+/g,' ').trim();
-    const label=isHour?(n.querySelector('b')?.textContent||'').replace(/\s+/g,'').trim():raw;
-    const normalized=isHour&&/^\d{4}$/.test(label)?label.slice(0,2)+':'+label.slice(2):isDtekCell&&/^\d{2}$/.test(label)?label+':00':label;
-    make(n,idx,'square','rect','',n);
-    const textNode=isHour?n.querySelector('b'):n;
-    if(textNode){
-     const tr=textNode.getBoundingClientRect();
-     if(visible(tr))make(textNode,idx,'clock','text',normalized,textNode);
-    }
-    n.querySelectorAll('*').forEach(child=>skip.add(child));
-    return;
-   }
-   let text='';
-   if(n.children.length===0)text=(n.innerText||n.textContent||'').trim().slice(0,500);
-   const hasPaint=(cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='transparent')||cs.backgroundImage!=='none'||(cs.borderTopWidth!=='0px'&&cs.borderTopStyle!=='none');
-   if(!text&&!hasPaint)return;
-   let kind='text';
-   if(/^\d{1,2}:\d{2}(?:\s*[–-]\s*\d{1,2}:\d{2})?$/.test(text))kind='clock';
-   else if(/daily-heat-cell/.test(cls))kind='square';
-   else if(/daily-group-number|dtek18-group|dayweather-group-label|dash-row-label|daily-interval-group|daily-upcoming-group|daily-heat-group/.test(cls))kind='groupLabel';
-   else if(/dayweather-card|dayweather-layout|daily-group-row|daily-interval|daily-upcoming-event/.test(cls))kind='card';
-   else if(/daily-heat-hour-label|daily-group-period|daily-upcoming-event-head|daily-interval-top/.test(cls))kind='time';
-   else if(!text&&hasPaint)kind='shape';
-   make(n,idx,kind,text?'text':'rect',text,n);
-  });
-  if(!list.length)return false;
-  objects=list;selected=null;selectedIds.clear();current().width=Math.max(320,Math.ceil(base.width));current().height=Math.max(400,Math.ceil(base.height));current().background='#000000';
-  $('cw').value=current().width;$('ch').value=current().height;render();persist();
-  say('«'+names[mode]+'»: завантажено реальний графік — '+list.length+' окремих елементів. Час, квадрати, картки та підписи мають окремі типи.');return true;
- }catch(err){say('Помилка завантаження основи: '+err.message);return false}
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('preview'),ctx=canvas.getContext('2d');
+const defaults={dateText:'',dateSize:32,dateColor:'#f2f8ff',dateX:15.2,dateY:14.3,fontFamily:'Arial',columns:3,gap:1.75,gridX:3,gridY:18.5,gridW:94,gridH:75.25,timeScale:100,timeColor:'#ffffff',newColor:'#55dcff',oldColor:'#ff6b6b',watermarkEnabled:true,watermarkText:'™ Кривий Ріг АЛЕРТС',watermarkSize:26,watermarkOpacity:8,watermarkColor:'#b7d0e5',watermarkAngle:15,logoWidth:12,logoOpacity:100,logoX:5,logoY:4};
+let cfg={...defaults},template=new Image(),templateDataUrl=null,logo=null,logoDataUrl=null,schedule=null,selected='date',activeGroup=0,drag=null,scale=1,githubReady=false,transforms=Array.from({length:18},()=>null),groups=Array.from({length:18},(_,i)=>({key:(i+1)+'.1',text:''}));
+const GITHUB_OWNER='korol5855',GITHUB_REPO='kryvyi-rig-alerts',GITHUB_BRANCH='main',GITHUB_CONFIG_PATH='export-settings.json',GITHUB_CLIENT_ID='Ov23lizkTbTN46Dor98p',GITHUB_CLIENT_ID_KEY='krr-export-github-client-id';
+const fields=Object.keys(defaults);
+let originalSchedule=null,simulationBackup=null;
+function status(msg,error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
+function setField(id,value){const el=$(id);if(el)el.value=value}
+function syncControls(){fields.forEach(k=>{const el=$(k);if(!el)return;if(el.type==='checkbox')el.checked=!!cfg[k];else setField(k,cfg[k])});}
+function readControls(){fields.forEach(k=>{const el=$(k);if(!el)return;let v=el.type==='checkbox'?el.checked:el.type==='number'||el.type==='range'?Number(el.value):el.value;if(typeof cfg[k]==='number'&&(!Number.isFinite(v)))return;cfg[k]=v});}
+function fitCanvas(){if(!template.complete||!template.naturalWidth)return;const max=Math.max(180,$('canvasWrap').clientWidth-34);scale=Math.min(1,max/template.naturalWidth);canvas.style.width=Math.round(template.naturalWidth*scale)+'px';canvas.style.height='auto';}
+function parseDate(s){if(!s)return new Date();const d=new Date(s);return Number.isNaN(d.getTime())?new Date():d}
+function dateLabel(){if(cfg.dateText.trim())return cfg.dateText.trim();const d=schedule?.['1.1']?.today?.date;return parseDate(d).toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function loadTemplate(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Не вдалося завантажити PNG шаблон'));im.src=src})}
+function groupLines(i){
+ const g=groups[i],changes=scheduleSimulation?.[g.key];
+ if(changes)return [...changes.cancelled.map(x=>({start:x.start,text:fmt(x.start)+'–'+fmt(x.end),kind:'cancelled'})),...changes.added.map(x=>({start:x.start,text:fmt(x.start)+'–'+fmt(x.end),kind:'added'})),...changes.unchanged.map(x=>({start:x.start,text:fmt(x.start)+'–'+fmt(x.end),kind:'normal'}))].sort((a,b)=>a.start-b.start);
+ if(g.text.trim())return g.text.split(',').map(x=>({text:x.trim(),kind:'normal'})).filter(x=>x.text);
+ const e=schedule?.[g.key]?.[simulationDayValue()]||{};
+ const slots=Array.isArray(e.slots)?e.slots.filter(x=>x.type==='Definite'):[];
+ if(slots.length)return slots.map(x=>({text:fmt(x.start)+'–'+fmt(x.end),kind:'normal'}));
+ if(e.status==='NoOutages')return [{text:'Немає відключень',kind:'normal'}];
+ if(e.status==='WaitingForSchedule')return [{text:'Графік ще не опубліковано',kind:'normal'}];
+ if(e.status==='EmergencyShutdowns')return [{text:'Екстрені відключення',kind:'normal'}];
+ return [{text:'Дані тимчасово недоступні',kind:'normal'}];
 }
-function rgb(v){if(!v||v==='transparent'||v==='rgba(0, 0, 0, 0)')return 'transparent';return v}
-$('export').onclick=()=>{
- const t=current(),defs=[],sc=bgTransform.scale/100,minX=Math.min(0,...objects.map(o=>o.x*sc+bgTransform.x)),minY=Math.min(0,...objects.map(o=>o.y*sc+bgTransform.y)),maxX=Math.max(t.width,...objects.map(o=>(o.x+o.w)*sc+bgTransform.x)),maxY=Math.max(t.height,...objects.map(o=>(o.y+o.h)*sc+bgTransform.y)),outW=Math.ceil(maxX-minX),outH=Math.ceil(maxY-minY),parts=['<svg xmlns="http://www.w3.org/2000/svg" width="'+outW+'" height="'+outH+'" viewBox="'+minX+' '+minY+' '+outW+' '+outH+'">'];
- const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- parts.push('<rect width="100%" height="100%" fill="'+esc(t.background)+'"/>');
- objects.forEach((source,index)=>{const sc=bgTransform.scale/100,o={...source,x:source.x*sc+bgTransform.x,y:source.y*sc+bgTransform.y,w:source.w*sc,h:source.h*sc,font:source.font*sc,bw:source.bw*sc,radius:source.radius*sc};
-  let fill=o.bg==='transparent'?'none':(o.bg||'none');
-  const css=o.backgroundImage||'';
-  if(/^linear-gradient\(/i.test(css)){
-   const inner=css.slice(css.indexOf('(')+1,-1),tokens=inner.split(/,\s*(?=(?:#[0-9a-f]{3,8}|rgba?\(|[a-z]+\s))/i).map(x=>x.trim()),angle=/^(-?\d+(?:\.\d+)?deg)/i.exec(tokens[0]||'');
-   if(angle)tokens.shift();
-   const stops=tokens.map((token,i)=>{const m=token.match(/(#[0-9a-f]{3,8}|rgba?\([^)]*\)|[a-z]+)\s*(-?\d+(?:\.\d+)?%)?/i);if(!m)return '';return '<stop offset="'+(m[2]||((i/Math.max(1,tokens.length-1))*100)+'%')+'" stop-color="'+esc(m[1])+'"/>'}).join('');
-   if(stops){const id='grad'+index;defs.push('<linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="0%">'+stops+'</linearGradient>');fill='url(#'+id+')'}
-  }
-  if(o.type==='line'){parts.push('<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+Math.max(2,o.bw)+'" fill="'+esc(o.color)+'" opacity="'+(o.opacity/100)+'"/>');return}
-  parts.push('<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="'+o.radius+'" fill="'+fill+'" stroke="'+esc(o.border||'none')+'" stroke-width="'+o.bw+'" opacity="'+(o.opacity/100)+'"/>');
-  if(o.text){
-   const anchor=o.align==='center'?'middle':o.align==='right'?'end':'start',tx=o.align==='center'?o.x+o.w/2:o.align==='right'?o.x+o.w-8:o.x+8;
-   parts.push('<text x="'+tx+'" y="'+(o.y+o.h/2)+'" fill="'+esc(o.color)+'" font-family="'+esc(o.fontFamily||'Arial,sans-serif')+'" font-size="'+o.font+'" font-weight="'+o.weight+'" text-anchor="'+anchor+'" dominant-baseline="middle" opacity="'+(o.opacity/100)+'">'+esc(o.text)+'</text>');
-  }
- });
- parts.splice(1,0,'<defs>'+defs.join('')+'</defs>');
- parts.push('</svg>');
- const blob=new Blob([parts.join('')],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),img=new Image();
- img.onload=()=>{const c=document.createElement('canvas');c.width=outW;c.height=outH;const ctx=c.getContext('2d');ctx.fillStyle=t.background||'#000';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0);URL.revokeObjectURL(url);c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kr-alerts-'+mode+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'image/png')};
- img.onerror=()=>{URL.revokeObjectURL(url);say('Не вдалося сформувати PNG. Перевірте елементи шаблону.')};img.src=url;
-};
-// Зручні повзунки синхронізовані з точними значеннями.
-[['x',0,4000,1],['y',0,6000,1],['w',1,4000,1],['h',1,6000,1],['bw',0,30,1],['radius',0,200,1],['font',6,200,1],['opacity',0,100,1]].forEach(([id,min,max,step])=>{const input=$(id);if(!input)return;const wrap=document.createElement('div');wrap.className='numwrap';input.parentNode.insertBefore(wrap,input);wrap.append(input);const range=document.createElement('input');range.type='range';range.id=id+'Range';range.min=min;range.max=max;range.step=step;const out=document.createElement('output');out.id=id+'Out';wrap.append(range,out);const sync=(v)=>{input.value=v;range.value=v;out.textContent=v;const targets=editTargets();if(targets.length>1&&['x','y'].includes(id))return;targets.forEach(o=>o[id]=Number(v));render();persist();say('Значення застосовано до '+targets.length+' елементів.')};range.addEventListener('input',()=>sync(range.value));input.addEventListener('input',()=>{range.value=input.value;out.textContent=input.value});input.addEventListener('change',()=>sync(input.value))});
-const f=$('source');f.src='/';function activateSource(){try{const d=f.contentDocument,w=f.contentWindow,root=d&&d.querySelector('#dailySchedulePage');if(!root)return false;let node=root;while(node&&node!==d.body){node.style.setProperty('display','block','important');node.style.setProperty('visibility','visible','important');if(node.parentElement)for(const sib of node.parentElement.children)if(sib!==node)sib.style.setProperty('display','none','important');node=node.parentElement}d.body.style.cssText='margin:0!important;padding:12px!important;background:#000!important;overflow:auto!important';const classes=['krr-daily-intervals-view','krr-daily-upcoming-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-dtek18-view','krr-daily-forecast18-view'];d.body.classList.add('krr-daily-view');classes.forEach(c=>d.body.classList.remove(c));const cls={intervals:classes[0],upcoming:classes[1],heatmap:classes[2],groups:classes[3],dtek18:classes[4],forecast18:classes[5]};if(cls[mode])d.body.classList.add(cls[mode]);if(w.render)w.render();if(w.renderGroups)w.renderGroups();d.querySelectorAll('.dayweather-hour b').forEach(b=>{const raw=(b.textContent||'').replace(/\s+/g,'').trim();if(/^\d{4}$/.test(raw))b.textContent=raw.slice(0,2)+':'+raw.slice(2)});d.querySelectorAll('.dtek18-cell').forEach(cell=>{const raw=(cell.textContent||'').trim();if(/^\d{2}$/.test(raw))cell.textContent=raw+':00'});return true}catch(e){return false}}f.addEventListener('load',()=>{let n=0;const timer=setInterval(()=>{if(activateSource()){clearInterval(timer);if(!importGraph())say('Джерело відкрите, але графік ще не сформований.')}else if(++n>80){clearInterval(timer);say('Не вдалося завантажити джерело графіка.')}},300)});
+function simulationDayValue(){return $('simulationDay')?.value||'today'}
+function fmt(n){n=Number(n)||0;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function columnRect(i){const W=canvas.width,H=canvas.height,x=W*cfg.gridX/100,y=H*cfg.gridY/100,gw=W*cfg.gridW/100,gh=H*cfg.gridH/100,cols=Math.max(1,Number(cfg.columns)||3),rows=Math.ceil(18/cols),gapX=W*cfg.gap/100,gapY=H*cfg.gap/100,cw=(gw-gapX*(cols-1))/cols,ch=(gh-gapY*(rows-1))/rows,row=Math.floor(i/cols),col=i%cols;const base={x:x+col*(cw+gapX),y:y+row*(ch+gapY),w:cw,h:ch};const t=transforms[i];return t?{x:W*t.x/100,y:H*t.y/100,w:W*t.w/100,h:H*t.h/100}:base}
+function syncColumnControls(){const r=columnRect(activeGroup),W=canvas.width||1,H=canvas.height||1;$('colX').value=(r.x/W*100).toFixed(2);$('colY').value=(r.y/H*100).toFixed(2);$('colW').value=(r.w/W*100).toFixed(2);$('colH').value=(r.h/H*100).toFixed(2)}
+function fitCanvasFontSize(text,maxWidth,startSize,minSize=10,bold=true){
+ let size=Math.max(minSize,Math.floor(startSize));
+ while(size>minSize){
+  ctx.font=(bold?'700 ':'400 ')+size+'px '+cfg.fontFamily;
+  if(ctx.measureText(String(text)).width<=maxWidth)break;
+  size=Math.max(minSize,size-2);
+ }
+ ctx.font=(bold?'700 ':'400 ')+size+'px '+cfg.fontFamily;
+ return size;
+}
+function draw(){
+ if(!template.complete||!template.naturalWidth)return;
+ readControls();
+ const W=template.naturalWidth,H=template.naturalHeight;
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle='#000000';ctx.fillRect(0,0,W,H);
+ const gridX=W*cfg.gridX/100,gridY=H*cfg.gridY/100,gridW=W*cfg.gridW/100,gridH=H*cfg.gridH/100;
+ if(cfg.watermarkEnabled&&cfg.watermarkText){
+  ctx.save();ctx.beginPath();ctx.rect(gridX,gridY,gridW,gridH);ctx.clip();
+  ctx.translate(W*.5,H*.5);ctx.rotate(cfg.watermarkAngle*Math.PI/180);
+  ctx.globalAlpha=cfg.watermarkOpacity/100;ctx.fillStyle=cfg.watermarkColor;
+  ctx.font='700 '+cfg.watermarkSize+'px '+cfg.fontFamily;
+  const stepX=Math.max(260,W*.27),stepY=Math.max(100,H*.08);
+  for(let yy=-H;yy<H;yy+=stepY)for(let xx=-W;xx<W;xx+=stepX)ctx.fillText(cfg.watermarkText,xx,yy);
+  ctx.restore();
+ }
+ const date=dateLabel(),dateX=W*cfg.dateX/100,dateY=H*cfg.dateY/100;
+ ctx.save();
+ const dateFontSize=fitCanvasFontSize(date,W*.65,Math.max(10,Math.min(180,Number(cfg.dateSize)||32)),10);
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle=cfg.dateColor;
+ ctx.lineWidth=1;ctx.strokeStyle='rgba(0,12,28,.67)';
+ ctx.strokeText(date,dateX,dateY);ctx.fillText(date,dateX,dateY);
+ ctx.restore();
+ const cols=Math.max(1,Math.min(18,Number(cfg.columns)||3));
+ const rows=Math.ceil(18/cols);
+ const gapX=W*cfg.gap/100,gapY=H*cfg.gap/100;
+ const cellW=(gridW-gapX*(cols-1))/cols,cellH=(gridH-gapY*(rows-1))/rows;
+ for(let i=0;i<18;i++){
+  const row=Math.floor(i/cols),col=i%cols;
+  let r={x:gridX+col*(cellW+gapX),y:gridY+row*(cellH+gapY),w:cellW,h:cellH};
+  const transform=transforms[i];
+  if(transform)r={x:W*transform.x/100,y:H*transform.y/100,w:W*transform.w/100,h:H*transform.h/100};
+  const lines=groupLines(i);
+  ctx.save();ctx.fillStyle='#050505';ctx.strokeStyle=(selected==='column'&&activeGroup===i)?'#55dcff':'#647080';ctx.lineWidth=(selected==='column'&&activeGroup===i)?3:1.5;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,Math.max(4,Math.min(16,r.w*.045)));ctx.fill();ctx.stroke();
+  ctx.fillStyle='#f4f7fb';ctx.textAlign='left';ctx.textBaseline='top';ctx.font='700 '+Math.max(12,Math.min(30,r.h*.16))+'px '+cfg.fontFamily;ctx.fillText(groups[i].key.replace('.1',''),r.x+r.w*.07,r.y+r.h*.06);ctx.restore();
+  const maxTextWidth=r.w*.72;
+  const textCenterX=r.x+r.w*.58;
+  const count=Math.max(1,lines.length);
+  const firstCenterY=r.y+r.h*.32;
+  const safeBottomY=r.y+r.h*.91;
+  const availableStep=count>1?(safeBottomY-firstCenterY)/(count-1):r.h*.14;
+  const lineStep=count>1?Math.min(r.h*.14,availableStep):0;
+  const baseSize=count>1?lineStep*.78:r.h*.105;
+  const startSize=Math.max(10,Math.min(100,Math.floor(baseSize*Math.max(.4,Math.min(1.8,Number(cfg.timeScale||100)/100)))));
+  ctx.save();
+  ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=1;
+  ctx.strokeStyle='rgba(0,10,24,.82)';
+  lines.forEach((line,j)=>{
+   const item=typeof line==='string'?{text:line,kind:'normal'}:line;
+   const label=String(item.text),size=fitCanvasFontSize(label,maxTextWidth,startSize,10);
+   const cy=Math.round(firstCenterY+j*lineStep);
+   ctx.fillStyle=item.kind==='added'?cfg.newColor:item.kind==='cancelled'?cfg.oldColor:cfg.timeColor;
+   ctx.strokeText(label,textCenterX,cy);ctx.fillText(label,textCenterX,cy);
+   if(item.kind==='cancelled'){
+    const width=ctx.measureText(label).width;
+    ctx.save();ctx.strokeStyle=cfg.oldColor;ctx.lineWidth=Math.max(2,size*.09);ctx.beginPath();ctx.moveTo(textCenterX-width/2,cy);ctx.lineTo(textCenterX+width/2,cy);ctx.stroke();ctx.restore();
+   }
+  });
+  ctx.restore();
+ }
+ if(logo&&logo.complete){
+  const logoWidth=W*Math.max(1,Math.min(60,Number(cfg.logoWidth)||12))/100;
+  const logoHeight=logoWidth*logo.naturalHeight/logo.naturalWidth;
+  ctx.save();ctx.globalAlpha=Math.max(0,Math.min(100,Number(cfg.logoOpacity)||0))/100;
+  ctx.drawImage(logo,W*cfg.logoX/100,H*cfg.logoY/100,logoWidth,logoHeight);ctx.restore();
+ }
+ fitCanvas();
+}
+function renderGroupList(){const root=$('groupList');root.innerHTML='';groups.forEach((g,i)=>{const b=document.createElement('button');b.className='group-chip'+(i===activeGroup?' active':'');b.textContent='Група '+g.key;b.addEventListener('click',()=>{activeGroup=i;renderGroupList();$('groupText').value=groups[i].text;selected='column';draw();syncColumnControls();});root.appendChild(b)})}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),15000)}
+async function loadSavedDesign(){
+ const url='https://raw.githubusercontent.com/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/'+GITHUB_BRANCH+'/'+GITHUB_CONFIG_PATH+'?t='+Date.now();
+ const response=await fetch(url,{cache:'no-store'});
+ if(!response.ok)throw new Error('GitHub HTTP '+response.status+' while loading export-settings.json');
+ const data=await response.json();
+ if(!data||typeof data!=='object'||!data.settings||typeof data.settings!=='object')throw new Error('Некоректний формат export-settings.json');
+ const nextCfg={...defaults};
+ for(const key of fields){
+  if(!Object.prototype.hasOwnProperty.call(data.settings,key))continue;
+  const value=data.settings[key],defaultValue=defaults[key];
+  if(typeof defaultValue==='number'&&!Number.isFinite(Number(value)))continue;
+  if(typeof defaultValue==='boolean'&&typeof value!=='boolean')continue;
+  if(typeof defaultValue==='string'&&typeof value!=='string')continue;
+  nextCfg[key]=value;
+ }
+ cfg=nextCfg;
+ const telegram=data.telegram&&typeof data.telegram==='object'?data.telegram:{};
+ $('telegramChatId').value=typeof telegram.chatId==='string'?telegram.chatId:'';
+ $('telegramAutoPublish').checked=telegram.autoPublish!==false;
+ if(Array.isArray(data.groups)&&data.groups.length===18){
+  groups=data.groups.map((group,index)=>({key:(index+1)+'.1',text:typeof group?.text==='string'?group.text:''}));
+ }
+ if(Array.isArray(data.transforms)&&data.transforms.length===18){
+  transforms=data.transforms.map(transform=>transform&&['x','y','w','h'].every(key=>Number.isFinite(Number(transform[key])))?{x:Number(transform.x),y:Number(transform.y),w:Number(transform.w),h:Number(transform.h)}:null);
+ }
+ templateDataUrl=typeof data.templateDataUrl==='string'&&data.templateDataUrl.startsWith('data:image/')?data.templateDataUrl:null;
+ if(templateDataUrl)template=await loadTemplate(templateDataUrl);
+ logoDataUrl=typeof data.logoDataUrl==='string'&&data.logoDataUrl.startsWith('data:image/')?data.logoDataUrl:null;
+ logo=null;
+ if(logoDataUrl){
+  const image=new Image();image.src=logoDataUrl;
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Не вдалося відновити збережений логотип'))});
+  logo=image;
+ }
+ return data.updatedAt||null;
+}
+async function init(){try{
+ template=await loadTemplate('assets/schedule-template.png');
+ try{const response=await fetch('schedule.json',{cache:'no-store'});if(response.ok)schedule=await response.json()}catch{}
+ let savedAt=null,savedError=null;
+ try{savedAt=await loadSavedDesign()}catch(error){savedError=error}
+ const d=schedule?.['1.1']?.today?.date;
+ if(d)cfg.dateText=new Date(d).toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ syncControls();renderGroupList();$('groupText').value=groups[activeGroup].text;draw();syncColumnControls();
+ if(savedAt)status('Останній збережений дизайн завантажено з основної гілки GitHub · '+new Date(savedAt).toLocaleString('uk-UA')+'.');
+ else if(savedError)status('Редактор відкрито, але не вдалося завантажити дизайн з GitHub: '+savedError.message,true);
+ else status('Шаблон завантажено. Файл дизайну ще не знайдено; використовуються стандартні параметри.');
+ }catch(e){$('canvasWrap').innerHTML='<div class="empty">Не вдалося завантажити assets/schedule-template.png.<br>Переконайся, що сторінка відкрита з GitHub Pages або локального вебсервера.</div>';status(e.message,true)}}
+fields.forEach(k=>{const el=$(k);if(el){el.addEventListener('input',draw);el.addEventListener('change',draw)}});
+$('groupText').addEventListener('input',()=>{groups[activeGroup].text=$('groupText').value;draw()});
+$('colX').addEventListener('change',()=>updateColumnFromFields());$('colY').addEventListener('change',()=>updateColumnFromFields());$('colW').addEventListener('change',()=>updateColumnFromFields());$('colH').addEventListener('change',()=>updateColumnFromFields());
+function updateColumnFromFields(){if(!canvas.width||!canvas.height)return;const vals={x:Number($('colX').value),y:Number($('colY').value),w:Number($('colW').value),h:Number($('colH').value)};if(Object.values(vals).some(v=>!Number.isFinite(v)))return;transforms[activeGroup]={x:Math.max(0,Math.min(100,vals.x)),y:Math.max(0,Math.min(100,vals.y)),w:Math.max(.5,Math.min(100,vals.w)),h:Math.max(.5,Math.min(100,vals.h))};selected='column';draw();syncColumnControls()}
+$('resetColumn').addEventListener('click',()=>{transforms[activeGroup]=null;selected='column';draw();syncColumnControls()});
 
-document.querySelectorAll('#editTabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));$('editScope').addEventListener('change',()=>{const n=editTargets().length;$('selectedInfo').textContent='Буде змінено елементів: '+n+'.';});
-$('canvasBgPanel').addEventListener('input',e=>{current().background=e.target.value;render();persist()});
-$('bgMoveX').addEventListener('input',e=>{bgTransform.x=Number(e.target.value);render();persist()});
-$('bgMoveY').addEventListener('input',e=>{bgTransform.y=Number(e.target.value);render();persist()});
-$('bgScale').addEventListener('input',e=>{bgTransform.scale=Number(e.target.value);render();persist()});
-$('resetBgTransform').onclick=()=>{bgTransform={x:0,y:0,scale:100};$('bgMoveX').value=0;$('bgMoveY').value=0;$('bgScale').value=100;render();persist();say('Положення та масштаб композиції скинуто.')};
-function renderPalette(){const host=$('paletteList'),map=new Map();const addColor=v=>{if(!v||v==='transparent'||v==='none')return;const re=/(#[0-9a-f]{3,8}\b|rgba?\([^)]*\))/ig;let m;while((m=re.exec(String(v)))){const hex=toHex(m[0],null);if(hex)map.set(hex.toLowerCase(),m[0])}if(/^#[0-9a-f]{3,8}$/i.test(String(v)))map.set(toHex(v).toLowerCase(),v)};addColor(current().background);objects.forEach(o=>{['color','bg','border','backgroundImage'].forEach(k=>addColor(o[k]))});host.innerHTML='';if(!map.size){host.textContent='На полотні поки немає доступних кольорів.';return}map.forEach((raw,hex)=>{const row=document.createElement('div');row.className='palette-row';const code=document.createElement('code');code.textContent=hex;const input=document.createElement('input');input.type='color';input.value=hex;const btn=document.createElement('button');btn.textContent='Замінити';btn.onclick=()=>{const next=input.value;const replace=v=>{if(typeof v!=='string')return v;return v.replace(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/ig,token=>toHex(token,'').toLowerCase()===hex?next:token)};current().background=replace(current().background);objects.forEach(o=>['color','bg','border','backgroundImage'].forEach(k=>o[k]=replace(o[k])));render();persist();renderPalette();say('Колір '+hex+' замінено на '+next+' по всьому шаблону.')};row.append(code,input,btn);host.append(row)})}
-setTab('element');
-loadMode();
+$('templateFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>8*1024*1024)throw new Error('Фон має бути не більше 8 МБ.');const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Не вдалося прочитати фонове зображення.'));reader.readAsDataURL(f)});const next=await loadTemplate(dataUrl);template=next;templateDataUrl=dataUrl;draw();status('Фон завантажено. Натисни «Зберегти налаштування», щоб зберегти його в GitHub і для Telegram.')}catch(err){status(err.message,true)}finally{e.target.value=''}});
+$('logoFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{logoDataUrl=String(reader.result);logo=new Image();logo.onload=()=>{selected='logo';draw();status('Логотип додано. Його буде збережено в конфігурації.')};logo.onerror=()=>status('Не вдалося прочитати логотип.',true);logo.src=logoDataUrl};reader.onerror=()=>status('Не вдалося прочитати файл логотипа.',true);reader.readAsDataURL(f)});
+canvas.addEventListener('pointerdown',e=>{const b=canvas.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*canvas.width,py=(e.clientY-b.top)/b.height*canvas.height,W=canvas.width,H=canvas.height,handle=Math.max(12,W*.012);let hit=null;for(let i=17;i>=0;i--){const q=columnRect(i);if(px>=q.x-handle&&px<=q.x+q.w+handle&&py>=q.y-handle&&py<=q.y+q.h+handle){hit={i,q};break}}if(hit){activeGroup=hit.i;selected='column';const q=hit.q,near=(a,b)=>Math.abs(a-b)<=handle;let edge='move';if(near(px,q.x)&&near(py,q.y))edge='nw';else if(near(px,q.x+q.w)&&near(py,q.y))edge='ne';else if(near(px,q.x)&&near(py,q.y+q.h))edge='sw';else if(near(px,q.x+q.w)&&near(py,q.y+q.h))edge='se';else if(near(py,q.y))edge='n';else if(near(py,q.y+q.h))edge='s';else if(near(px,q.x))edge='w';else if(near(px,q.x+q.w))edge='e';const cols=Math.max(1,Number(cfg.columns)||3),rows=Math.ceil(18/cols),gx=W*cfg.gridX/100,gy=H*cfg.gridY/100,gw=W*cfg.gridW/100,gh=H*cfg.gridH/100,gxGap=W*cfg.gap/100,gyGap=H*cfg.gap/100,bw=(gw-gxGap*(cols-1))/cols,bh=(gh-gyGap*(rows-1))/rows,base={x:gx+(hit.i%cols)*(bw+gxGap),y:gy+Math.floor(hit.i/cols)*(bh+gyGap),w:bw,h:bh};transforms[hit.i]??={x:base.x/W*100,y:base.y/H*100,w:base.w/W*100,h:base.h/H*100};drag={kind:'column',edge,ox:px,oy:py,start:{...q}};renderGroupList();$('groupText').value=groups[activeGroup].text;syncColumnControls();canvas.setPointerCapture(e.pointerId);draw();return}
+ const dx=W*cfg.dateX/100,dy=H*cfg.dateY/100;if(Math.abs(px-dx)<W*.35&&Math.abs(py-dy)<cfg.dateSize*2){selected='date';drag={kind:'date',ox:px,oy:py,startX:cfg.dateX,startY:cfg.dateY}}else if(logo&&px>W*cfg.logoX/100-20&&px<W*(cfg.logoX+cfg.logoWidth)/100+20&&py>H*cfg.logoY/100-20){selected='logo';drag={kind:'logo',ox:px,oy:py,startX:cfg.logoX,startY:cfg.logoY}}if(drag){canvas.setPointerCapture(e.pointerId);draw()}});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*canvas.width,py=(e.clientY-r.top)/r.height*canvas.height,W=canvas.width,H=canvas.height,dx=px-drag.ox,dy=py-drag.oy;if(drag.kind==='column'){let q={...drag.start},edge=drag.edge;if(edge.includes('w')){q.x+=dx;q.w-=dx}if(edge.includes('e'))q.w+=dx;if(edge.includes('n')){q.y+=dy;q.h-=dy}if(edge.includes('s'))q.h+=dy;if(edge==='move'){q.x+=dx;q.y+=dy}q.w=Math.max(24,q.w);q.h=Math.max(24,q.h);q.x=Math.max(0,Math.min(W-q.w,q.x));q.y=Math.max(0,Math.min(H-q.h,q.y));transforms[activeGroup]={x:q.x/W*100,y:q.y/H*100,w:q.w/W*100,h:q.h/H*100};syncColumnControls()}else{cfg[drag.kind==='date'?'dateX':'logoX']=Math.max(0,Math.min(100,drag.startX+dx/W*100));cfg[drag.kind==='date'?'dateY':'logoY']=Math.max(0,Math.min(100,drag.startY+dy/H*100));syncControls()}draw()});
+canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+$('exportPng').addEventListener('click',()=>{draw();canvas.toBlob(b=>{if(!b){status('Не вдалося сформувати PNG.',true);return}download(b,'kryvyi-rig-alerts-custom.png');status('PNG успішно сформовано.')},'image/png')});
+function buildExportConfig(){readControls();return {version:5,settings:cfg,telegram:{chatId:$('telegramChatId').value.trim(),autoPublish:$('telegramAutoPublish').checked},groups,transforms,logoDataUrl,templateDataUrl,updatedAt:new Date().toISOString()}}
+function githubHeaders(){return {'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'}}
+async function githubRequest(url,options={}){
+ let target=url,requestOptions=options;
+ if(typeof url==='string'&&url.startsWith('https://api.github.com/')){
+  const parsed=new URL(url);
+  const method=(options.method||'GET').toUpperCase();
+  let body=null;
+  if(options.body){try{body=JSON.parse(options.body)}catch{throw new Error('Некоректний запит до GitHub.');}}
+  target='/api/github/request';
+  requestOptions={
+   method:'POST',
+   cache:'no-store',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({path:parsed.pathname+parsed.search,method,body})
+  };
+ }
+ const response=await fetch(target,requestOptions);
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){
+  if(data.message==='github_server_token_not_configured'&&data.diagnostics){
+   const d=data.diagnostics;
+   const details='GITHUB_API_TOKEN у Pages Function: '+(d.githubApiTokenPresent?'отримано':'НЕ отримано')+'; довжина: '+d.githubApiTokenLength+'; допустима довжина: '+(d.githubApiTokenLengthValid?'так':'ні')+'; перенос рядка: '+(d.githubApiTokenHasLineBreaks?'є':'немає')+'.';
+   throw new Error(details+' '+(data.hint||'Перевір секрет у Cloudflare Pages. Значення токена не відображається.'));
+  }
+  const diagnosticParts=['HTTP '+(data.githubStatus||response.status)];
+  if(data.acceptedScopes)diagnosticParts.push('потрібні дозволи GitHub: '+data.acceptedScopes);
+  if(data.documentationUrl)diagnosticParts.push(data.documentationUrl);
+  if(data.sso)diagnosticParts.push('SSO: '+data.sso);
+  const error=new Error((data.message||'GitHub API відмовив у запиті')+' ('+diagnosticParts.join('; ')+')');
+  error.githubStatus=data.githubStatus||response.status;
+  throw error;
+ }
+ return data
+}
+async function connectGithub(){if(githubReady)return;const repo=await githubRequest('https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO,{headers:githubHeaders(),cache:'no-store'});if(!repo?.full_name)throw new Error('Сервер не підтвердив доступ до репозиторію GitHub.');githubReady=true;status('Серверний доступ до репозиторію '+repo.full_name+' активний. Повторна авторизація не потрібна.');}
+async function saveExportConfigToGitHub(config,commitMessage){
+ const url='https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/contents/'+GITHUB_CONFIG_PATH;
+ const encoded=btoa(unescape(encodeURIComponent(JSON.stringify(config,null,2)+'\n')));
+ let lastError=null;
+ for(let attempt=1;attempt<=5;attempt++){
+  try{
+   let current=null;
+   try{current=await githubRequest(url+'?ref='+encodeURIComponent(GITHUB_BRANCH)+'&t='+Date.now(),{headers:githubHeaders(),cache:'no-store'})}
+   catch(error){if(!String(error.message).includes('Not Found'))throw error}
+   const payload={message:commitMessage,content:encoded,branch:GITHUB_BRANCH};
+   if(current?.sha)payload.sha=current.sha;
+   return await githubRequest(url,{method:'PUT',headers:githubHeaders(),body:JSON.stringify(payload)});
+  }catch(error){
+   lastError=error;
+   if(!/does not match|sha|409|422|conflict/i.test(String(error.message||error))||attempt===5)throw error;
+   await new Promise(resolve=>setTimeout(resolve,350*attempt));
+  }
+ }
+ throw lastError||new Error('Не вдалося зберегти конфігурацію GitHub.');
+}
+async function saveConfigToGithub(){try{if(!githubReady)await connectGithub();await saveExportConfigToGitHub(buildExportConfig(),'chore: update automatic export design settings');status('Налаштування збережено в GitHub. Наступний автоматичний експорт використовуватиме цей дизайн.')}catch(error){status('Не вдалося зберегти: '+error.message,true)}}
+
+$('connectGithub').addEventListener('click',()=>connectGithub().catch(error=>status(error.message,true)));
+$('saveConfig').addEventListener('click',saveConfigToGithub);
+$('telegramChatId').addEventListener('input',()=>{$('telegramPublicationStatus').textContent='Є незбережені зміни. Натисни «Зберегти налаштування».';});
+$('telegramAutoPublish').addEventListener('change',()=>{$('telegramPublicationStatus').textContent='Є незбережені зміни. Натисни «Зберегти налаштування».';});
+
+$('exportJson').addEventListener('click',()=>download(new Blob([JSON.stringify(buildExportConfig(),null,2)],{type:'application/json'}),'export-settings.json'));
+$('loadConfig').addEventListener('click',()=>$('configFile').click());
+$('configFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!data.settings||typeof data.settings!=='object')throw new Error('Неправильний формат конфігурації');cfg={...defaults,...data.settings};if(Array.isArray(data.groups)&&data.groups.length===18)groups=data.groups.map((g,i)=>({key:(i+1)+'.1',text:String(g.text||'')}));templateDataUrl=typeof data.templateDataUrl==='string'&&data.templateDataUrl.startsWith('data:image/')?data.templateDataUrl:null;if(templateDataUrl)template=await loadTemplate(templateDataUrl);logoDataUrl=typeof data.logoDataUrl==='string'?data.logoDataUrl:null;if(logoDataUrl){logo=new Image();logo.src=logoDataUrl;await new Promise((resolve,reject)=>{logo.onload=resolve;logo.onerror=reject})}transforms=Array.isArray(data.transforms)&&data.transforms.length===18?data.transforms.map(t=>t&&['x','y','w','h'].every(k=>Number.isFinite(Number(t[k])))?{x:Number(t.x),y:Number(t.y),w:Number(t.w),h:Number(t.h)}:null):Array(18).fill(null);syncControls();renderGroupList();$('groupText').value=groups[activeGroup].text;draw();syncColumnControls();status('Конфігурацію імпортовано.')}catch(err){status('Помилка JSON: '+err.message,true)}finally{e.target.value=''}});
+$('reset').addEventListener('click',async()=>{cfg={...defaults};groups=groups.map((g,i)=>({key:(i+1)+'.1',text:''}));transforms=Array(18).fill(null);logo=null;logoDataUrl=null;templateDataUrl=null;template=new Image();template=await loadTemplate('assets/schedule-template.png');selected='date';syncControls();renderGroupList();$('groupText').value='';draw();syncColumnControls();status('Параметри скинуто до стандартних.')});
+$('fit').addEventListener('click',()=>{scale=1;fitCanvas()});$('actual').addEventListener('click',()=>{if(template.naturalWidth){canvas.style.width=template.naturalWidth+'px';canvas.style.maxWidth='none';canvas.style.height='auto'}});
+function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function formatMinutes(value){value=((value%1440)+1440)%1440;return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0')}
+function generateTestSchedule(){const count=Math.max(2,Math.min(6,Number($('sampleRows').value)||3));groups.forEach((g,i)=>{const segment=1440/count,slots=[];for(let j=0;j<count;j++){const center=j*segment+segment*.18;const start=Math.max(j===0?0:j*segment+10,Math.min(1430,Math.round(center+randomInt(-Math.floor(segment*.12),Math.floor(segment*.12)))));const nextBoundary=(j+1)*segment;const maxDuration=Math.max(20,Math.min(180,nextBoundary-start-8));const duration=randomInt(Math.min(45,maxDuration),maxDuration);const end=Math.min(1440,start+duration);slots.push(formatMinutes(start)+'–'+formatMinutes(end))}g.text=slots.join(', ')});activeGroup=0;selected='column';renderGroupList();$('groupText').value=groups[0].text;draw();syncColumnControls();status('Згенеровано тестовий графік: '+count+' часових рядки для кожної з 18 груп. Реальний schedule.json не змінено.')}
+$('generateSample').addEventListener('click',generateTestSchedule);
+let scheduleSimulation=null;
+function setSimulationStatus(message,error=false){const el=$('scheduleSimulationStatus');if(!el)return;el.textContent=message;el.classList.toggle('error',error);el.classList.toggle('active',!error)}
+function cloneSchedule(value){return JSON.parse(JSON.stringify(value))}
+function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function mergeRanges(ranges){
+ const sorted=ranges.map(x=>({start:Number(x.start),end:Number(x.end)})).filter(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.start>=0&&x.end<=1440&&x.start<x.end).sort((a,b)=>a.start-b.start);
+ const result=[];for(const range of sorted){const last=result[result.length-1];if(last&&range.start<=last.end)last.end=Math.max(last.end,range.end);else result.push(range)}return result;
+}
+function randomAddedRange(existing){
+ const available=[];let cursor=0;
+ for(const range of existing){if(range.start-cursor>=60)available.push({start:cursor,end:range.start});cursor=Math.max(cursor,range.end)}
+ if(1440-cursor>=60)available.push({start:cursor,end:1440});
+ const choices=available.filter(x=>x.end-x.start>=60);
+ if(!choices.length)return null;
+ const area=choices[randomInt(0,choices.length-1)];
+ const maxUnits=Math.min(4,Math.floor((area.end-area.start)/30));
+ const duration=randomInt(2,maxUnits)*30;
+ const positions=Math.floor((area.end-area.start-duration)/30);
+ if(positions<0)return null;
+ const start=area.start+randomInt(0,positions)*30;
+ return {start,end:start+duration};
+}
+function generateRandomScheduleSimulation(){
+ if(!schedule){setSimulationStatus('Спочатку завантаж актуальний графік кнопкою «Завантажити графік».',true);return}
+ const day=simulationDayValue(),changes={},changed=[];
+ const eligible=groups.filter(g=>{const slots=schedule?.[g.key]?.[day]?.slots;return Array.isArray(slots)&&slots.some(x=>x.type==='Definite')});
+ if(eligible.length<2){setSimulationStatus('Для обраного дня недостатньо груп з опублікованими годинами відключень. Спробуй інший день або завантаж актуальний графік.',true);return}
+ const shuffled=[...eligible].sort(()=>Math.random()-.5);
+ const count=Math.min(shuffled.length,randomInt(Math.max(2,Math.ceil(eligible.length*.35)),Math.max(2,Math.ceil(eligible.length*.65))));
+ for(const group of shuffled.slice(0,count)){
+  const entry=schedule[group.key][day],definite=mergeRanges(entry.slots.filter(x=>x.type==='Definite').map(x=>({start:x.start,end:x.end})));
+  if(!definite.length)continue;
+  const cancelledCount=randomInt(1,Math.min(2,definite.length));
+  const cancelled=[...definite].sort(()=>Math.random()-.5).slice(0,cancelledCount);
+  const remaining=definite.filter(x=>!cancelled.some(c=>c.start===x.start&&c.end===x.end));
+  const added=randomAddedRange(mergeRanges(remaining));
+  const unchanged=remaining;
+  if(!cancelled.length&&!added)continue;
+  changes[group.key]={cancelled,added:added?[added]:[],unchanged};
+  changed.push(group.key);
+ }
+ if(!changed.length){setSimulationStatus('Не вдалося згенерувати зміни для цих даних. Спробуй ще раз.',true);return}
+ scheduleSimulation=changes;
+ $('resetScheduleSimulation').disabled=false;
+ const cancelledTotal=Object.values(changes).reduce((n,x)=>n+x.cancelled.length,0);
+ const addedTotal=Object.values(changes).reduce((n,x)=>n+x.added.length,0);
+ setSimulationStatus('Згенеровано випадкове оновлення для '+changed.length+' груп із '+groups.length+': скасовано '+cancelledTotal+' старих інтервалів і додано '+addedTotal+' нових. Перекреслені години — '+cfg.oldColor+', нові — '+cfg.newColor+'. Перегляд праворуч відповідає PNG для Telegram.',false);
+ draw();
+}
+function resetScheduleSimulation(){
+ if(!scheduleSimulation){setSimulationStatus('Активних тестових змін немає.');return}
+ scheduleSimulation=null;$('resetScheduleSimulation').disabled=true;
+ setSimulationStatus('Тестові зміни прибрано. На полотні показано початковий графік ДТЕК.');
+ draw();
+}
+$('applyScheduleSimulation').addEventListener('click',generateRandomScheduleSimulation);
+$('resetScheduleSimulation').addEventListener('click',resetScheduleSimulation);
+$('simulationDay').addEventListener('change',()=>{if(scheduleSimulation)resetScheduleSimulation();else draw()});
+async function publishLatestSchedule(){
+ const button=$('sample');
+ if(button.disabled)return;
+ button.disabled=true;
+ const originalLabel=button.textContent;
+ let publicationStage='перевірка доступу до GitHub';
+ button.textContent='Перевірка GitHub…';
+ try{
+  if(scheduleSimulation)throw new Error('Спочатку натисни «Показати реальний графік», щоб не відправити тестові зміни.');
+  if(!githubReady){button.textContent='Перевірка доступу сервера…';await connectGithub();}
+  const chatId=$('telegramChatId').value.trim();
+  const config=buildExportConfig();
+  const configJson=JSON.stringify(config);
+  if(configJson.length>50000)throw new Error('Налаштування разом із зображеннями завеликі для прямого запуску (понад 50 000 символів). Прибери завантажений фон або логотип і спробуй ще раз.');
+  const day=$('simulationDay').value==='tomorrow'?'tomorrow':'today';
+  publicationStage='передача налаштувань і запуск workflow update-schedule.yml';
+  button.textContent='Запуск GitHub Actions…';
+  await githubRequest('https://api.github.com/repos/'+GITHUB_OWNER+'/'+GITHUB_REPO+'/actions/workflows/update-schedule.yml/dispatches',{
+   method:'POST',headers:githubHeaders(),body:JSON.stringify({ref:GITHUB_BRANCH,inputs:{send_day:day,export_config:configJson}})
+  });
+  $('telegramPublicationStatus').textContent='Запуск створено. Налаштування цього макета передані безпосередньо в GitHub Actions — запис у export-settings.json не потрібен. GitHub Actions оновить дані ДТЕК, згенерує PNG та надішле його в '+(chatId||'чат із секрету TELEGRAM_CHAT_ID GitHub')+'.';
+  status('Ручну публікацію запущено для графіка: '+(day==='today'?'сьогодні':'завтра')+'. Перевірка відправлення — у GitHub Actions.');
+ }catch(error){
+  const details='Етап: '+publicationStage+'. '+error.message;
+  status('Не вдалося запустити публікацію: '+details,true);
+  $('telegramPublicationStatus').textContent='Помилка: '+details;
+ }finally{button.disabled=false;button.textContent=originalLabel}
+}
+$('sample').addEventListener('click',publishLatestSchedule);
+new ResizeObserver(()=>fitCanvas()).observe($('canvasWrap'));
+init();
 })();
-</script></body></html>
+</script>
+<style id="krr-button-press-feedback">
+/* Instant press feedback: no animation or transition delay. */
+:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],a.btn,a.link,.link,.export-studio-link,[onclick]){
+  -webkit-tap-highlight-color:transparent!important;
+  -webkit-touch-callout:none;
+}
+:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],a.btn,a.link,.link,.export-studio-link,[onclick]):active:active{
+  outline:none!important;
+  box-shadow:none!important;
+  transition:none!important;
+  animation:none!important;
+  transform:translateY(1px) scale(.985)!important;
+  filter:brightness(.94)!important;
+}
+:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],a.btn,a.link,.link,.export-studio-link,[onclick]):focus:focus:not(:focus-visible){
+  outline:none!important;
+  box-shadow:none!important;
+}
+</style>
+</body>
+</html>

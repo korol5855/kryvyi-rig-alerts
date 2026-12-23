@@ -64,7 +64,8 @@ class ReminderTests(unittest.TestCase):
                 (0, 600, "NotPlanned"),
                 (600, 780, "Definite"),
                 (780, 990, "NotPlanned"),
-                (990, 1440, "Definite"),
+                (990, 1380, "Definite"),
+                (1380, 1440, "NotPlanned"),
             ]),
         )
         messages = build_messages(
@@ -75,7 +76,7 @@ class ReminderTests(unittest.TestCase):
         )
         self.assertEqual(len(messages), 1)
         self.assertIn("🔴 О 16:30 вимикають світло", messages[0][1])
-        self.assertIn("🔴 Коли вимкнуть:", messages[0][1])
+        self.assertIn("🟢 Коли увімкнуть:", messages[0][1])
         self.assertIn("23:00", messages[0][1])
 
     def test_groups_with_same_transition_are_combined(self):
@@ -105,9 +106,11 @@ class ReminderTests(unittest.TestCase):
                 (0, 615, "NotPlanned"), (615, 1440, "Definite")
             ])),
         }
+        # Both transitions must be inside the configured 20-minute window.
+        now = self.now(9, 55)
         messages = build_messages(
-            collect_events(schedule, self.now(9, 45)),
-            self.now(9, 45),
+            collect_events(schedule, now),
+            now,
             set(),
             schedule,
         )
@@ -139,7 +142,7 @@ class ReminderTests(unittest.TestCase):
         schedule = schedule_with(
             "4.1",
             today=entry("2026-12-11", [
-                (0, 1380, "NotPlanned"), (1380, 1440, "Definite")
+                (0, 1380, "NotPlanned"), (1380, 1440, "NotPlanned")
             ]),
             tomorrow=entry("2026-12-12", [
                 (0, 120, "Definite"), (120, 1440, "NotPlanned")

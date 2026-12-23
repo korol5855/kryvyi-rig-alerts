@@ -3872,7 +3872,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     const timelineLine=clonedRoot.querySelector("#dashTimeline .dash-now");
     const timelineTrack=clonedRoot.querySelector("#dashTimeline .dash-track");
     if(timelineLine&&timelineTrack&&!clonedDocument.body.classList.contains("tomorrow-static")){
-     const timelineRect=clonedRoot.querySelector("#dashTimeline").getBoundingClientRect();
+     const timelineRect=clonedRoot.getBoundingClientRect();
      const trackRect=timelineTrack.getBoundingClientRect();
      const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Kyiv",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
      const getPart=type=>Number(parts.find(part=>part.type===type)?.value||0);

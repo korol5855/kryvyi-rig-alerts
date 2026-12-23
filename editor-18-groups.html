@@ -103,7 +103,7 @@ const defaults={dateText:'',dateSize:32,dateColor:'#f2f8ff',dateX:15.2,dateY:14.
 let cfg={...defaults},template=new Image(),templateDataUrl=null,logo=null,logoDataUrl=null,schedule=null,selected='date',activeGroup=0,drag=null,scale=1,githubReady=false,transforms=Array.from({length:18},()=>null),groups=Array.from({length:18},(_,i)=>({key:(i+1)+'.1',text:''}));
 const GITHUB_OWNER='korol5855',GITHUB_REPO='kryvyi-rig-alerts',GITHUB_BRANCH='main',GITHUB_CONFIG_PATH='export-settings.json',GITHUB_CLIENT_ID='Ov23lizkTbTN46Dor98p',GITHUB_CLIENT_ID_KEY='krr-export-github-client-id';
 const fields=Object.keys(defaults);
-let originalSchedule=null,simulationBackup=null;
+let originalSchedule=null,simulationBackup=null,activeTimeIndex=null;
 function status(msg,error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
 function setField(id,value){const el=$(id);if(el)el.value=value}
 function syncControls(){fields.forEach(k=>{const el=$(k);if(!el)return;if(el.type==='checkbox')el.checked=!!cfg[k];else setField(k,cfg[k])});}
@@ -192,7 +192,7 @@ function draw(){
    const label=String(item.text),size=fitCanvasFontSize(label,maxTextWidth,startSize,10);
    const cy=Math.round(firstCenterY+j*lineStep);
    ctx.fillStyle=item.kind==='added'?cfg.newColor:item.kind==='cancelled'?cfg.oldColor:cfg.timeColor;
-   ctx.strokeText(label,textCenterX,cy);ctx.fillText(label,textCenterX,cy);
+   ctx.strokeText(label,textCenterX,cy);ctx.fillText(label,textCenterX,cy);if(selected==='time'&&activeGroup===i&&activeTimeIndex===j){const tw=ctx.measureText(label).width;ctx.save();ctx.strokeStyle='#55dcff';ctx.lineWidth=2;ctx.strokeRect(textCenterX-tw/2-5,cy-size*.65,tw+10,size*1.3);ctx.restore()}
    if(item.kind==='cancelled'){
     const width=ctx.measureText(label).width;
     ctx.save();ctx.strokeStyle=cfg.oldColor;ctx.lineWidth=Math.max(2,size*.09);ctx.beginPath();ctx.moveTo(textCenterX-width/2,cy);ctx.lineTo(textCenterX+width/2,cy);ctx.stroke();ctx.restore();
@@ -259,14 +259,32 @@ async function init(){try{
  else status('Шаблон завантажено. Файл дизайну ще не знайдено; використовуються стандартні параметри.');
  }catch(e){$('canvasWrap').innerHTML='<div class="empty">Не вдалося завантажити assets/schedule-template.png.<br>Переконайся, що сторінка відкрита з GitHub Pages або локального вебсервера.</div>';status(e.message,true)}}
 fields.forEach(k=>{const el=$(k);if(el){el.addEventListener('input',draw);el.addEventListener('change',draw)}});
-$('groupText').addEventListener('input',()=>{groups[activeGroup].text=$('groupText').value;draw()});
+$('groupText').addEventListener('input',()=>{
+ if(selected==='time'&&Number.isInteger(activeTimeIndex)){
+  const current=groupLines(activeGroup).map(x=>typeof x==='string'?x:String(x.text));
+  current[activeTimeIndex]=$('groupText').value;
+  groups[activeGroup].text=current.join(', ');
+ }else groups[activeGroup].text=$('groupText').value;
+ draw()
+});
 $('colX').addEventListener('change',()=>updateColumnFromFields());$('colY').addEventListener('change',()=>updateColumnFromFields());$('colW').addEventListener('change',()=>updateColumnFromFields());$('colH').addEventListener('change',()=>updateColumnFromFields());
 function updateColumnFromFields(){if(!canvas.width||!canvas.height)return;const vals={x:Number($('colX').value),y:Number($('colY').value),w:Number($('colW').value),h:Number($('colH').value)};if(Object.values(vals).some(v=>!Number.isFinite(v)))return;transforms[activeGroup]={x:Math.max(0,Math.min(100,vals.x)),y:Math.max(0,Math.min(100,vals.y)),w:Math.max(.5,Math.min(100,vals.w)),h:Math.max(.5,Math.min(100,vals.h))};selected='column';draw();syncColumnControls()}
 $('resetColumn').addEventListener('click',()=>{transforms[activeGroup]=null;selected='column';draw();syncColumnControls()});
 
 $('templateFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>8*1024*1024)throw new Error('Фон має бути не більше 8 МБ.');const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('Не вдалося прочитати фонове зображення.'));reader.readAsDataURL(f)});const next=await loadTemplate(dataUrl);template=next;templateDataUrl=dataUrl;draw();status('Фон завантажено. Натисни «Зберегти налаштування», щоб зберегти його в GitHub і для Telegram.')}catch(err){status(err.message,true)}finally{e.target.value=''}});
 $('logoFile').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{logoDataUrl=String(reader.result);logo=new Image();logo.onload=()=>{selected='logo';draw();status('Логотип додано. Його буде збережено в конфігурації.')};logo.onerror=()=>status('Не вдалося прочитати логотип.',true);logo.src=logoDataUrl};reader.onerror=()=>status('Не вдалося прочитати файл логотипа.',true);reader.readAsDataURL(f)});
-canvas.addEventListener('pointerdown',e=>{const b=canvas.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*canvas.width,py=(e.clientY-b.top)/b.height*canvas.height,W=canvas.width,H=canvas.height,handle=Math.max(12,W*.012);let hit=null;for(let i=17;i>=0;i--){const q=columnRect(i);if(px>=q.x-handle&&px<=q.x+q.w+handle&&py>=q.y-handle&&py<=q.y+q.h+handle){hit={i,q};break}}if(hit){activeGroup=hit.i;selected='column';const q=hit.q,near=(a,b)=>Math.abs(a-b)<=handle;let edge='move';if(near(px,q.x)&&near(py,q.y))edge='nw';else if(near(px,q.x+q.w)&&near(py,q.y))edge='ne';else if(near(px,q.x)&&near(py,q.y+q.h))edge='sw';else if(near(px,q.x+q.w)&&near(py,q.y+q.h))edge='se';else if(near(py,q.y))edge='n';else if(near(py,q.y+q.h))edge='s';else if(near(px,q.x))edge='w';else if(near(px,q.x+q.w))edge='e';const cols=Math.max(1,Number(cfg.columns)||3),rows=Math.ceil(18/cols),gx=W*cfg.gridX/100,gy=H*cfg.gridY/100,gw=W*cfg.gridW/100,gh=H*cfg.gridH/100,gxGap=W*cfg.gap/100,gyGap=H*cfg.gap/100,bw=(gw-gxGap*(cols-1))/cols,bh=(gh-gyGap*(rows-1))/rows,base={x:gx+(hit.i%cols)*(bw+gxGap),y:gy+Math.floor(hit.i/cols)*(bh+gyGap),w:bw,h:bh};transforms[hit.i]??={x:base.x/W*100,y:base.y/H*100,w:base.w/W*100,h:base.h/H*100};drag={kind:'column',edge,ox:px,oy:py,start:{...q}};renderGroupList();$('groupText').value=groups[activeGroup].text;syncColumnControls();canvas.setPointerCapture(e.pointerId);draw();return}
+canvas.addEventListener('pointerdown',e=>{const b=canvas.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*canvas.width,py=(e.clientY-b.top)/b.height*canvas.height,W=canvas.width,H=canvas.height,handle=Math.max(12,W*.012);let hit=null;for(let i=17;i>=0;i--){const q=columnRect(i);if(px>=q.x-handle&&px<=q.x+q.w+handle&&py>=q.y-handle&&py<=q.y+q.h+handle){hit={i,q};break}}if(hit){
+  activeGroup=hit.i;
+  const q=hit.q,lines=groupLines(hit.i),count=Math.max(1,lines.length),first=q.y+q.h*.30,safe=q.y+q.h*.88,step=count>1?(safe-first)/(count-1):0;
+  let timeHit=-1,best=Infinity;
+  if(px>q.x+q.w*.18&&px<q.x+q.w*.96)lines.forEach((line,j)=>{const cy=count>1?first+j*Math.min(q.h*.14,step):q.y+q.h*.44;const dist=Math.abs(py-cy);if(dist<best&&dist<Math.max(12,q.h*.09)){best=dist;timeHit=j}});
+  if(timeHit>=0){
+   selected='time';activeTimeIndex=timeHit;
+   $('groupText').value=String(typeof lines[timeHit]==='string'?lines[timeHit]:lines[timeHit].text);
+   renderGroupList();canvas.style.cursor='text';draw();return;
+  }
+  selected='column';activeTimeIndex=null;
+  const near=(a,b)=>Math.abs(a-b)<=handle;let edge='move';if(near(px,q.x)&&near(py,q.y))edge='nw';else if(near(px,q.x+q.w)&&near(py,q.y))edge='ne';else if(near(px,q.x)&&near(py,q.y+q.h))edge='sw';else if(near(px,q.x+q.w)&&near(py,q.y+q.h))edge='se';else if(near(py,q.y))edge='n';else if(near(py,q.y+q.h))edge='s';else if(near(px,q.x))edge='w';else if(near(px,q.x+q.w))edge='e';const cols=Math.max(1,Number(cfg.columns)||3),rows=Math.ceil(18/cols),gx=W*cfg.gridX/100,gy=H*cfg.gridY/100,gw=W*cfg.gridW/100,gh=H*cfg.gridH/100,gxGap=W*cfg.gap/100,gyGap=H*cfg.gap/100,bw=(gw-gxGap*(cols-1))/cols,bh=(gh-gyGap*(rows-1))/rows,base={x:gx+(hit.i%cols)*(bw+gxGap),y:gy+Math.floor(hit.i/cols)*(bh+gyGap),w:bw,h:bh};transforms[hit.i]??={x:base.x/W*100,y:base.y/H*100,w:base.w/W*100,h:base.h/H*100};drag={kind:'column',edge,ox:px,oy:py,start:{...q}};renderGroupList();$('groupText').value=groups[activeGroup].text;syncColumnControls();canvas.setPointerCapture(e.pointerId);draw();return}
  const dx=W*cfg.dateX/100,dy=H*cfg.dateY/100;if(Math.abs(px-dx)<W*.35&&Math.abs(py-dy)<cfg.dateSize*2){selected='date';drag={kind:'date',ox:px,oy:py,startX:cfg.dateX,startY:cfg.dateY}}else if(logo&&px>W*cfg.logoX/100-20&&px<W*(cfg.logoX+cfg.logoWidth)/100+20&&py>H*cfg.logoY/100-20){selected='logo';drag={kind:'logo',ox:px,oy:py,startX:cfg.logoX,startY:cfg.logoY}}if(drag){canvas.setPointerCapture(e.pointerId);draw()}});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*canvas.width,py=(e.clientY-r.top)/r.height*canvas.height,W=canvas.width,H=canvas.height,dx=px-drag.ox,dy=py-drag.oy;if(drag.kind==='column'){let q={...drag.start},edge=drag.edge;if(edge.includes('w')){q.x+=dx;q.w-=dx}if(edge.includes('e'))q.w+=dx;if(edge.includes('n')){q.y+=dy;q.h-=dy}if(edge.includes('s'))q.h+=dy;if(edge==='move'){q.x+=dx;q.y+=dy}q.w=Math.max(24,q.w);q.h=Math.max(24,q.h);q.x=Math.max(0,Math.min(W-q.w,q.x));q.y=Math.max(0,Math.min(H-q.h,q.y));transforms[activeGroup]={x:q.x/W*100,y:q.y/H*100,w:q.w/W*100,h:q.h/H*100};syncColumnControls()}else{cfg[drag.kind==='date'?'dateX':'logoX']=Math.max(0,Math.min(100,drag.startX+dx/W*100));cfg[drag.kind==='date'?'dateY':'logoY']=Math.max(0,Math.min(100,drag.startY+dy/H*100));syncControls()}draw()});
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);

@@ -19,6 +19,15 @@ ENDPOINT = "https://svitlo.krrigalerts.pp.ua/api/push/notify"
 GREETING_CATCH_UP_MINUTES = 15
 
 
+def _delivery_succeeded(response_text: str) -> bool:
+    """Only treat an API response as successful when no targets failed."""
+    try:
+        result = json.loads(response_text)
+    except (TypeError, json.JSONDecodeError):
+        return False
+    return isinstance(result, dict) and type(result.get("failed")) is int and result["failed"] == 0
+
+
 def _greeting_event_for_time(now: datetime) -> str | None:
     """Return a greeting event during its 15-minute catch-up window."""
     minute_of_day = now.hour * 60 + now.minute
@@ -65,6 +74,9 @@ def main() -> int:
             with urlopen(request, timeout=25) as response:
                 result = response.read().decode("utf-8")
                 print("App reminder delivery result: " + result)
+                if not _delivery_succeeded(result):
+                    print("App reminder delivery reported failures; workflow will retry.", file=sys.stderr)
+                    return 1
         except HTTPError as error:
             detail = error.read().decode("utf-8", errors="replace")[:300]
             print(f"Push endpoint returned HTTP {error.code}: {detail}", file=sys.stderr)
@@ -118,6 +130,9 @@ def main() -> int:
                 with urlopen(greeting_request, timeout=25) as response:
                     result = response.read().decode("utf-8")
                     print("Daily greeting delivery result: " + result)
+                    if not _delivery_succeeded(result):
+                        print("Daily greeting delivery reported failures; it will be retried.", file=sys.stderr)
+                        return 1
                 sent_greetings.add(greeting_key)
                 greeting_state_path.parent.mkdir(parents=True, exist_ok=True)
                 greeting_state_path.write_text(

@@ -8669,3 +8669,12 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 </style>
 
 <!-- KR DAILY LEGEND ORDER: GREEN / NO DATA / RED -->
+
+
+<style id="kr-snow-legend-label-order">
+/* KR Snow only: keep each legend dot with its label and order green / no data / red. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(.tl-on){order:1}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(.tl-unknown){order:2}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(.tl-off){order:3}
+</style>
+<!-- KR SNOW LEGEND LABEL ORDER: GREEN / NO DATA / RED -->

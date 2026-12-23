@@ -2639,8 +2639,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
     if(!snowTheme&&cls==='mixed'){
      const edge='rgba(255,255,255,.16)';
-     const parts=ranges.map((x,i)=>'<span style="display:block;box-sizing:border-box;flex:0 0 '+(((x.b-x.a)/60)*100).toFixed(4)+'%;height:100%;min-width:0;background-color:'+color[x.type]+';border:1px solid '+edge+';'+(i?'margin-left:-1px;':'')+'"></span>').join('');
-     return '<span class="dtek18-cell mixed" style="position:relative;padding:0;border:0!important;background:transparent!important;border-radius:3px;overflow:hidden" title="'+label+':00 · '+detail+'"><span aria-hidden="true" style="position:absolute;inset:0;display:flex;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0">'+parts+'</span><span style="position:relative;z-index:1">'+label+'</span></span>';
+     const parts=ranges.map(x=>'<span style="display:block;box-sizing:border-box;flex:0 0 '+(((x.b-x.a)/60)*100).toFixed(4)+'%;height:100%;min-width:0;background-color:'+color[x.type]+';border:0"></span>').join('');
+     return '<span class="dtek18-cell mixed" style="position:relative;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid '+edge+'!important;background:transparent!important;border-radius:3px;overflow:hidden;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px #172434" title="'+label+':00 · '+detail+'"><span aria-hidden="true" style="position:absolute;inset:0;display:flex;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0">'+parts+'</span><span style="position:relative;z-index:1;color:inherit;-webkit-text-fill-color:currentColor;text-shadow:inherit">'+label+'</span></span>';
     }
     return '<span class="dtek18-cell '+cls+'" style="background:linear-gradient(90deg,'+stops+')!important" title="'+label+':00 · '+detail+'">'+label+'</span>';
    }).join('');

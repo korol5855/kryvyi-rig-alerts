@@ -2515,7 +2515,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const currentClass=isPinnedGroup(key)&&h===currentHour?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
-     const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow',colors=snowTheme?{on:'#b8dfcb',off:'#efc5cc',unknown:'#e5dcf2'}:{on:'#38c998',off:'#e66b79',unknown:'#64748b'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a);
+     const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow',colors=snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#dce5eb'}:{on:'#38c998',off:'#e66b79',unknown:'#64748b'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a);
      const stops=[];
      segments.forEach(segment=>{
       const from=Math.max(0,Math.min(100,(segment.a-start)/60*100)),to=Math.max(0,Math.min(100,(segment.b-start)/60*100)),color=colors[segment.type]||colors.unknown;
@@ -9709,3 +9709,15 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 
 <!-- Mixed-hour colors and orientation are generated from chronological schedule segments. -->
 
+
+<!-- Mixed cells: use exactly the same state fills and neutral cell borders as ordinary tiles. -->
+<style id="kr-mixed-cells-match-solid-state-colors">
+/* Typical map: solid tiles use the same flat state colors as each half of a mixed tile. */
+body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#38c998!important}
+body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e66b79!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#bfe5d0!important;border-color:#82c5a2!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#f0c4cb!important;border-color:#dc929e!important}
+/* DTEK: every hourly tile has one consistent perimeter; only its fill can be split. */
+body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff20!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#bdcbd5!important}
+</style>

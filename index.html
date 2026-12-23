@@ -9911,3 +9911,16 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 </style>
+
+
+<!-- KR SNOW TOMORROW HEATMAP: REMOVE INNER BLUE LAYER -->
+<style id="kr-snow-tomorrow-heatmap-remove-inner-blue">
+/* Keep the white heatmap panel; remove only the extra pale-blue surface behind the grid on tomorrow's empty preview. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.tomorrow-static.krr-daily-heatmap-view #dailySchedulePage .daily-heat-grid-vertical{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+</style>

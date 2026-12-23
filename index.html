@@ -9046,3 +9046,53 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  color:#496984!important;
 }
 </style>
+
+
+<!-- KR SNOW WHITE THEME: SITE-WIDE LAVENDER BUTTON FAMILY -->
+<style id="kr-snow-site-wide-lavender-buttons">
+/* Reuse the exact idle and selected button gradients already used on the detailed schedule. */
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) :is(
+ button:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ .btn:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ .tab:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ [role="button"]:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ input[type="button"],input[type="submit"]
+){
+ background:linear-gradient(115deg,#fff 0%,#edf4f8 52%,#f0eafa 100%)!important;
+ background-color:#edf4f8!important;
+ color:#28516c!important;-webkit-text-fill-color:#28516c!important;
+ border:1px solid #c4d3df!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 9px rgba(42,76,103,.08)!important;
+ text-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) :is(
+ button:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ .btn:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ .tab:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ [role="button"]:not(.danger):not(.danger-button):not(.delete):not(.delete-button)
+):is(.active,.selected,[aria-pressed="true"],[aria-current="page"],[aria-expanded="true"],[aria-checked="true"]){
+ background:linear-gradient(110deg,#f5f0fb 0%,#eee6f7 52%,#e4d8f1 100%)!important;
+ background-color:#eee6f7!important;
+ color:#493264!important;-webkit-text-fill-color:#493264!important;
+ border-color:#b99bdc!important;
+ box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(118,80,168,.13)!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) :is(
+ button:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ .btn:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ .tab:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ [role="button"]:not(.danger):not(.danger-button):not(.delete):not(.delete-button),
+ input[type="button"],input[type="submit"]
+):active{
+ background:linear-gradient(120deg,#eee6f7 0%,#e4d8f1 50%,#f5f0fb 100%)!important;
+ border-color:#b99bdc!important;
+ color:#493264!important;-webkit-text-fill-color:#493264!important;
+}
+/* The install banner and update prompts inherit this same button family. */
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #krr-pwa-install-banner button{
+ background:linear-gradient(115deg,#fff 0%,#edf4f8 52%,#f0eafa 100%)!important;
+ color:#28516c!important;-webkit-text-fill-color:#28516c!important;
+ border:1px solid #c4d3df!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 9px rgba(42,76,103,.08)!important;
+}
+</style>

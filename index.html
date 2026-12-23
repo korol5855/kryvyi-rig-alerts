@@ -6350,54 +6350,49 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 
 
 <style id="kr-hide-selected-groups-both-themes">
-/* Hide-pinned-groups mode: selected group markers use the same palette as the rest of Page 2. */
-/* KR Original — retain its existing gold selection treatment; status cells are not recolored. */
-:root:not([data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups :is(
- #dashTimeline .dash-row.selected .dash-row-label,
- .daily-group-row.selected .daily-group-number,
- .daily-heat-group.selected,
- .dtek18-row.selected .dtek18-group,
- .daily-interval-group.selected-group,
- .daily-upcoming-group.selected-group
-){
- background:linear-gradient(180deg,#80652b 0%,#4b3c20 100%)!important;
- background-color:#4b3c20!important;
- border-color:#ffe08a!important;
- color:#fff4ca!important;-webkit-text-fill-color:#fff4ca!important;
- box-shadow:0 0 7px rgba(255,209,102,.38)!important;
+/* Hide mode removes every visual selection cue while preserving the graph and its green/red power-state cells. */
+/* Shared: no selected-row backplate, track outline, selected-column frame, or selection glow. */
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline :is(.dash-row.selected,.daily-group-row.selected,.dtek18-row.selected){
+ background:transparent!important;background-image:none!important;border-color:transparent!important;outline:none!important;box-shadow:none!important;filter:none!important;
 }
-:root:not([data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups :is(
- .daily-group-row.selected,.dtek18-row.selected,.dayweather-layout.selected-group-card
-){
- border-color:#ffd166!important;
- box-shadow:0 0 0 2px rgba(255,209,102,.32),0 0 10px rgba(255,209,102,.18)!important;
-}
-/* KR Snow — same violet selected-group palette as the other 18-group views. */
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups :is(
- #dashTimeline .dash-row.selected .dash-row-label,
- .daily-group-row.selected .daily-group-number,
- .daily-heat-group.selected,
- .dtek18-row.selected .dtek18-group,
- .daily-interval-group.selected-group,
- .daily-upcoming-group.selected-group
-){
- background:linear-gradient(180deg,#eee6f7 0%,#d9c9eb 100%)!important;
- background-color:#d9c9eb!important;
- border-color:#b99bdc!important;
- color:#49365f!important;-webkit-text-fill-color:#49365f!important;
- box-shadow:0 0 9px rgba(169,139,207,.28)!important;
-}
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups :is(
- .daily-group-row.selected,.dtek18-row.selected,.dayweather-layout.selected-group-card
-){
- border-color:#b99bdc!important;
- box-shadow:0 0 0 2px rgba(169,139,207,.25),0 0 12px rgba(169,139,207,.14)!important;
-}
-/* Keep row backplates and timeline tracks neutral; green/pink power-state cells stay untouched. */
 body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline :is(
- .daily-group-row.selected,.dtek18-row.selected
+ .dash-row.selected .dash-track,
+ .dash-row.selected .dash-segment,
+ .dash-row.selected .dash-segment.on,
+ .dash-row.selected .dash-segment.off,
+ .daily-heat-cell.selected-col
 ){
- outline:none!important;
+ outline:none!important;outline-offset:0!important;box-shadow:none!important;filter:none!important;
+}
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline :is(
+ .daily-group-row.selected,.dtek18-row.selected,.dayweather-layout.selected-group-card,
+ .daily-interval-group.selected-group,.daily-upcoming-group.selected-group
+){
+ border-color:transparent!important;outline:none!important;box-shadow:none!important;filter:none!important;
+}
+/* KR Original: restore the ordinary dark group labels, without the selected gold capsule. */
+:root:not([data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline :is(
+ .dash-row.selected>.dash-row-label,.daily-group-row.selected .daily-group-number,
+ .daily-heat-group.selected,.dtek18-row.selected .dtek18-group
+){
+ background:#0c263d!important;background-image:linear-gradient(145deg,#142b40 0%,#0c263d 100%)!important;
+ border-color:#34516d!important;color:#c8eaf0!important;-webkit-text-fill-color:#c8eaf0!important;
+ text-shadow:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+/* KR Snow: restore the ordinary pale-blue group labels, without the selected violet capsule. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline :is(
+ .dash-row.selected>.dash-row-label,.daily-group-row.selected .daily-group-number,
+ .daily-heat-group.selected,.dtek18-row.selected .dtek18-group
+){
+ background:#e4eff7!important;background-image:linear-gradient(145deg,#f1f7fb 0%,#dcebf5 100%)!important;
+ border-color:#b8cedd!important;color:#172f43!important;-webkit-text-fill-color:#172f43!important;
+ text-shadow:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px rgba(39,77,104,.08)!important;
+}
+/* Other graph layouts: remove only selection decoration; leave their schedule/status fills intact. */
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline :is(
+ .daily-interval-group.selected-group,.daily-upcoming-group.selected-group
+){
+ outline:none!important;box-shadow:none!important;filter:none!important;
 }
 </style>
 

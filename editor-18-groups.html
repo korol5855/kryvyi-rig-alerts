@@ -120,40 +120,26 @@ function installFrameTools(){
  const pickStyle=d.createElement('style');pickStyle.textContent='.krr-editor-selected{outline:3px solid #ffe36a!important;outline-offset:2px!important;cursor:crosshair!important}#dailySchedulePage{max-width:none!important}';d.head.appendChild(pickStyle);
  function selectAt(ev){
   let hit=ev.target&&ev.target.nodeType===1?ev.target:ev.target&&ev.target.parentElement;
-  if(!hit||!d.getElementById('dashTimeline'))return;
-  let inside=hit.closest('#dashTimeline');
-  if(!inside&&Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)){
-   const under=d.elementFromPoint(ev.clientX,ev.clientY);
-   if(under)hit=under;
-   inside=hit.closest&&hit.closest('#dashTimeline');
-  }
-  if(!inside)return;
-  const timeline=d.getElementById('dashTimeline');
-  let node=hit,frameCandidate=null,borderedCandidate=null;
-  while(node&&node!==timeline){
-   const cs=frame.contentWindow.getComputedStyle(node),rect=node.getBoundingClientRect();
-   const bw=Math.max(parseFloat(cs.borderTopWidth)||0,parseFloat(cs.borderRightWidth)||0,parseFloat(cs.borderBottomWidth)||0,parseFloat(cs.borderLeftWidth)||0);
-   const bg=cs.backgroundColor;
-   const hasPaint=bw>0||(bg&&bg!=='transparent'&&!/rgba\\([^)]*,\\s*0\\s*\\)$/.test(bg));
-   const cls=String(node.className&&node.className.baseVal!==undefined?node.className.baseVal:node.className||'');
-   if(hasPaint&&rect.width>=35&&rect.height>=18){
-    if(!borderedCandidate)borderedCandidate=node;
-    if(/card|frame|panel|layout|row|container|wrap|group/i.test(cls)){frameCandidate=node;break;}
+  if(!hit)return;
+  if(!hit.closest||!hit.closest('#dashTimeline')){
+   if(Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)){
+    const under=d.elementFromPoint(ev.clientX,ev.clientY);
+    if(under)hit=under;
    }
-   node=node.parentElement;
   }
-  const target=frameCandidate||borderedCandidate||hit;
+  if(!hit||!hit.closest||!hit.closest('#dashTimeline'))return;
+  // Select the exact DOM element under the finger. Do not promote it to a
+  // painted ancestor: doing so makes every tap select only the group frame.
+  const target=hit;
   const info=identify(target);selected=info;selectedInfo=info;
   d.querySelectorAll('.krr-editor-selected').forEach(x=>x.classList.remove('krr-editor-selected'));
   target.classList.add('krr-editor-selected');
   $('selection').textContent=info.label+' · '+info.tag+(info.classes?' · '+info.classes:'')+' · ВИБРАНО';
-  fillControls(target);say('Елемент вибрано. Налаштування застосовуються до нього або до всіх таких елементів.');
+  fillControls(target);say('Вибрано саме той елемент, на який натиснуто. Налаштування застосовуються до нього або до всіх таких елементів.');
   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
  }
- // Pointer events work consistently for taps, mouse and stylus inside the preview iframe.
  d.addEventListener('pointerdown',selectAt,true);
  d.addEventListener('click',ev=>{if(ev.detail===0)selectAt(ev)},true);
- // Observe the document, not a possibly-not-yet-rendered graph node.
  const observer=new MutationObserver(()=>{if(!applying)applyRules()});
  observer.observe(d.body,{childList:true,subtree:true});
  d.__krrEditorInstalled=true;

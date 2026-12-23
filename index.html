@@ -8536,3 +8536,23 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 </style>
 
+<!-- KR SNOW PAGE TWO SCALE TILE OVERRIDE -->
+<style id="kr-snow-page-two-scale-tiles">
+/* Scale view only: force every group-number tile to the same blue treatment as the other Page 2 views. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row .dash-row-label,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-row-label{
+ background:linear-gradient(145deg,#eaf4fa 0%,#dcebf5 100%)!important;
+ background-color:#e4eff7!important;
+ color:#172f43!important;-webkit-text-fill-color:#172f43!important;
+ border:1px solid #b8cedd!important;text-shadow:none!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px rgba(39,77,104,.08)!important;
+ opacity:1!important;
+}
+/* Selected group remains violet, with strong contrast. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
+ background:linear-gradient(135deg,#d9c5ef 0%,#c9afe8 52%,#b997dc 100%)!important;
+ background-color:#d2bce9!important;color:#38204f!important;-webkit-text-fill-color:#38204f!important;
+ border:1px solid #9870c5!important;
+}
+</style>
+

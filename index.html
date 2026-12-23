@@ -6028,36 +6028,25 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
 }
 </style>
 <style id="kr-snow-18groups-shell-only">
-/* KR Snow shell for the two 18-group daily views. Graph tiles and their gradients are excluded. */
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-scroll{
- background:#edf4f8!important;border:1px solid #c7d9e8!important;box-shadow:none!important;
+/* KR Snow changes the website/page shell only. The graph markup and every graph tile stay untouched. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view{
+ color:#29485e!important;
+ background:#edf4f8!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage{
+ background:#edf4f8!important;
+ border-color:#c7d9e8!important;
+ box-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .timeline-toolbar,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head{
+ background:transparent!important;
+ border-color:#d2e0e9!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-page-title :is(h2,p),
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend{
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
  color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-grid{
- background:#f5f9fc!important;border:1px solid #c7d9e8!important;border-radius:10px!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-row{
- background:#fff!important;border-color:#d2e0e9!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-group{
- background:#eaf2f7!important;border-color:#c4d5e1!important;
- color:#29485e!important;-webkit-text-fill-color:#29485e!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list{
- background:transparent!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout{
- background:#fff!important;border:1px solid #c7d9e8!important;
- box-shadow:0 3px 10px rgba(42,83,111,.07)!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-group-label{
- color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{
- background:#edf4f8!important;border:1px solid #d1e0e9!important;
 }
 </style>
 <script id="kr-snow-18groups-shell-controller">

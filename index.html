@@ -2205,6 +2205,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function secondsNow(){const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()}
  function entryFor(key){const d=new Date();if(dayKey==='tomorrow')d.setDate(d.getDate()+1);const expected=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return entryForExpectedDate(key,dayKey,expected)}
  function parts(e){return(Array.isArray(e&&e.slots)?e.slots:[]).filter(s=>Number.isFinite(Number(s.start))&&Number.isFinite(Number(s.end))&&Number(s.end)>Number(s.start)).map(s=>({a:Number(s.start),b:Number(s.end),type:s.type==='Definite'?'off':s.type==='NotPlanned'?'on':'unknown'}))}
+ function normalizedDailySlots(e){const source=parts(e).filter(x=>x.b>0&&x.a<1440).map(x=>({...x,a:Math.max(0,x.a),b:Math.min(1440,x.b)})).sort((a,b)=>a.a-b.a||a.b-b.b),out=[];let cursor=0;for(const slot of source){const a=Math.max(cursor,slot.a),b=slot.b;if(b<=a)continue;const last=out[out.length-1];if(last&&last.type===slot.type&&last.b===a)last.b=b;else out.push({a,b,type:slot.type});cursor=b;}return out;}
  function period(e,sec,key){
   if(dayKey!=='today'||!e.date||String(e.date).slice(0,10)!==localDateKey())return null;
   const m=sec/60,p=parts(e).sort((a,b)=>a.a-b.a),cur=p.find(x=>m>=x.a&&m<x.b);
@@ -2331,7 +2332,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 
   function dailyForecast18Markup(keys,sec){
    const cards=keys.map(key=>{
-    const e=entryFor(key),slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow',segments=[];
+    const e=entryFor(key),slots=normalizedDailySlots(e),valid=['ScheduleApplies','NoOutages'].includes(e?.status),snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow',segments=[];
     let on=0,off=0;
     if(e?.status==='NoOutages'){on=1440;segments.push({from:0,to:1440,type:'on'})}
     else if(valid){
@@ -2508,7 +2509,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const currentHour=dayKey==='today'?new Date().getHours():-1;
   const rows=Array.from({length:24},(_,h)=>{
    const cells=keys.map(key=>{
-    const slots=parts(entryFor(key)),start=h*60,end=start+60,totals={on:0,off:0,unknown:0};
+    const slots=normalizedDailySlots(entryFor(key)),start=h*60,end=start+60,totals={on:0,off:0,unknown:0};
     slots.forEach(slot=>{const overlap=Math.max(0,Math.min(end,slot.b)-Math.max(start,slot.a));if(overlap)totals[slot.type]+=overlap});
     const known=totals.on+totals.off,klass=known===0?'unknown':totals.on>0&&totals.off>0?'mixed':totals.off>0?'off':totals.on>0?'on':'unknown';
     const label=klass==='on'?'Світло є':klass==='off'?'Без світла':klass==='mixed'?'Змішаний період':'Немає даних';
@@ -2610,7 +2611,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow';
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
   const rows=keys.map(key=>{
-   const slots=parts(entryFor(key)).sort((a,b)=>a.a-b.a);
+   const slots=normalizedDailySlots(entryFor(key));
    const cells=Array.from({length:24},(_,hour)=>{
     const start=hour*60,end=start+60,overlap=[];
     slots.forEach(slot=>{const a=Math.max(start,slot.a),b=Math.min(end,slot.b);if(b>a)overlap.push({a:a-start,b:b-start,type:slot.type})});

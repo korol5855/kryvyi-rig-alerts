@@ -3826,17 +3826,24 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     `;
     clonedDocument.head.appendChild(style);
-    // If the user hid group selection, remove selection-state classes from the export-only clone.
-    // This guarantees the shared PNG uses exactly the ordinary unselected group appearance,
-    // even when later export CSS rules target .selected markers.
-    const hideSelectionForExport=!!root.closest("#dailySchedulePage")?.classList.contains("krr-hide-pinned-groups");
+    // When selection is hidden, normalize the export clone to the same unselected
+    // appearance as every other group. copyComputedStyles() above inlines the live
+    // computed styles, so removing classes alone leaves selected borders/backgrounds
+    // baked into the PNG. Clear inline styles throughout each selected item subtree
+    // before removing its selection markers; the page CSS then supplies the normal
+    // dimensions, colors, borders and group-cell appearance.
+    const hideSelectionForExport=!!document.querySelector("#dailySchedulePage")?.classList.contains("krr-hide-pinned-groups");
     if(hideSelectionForExport){
-     const selectionClasses=["selected","selected-col","selected-group","selected-group-card"];
-     if(clonedRoot.classList)clonedRoot.classList.remove(...selectionClasses);
-     clonedRoot.querySelectorAll(".selected,.selected-col,.selected-group,.selected-group-card").forEach(node=>{
-      node.classList.remove(...selectionClasses);
+     const selectionSelector=".selected,.selected-col,.selected-group,.selected-group-card";
+     const selectedNodes=[...clonedRoot.querySelectorAll(selectionSelector)];
+     for(const node of selectedNodes){
       node.removeAttribute("aria-selected");
-     });
+      node.removeAttribute("style");
+      node.querySelectorAll("[style]").forEach(child=>child.removeAttribute("style"));
+      node.classList.remove("selected","selected-col","selected-group","selected-group-card");
+     }
+     clonedRoot.classList.remove("selected","selected-col","selected-group","selected-group-card");
+     clonedRoot.removeAttribute("aria-selected");
     }
     clonedRoot.style.overflow="visible";
     // Recalculate the DTEK current-time marker in the export clone.

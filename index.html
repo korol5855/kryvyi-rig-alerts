@@ -8586,3 +8586,22 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  box-shadow:none!important;
 }
 </style>
+
+<!-- SCALE VIEW: REMOVE DECORATIVE BACKPLATES IN BOTH THEMES -->
+<style id="scale-remove-all-row-decorations">
+/* No colored strip behind/under the group buttons; keep each button and the timeline track. */
+#dailySchedulePage #dashTimeline .dash-row,
+#dailySchedulePage #dashTimeline .dash-row:hover,
+#dailySchedulePage #dashTimeline .dash-row.selected{
+ background:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+/* Remove the extra fixed decorative layer behind each group-number button. */
+#dailySchedulePage #dashTimeline .dash-row-label::before{
+ content:none!important;
+ display:none!important;
+ background:none!important;
+ box-shadow:none!important;
+}
+</style>

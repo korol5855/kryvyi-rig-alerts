@@ -8690,3 +8690,72 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  box-shadow:0 0 7px rgba(169,139,207,.8),0 0 16px rgba(169,139,207,.55)!important;
 }
 </style>
+
+
+<!-- KR UNIFIED 18-GROUP PALETTE: MATCH DAILY GROUP CARD -->
+<style id="kr-unified-18-group-palette">
+/* KR Original: use the crisp green/red/neutral palette from the per-group card. */
+:root:not([data-krr-theme="kr-snow"]) #dailySchedulePage{
+ --kr-on:#176c4c;--kr-on-edge:#43d69a;--kr-off:#922f3b;--kr-off-edge:#f17b8a;
+ --kr-unknown:#52677e;--kr-unknown-edge:#91a5b8;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage{
+ --kr-on:#bfe5d0;--kr-on-edge:#65b98c;--kr-off:#f0c4cb;--kr-off-edge:#d87988;
+ --kr-unknown:#e5edf2;--kr-unknown-edge:#a8bac7;
+}
+/* Group buttons: dashboard group choices and every 18-group view. */
+#dailySchedulePage :is(.daily-group-number,.daily-heat-group,.dtek18-group,.daily-upcoming-group,.daily-interval-group){
+ transition:background .15s,border-color .15s,box-shadow .15s;
+}
+:root:not([data-krr-theme="kr-snow"]) #dailySchedulePage :is(.daily-group-number,.daily-heat-group,.dtek18-group,.daily-upcoming-group,.daily-interval-group){
+ background:linear-gradient(180deg,#1b3548,#102536)!important;border-color:#41627a!important;color:#eaf6ff!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.daily-group-number,.daily-heat-group,.dtek18-group,.daily-upcoming-group,.daily-interval-group){
+ background:linear-gradient(180deg,#f8fbfd,#e5eef4)!important;border-color:#b6cbd8!important;color:#29485e!important;
+}
+/* State tiles across heatmap, hourly DTEK, per-group schedule and forecast. */
+#dailySchedulePage :is(.daily-heat-cell,.daily-group-period,.dtek18-cell,.dayweather-hour).on{
+ background:linear-gradient(180deg,#2c9b6b,var(--kr-on))!important;border-color:var(--kr-on-edge)!important;color:#fff!important;
+}
+#dailySchedulePage :is(.daily-heat-cell,.daily-group-period,.dtek18-cell,.dayweather-hour).off{
+ background:linear-gradient(180deg,#c94e60,var(--kr-off))!important;border-color:var(--kr-off-edge)!important;color:#fff!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.daily-heat-cell,.daily-group-period,.dtek18-cell,.dayweather-hour).on{
+ background:linear-gradient(180deg,#d8f0e2,var(--kr-on))!important;color:#174d36!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.daily-heat-cell,.daily-group-period,.dtek18-cell,.dayweather-hour).off{
+ background:linear-gradient(180deg,#f8dce0,var(--kr-off))!important;color:#702b36!important;
+}
+#dailySchedulePage :is(.daily-group-period,.daily-heat-cell,.dtek18-cell,.dayweather-hour).unknown,
+#dailySchedulePage .daily-group-period:not(.on):not(.off){
+ background:linear-gradient(180deg,#71869a,var(--kr-unknown))!important;border-color:var(--kr-unknown-edge)!important;color:#fff!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.daily-group-period,.daily-heat-cell,.dtek18-cell,.dayweather-hour).unknown,
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-period:not(.on):not(.off){
+ background:linear-gradient(180deg,#f4f8fa,var(--kr-unknown))!important;border-color:var(--kr-unknown-edge)!important;color:#40586a!important;
+}
+/* Mixed hour cells retain a clearly split green/red treatment. */
+#dailySchedulePage .daily-heat-cell.mixed{background:linear-gradient(180deg,#2c9b6b 0 50%,#c94e60 50% 100%)!important;border-color:#b4c5d1!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.mixed{background:linear-gradient(180deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important}
+/* Selected groups are unmistakable but remain in the theme palette. */
+:root:not([data-krr-theme="kr-snow"]) #dailySchedulePage :is(.daily-group-row.selected,.dtek18-row.selected,.dayweather-layout.selected-group-card){
+ border-color:#43d69a!important;box-shadow:0 0 0 2px rgba(67,214,154,.28),0 0 12px rgba(67,214,154,.16)!important;
+}
+:root:not([data-krr-theme="kr-snow"]) #dailySchedulePage :is(.daily-group-row.selected .daily-group-number,.daily-heat-group.selected,.dtek18-row.selected .dtek18-group,.daily-upcoming-group.selected-group,.daily-interval-group.selected-group){
+ background:linear-gradient(180deg,#287e5b,#15543c)!important;border-color:#67e5aa!important;color:#fff!important;box-shadow:0 0 9px rgba(67,214,154,.3)!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.daily-group-row.selected,.dtek18-row.selected,.dayweather-layout.selected-group-card){
+ border-color:#b99bdc!important;box-shadow:0 0 0 2px rgba(169,139,207,.25),0 0 12px rgba(169,139,207,.14)!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.daily-group-row.selected .daily-group-number,.daily-heat-group.selected,.dtek18-row.selected .dtek18-group,.daily-upcoming-group.selected-group,.daily-interval-group.selected-group){
+ background:linear-gradient(180deg,#eee6f7,#d9c9eb)!important;border-color:#b99bdc!important;color:#49365f!important;-webkit-text-fill-color:#49365f!important;box-shadow:0 0 9px rgba(169,139,207,.28)!important;
+}
+/* Main group-selection buttons use the same state colors without changing their geometry. */
+:root:not([data-krr-theme="kr-snow"]) .group-choice[data-state="on"]{background:linear-gradient(145deg,#176c4c,#104a36)!important;border-color:#43d69a!important}
+:root:not([data-krr-theme="kr-snow"]) .group-choice[data-state="off"]{background:linear-gradient(145deg,#922f3b,#64232f)!important;border-color:#f17b8a!important}
+:root:not([data-krr-theme="kr-snow"]) .group-choice[data-state="unknown"]{background:linear-gradient(145deg,#52677e,#34485b)!important;border-color:#91a5b8!important}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="on"]{background:linear-gradient(145deg,#d8f0e2,#bfe5d0)!important;border-color:#65b98c!important}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="off"]{background:linear-gradient(145deg,#f8dce0,#f0c4cb)!important;border-color:#d87988!important}
+:root[data-krr-theme="kr-snow"] .group-choice[data-state="unknown"]{background:linear-gradient(145deg,#f4f8fa,#e5edf2)!important;border-color:#a8bac7!important}
+:root[data-krr-theme="kr-snow"] .group-choice :is(strong,small){color:#29485e!important}
+</style>

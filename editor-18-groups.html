@@ -106,7 +106,10 @@ function bootFrame(){
  const w=frame.contentWindow,d=frame.contentDocument;if(!d||!d.getElementById('dailySchedulePage'))return false;
  const root=d.getElementById('dailySchedulePage');let node=root;
  while(node&&node!==d.body){node.style.setProperty('display','block','important');node.style.setProperty('visibility','visible','important');for(const sibling of node.parentElement.children){if(sibling!==node)sibling.style.setProperty('display','none','important')}node=node.parentElement;}
- d.body.style.cssText='margin:0!important;padding:12px!important;background:#080e18!important;overflow:auto!important';
+ d.body.style.cssText='margin:0!important;padding:12px!important;background:#000!important;background-image:none!important;overflow:auto!important';
+ let canvasStyle=d.getElementById('krr-editor-black-canvas');
+ if(!canvasStyle){canvasStyle=d.createElement('style');canvasStyle.id='krr-editor-black-canvas';d.head.appendChild(canvasStyle);}
+ canvasStyle.textContent=':root,html,html body{background:#000!important;background-color:#000!important;background-image:none!important;color-scheme:dark!important}body::before,body::after{content:none!important;display:none!important;background:none!important;background-image:none!important;opacity:0!important;filter:none!important}body>.wrap{background:transparent!important;background-image:none!important}#dailySchedulePage,.dash-timeline-scroll,#dashTimeline{background:transparent!important;background-image:none!important}';
  d.querySelectorAll('#dailySchedulePage [data-daily-view]').forEach(b=>{b.hidden=false});
  cssMode(d,mode);if(typeof w.renderGroups==='function')w.renderGroups();
  installFrameTools();return true;

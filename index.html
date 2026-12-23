@@ -9896,3 +9896,18 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   background:transparent!important;background-color:transparent!important;background-image:none!important;
 }
 </style>
+
+
+<!-- KR SNOW TOMORROW HEATMAP: MAKE NO-DATA CELLS CLEARLY GRAY -->
+<style id="kr-snow-tomorrow-heatmap-unknown-gray">
+/* Tomorrow has no published schedule yet: unknown heatmap cells must be visibly gray,
+   not a near-white gradient. Keep live-day cells and KR Original unchanged. */
+:root[data-krr-theme="kr-snow"] body.tomorrow-static.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.unknown,
+:root[data-krr-daily-shell="snow"] body.tomorrow-static.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.unknown{
+  background:#e5edf2!important;
+  background-image:none!important;
+  background-color:#e5edf2!important;
+  border:1px solid #a8bac7!important;
+  box-shadow:none!important;
+}
+</style>

@@ -6030,26 +6030,60 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
 }
 </style>
 <style id="kr-snow-18groups-shell-only">
-/* KR Snow changes the website/page shell only. The graph markup and every graph tile stay untouched. */
+/* KR Snow on page 2: copy the site's light palette to the page chrome only.
+   No graph rows, cells, gradients, heatmap tiles or forecast hours are styled here. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view{
- color:#29485e!important;
- background:#edf4f8!important;
+ color:#1b3044!important;
+ background:radial-gradient(ellipse at 50% -18%,#dcebf5 0,transparent 52%),linear-gradient(180deg,#f0f5f9 0%,#e8f0f5 58%,#edf3f7 100%)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:after{
+ background:linear-gradient(180deg,rgba(240,245,249,.16),rgba(240,245,249,.34) 52%,rgba(240,245,249,.5))!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.wrap,main,#dailySchedulePage){
+ color:#1b3044!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage{
- background:#edf4f8!important;
- border-color:#c7d9e8!important;
- box-shadow:none!important;
+ background:radial-gradient(ellipse at 92% 0%,rgba(126,183,215,.14),transparent 44%),linear-gradient(145deg,#fff 0%,#f4f8fb 55%,#edf5fa 100%)!important;
+ border:1px solid #c7d9e8!important;
+ box-shadow:0 8px 24px rgba(48,89,120,.08)!important;
 }
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .timeline-toolbar,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head{
- background:transparent!important;
- border-color:#d2e0e9!important;
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.timeline-toolbar,.dash-section-head){
+ background:transparent!important;border-color:#d2e0e9!important;
 }
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-page-title :is(h2,p),
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-page-title h2,.daily-page-title p,.dash-section-head h2,.dash-section-head p,.dash-timeline-legend,.daily-current-count,.daily-count-on,.daily-count-off){
+ text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-page-title h2,.dash-section-head h2){color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-page-title p,.dash-section-head p,.dash-timeline-legend){color:#60788d!important;-webkit-text-fill-color:#60788d!important}
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
- color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important;
+ background:linear-gradient(110deg,#fff 0%,#edf5fa 52%,#e5f0f6 100%)!important;
+ border:1px solid #c7d9e8!important;color:#29485e!important;box-shadow:0 3px 12px rgba(42,76,103,.06)!important;
 }
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on{color:#176a4c!important;-webkit-text-fill-color:#176a4c!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off{color:#a63849!important;-webkit-text-fill-color:#a63849!important}
+
+/* Page navigation and header controls inherit the same light-theme button treatment. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.support-link,.header-settings-button,.header-theme-button,.header-schedule-button,.app-page-nav button,.daily-back-button,.daily-share-button,.daily-hide-groups-button,.dash-view-button,.daily-view-tools button,.daytabs .tab){
+ background:linear-gradient(180deg,#fff 0%,#f1f7fb 48%,#e5eff6 100%)!important;
+ color:#28516c!important;-webkit-text-fill-color:#28516c!important;
+ border:1px solid #bfd1df!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 9px rgba(42,76,103,.09)!important;
+ text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.daily-back-button,.daily-share-button,.daily-hide-groups-button,.dash-view-button,.daily-view-tools button,.daytabs .tab){
+ border-radius:10px!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.app-page-nav button[aria-current="page"],.header-schedule-button[aria-current="page"],.daytabs .tab.active,.daily-view-tools button[aria-pressed="true"]){
+ background:linear-gradient(110deg,#e7f3fa 0%,#dceef8 48%,#cde4f1 100%)!important;
+ color:#104f70!important;-webkit-text-fill-color:#104f70!important;
+ border-color:#75a9c7!important;box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(36,125,168,.13)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.support-link,.header-settings-button,.header-theme-button,.header-schedule-button,.app-page-nav button,.daily-back-button,.daily-share-button,.daily-hide-groups-button,.dash-view-button,.daily-view-tools button,.daytabs .tab):active{
+ background:linear-gradient(120deg,#dceef8 0%,#cfe4f1 50%,#e7f0f6 100%)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.brand,.ghead,.gidentity,.gnum){color:#1b3044!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.brand small,.header-weather,.header-weather-desc,.sub,.hint,.foot){color:#60788d!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view a{color:#17658c!important}
 </style>
 <script id="kr-snow-18groups-shell-controller">
 (function(){

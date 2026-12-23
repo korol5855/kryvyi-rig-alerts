@@ -106,10 +106,12 @@ function bootFrame(){
  const w=frame.contentWindow,d=frame.contentDocument;if(!d||!d.getElementById('dailySchedulePage'))return false;
  const root=d.getElementById('dailySchedulePage');let node=root;
  while(node&&node!==d.body){node.style.setProperty('display','block','important');node.style.setProperty('visibility','visible','important');for(const sibling of node.parentElement.children){if(sibling!==node)sibling.style.setProperty('display','none','important')}node=node.parentElement;}
- d.body.style.cssText='margin:0!important;padding:12px!important;background:#000!important;background-image:none!important;overflow:auto!important';
+ d.body.style.cssText='margin:0!important;padding:0!important;background:#000!important;background-image:none!important;overflow:auto!important';
  let canvasStyle=d.getElementById('krr-editor-black-canvas');
  if(!canvasStyle){canvasStyle=d.createElement('style');canvasStyle.id='krr-editor-black-canvas';d.head.appendChild(canvasStyle);}
  canvasStyle.textContent=':root,html,html body{min-height:100%!important;background:#000!important;background-color:#000!important;background-image:none!important;color-scheme:dark!important}html body{margin:0!important;padding:12px!important}body::before,body::after,.wrap::before,.wrap::after{content:none!important;display:none!important;background:none!important;background-image:none!important;opacity:0!important;filter:none!important}body>.wrap{min-height:100vh!important;background:#000!important;background-color:#000!important;background-image:none!important;box-shadow:none!important}#dailySchedulePage{background:#000!important;background-color:#000!important;background-image:none!important;box-shadow:none!important}';
+ // Keep only the graph and force its ancestor chain onto a clean black canvas.
+ let canvasNode=root;while(canvasNode&&canvasNode!==d.body){canvasNode.style.setProperty('background','#000','important');canvasNode.style.setProperty('background-image','none','important');canvasNode.style.setProperty('box-shadow','none','important');canvasNode=canvasNode.parentElement;}
  d.querySelectorAll('#dailySchedulePage [data-daily-view]').forEach(b=>{b.hidden=false});
  d.body.classList.add('krr-daily-view');cssMode(d,mode);if(typeof w.render==='function')w.render();if(typeof w.renderGroups==='function')w.renderGroups();
  installFrameTools();return true;
@@ -164,6 +166,7 @@ function fillControls(el){
  ['width','height','left','top','padding','margin','fontSize','fontWeight','radius','borderWidth','opacity','paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','marginRight','marginBottom','marginLeft','minWidth','maxWidth','minHeight','maxHeight','lineHeight','letterSpacing','zIndex'].forEach(id=>{$(id).value='';});
  ['textAlign','fontFamily','textTransform','borderStyle','boxShadow','transform','verticalAlign'].forEach(id=>{$(id).value='';});
  const colors={color:cs.color,backgroundColor:cs.backgroundColor,borderColor:cs.borderTopColor};
+ ['color','backgroundColor','borderColor'].forEach(id=>{$(id).dataset.touched='';});
  Object.entries(colors).forEach(([id,v])=>{$(id).value=toHex(v);$(id).dataset.initial=$(id).value;});
  $('width').placeholder='Зараз: '+cs.width;$('height').placeholder='Зараз: '+cs.height;
  $('fontSize').placeholder='Зараз: '+cs.fontSize;$('fontWeight').placeholder='Зараз: '+cs.fontWeight;
@@ -189,7 +192,7 @@ function setSlider(id,value){const range=$(id+'Slider'),out=$(id+'Output');if(!r
 function ruleSelector(){return $('scope').value==='one'?selected.path:selected.selector}
 function apply(){
  if(!selected){say('Спочатку натисни на елемент графіка.');return}
- const props={};Object.entries(fields).forEach(([id,[prop,unit]])=>{const value=$(id).value;if(value!==''&&(!(id==='color'||id==='backgroundColor'||id==='borderColor')||value!==$(id).dataset.initial))props[prop]=id==='opacity'?String(Math.max(0,Math.min(100,Number(value)))/100):value+unit});
+ const props={};Object.entries(fields).forEach(([id,[prop,unit]])=>{const value=$(id).value;if(value!==''&&(!(id==='color'||id==='backgroundColor'||id==='borderColor')||$(id).dataset.touched==='1'))props[prop]=id==='opacity'?String(Math.max(0,Math.min(100,Number(value)))/100):value+unit});
  const customProp=$('customProperty').value.trim(),customVal=$('customValue').value.trim();if(customProp&&customVal&&/^[a-zA-Z-]+$/.test(customProp))props[customProp]=customVal;
  if((props.left!==undefined||props.top!==undefined))props.position='relative';
  const frameDoc=frame.contentDocument,chosen=frameDoc.querySelector(selected.path);
@@ -228,15 +231,33 @@ function buildCategoryDock(){
  function activate(key){dock.querySelectorAll('.category').forEach((b,i)=>b.classList.toggle('active',Object.keys(groups)[i]===key));panels.querySelectorAll('.category-panel').forEach(p=>p.classList.toggle('active',p.dataset.category===key));}
 }
 buildCategoryDock();
+
+function buildLayoutControls(){
+ const box=document.createElement('section');box.id='layoutControls';box.className='category-panel active';
+ box.innerHTML='<h3>Розкладка сітки</h3><div class="field"><label for="groupsPerRow">Груп у рядку</label><select id="groupsPerRow"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></div><div class="field"><label for="cellsPerRow">Комірок у рядку</label><select id="cellsPerRow"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>8</option><option>12</option><option>24</option></select></div><p class="hint">Для добового прогнозу: окремо кількість груп у рядку та кількість годинних комірок у рядку.</p><button id="applyLayout" type="button">Застосувати розкладку</button>';
+ const dock=document.getElementById('categoryDock');dock.after(box);
+ $('applyLayout').addEventListener('click',()=>{
+  if(mode!=='forecast18'){say('Кількість комірок у рядку зараз налаштовується для «Добового прогнозу · 18 груп».');return}
+  const groups=Number($('groupsPerRow').value),cells=Number($('cellsPerRow').value),rules=modeRules();
+  ['#dashTimeline .daily-forecast18-list','#dashTimeline .dayweather-grid'].forEach((selector,i)=>{
+   const columns=i===0?groups:cells;let rule=rules.find(x=>x.selector===selector);
+   if(!rule){rule={selector,props:{}};rules.push(rule)}
+   rule.props['grid-template-columns']='repeat('+columns+',minmax(0,1fr))';
+  });
+  applyRules();say('Розкладку застосовано: '+groups+' груп у рядку, '+cells+' комірок у рядку.');
+ });
+}
+buildLayoutControls();
+
 $('fontSizeSlider').min='1';$('fontSizeSlider').max='100';$('fontSizeSlider').step='1';
 $('fontSizeOutput').textContent='— px';
-['color','backgroundColor','borderColor'].forEach(id=>$(id).addEventListener('input',()=>{if(selected)apply()}));
+['color','backgroundColor','borderColor'].forEach(id=>$(id).addEventListener('input',()=>{$(id).dataset.touched='1';if(selected)apply()}));
 ['textAlign','fontFamily','textTransform','borderStyle','verticalAlign'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));
 ['boxShadow','transform'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));
 $('apply').addEventListener('click',apply);
 $('clear').addEventListener('click',()=>{if(!selected)return;const selector=ruleSelector();design[mode]=modeRules().filter(x=>x.selector!==selector);applyRules();say('Властивості цього правила очищено.')});
 $('save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify(design));say('Збережено. Оформлення застосовується до графіка на цьому тестовому сайті та під час його підготовки до зображення.')}catch(e){say('Не вдалося зберегти налаштування в браузері.')}});
-$('reset').addEventListener('click',()=>{if(!confirm('Скинути всі налаштування лише для «'+names[mode]+'»?'))return;delete design[mode];localStorage.setItem(key,JSON.stringify(design));applyRules();say('Оформлення поточного графіка скинуто.')});
+$('reset').addEventListener('click',()=>{if(!confirm('Скинути всі налаштування лише для «'+names[mode]+'»?'))return;delete design[mode];try{localStorage.setItem(key,JSON.stringify(design));}catch(e){say('Не вдалося зберегти скидання.');return}selected=null;$('selection').textContent='Вибери елемент на графіку.';$('previewLabel').textContent='Натисни на потрібний елемент безпосередньо на графіку';frame.contentWindow.location.reload();say('Налаштування цього графіка скидаються. Оновлюю чистий оригінал…')});
 $('mode').addEventListener('change',e=>{mode=e.target.value;selected=null;$('selection').textContent='Вибери елемент на графіку.';bootFrame();if(frame.contentWindow&&typeof frame.contentWindow.render==='function')frame.contentWindow.render();applyRules();say('Відкрито «'+names[mode]+'».')});
 frame.addEventListener('load',()=>{let tries=0;const timer=setInterval(()=>{if(bootFrame()||++tries>60){clearInterval(timer);if(tries>60)say('Не вдалося відкрити оригінальний графік. Перевір підключення та онови сторінку.');else{applyRules();say('Графік завантажено. Натискай на будь-який елемент.')}}},250)});
 })();

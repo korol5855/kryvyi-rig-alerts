@@ -9790,9 +9790,5 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  box-shadow:none!important;
  outline:0!important;
 }
-/* Mixed fills use the same paint area as solid tiles: same border-box, only split colors differ. */
-:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed{
- background-origin:padding-box!important;
- background-clip:border-box!important;
-}
+/* No special clipping for mixed cells: use the same native paint box as solid DTEK tiles. */
 </style>

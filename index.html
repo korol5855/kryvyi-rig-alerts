@@ -8457,3 +8457,82 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 </style>
 
+<!-- KR SNOW PAGE TWO VIEW-SPECIFIC GROUP TILES -->
+<style id="kr-snow-page-two-view-specific-tiles">
+/* Shared group-number tiles: pale blue with dark readable numerals. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-row-label,.daily-interval-group,.daily-upcoming-group,
+ .daily-heat-group,.daily-group-number,.dtek18-group
+){
+ background:linear-gradient(145deg,#eaf4fa 0%,#dcebf5 100%)!important;
+ background-color:#e4eff7!important;
+ color:#172f43!important;-webkit-text-fill-color:#172f43!important;
+ border:1px solid #b8cedd!important;text-shadow:none!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px rgba(39,77,104,.08)!important;
+}
+/* Scale: group-number tiles only; keep the time/status segments intact. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label{
+ background:linear-gradient(145deg,#eaf4fa,#dcebf5)!important;color:#172f43!important;-webkit-text-fill-color:#172f43!important;
+}
+/* Selected group gets a stronger, clearly visible Snow violet, without recoloring its interval cells. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-row.selected .dash-row-label,.daily-heat-group.selected,
+ .daily-group-row.selected .daily-group-number,.dtek18-row.selected .dtek18-group,
+ .daily-interval-group.selected-group,.daily-upcoming-group.selected-group
+){
+ background:linear-gradient(135deg,#d9c5ef 0%,#c9afe8 52%,#b997dc 100%)!important;
+ background-color:#d2bce9!important;color:#38204f!important;-webkit-text-fill-color:#38204f!important;
+ border:1px solid #9870c5!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 8px rgba(118,80,168,.22)!important;
+}
+/* Group schedule: replace legacy navy cards and dark period tiles with the light Snow state palette. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-group-row,.daily-group-period,.daily-group-no-data
+){
+ background:linear-gradient(145deg,#edf5fa 0%,#e4eff6 100%)!important;
+ background-color:#e8f1f7!important;border-color:#c5d8e5!important;
+ color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-period.on{
+ background:linear-gradient(145deg,#e1f4eb 0%,#ccebdc 100%)!important;
+ border-color:#91ceb2!important;color:#145c43!important;-webkit-text-fill-color:#145c43!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-period.off{
+ background:linear-gradient(145deg,#fbeaec 0%,#f3d5da 100%)!important;
+ border-color:#e2aab4!important;color:#922d3d!important;-webkit-text-fill-color:#922d3d!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-period :is(b,small){
+ color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+}
+/* Upcoming changes: light event cards, retain their green/red state identity. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event{
+ background:linear-gradient(145deg,#edf5fa 0%,#e4eff6 100%)!important;
+ border-color:#c5d8e5!important;color:#29485e!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on{
+ background:linear-gradient(145deg,#e1f4eb 0%,#ccebdc 100%)!important;border-color:#91ceb2!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off{
+ background:linear-gradient(145deg,#fbeaec 0%,#f3d5da 100%)!important;border-color:#e2aab4!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event :is(strong,span,small,b){
+ color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on .daily-upcoming-event-head span{color:#145c43!important;-webkit-text-fill-color:#145c43!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off .daily-upcoming-event-head span{color:#922d3d!important;-webkit-text-fill-color:#922d3d!important}
+/* Interval view: event cards become light, but the interval group buttons keep their separate blue/purple treatment above. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval{
+ background:linear-gradient(145deg,#edf5fa 0%,#e4eff6 100%)!important;border-color:#c5d8e5!important;
+ color:#29485e!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-top :is(strong,small,em){
+ color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-top em{
+ background:#f3d5da!important;color:#922d3d!important;-webkit-text-fill-color:#922d3d!important;border:1px solid #e2aab4!important;
+}
+/* Heatmap and DTEK 18 group labels: remove the last navy tiles, leaving all hour cells untouched. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-heat-group,.dtek18-group){
+ color:#172f43!important;-webkit-text-fill-color:#172f43!important;
+}
+</style>
+

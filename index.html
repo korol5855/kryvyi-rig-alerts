@@ -9971,3 +9971,20 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 </style>
+
+
+<!-- KR SNOW FORECAST 18: REMOVE BLUE SHADOW/UNDERLAY FROM EACH HOUR TILE -->
+<style id="kr-snow-forecast18-no-tile-underlay">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour{
+  box-shadow:none!important;
+  filter:none!important;
+  background-blend-mode:normal!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour::before,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+</style>

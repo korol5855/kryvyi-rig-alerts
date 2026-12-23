@@ -9535,3 +9535,32 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
  text-shadow:none!important;
 }
 </style>
+
+<!-- KR SNOW THEME PICKER: LIGHT MENU ON DETAILED SCHEDULE -->
+<style id="kr-snow-theme-picker-daily-shell">
+/* The detailed 18-group page keeps its own Snow marker while the schedule renderer
+   uses the Original rendering mode internally. The theme menu must follow Snow. */
+:root[data-krr-daily-shell="snow"] .kr-theme-picker{
+ background:linear-gradient(145deg,#fff,#f1f6fa)!important;
+ color:#1b3044!important;
+ border:1px solid #c8d8e4!important;
+ box-shadow:0 12px 32px rgba(35,74,103,.16)!important;
+}
+:root[data-krr-daily-shell="snow"] .kr-theme-picker-title,
+:root[data-krr-daily-shell="snow"] .kr-theme-choice-copy{color:#1b3044!important}
+:root[data-krr-daily-shell="snow"] .kr-theme-choice{
+ background:#f4f8fb!important;
+ background-color:#f4f8fb!important;
+ color:#1b3044!important;
+ border:1px solid #c8d8e4!important;
+ box-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] .kr-theme-choice[aria-pressed="true"]{
+ background:#dceef8!important;
+ border-color:#75a9c7!important;
+ color:#104f70!important;
+}
+:root[data-krr-daily-shell="snow"] .kr-theme-choice-copy small,
+:root[data-krr-daily-shell="snow"] .kr-theme-picker-note{color:#60788d!important}
+:root[data-krr-daily-shell="snow"] .kr-theme-check{color:#16845f!important}
+</style>

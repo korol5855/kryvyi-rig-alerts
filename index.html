@@ -9633,3 +9633,20 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 :root[data-krr-daily-shell="snow"] .kr-theme-picker-note{color:#60788d!important}
 :root[data-krr-daily-shell="snow"] .kr-theme-check{color:#16845f!important}
 </style>
+
+
+<!-- KR SNOW SCALE: PURPLE OUTLINE FOR ALL 18 GROUP LABELS -->
+<style id="kr-snow-scale-purple-group-outlines">
+/* Scale view only: separate lavender group tiles from the pink page background. */
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row .dash-row-label,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row .dash-row-label::before{
+ border:2px solid #9872c4!important;
+ border-color:#9872c4!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 0 0 1px rgba(128,84,181,.14)!important;
+}
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label::before{
+ border-color:#70469f!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 0 0 2px rgba(128,84,181,.20)!important;
+}
+</style>

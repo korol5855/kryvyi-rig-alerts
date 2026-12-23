@@ -8605,3 +8605,37 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  box-shadow:none!important;
 }
 </style>
+
+
+<!-- SCALE: ALIGN THE GRID LABEL COLUMN WITH THE GROUP TILE WIDTH -->
+<style id="scale-align-label-column-to-button">
+/* The timeline track was starting underneath the wider group tile, exposing its first green/red segment as a colored square. */
+#dailySchedulePage #dashTimeline .dash-hours,
+#dailySchedulePage #dashTimeline .dash-row{
+ grid-template-columns:78px minmax(0,1fr)!important;
+ column-gap:8px!important;
+}
+#dailySchedulePage #dashTimeline .dash-row-label{
+ width:78px!important;min-width:78px!important;
+}
+@media(max-width:760px){
+ #dailySchedulePage #dashTimeline .dash-hours,
+ #dailySchedulePage #dashTimeline .dash-row{
+  grid-template-columns:68px minmax(0,1fr)!important;
+  column-gap:7px!important;
+ }
+ #dailySchedulePage #dashTimeline .dash-row-label{
+  width:68px!important;min-width:68px!important;
+ }
+}
+@media(max-width:370px){
+ #dailySchedulePage #dashTimeline .dash-hours,
+ #dailySchedulePage #dashTimeline .dash-row{
+  grid-template-columns:60px minmax(0,1fr)!important;
+  column-gap:6px!important;
+ }
+ #dailySchedulePage #dashTimeline .dash-row-label{
+  width:60px!important;min-width:60px!important;
+ }
+}
+</style>

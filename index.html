@@ -8250,3 +8250,76 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
   box-shadow:none!important;
 }
 </style>
+
+<!-- KR SNOW PAGE TWO PALETTE MATCH -->
+<style id="kr-snow-page-two-exact-palette">
+/* Page 2 shell only. Deliberately excludes #dashTimeline and every graph cell/row. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view{
+ color:#1b3044!important;
+ background:radial-gradient(ellipse at 18% 0%,rgba(196,220,239,.42),transparent 38%),radial-gradient(ellipse at 88% 12%,rgba(222,211,239,.34),transparent 42%),linear-gradient(120deg,#f0f5f9 0%,#eaf2f7 48%,#f3eef9 100%)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage{
+ background:radial-gradient(ellipse at 92% 0%,rgba(205,190,228,.18),transparent 43%),linear-gradient(125deg,#fff 0%,#f2f7fa 52%,#f3eef9 100%)!important;
+ border-color:#c8d8e4!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-page-title h2,.dash-section-head h2){color:#1b3044!important;-webkit-text-fill-color:#1b3044!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-page-title p,.dash-section-head p){color:#60788d!important;-webkit-text-fill-color:#60788d!important}
+
+/* Three-part status legend: on / off / unknown remain visibly distinct. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head{
+ background:linear-gradient(105deg,#e2f3eb 0%,#f4f7fa 50%,#fae8eb 100%)!important;
+ border:1px solid #cbd9e3!important;border-radius:13px!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend{color:#405d72!important;-webkit-text-fill-color:#405d72!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend .tl-on{background:#16845f!important;box-shadow:0 0 0 2px rgba(22,132,95,.13)!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend .tl-off{background:#c94757!important;box-shadow:0 0 0 2px rgba(201,71,87,.12)!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend .tl-unknown{background:#8a9aa7!important}
+
+/* Live group totals: green and red values on a softly blended three-stop surface. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
+ background:linear-gradient(105deg,#e2f3eb 0%,#f4f8fb 50%,#fae8eb 100%)!important;
+ border:1px solid #c8d8e4!important;box-shadow:0 3px 12px rgba(42,76,103,.06)!important;
+ color:#29485e!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on *{color:#08734f!important;-webkit-text-fill-color:#08734f!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off *{color:#b83245!important;-webkit-text-fill-color:#b83245!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on .daily-count-dot{background:#16845f!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off .daily-count-dot{background:#c94757!important}
+
+/* Page 2 controls use the same Snow surface, with the former yellow accent replaced by lavender. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.support-link,.header-settings-button,.header-theme-button,.page-back-row .daily-back-button,#dailySchedulePage .daily-view-tools .dash-view-button,#dailySchedulePage .daily-view-tools .tab,#dailySchedulePage .daily-share-button,#dailySchedulePage .daily-hide-groups-button){
+ background:linear-gradient(115deg,#fff 0%,#edf4f8 52%,#f0eafa 100%)!important;
+ background-color:#edf4f8!important;color:#28516c!important;-webkit-text-fill-color:#28516c!important;
+ border:1px solid #c4d3df!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 9px rgba(42,76,103,.08)!important;text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .tab.active,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-button[aria-pressed="true"]{
+ background:linear-gradient(110deg,#f5f0fb 0%,#eee6f7 52%,#e4d8f1 100%)!important;
+ color:#493264!important;-webkit-text-fill-color:#493264!important;border-color:#b99bdc!important;
+ box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(118,80,168,.13)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu{
+ background:linear-gradient(145deg,#fff 0%,#f4f8fb 54%,#f0eafa 100%)!important;
+ background-color:#fff!important;border:1px solid #c8d8e4!important;box-shadow:0 12px 28px rgba(42,76,103,.16)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu>button{
+ background:transparent!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;
+ border:0!important;box-shadow:none!important;text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu>button[aria-checked="true"]{
+ background:linear-gradient(110deg,#f5f0fb,#eee6f7)!important;color:#493264!important;-webkit-text-fill-color:#493264!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.brand,.brand small,.header-weather,.header-weather-desc,.sub,.hint,.foot){color:#60788d!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .brand{color:#1b3044!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .support-weather a{color:#28516c!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .app-page-nav .app-page-tabs{
+ background:linear-gradient(110deg,#fff 0%,#edf4f8 52%,#f0eafa 100%)!important;border-color:#c4d3df!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .app-page-nav .app-page-tabs button{color:#28516c!important;-webkit-text-fill-color:#28516c!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .app-page-nav .app-page-tabs button[aria-current="page"]{
+ background:linear-gradient(110deg,#f5f0fb,#eee6f7)!important;border-color:#b99bdc!important;color:#493264!important;-webkit-text-fill-color:#493264!important;
+}
+</style>
+

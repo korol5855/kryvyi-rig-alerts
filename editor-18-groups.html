@@ -1,248 +1,34 @@
 <!doctype html>
-<html lang="uk">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KR Alerts — повний редактор графіків</title>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>KR Alerts — незалежний редактор шаблонів</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#080e18;color:#e8f2ff;font:14px system-ui,sans-serif}
-header{position:sticky;top:0;z-index:20;background:#101c2c;border-bottom:1px solid #2b4058;padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-header strong{margin-right:auto}button,select,input{font:600 13px system-ui;color:#e8f2ff;background:#17283b;border:1px solid #3a526d;border-radius:9px;padding:9px;min-width:0}button:disabled{opacity:.4}
-#status{flex-basis:100%;font-size:12px;color:#a9bfd3;min-height:16px}
-main{padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;align-items:start}
-#previewWrap{min-width:0;background:#0b1420;border:1px solid #2b4058;border-radius:12px;overflow:hidden}
-#preview{display:block;width:100%;height:64vh;min-height:380px;border:0;background:#000}
-#previewLabel{padding:8px 11px;color:#9fb6cc;font-size:12px;border-bottom:1px solid #263b52;background:#000}
-aside{background:#101c2c;border:1px solid #2b4058;border-radius:12px;padding:12px;position:sticky;top:90px;max-height:calc(100dvh - 105px);overflow:auto}
-h3{font-size:13px;color:#9fe0ff;margin:5px 0 10px}.hint{font-size:12px;color:#9fb3c7;line-height:1.45;margin:7px 0 12px}
-.field{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:8px;margin:8px 0}.field label{font-size:12px;color:#c4d5e5}.field input{width:100%;padding:8px}.field .slider-wrap{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center}.field input[type=range]{width:100%;padding:0;accent-color:#53d7b0;touch-action:pan-y}.field output{font-size:12px;color:#9fe0ff;text-align:right;font-variant-numeric:tabular-nums}.field input[type=number]{display:none}
-.field input[type=color]{height:36px;padding:3px}.field input[type=text]{grid-column:1/-1}
-.row{display:flex;gap:7px;flex-wrap:wrap}.row button{flex:1}
-#selection{padding:9px;background:#0a1522;border:1px solid #2b4058;border-radius:9px;font-size:12px;overflow-wrap:anywhere}
-#bulk{width:100%;margin:8px 0}
-#message{color:#a6c1d8;font-size:12px;min-height:18px}
-main{display:flex;flex-direction:column;padding:10px;gap:10px}
-#previewWrap{width:100%;background:#000;border-color:#27384b}#preview{height:62vh;min-height:360px}
-aside{position:static;width:100%;max-height:none;padding:12px}
-#categoryDock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:10px 0}
-.category{min-height:64px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;background:#14263a;border:1px solid #35516d;color:#d8eaff;font-size:11px}
-.category .symbol{font-size:21px;line-height:1}.category.active{background:#174b50;border-color:#55d7b2;color:#fff}
-.category-panel{display:none;padding:10px;border:1px solid #2b4058;border-radius:12px;background:#0b1624}
-.category-panel.active{display:block}
-.category-panel h3{margin-top:2px}
-#controls{display:none}
-#scope{width:100%;min-height:42px}
-.field{grid-template-columns:minmax(0,1fr) 125px}
-.field .slider-wrap{grid-column:1/-1}
-#selection{font-size:13px}
-@media(max-width:800px){main{padding:8px}#preview{height:42vh;min-height:270px}.field{grid-template-columns:1fr 105px}#categoryDock{gap:5px}.category{min-height:60px;font-size:10px}}
-#canvasControls{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:#000;border-top:1px solid #263b52}.canvas-control{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.canvas-control label{font-size:11px;color:#c4d5e5}.canvas-control input{grid-column:1/-1;width:100%;padding:0;accent-color:#ffe36a}.canvas-control output{font-size:11px;color:#ffe36a}.#canvasControls>span{grid-column:1/-1;color:#8fa6ba;font-size:11px}@media(max-width:520px){#canvasControls{grid-template-columns:1fr}}
-</style></head>
-<body>
-<header><strong>KR Alerts · редактор 18 груп</strong>
-<select id="mode" aria-label="Вибір графіка">
-<option value="timeline">1 · Шкала</option><option value="intervals">2 · Інтервали відключень</option><option value="upcoming">3 · Найближчі зміни</option><option value="heatmap">4 · Теплова карта</option><option value="groups">5 · Розклад по групах</option><option value="dtek18">6 · DTEK · 18 груп</option><option value="forecast18" selected>7 · Добовий прогноз · 18 груп</option></select>
-<button id="save">Зберегти</button><button id="reset">Скинути графік</button><div id="status">Завантажую справжній графік із сайту…</div></header>
-<main><section id="previewWrap"><div id="previewLabel">Натисни на потрібний елемент безпосередньо на графіку</div><iframe id="preview" title="Живий попередній перегляд графіка"></iframe></section>
-<aside><h3>Вибраний елемент</h3><div id="selection">Ще нічого не вибрано. Натисни квадрат, час, цифру або напис на графіку.</div>
-<select id="scope" style="width:100%;margin-top:8px"><option value="all">Змінити всі такі елементи в графіку</option><option value="one">Змінити тільки вибраний елемент</option></select>
-<p class="hint">Режим «усі такі» змінює однакові елементи одразу в усіх 18 групах. Режим «тільки цей» залишає решту без змін.</p>
-<div id="controls">
-<h3>Розмір і положення</h3>
-<div class="field"><label>Ширина (px)</label><input id="width" type="number" step="1" placeholder="Авто"></div>
-<div class="field"><label>Висота (px)</label><input id="height" type="number" step="1" placeholder="Авто"></div>
-<div class="field"><label>Зсув ліворуч / праворуч (px)</label><input id="left" type="number" step="1" placeholder="0"></div>
-<div class="field"><label>Зсув вгору / вниз (px)</label><input id="top" type="number" step="1" placeholder="0"></div>
-<div class="field"><label>Внутрішній відступ (px)</label><input id="padding" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Зовнішній відступ (px)</label><input id="margin" type="number" step="1" placeholder="Без змін"></div>
-<h3>Текст</h3>
-<div class="field"><label>Розмір шрифту (px)</label><input id="fontSize" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Товщина шрифту</label><input id="fontWeight" type="number" min="100" max="900" step="100" placeholder="Без змін"></div>
-<div class="field"><label>Вирівнювання</label><select id="textAlign"><option value="">Без змін</option><option>left</option><option>center</option><option>right</option></select></div>
-<h3>Кольори та оформлення</h3>
-<div class="field"><label>Колір тексту</label><input id="color" type="color" value="#ffffff"></div>
-<div class="field"><label>Фон</label><input id="backgroundColor" type="color" value="#17283b"></div>
-<div class="field"><label>Радіус кутів (px)</label><input id="radius" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Товщина рамки (px)</label><input id="borderWidth" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Колір рамки</label><input id="borderColor" type="color" value="#38516b"></div>
-<div class="field"><label>Прозорість (%)</label><input id="opacity" type="number" min="0" max="100" step="1" placeholder="Без змін"></div>
-<h3>Додаткові налаштування</h3>
-<div class="field"><label>Внутрішній відступ зверху (px)</label><input id="paddingTop" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Внутрішній відступ справа (px)</label><input id="paddingRight" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Внутрішній відступ знизу (px)</label><input id="paddingBottom" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Внутрішній відступ зліва (px)</label><input id="paddingLeft" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Зовнішній відступ зверху (px)</label><input id="marginTop" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Зовнішній відступ справа (px)</label><input id="marginRight" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Зовнішній відступ знизу (px)</label><input id="marginBottom" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Зовнішній відступ зліва (px)</label><input id="marginLeft" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Мінімальна ширина (px)</label><input id="minWidth" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Максимальна ширина (px)</label><input id="maxWidth" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Мінімальна висота (px)</label><input id="minHeight" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Максимальна висота (px)</label><input id="maxHeight" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Міжрядковий інтервал</label><input id="lineHeight" type="number" step="0.1" placeholder="Без змін"></div>
-<div class="field"><label>Інтервал між літерами (px)</label><input id="letterSpacing" type="number" step="0.1" placeholder="Без змін"></div>
-<div class="field"><label>Гарнітура шрифту</label><select id="fontFamily"><option value="">Без змін</option><option value="system-ui">Системний</option><option value="Arial, sans-serif">Arial</option><option value="Roboto, sans-serif">Roboto</option><option value="Georgia, serif">Georgia</option><option value="monospace">Моноширинний</option></select></div>
-<div class="field"><label>Регістр тексту</label><select id="textTransform"><option value="">Без змін</option><option value="none">Звичайний</option><option value="uppercase">Усі великі</option><option value="lowercase">Усі малі</option><option value="capitalize">З великої літери</option></select></div>
-<div class="field"><label>Стиль рамки</label><select id="borderStyle"><option value="">Без змін</option><option value="none">Без рамки</option><option value="solid">Суцільна</option><option value="dashed">Пунктирна</option><option value="dotted">Крапкова</option><option value="double">Подвійна</option></select></div>
-<div class="field"><label>Тінь (CSS)</label><input id="boxShadow" type="text" placeholder="напр. 0 2px 8px #0006"></div>
-<div class="field"><label>Трансформація (CSS)</label><input id="transform" type="text" placeholder="напр. scale(1.05)"></div>
-<div class="field"><label>Порядок накладання (z-index)</label><input id="zIndex" type="number" step="1" placeholder="Без змін"></div>
-<div class="field"><label>Вирівнювання по вертикалі</label><select id="verticalAlign"><option value="">Без змін</option><option value="top">Вгорі</option><option value="middle">По центру</option><option value="bottom">Внизу</option></select></div>
-<div class="field"><label>CSS-властивість вручну</label><input id="customProperty" type="text" placeholder="наприклад filter"></div>
-<div class="field"><label>Значення CSS</label><input id="customValue" type="text" placeholder="наприклад brightness(1.2)"></div>
-<div class="row"><button id="apply">Застосувати</button><button id="clear">Очистити властивості</button></div>
-</div><p class="hint">Налаштування зберігаються окремо для кожного з 7 графіків. Вони накладаються на оригінальний графік, не змінюючи дані розкладу.</p><div id="message"></div></aside></main>
+*{box-sizing:border-box}body{margin:0;background:#080e18;color:#e8f2ff;font:14px system-ui,sans-serif}header{position:sticky;top:0;z-index:10;background:#101c2c;border-bottom:1px solid #30465e;padding:9px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}header strong{margin-right:auto}button,select,input,textarea{font:600 13px system-ui;color:#e8f2ff;background:#17283b;border:1px solid #3a526d;border-radius:8px;padding:8px;min-width:0}button{cursor:pointer}#status{flex-basis:100%;font-size:12px;color:#a9bfd3}main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:10px;padding:10px;align-items:start}#work{min-width:0}#toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}#viewport{overflow:auto;max-height:72vh;background:#111;border:1px solid #344b63;border-radius:10px;padding:16px}#canvas{position:relative;margin:0 auto;background:#000;width:900px;height:1200px;overflow:visible;box-shadow:0 4px 25px #0009;touch-action:pan-x pan-y} .obj{position:absolute;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;touch-action:none;cursor:move}.obj.selected{outline:2px solid #ffe36a;outline-offset:1px}.obj .resize{position:absolute;width:13px;height:13px;right:-1px;bottom:-1px;background:#ffe36a;border:2px solid #111;border-radius:3px;cursor:nwse-resize}aside{background:#101c2c;border:1px solid #30465e;border-radius:10px;padding:10px;max-height:calc(100dvh - 100px);overflow:auto}h3{font-size:13px;color:#9fe0ff;margin:6px 0 9px}.field{display:grid;grid-template-columns:1fr 112px;gap:6px;align-items:center;margin:7px 0}.field label{font-size:12px;color:#c4d5e5}.field input{width:100%}.field input[type=color]{height:35px;padding:2px}.hint{font-size:11px;line-height:1.4;color:#9fb3c7}.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1}#source{position:fixed;left:-10000px;top:0;width:1100px;height:1000px;border:0;opacity:0;pointer-events:none}@media(max-width:760px){main{display:flex;flex-direction:column}aside{width:100%;max-height:none}#viewport{max-height:56vh}header strong{width:100%}}
+</style></head><body>
+<header><strong>KR Alerts · незалежний редактор шаблонів</strong><select id="mode"><option value="timeline">1 · Шкала</option><option value="intervals">2 · Інтервали відключень</option><option value="upcoming">3 · Найближчі зміни</option><option value="heatmap">4 · Теплова карта</option><option value="groups">5 · Розклад по групах</option><option value="dtek18">6 · DTEK · 18 груп</option><option value="forecast18" selected>7 · Добовий прогноз · 18 груп</option></select><button id="import">Завантажити основу із сайту</button><button id="save">Зберегти шаблон</button><button id="reset">Скинути цей шаблон</button><div id="status">Полотно шаблону незалежне від сайту. Оберіть графік та завантажте його як початкову основу.</div></header>
+<main><section id="work"><div id="toolbar"><button id="addText">＋ Текст</button><button id="addRect">＋ Прямокутник</button><button id="addLine">＋ Лінія</button><button id="duplicate">Дублювати</button><button id="delete">Видалити</button><label style="display:flex;gap:5px;align-items:center;font-size:12px">Ширина <input id="cw" type="number" value="900" min="200" max="4000" step="10" style="width:85px"></label><label style="display:flex;gap:5px;align-items:center;font-size:12px">Висота <input id="ch" type="number" value="1200" min="200" max="6000" step="10" style="width:85px"></label><button id="applySize">Розмір полотна</button><button id="export">Експорт PNG</button></div><div id="viewport"><div id="canvas"></div></div><p class="hint">Кожен об'єкт після імпорту стає окремим елементом цього полотна. Перетягуйте об'єкти, змінюйте розмір за кутовим маркером. Зміни тут не торкаються графіка сайту, вебзастосунку чи Android.</p></section>
+<aside><h3>Властивості об'єкта</h3><div id="selectedInfo" class="hint">Виберіть елемент на полотні.</div>
+<div class="field"><label>Тип</label><select id="type"><option value="text">Текст</option><option value="rect">Прямокутник</option><option value="line">Лінія</option></select></div>
+<div class="field"><label>Текст</label><textarea id="txt" rows="3" style="grid-column:1/-1;width:100%"></textarea></div>
+<div class="field"><label>X</label><input id="x" type="number"></div><div class="field"><label>Y</label><input id="y" type="number"></div><div class="field"><label>Ширина</label><input id="w" type="number"></div><div class="field"><label>Висота</label><input id="h" type="number"></div>
+<div class="field"><label>Колір тексту / лінії</label><input id="color" type="color"></div><div class="field"><label>Фон</label><input id="bg" type="color"></div><div class="field"><label>Колір рамки</label><input id="border" type="color"></div><div class="field"><label>Товщина рамки</label><input id="bw" type="number" min="0" max="30"></div><div class="field"><label>Радіус кутів</label><input id="radius" type="number" min="0" max="200"></div><div class="field"><label>Розмір шрифту</label><input id="font" type="number" min="6" max="200"></div><div class="field"><label>Товщина шрифту</label><select id="weight"><option>400</option><option>500</option><option>600</option><option>700</option><option>800</option><option>900</option></select></div><div class="field"><label>Вирівнювання</label><select id="align"><option>left</option><option>center</option><option>right</option></select></div><div class="field"><label>Прозорість (%)</label><input id="opacity" type="number" min="0" max="100"></div><div class="row"><button id="apply">Застосувати</button><button id="front">На передній план</button></div><p id="msg" class="hint"></p></aside></main><iframe id="source" title="Джерело графіка"></iframe>
 <script>
-(()=>{
-const $=id=>document.getElementById(id), modes=['timeline','intervals','upcoming','heatmap','groups','dtek18','forecast18'];
-const names={timeline:'Шкала',intervals:'Інтервали відключень',upcoming:'Найближчі зміни',heatmap:'Теплова карта',groups:'Розклад по групах',dtek18:'DTEK · 18 груп',forecast18:'Добовий прогноз · 18 груп'};
-const key='krr_visual_design_v1';let mode='forecast18',selected=null,selectedInfo=null,applying=false;
-let design=read();
-function read(){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch(e){return {}}}
-function modeRules(){return design[mode]||(design[mode]=[])}
-const frame=$('preview');
-frame.src='/';
-function say(t){$('message').textContent=t}
-function cssMode(d,m){const classes=['krr-daily-intervals-view','krr-daily-upcoming-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-dtek18-view','krr-daily-forecast18-view'];classes.forEach(c=>d.body.classList.remove(c));const map={intervals:classes[0],upcoming:classes[1],heatmap:classes[2],groups:classes[3],dtek18:classes[4],forecast18:classes[5]};if(map[m])d.body.classList.add(map[m]);}
-function bootFrame(){
- const w=frame.contentWindow,d=frame.contentDocument;if(!d||!d.getElementById('dailySchedulePage'))return false;
- const root=d.getElementById('dailySchedulePage');let node=root;
- while(node&&node!==d.body){node.style.setProperty('display','block','important');node.style.setProperty('visibility','visible','important');for(const sibling of node.parentElement.children){if(sibling!==node)sibling.style.setProperty('display','none','important')}node=node.parentElement;}
- d.body.style.cssText='margin:0!important;padding:0!important;background:#000!important;background-image:none!important;overflow:auto!important';
- let canvasStyle=d.getElementById('krr-editor-black-canvas');
- if(!canvasStyle){canvasStyle=d.createElement('style');canvasStyle.id='krr-editor-black-canvas';d.head.appendChild(canvasStyle);}
- canvasStyle.textContent=':root,html,html body{min-height:100%!important;background:#000!important;background-color:#000!important;background-image:none!important;color-scheme:dark!important}html body{margin:0!important;padding:12px!important}body::before,body::after,.wrap::before,.wrap::after{content:none!important;display:none!important;background:none!important;background-image:none!important;opacity:0!important;filter:none!important}body>.wrap{min-height:100vh!important;background:#000!important;background-color:#000!important;background-image:none!important;box-shadow:none!important}#dailySchedulePage{background:#000!important;background-color:#000!important;background-image:none!important;box-shadow:none!important}';
- // Keep only the graph and force its ancestor chain onto a clean black canvas.
- let canvasNode=root;while(canvasNode&&canvasNode!==d.body){canvasNode.style.setProperty('background','#000','important');canvasNode.style.setProperty('background-image','none','important');canvasNode.style.setProperty('box-shadow','none','important');canvasNode=canvasNode.parentElement;}
- d.querySelectorAll('#dailySchedulePage [data-daily-view]').forEach(b=>{b.hidden=false});
- d.body.classList.add('krr-daily-view');cssMode(d,mode);if(typeof w.render==='function')w.render();if(typeof w.renderGroups==='function')w.renderGroups();
- installFrameTools();return true;
-}
-function installFrameTools(){
- const d=frame.contentDocument;if(!d||d.__krrEditorInstalled)return;
- const style=d.createElement('style');style.id='krr-editor-overrides';d.head.appendChild(style);
- const pickStyle=d.createElement('style');pickStyle.textContent='.krr-editor-selected{outline:3px solid #ffe36a!important;outline-offset:2px!important;cursor:crosshair!important}#dailySchedulePage{max-width:none!important}';d.head.appendChild(pickStyle);
- let selectedNode=null,gesture=null,selectionBox=null;
- function makeSelectionBox(){if(selectionBox)return selectionBox;selectionBox=d.createElement('div');selectionBox.id='krr-free-selection-box';selectionBox.style.cssText='position:fixed;z-index:2147483646;border:2px solid #ffe36a;pointer-events:none;box-sizing:border-box;display:none';['nw','n','ne','e','se','s','sw','w'].forEach(dir=>{const h=d.createElement('i');h.className='krr-free-handle';h.dataset.dir=dir;const pos={nw:'left:0;top:0',n:'left:50%;top:0',ne:'left:100%;top:0',e:'left:100%;top:50%',se:'left:100%;top:100%',s:'left:50%;top:100%',sw:'left:0;top:100%',w:'left:0;top:50%'}[dir];h.style.cssText='position:absolute;width:14px;height:14px;border:2px solid #111;background:#ffe36a;border-radius:3px;pointer-events:auto;touch-action:none;transform:translate(-50%,-50%);'+pos;selectionBox.appendChild(h)});d.body.appendChild(selectionBox);return selectionBox}
- function updateSelectionBox(){if(!selectedNode||!selectedNode.isConnected||!selectionBox)return;const r=selectedNode.getBoundingClientRect();selectionBox.style.display='block';selectionBox.style.left=r.left+'px';selectionBox.style.top=r.top+'px';selectionBox.style.width=Math.max(1,r.width)+'px';selectionBox.style.height=Math.max(1,r.height)+'px'}
- function persistGesture(props){if(!selectedNode||!selectedInfo)return;const rules=modeRules();let rule=rules.find(x=>x.selector===selectedInfo.path);if(!rule){rule={selector:selectedInfo.path,props:{}};rules.push(rule)}Object.assign(rule.props,props);applyRules();updateSelectionBox()}
- function beginGesture(ev,target,kind){const r=target.getBoundingClientRect(),cs=w.getComputedStyle(target),tr=cs.translate&&cs.translate!=='none'?cs.translate.split(/\\s+/):[];gesture={kind,dir:kind==='resize'?ev.target.dataset.dir:'',target,x:ev.clientX,y:ev.clientY,left:parseFloat(target.style.left)||0,top:parseFloat(target.style.top)||0,width:r.width,height:r.height,tx:parseFloat(tr[0])||0,ty:parseFloat(tr[1])||0,moved:false};
- const move=e=>{if(!gesture)return;const g=gesture,dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)+Math.abs(dy)>2)g.moved=true;if(g.kind==='move')g.target.style.setProperty('translate',(g.tx+dx)+'px '+(g.ty+dy)+'px','important');else{let width=g.width,height=g.height,left=g.left,top=g.top,dir=g.dir;if(dir.includes('e'))width=Math.max(8,g.width+dx);if(dir.includes('s'))height=Math.max(8,g.height+dy);if(dir.includes('w')){width=Math.max(8,g.width-dx);left=g.left+dx}if(dir.includes('n')){height=Math.max(8,g.height-dy);top=g.top+dy}g.target.style.setProperty('position','relative','important');g.target.style.setProperty('width',width+'px','important');g.target.style.setProperty('height',height+'px','important');g.target.style.setProperty('left',left+'px','important');g.target.style.setProperty('top',top+'px','important')}updateSelectionBox();e.preventDefault()};
- const end=()=>{d.removeEventListener('pointermove',move,true);d.removeEventListener('pointerup',end,true);d.removeEventListener('pointercancel',end,true);const g=gesture;gesture=null;if(!g||!g.moved){updateSelectionBox();return}if(g.kind==='move')persistGesture({translate:g.target.style.translate});else persistGesture({position:'relative',width:g.target.style.width,height:g.target.style.height,left:g.target.style.left,top:g.target.style.top});say(g.kind==='move'?'Елемент переміщено на полотні.':'Розмір елемента змінено на полотні.')};d.addEventListener('pointermove',move,true);d.addEventListener('pointerup',end,true);d.addEventListener('pointercancel',end,true);ev.preventDefault()}
- function selectAt(ev){const handle=ev.target&&ev.target.closest?ev.target.closest('.krr-free-handle'):null;if(handle&&selectedNode){beginGesture(ev,selectedNode,'resize');ev.stopPropagation();ev.stopImmediatePropagation();return}let hit=ev.target&&ev.target.nodeType===1?ev.target:ev.target&&ev.target.parentElement;if(!hit)return;if(!hit.closest||!hit.closest('#dashTimeline')){if(Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)){const under=d.elementFromPoint(ev.clientX,ev.clientY);if(under)hit=under}}if(!hit||!hit.closest||!hit.closest('#dashTimeline'))return;const target=hit,info=identify(target);selected=info;selectedInfo=info;selectedNode=target;d.querySelectorAll('.krr-editor-selected').forEach(x=>x.classList.remove('krr-editor-selected'));target.classList.add('krr-editor-selected');$('selection').textContent=info.label+' · '+info.tag+(info.classes?' · '+info.classes:'')+' · ВИБРАНО';fillControls(target);makeSelectionBox();updateSelectionBox();say('Вибрано елемент. Перетягни його або зміни розмір за жовті маркери.');beginGesture(ev,target,'move');ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation()}
- const observer=new MutationObserver(()=>{if(!applying)applyRules()});
- observer.observe(d.body,{childList:true,subtree:true});
- d.__krrEditorInstalled=true;
-}
-function identify(el){
- const classes=[...el.classList].filter(c=>!['current','selected','selected-group','selected-col','is-current','krr-editor-selected'].includes(c));
- const base=el.tagName.toLowerCase()+(classes.length?'.'+classes.join('.'):'');
- const path=[];let n=el;while(n&&n.id!=='dashTimeline'&&n.parentElement){const siblings=[...n.parentElement.children].filter(x=>x.tagName===n.tagName);path.unshift(n.tagName.toLowerCase()+':nth-of-type('+(siblings.indexOf(n)+1)+')');n=n.parentElement;}
- const label=(el.innerText||el.getAttribute('title')||el.getAttribute('aria-label')||el.tagName).trim().replace(/\s+/g,' ').slice(0,90);
- return {selector:'#dashTimeline '+base,path:'#dashTimeline > '+path.join(' > '),tag:el.tagName.toLowerCase(),classes:classes.join(' '),label};
-}
-function applyRules(){
- const d=frame.contentDocument;if(!d)return;applying=true;
- for(const rule of modeRules()){
-  let nodes=[];try{nodes=[...d.querySelectorAll(rule.selector)]}catch(e){}
-  nodes.forEach(el=>Object.entries(rule.props||{}).forEach(([p,v])=>el.style.setProperty(p,v,'important')));
- }
- applying=false;
-}
-function fillControls(el){
- const cs=frame.contentWindow.getComputedStyle(el);
- ['width','height','left','top','padding','margin','fontSize','fontWeight','radius','borderWidth','opacity','paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','marginRight','marginBottom','marginLeft','minWidth','maxWidth','minHeight','maxHeight','lineHeight','letterSpacing','zIndex'].forEach(id=>{$(id).value='';});
- ['textAlign','fontFamily','textTransform','borderStyle','boxShadow','transform','verticalAlign'].forEach(id=>{$(id).value='';});
- const colors={color:cs.color,backgroundColor:cs.backgroundColor,borderColor:cs.borderTopColor};
- ['color','backgroundColor','borderColor'].forEach(id=>{$(id).dataset.touched='';});
- Object.entries(colors).forEach(([id,v])=>{$(id).value=toHex(v);$(id).dataset.initial=$(id).value;});
- $('width').placeholder='Зараз: '+cs.width;$('height').placeholder='Зараз: '+cs.height;
- $('fontSize').placeholder='Зараз: '+cs.fontSize;$('fontWeight').placeholder='Зараз: '+cs.fontWeight;
- $('padding').placeholder='Зараз: '+cs.paddingTop;$('margin').placeholder='Зараз: '+cs.marginTop;
- $('radius').placeholder='Зараз: '+cs.borderTopLeftRadius;$('opacity').placeholder='Зараз: '+cs.opacity;
- const vals={width:cs.width,height:cs.height,left:parseFloat(cs.left)||0,top:parseFloat(cs.top)||0,padding:cs.paddingTop,margin:cs.marginTop,fontSize:cs.fontSize,fontWeight:cs.fontWeight,radius:cs.borderTopLeftRadius,borderWidth:cs.borderTopWidth,opacity:Math.round(Number(cs.opacity)*100),paddingTop:cs.paddingTop,paddingRight:cs.paddingRight,paddingBottom:cs.paddingBottom,paddingLeft:cs.paddingLeft,marginTop:cs.marginTop,marginRight:cs.marginRight,marginBottom:cs.marginBottom,marginLeft:cs.marginLeft,minWidth:cs.minWidth,maxWidth:cs.maxWidth,minHeight:cs.minHeight,maxHeight:cs.maxHeight,lineHeight:cs.lineHeight==='normal'?1.2:parseFloat(cs.lineHeight)/parseFloat(cs.fontSize),letterSpacing:cs.letterSpacing==='normal'?0:cs.letterSpacing,fontWeight:cs.fontWeight,zIndex:cs.zIndex};
- Object.entries(vals).forEach(([id,v])=>setSlider(id,v));
-}
-function toHex(v){const m=(v||'').match(/\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):'#ffffff'}
-const fields={width:['width','px'],height:['height','px'],left:['left','px'],top:['top','px'],padding:['padding','px'],margin:['margin','px'],fontSize:['font-size','px'],fontWeight:['font-weight',''],textAlign:['text-align',''],color:['color',''],backgroundColor:['background-color',''],radius:['border-radius','px'],borderWidth:['border-width','px'],borderColor:['border-color',''],opacity:['opacity',''],paddingTop:['padding-top','px'],paddingRight:['padding-right','px'],paddingBottom:['padding-bottom','px'],paddingLeft:['padding-left','px'],marginTop:['margin-top','px'],marginRight:['margin-right','px'],marginBottom:['margin-bottom','px'],marginLeft:['margin-left','px'],minWidth:['min-width','px'],maxWidth:['max-width','px'],minHeight:['min-height','px'],maxHeight:['max-height','px'],lineHeight:['line-height',''],letterSpacing:['letter-spacing','px'],fontFamily:['font-family',''],textTransform:['text-transform',''],borderStyle:['border-style',''],boxShadow:['box-shadow',''],transform:['transform',''],zIndex:['z-index',''],verticalAlign:['vertical-align','']};
-const sliderLimits={width:[20,1200,1],height:[10,1000,1],left:[-500,500,1],top:[-500,500,1],padding:[0,160,1],margin:[-100,200,1],fontSize:[1,100,1],fontWeight:[100,900,100],radius:[0,100,1],borderWidth:[0,30,1],opacity:[0,100,1],paddingTop:[0,160,1],paddingRight:[0,160,1],paddingBottom:[0,160,1],paddingLeft:[0,160,1],marginTop:[-100,200,1],marginRight:[-100,200,1],marginBottom:[-100,200,1],marginLeft:[-100,200,1],minWidth:[0,1200,1],maxWidth:[0,1600,1],minHeight:[0,1000,1],maxHeight:[0,1200,1],lineHeight:[0.5,4,0.1],letterSpacing:[-5,30,0.1],zIndex:[-10,100,1]};
-function setupSliders(){
- Object.keys(sliderLimits).forEach(id=>{
-  const number=$(id),[min,max,step]=sliderLimits[id],wrap=document.createElement('div');wrap.className='slider-wrap';
-  const range=document.createElement('input');range.type='range';range.min=min;range.max=max;range.step=step;range.id=id+'Slider';
-  const out=document.createElement('output');out.id=id+'Output';out.textContent='—';
-  wrap.append(range,out);number.parentElement.append(wrap);
-  range.addEventListener('input',()=>{number.value=range.value;out.textContent=range.value+(id==='opacity'?'%':' px');apply();});
- });
-}
-function setSlider(id,value){const range=$(id+'Slider'),out=$(id+'Output');if(!range)return;const n=Number.parseFloat(value);if(!Number.isFinite(n))return;range.value=String(Math.max(Number(range.min),Math.min(Number(range.max),n)));out.textContent=range.value+(id==='opacity'?'%':' px');}
-
-function ruleSelector(){return $('scope').value==='one'?selected.path:selected.selector}
-function apply(){
- if(!selected){say('Спочатку натисни на елемент графіка.');return}
- const props={};Object.entries(fields).forEach(([id,[prop,unit]])=>{const value=$(id).value;if(value!==''&&(!(id==='color'||id==='backgroundColor'||id==='borderColor')||$(id).dataset.touched==='1'))props[prop]=id==='opacity'?String(Math.max(0,Math.min(100,Number(value)))/100):value+unit});
- const customProp=$('customProperty').value.trim(),customVal=$('customValue').value.trim();if(customProp&&customVal&&/^[a-zA-Z-]+$/.test(customProp))props[customProp]=customVal;
- if((props.left!==undefined||props.top!==undefined))props.position='relative';
- const frameDoc=frame.contentDocument,chosen=frameDoc.querySelector(selected.path);
- if(chosen&&(['width','height'].some(p=>props[p]!==undefined))&&frame.contentWindow.getComputedStyle(chosen).display==='inline')props.display='inline-block';
- if(!Object.keys(props).length){say('Задай хоча б одну властивість.');return}
- const selector=ruleSelector();let rules=modeRules(),rule=rules.find(x=>x.selector===selector);if(!rule){rule={selector,props:{}};rules.push(rule)}Object.assign(rule.props,props);
- applyRules();say($('scope').value==='all'?'Змінено всі відповідні елементи цього типу.':'Змінено тільки вибраний елемент.');
-}
-setupSliders();
-function buildCategoryDock(){
- const controls=$('controls'),fields=[...controls.querySelectorAll('.field')];
- const groups={
-  position:{title:'Положення',icon:'↔',ids:['left','top','margin','marginTop','marginRight','marginBottom','marginLeft']},
-  size:{title:'Розмір',icon:'▦',ids:['width','height','minWidth','maxWidth','minHeight','maxHeight','padding','radius','borderWidth']},
-  text:{title:'Текст',icon:'Аа',ids:['fontSize','fontWeight','fontFamily','textAlign','textTransform','lineHeight','letterSpacing','verticalAlign']},
-  color:{title:'Кольори',icon:'◉',ids:['color','backgroundColor','borderColor','borderStyle','opacity']},
-  detail:{title:'Деталі',icon:'＋',ids:['paddingTop','paddingRight','paddingBottom','paddingLeft','boxShadow','transform','zIndex']},
-  extra:{title:'CSS',icon:'⚙',ids:['customProperty','customValue']}
- };
- const dock=document.createElement('nav');dock.id='categoryDock';dock.setAttribute('aria-label','Категорії редагування');
- const panels=document.createElement('div');panels.id='categoryPanels';
- Object.entries(groups).forEach(([key,g],i)=>{
-  const btn=document.createElement('button');btn.type='button';btn.className='category'+(i===0?' active':'');btn.innerHTML='<span class="symbol">'+g.icon+'</span><span>'+g.title+'</span>';btn.addEventListener('click',()=>activate(key));dock.append(btn);
-  const panel=document.createElement('section');panel.className='category-panel'+(i===0?' active':'');panel.dataset.category=key;
-  const title=document.createElement('h3');title.textContent=g.title;panel.append(title);
-  g.ids.forEach(id=>{const field=$(id)?.closest('.field');if(field)panel.append(field)});
-  if(key==='position'||key==='size'||key==='text'){
-   const hint=document.createElement('p');hint.className='hint';hint.textContent=key==='text'?'Розмір шрифту задається шкалою 1–100: пересувай значення, доки текст не стане потрібним.':'Пересувай шкали — зміни одразу видно на графіку.';panel.append(hint);
-  }
-  
-  panels.append(panel);
- });
- const scope=$('scope');scope.options[0].textContent='Застосувати до всіх таких елементів у 18 групах';scope.options[1].textContent='Застосувати тільки до вибраного елемента';
- const scopeLabel=document.createElement('h3');scopeLabel.textContent='Обсяг змін';scopeLabel.style.marginTop='14px';
- $('selection').after(dock,panels,scopeLabel,scope);const actions=controls.querySelector('.row');if(actions)scope.after(actions);
- function activate(key){dock.querySelectorAll('.category').forEach((b,i)=>b.classList.toggle('active',Object.keys(groups)[i]===key));panels.querySelectorAll('.category-panel').forEach(p=>p.classList.toggle('active',p.dataset.category===key));}
-}
-buildCategoryDock();
-
-function storeRule(selector,props){const rules=modeRules();let rule=rules.find(x=>x.selector===selector);if(!rule){rule={selector,props:{}};rules.push(rule)}Object.assign(rule.props,props);applyRules()}
-function buildLayoutControls(){
- const box=document.createElement('section');box.id='layoutControls';box.className='category-panel active';
- box.innerHTML='<h3>Вільна розкладка вибраного контейнера</h3><div class="field"><label for="freeColumns">Елементів у рядку</label><select id="freeColumns"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>18</option><option>24</option></select></div><div class="field"><label for="freeGap">Відстань між елементами (px)</label><input id="freeGap" type="range" min="0" max="80" value="8"><output id="freeGapValue">8 px</output></div><button id="applyLayout" type="button">Застосувати до вибраного контейнера</button><p class="hint">Працює для всіх семи графіків. Вибери контейнер, усередині якого треба розкласти елементи.</p>';
- document.getElementById('categoryDock').after(box);$('freeGap').addEventListener('input',()=>$('freeGapValue').textContent=$('freeGap').value+' px');
- $('applyLayout').addEventListener('click',()=>{if(!selected){say('Спочатку вибери контейнер на полотні.');return}storeRule(selected.path,{display:'grid','grid-template-columns':'repeat('+Number($('freeColumns').value)+',minmax(0,1fr))',gap:$('freeGap').value+'px','align-items':'stretch'});say('Розкладку застосовано до вибраного контейнера.')});
-}
-function buildCanvasControls(){
- const box=document.createElement('div');box.id='canvasControls';box.innerHTML='<div class="canvas-control"><label for="canvasWidth">Ширина полотна</label><output id="canvasWidthValue">1100 px</output><input id="canvasWidth" type="range" min="320" max="2400" step="10" value="1100"></div><div class="canvas-control"><label for="canvasHeight">Висота полотна</label><output id="canvasHeightValue">760 px</output><input id="canvasHeight" type="range" min="240" max="1800" step="10" value="760"></div><span>Чорне полотно · розмір рамки не залежить від ширини сайту.</span>';$('previewWrap').append(box);
- const apply=()=>{const d=frame.contentDocument,root=d&&d.getElementById('dashTimeline');if(!root)return;const width=Number($('canvasWidth').value),height=Number($('canvasHeight').value);$('canvasWidthValue').textContent=width+' px';$('canvasHeightValue').textContent=height+' px';const props={width:width+'px','min-width':width+'px',height:height+'px','min-height':height+'px','box-sizing':'border-box',padding:'18px',border:'2px dashed #8ca4bb',background:'#000',overflow:'visible'};Object.entries(props).forEach(([p,v])=>root.style.setProperty(p,v,'important'));const page=d.getElementById('dailySchedulePage');if(page){page.style.setProperty('width','max-content','important');page.style.setProperty('min-width','100%','important');page.style.setProperty('max-width','none','important')}storeRule('#dashTimeline',props)};
- $('canvasWidth').addEventListener('input',apply);$('canvasHeight').addEventListener('input',apply);
-}
-buildLayoutControls();buildCanvasControls();
-
-$('fontSizeSlider').min='1';$('fontSizeSlider').max='100';$('fontSizeSlider').step='1';
-$('fontSizeOutput').textContent='— px';
-['color','backgroundColor','borderColor'].forEach(id=>$(id).addEventListener('input',()=>{$(id).dataset.touched='1';if(selected)apply()}));
-['textAlign','fontFamily','textTransform','borderStyle','verticalAlign'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));
-['boxShadow','transform'].forEach(id=>$(id).addEventListener('change',()=>{if(selected)apply()}));
-$('apply').addEventListener('click',apply);
-$('clear').addEventListener('click',()=>{if(!selected)return;const selector=ruleSelector();design[mode]=modeRules().filter(x=>x.selector!==selector);applyRules();say('Властивості цього правила очищено.')});
-$('save').addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify(design));say('Збережено. Оформлення застосовується до графіка на цьому тестовому сайті та під час його підготовки до зображення.')}catch(e){say('Не вдалося зберегти налаштування в браузері.')}});
-$('reset').addEventListener('click',()=>{if(!confirm('Скинути всі налаштування лише для «'+names[mode]+'»?'))return;delete design[mode];try{localStorage.setItem(key,JSON.stringify(design));}catch(e){say('Не вдалося зберегти скидання.');return}selected=null;$('selection').textContent='Вибери елемент на графіку.';$('previewLabel').textContent='Натисни на потрібний елемент безпосередньо на графіку';frame.contentWindow.location.reload();say('Налаштування цього графіка скидаються. Оновлюю чистий оригінал…')});
-$('mode').addEventListener('change',e=>{mode=e.target.value;selected=null;$('selection').textContent='Вибери елемент на графіку.';bootFrame();if(frame.contentWindow&&typeof frame.contentWindow.render==='function')frame.contentWindow.render();applyRules();say('Відкрито «'+names[mode]+'».')});
-frame.addEventListener('load',()=>{let tries=0;const timer=setInterval(()=>{if(bootFrame()||++tries>60){clearInterval(timer);if(tries>60)say('Не вдалося відкрити оригінальний графік. Перевір підключення та онови сторінку.');else{applyRules();say('Графік завантажено. Натискай на будь-який елемент.')}}},250)});
+(()=>{const $=id=>document.getElementById(id),modes=['timeline','intervals','upcoming','heatmap','groups','dtek18','forecast18'],names={timeline:'Шкала',intervals:'Інтервали відключень',upcoming:'Найближчі зміни',heatmap:'Теплова карта',groups:'Розклад по групах',dtek18:'DTEK · 18 груп',forecast18:'Добовий прогноз · 18 груп'},store='krr_export_canvas_templates_v1';let mode=$('mode').value,templates=load(),objects=[],selected=null,drag=null;
+function load(){try{return JSON.parse(localStorage.getItem(store)||'{}')}catch(e){return {}}}function say(t){$('status').textContent=t}function current(){return templates[mode]||(templates[mode]={width:900,height:1200,background:'#000000',objects:[]})}function persist(){current().objects=objects;current().width=Number($('cw').value);current().height=Number($('ch').value);try{localStorage.setItem(store,JSON.stringify(templates));$('msg').textContent='Збережено локально для цього шаблону.'}catch(e){$('msg').textContent='Помилка збереження.'}}
+function render(){const c=$('canvas');c.style.width=current().width+'px';c.style.height=current().height+'px';c.style.background=current().background;c.innerHTML='';objects.forEach(o=>{const el=document.createElement('div');el.className='obj'+(o.id===selected?' selected':'');el.dataset.id=o.id;el.style.cssText='left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;color:'+o.color+';background:'+o.bg+';border:'+o.bw+'px solid '+o.border+';border-radius:'+o.radius+'px;font:'+o.weight+' '+o.font+'px/'+(o.lineHeight||1.25)+' system-ui,sans-serif;text-align:'+o.align+';opacity:'+o.opacity/100+';z-index:'+(o.z||1)+';display:flex;align-items:center;justify-content:'+(o.align==='left'?'flex-start':o.align==='right'?'flex-end':'center')+';';if(o.type==='line'){el.style.background='transparent';el.style.border='0';el.style.height=Math.max(2,o.bw||3)+'px';el.style.backgroundColor=o.color}el.textContent=o.text||'';if(o.id===selected){const h=document.createElement('i');h.className='resize';el.append(h)}c.append(el)});if(selected)fill()}
+function obj(type='rect',x=40,y=40,w=240,h=80,text=''){return {id:'o'+Date.now()+Math.random().toString(36).slice(2,7),type,x,y,w,h,text,color:'#ffffff',bg:type==='text'?'transparent':'#173149',border:'#49647c',bw:type==='text'?0:1,radius:8,font:24,weight:700,align:'left',opacity:100,z:objects.length+1}}
+function add(type){const o=obj(type,40+objects.length*12,40+objects.length*12,type==='line'?240:260,type==='text'?70:90,type==='text'?'Новий текст':'');objects.push(o);selected=o.id;render();say('Додано незалежний об’єкт.')}
+function fill(){const o=objects.find(v=>v.id===selected);if(!o)return;$('selectedInfo').textContent=o.type+' · '+o.id;['type','txt','x','y','w','h','color','bg','border','bw','radius','font','weight','align','opacity'].forEach(id=>{const k={txt:'text',x:'x',y:'y',w:'w',h:'h',bg:'bg',bw:'bw',font:'font'}[id]||id;$(id).value=o[k]??''})}
+function apply(){const o=objects.find(v=>v.id===selected);if(!o)return;const map={type:'type',txt:'text',x:'x',y:'y',w:'w',h:'h',color:'color',bg:'bg',border:'border',bw:'bw',radius:'radius',font:'font',weight:'weight',align:'align',opacity:'opacity'};Object.entries(map).forEach(([id,k])=>{const v=$(id).value;o[k]=['x','y','w','h','bw','radius','font','opacity'].includes(k)?Number(v):v});render()}
+$('canvas').addEventListener('pointerdown',e=>{const el=e.target.closest('.obj');if(!el)return;selected=el.dataset.id;const o=objects.find(v=>v.id===selected),r=$('canvas').getBoundingClientRect();drag={id:selected,x:e.clientX,y:e.clientY,ox:o.x,oy:o.y,ow:o.w,oh:o.h,resize:e.target.classList.contains('resize'),scaleX:r.width/current().width,scaleY:r.height/current().height};render();e.preventDefault()});
+window.addEventListener('pointermove',e=>{if(!drag)return;const o=objects.find(v=>v.id===drag.id);if(drag.resize){o.w=Math.max(8,drag.ow+(e.clientX-drag.x)/drag.scaleX);o.h=Math.max(8,drag.oh+(e.clientY-drag.y)/drag.scaleY)}else{o.x=drag.ox+(e.clientX-drag.x)/drag.scaleX;o.y=drag.oy+(e.clientY-drag.y)/drag.scaleY}render()});window.addEventListener('pointerup',()=>{if(drag){drag=null;persist()}});
+$('apply').onclick=()=>{apply();persist()};$('addText').onclick=()=>add('text');$('addRect').onclick=()=>add('rect');$('addLine').onclick=()=>add('line');$('delete').onclick=()=>{objects=objects.filter(o=>o.id!==selected);selected=null;render();persist()};$('duplicate').onclick=()=>{const o=objects.find(v=>v.id===selected);if(o){const n={...o,id:'o'+Date.now(),x:o.x+20,y:o.y+20,z:objects.length+1};objects.push(n);selected=n.id;render();persist()}};$('front').onclick=()=>{const o=objects.find(v=>v.id===selected);if(o){o.z=Math.max(0,...objects.map(v=>v.z||0))+1;render();persist()}};$('save').onclick=persist;
+$('applySize').onclick=()=>{current().width=Math.max(200,Math.min(4000,Number($('cw').value)||900));current().height=Math.max(200,Math.min(6000,Number($('ch').value)||1200));render();persist()};
+$('reset').onclick=()=>{if(!confirm('Скинути лише цей шаблон?'))return;delete templates[mode];objects=[];selected=null;loadMode();say('Шаблон скинуто.')};
+function loadMode(){mode=$('mode').value;const t=current();objects=t.objects||[];$('cw').value=t.width||900;$('ch').value=t.height||1200;selected=null;render();say('Відкрито окремий шаблон: '+names[mode]+'.')}
+$('mode').onchange=loadMode;
+$('import').onclick=()=>{say('Завантажую графік-основу…');const f=$('source'),d=f.contentDocument,w=f.contentWindow;try{const root=d.querySelector('#dailySchedulePage');if(!root){say('Джерело ще не готове. Натисніть ще раз.');return}const graph=root.querySelector('#dashTimeline')||root;const base=graph.getBoundingClientRect(),list=[];const nodes=[graph,...graph.querySelectorAll('*')];nodes.forEach((n,idx)=>{const r=n.getBoundingClientRect(),cs=w.getComputedStyle(n);if(r.width<2||r.height<2||r.bottom<base.top||r.top>base.bottom||r.right<base.left||r.left>base.right)return;const text=(n.children.length===0?(n.innerText||n.textContent||''):'').trim().slice(0,500);const bg=cs.backgroundColor,border=cs.borderTopWidth!=='0px'&&cs.borderTopStyle!=='none';if(!text&&(!bg||bg==='rgba(0, 0, 0, 0)')&&!border)return;list.push({id:'src'+idx,type:text?'text':'rect',x:Math.round(r.left-base.left),y:Math.round(r.top-base.top),w:Math.max(4,Math.round(r.width)),h:Math.max(4,Math.round(r.height)),text,color:rgb(cs.color),bg:rgb(bg),border:rgb(cs.borderTopColor),bw:parseFloat(cs.borderTopWidth)||0,radius:parseFloat(cs.borderTopLeftRadius)||0,font:Math.max(8,parseFloat(cs.fontSize)||14),weight:parseInt(cs.fontWeight)||500,align:cs.textAlign||'left',opacity:Math.round(parseFloat(cs.opacity)*100),z:idx})});if(!list.length){say('Не вдалося зчитати елементи графіка.');return}objects=list;selected=null;current().width=Math.max(320,Math.ceil(base.width));current().height=Math.max(400,Math.ceil(base.height));$('cw').value=current().width;$('ch').value=current().height;render();persist();say('Імпортовано '+list.length+' об’єктів. Тепер це незалежна копія шаблону.')}catch(err){say('Помилка імпорту основи: '+err.message)}};
+function rgb(v){const m=(v||'').match(/\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):'#000000'}
+$('export').onclick=()=>{const t=current(),svg=['<svg xmlns="http://www.w3.org/2000/svg" width="'+t.width+'" height="'+t.height+'"><rect width="100%" height="100%" fill="'+t.background+'"/>',...objects.map(o=>{const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');if(o.type==='line')return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+Math.max(2,o.bw)+'" fill="'+o.color+'"/>';return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="'+o.radius+'" fill="'+(o.bg==='transparent'?'none':o.bg)+'" stroke="'+o.border+'" stroke-width="'+o.bw+'"/><text x="'+(o.x+8)+'" y="'+(o.y+o.font+6)+'" fill="'+o.color+'" font-family="Arial" font-size="'+o.font+'" font-weight="'+o.weight+'">'+esc(o.text)+'</text>'}),'</svg>'].join('');const blob=new Blob([svg],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=t.width;c.height=t.height;c.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(url);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kr-alerts-'+mode+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};img.src=url};
+const f=$('source');f.src='/';f.addEventListener('load',()=>{let n=0;const timer=setInterval(()=>{try{const d=f.contentDocument,w=f.contentWindow;if(d&&d.querySelector('#dailySchedulePage')){const classes=['krr-daily-intervals-view','krr-daily-upcoming-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-dtek18-view','krr-daily-forecast18-view'];d.body.classList.add('krr-daily-view');classes.forEach(c=>d.body.classList.remove(c));const cls={intervals:classes[0],upcoming:classes[1],heatmap:classes[2],groups:classes[3],dtek18:classes[4],forecast18:classes[5]};if(cls[mode])d.body.classList.add(cls[mode]);if(w.render)w.render();if(w.renderGroups)w.renderGroups();clearInterval(timer);say('Джерело готове. Натисніть «Завантажити основу із сайту».')}else if(++n>80){clearInterval(timer);say('Не вдалося завантажити джерело графіка.')}}catch(e){if(++n>80)clearInterval(timer)}},300)});
+loadMode();
 })();
 </script></body></html>

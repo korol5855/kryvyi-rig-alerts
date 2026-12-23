@@ -10055,3 +10055,26 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 </style>
+
+
+<!-- KR SNOW TOMORROW: PURPLE PLACEHOLDER CELLS UNTIL SCHEDULE DATA ARRIVES -->
+<style id="kr-snow-tomorrow-purple-no-data-cells">
+/* Only empty/unknown hourly cells on tomorrow's DTEK 18 and daily forecast 18 views.
+   Typical map and group schedule, plus all published on/off/mixed cells, remain unchanged. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.tomorrow-static.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.unknown{
+  background:#e5dcf2!important;
+  background-image:none!important;
+  border-color:#b99bdc!important;
+  color:#493264!important;
+  -webkit-text-fill-color:#493264!important;
+  text-shadow:none!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.tomorrow-static.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.unknown{
+  background:#e5dcf2!important;
+  background-image:none!important;
+  border-color:#b99bdc!important;
+  color:#493264!important;
+  -webkit-text-fill-color:#493264!important;
+  text-shadow:none!important;
+}
+</style>

@@ -8846,3 +8846,42 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  box-shadow:0 0 0 1px rgba(169,139,207,.28),0 0 9px rgba(169,139,207,.3)!important;
 }
 </style>
+
+
+<!-- KR SNOW PAGE 2: BLUE BLOCKS WITH VIOLET OUTLINES -->
+<style id="kr-snow-page-two-blue-panels-violet-outline">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage{
+ background:linear-gradient(180deg,#ffffff 0%,#fbfdff 100%)!important;
+ border:0!important;box-shadow:none!important;
+}
+/* All independent content panels on the daily schedule page share one blue fill and violet edge. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-current-count,
+ .daily-group-row,
+ .daily-interval,
+ .daily-upcoming-event,
+ .daily-intervals-empty,
+ .daily-upcoming-empty,
+ .daily-group-card,
+ .daily-group-item,
+ .daily-section-card,
+ .daily-count-card,
+ .daily-groups-panel,
+ .daily-groups-block,
+ .dash-timeline-section,
+ .dash-timeline-card,
+ .daily-summary-card
+){
+ background:linear-gradient(145deg,#dcebf5 0%,#d2e5f1 55%,#c8deec 100%)!important;
+ border:1px solid #a98bcf!important;
+ border-color:#a98bcf!important;
+ box-shadow:0 4px 14px rgba(118,80,168,.10)!important;
+}
+/* Keep graph cells and their green/red/unknown state fills untouched. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-cell,.daily-group-period,.dtek18-cell,.dayweather-hour,
+ .dash-segment,.dash-scale-segment,.dash-track,.dash-row
+){
+ border-color:inherit;
+}
+</style>

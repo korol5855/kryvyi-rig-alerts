@@ -6279,6 +6279,34 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 </style>
 
+
+<!-- KR SNOW: PURPLE GROUP SELECTION BORDERS AND GROUP CAPSULES -->
+<style id="kr-snow-purple-group-selection">
+/* KR Snow only: violet outlines for selectable group cards and purple group capsules.
+   Keep dimensions, typography, layout and interaction unchanged. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) .group-choice{
+ border-color:#a98bcf!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) .group-choice:hover,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) .group-choice[aria-pressed="true"]{
+ border-color:#8054b5!important;
+ outline-color:#a98bcf!important;
+ box-shadow:0 0 0 4px rgba(169,139,207,.20)!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dailySchedulePage :is(.daily-interval-group,.daily-upcoming-group,.daily-group-number,.daily-heat-group){
+ background:linear-gradient(180deg,#d9c5ef,#c5a9e5)!important;
+ border-color:#9872c4!important;
+ color:#40265f!important;
+ -webkit-text-fill-color:#40265f!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dailySchedulePage .daily-heat-group.selected{
+ background:linear-gradient(180deg,#b995df,#a47bcf)!important;
+ border-color:#8054b5!important;
+ color:#32194f!important;
+ -webkit-text-fill-color:#32194f!important;
+}
+</style>
+
 </body>
 
 </html>

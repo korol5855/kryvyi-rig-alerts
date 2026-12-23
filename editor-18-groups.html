@@ -52,10 +52,10 @@ const defaults={
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderTabs(){ $('tabs').innerHTML=names.map((n,i)=>'<button data-tab="'+i+'" class="'+(i===current?'active':'')+'">'+n+'</button>').join('');}
-function render(){
+function renderCanvas(){
  canvas.style.background=get().bg||'#000';
  canvas.innerHTML='';
- get().items.slice().sort((a,b)=>(a.z||0)-(b.z||0)).forEach(o=>{
+ get().items.slice().sort((a,b)=>a.type==='background'?-1:b.type==='background'?1:(a.z||0)-(b.z||0)).forEach(o=>{
   const el=document.createElement('div');el.className='obj'+(o.id===selected?' selected':'');el.dataset.id=o.id;
   Object.assign(el.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%',color:o.color||'#fff',background:o.type==='background'?'transparent':(o.fill||'transparent'),opacity:(o.opacity??100)/100,border:o.type==='frame'||o.type==='square'||o.type==='cell'?(o.stroke||1)+'px '+(o.style||'solid')+' '+(o.color||'#fff'):'none',borderRadius:(o.radius||0)+'px',fontSize:(o.fontSize||18)+'px',fontWeight:o.weight||'400',textAlign:o.align||'center'});
   if(o.type==='line'){el.style.height=Math.max(0.4,o.h)+'%';el.style.background=o.color||'#fff';}
@@ -63,8 +63,8 @@ function render(){
   el.textContent=o.text||''; if(o.type!=='line'&&o.type!=='background'){const h=document.createElement('span');h.className='handle';h.dataset.resize=o.id;el.append(h);}
   canvas.append(el);
  });
- renderObjects(); renderInspector();
 }
+function render(){renderCanvas();renderObjects();renderInspector();}
 function renderObjects(){ $('objects').innerHTML=get().items.map(o=>'<button data-select="'+o.id+'" class="'+(o.id===selected?'active':'')+'">'+esc(o.label||o.type)+' · '+esc(o.text||o.id)+'</button>').join('')||'<small>Поки порожньо</small>';}
 function field(label,key,type='text',opts={}){
  const o=find(selected);let val=o?.[key]??opts.value??'';
@@ -90,9 +90,9 @@ $('tools').addEventListener('click',e=>{const b=e.target.closest('[data-add]');i
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;current=+b.dataset.tab;selected=null;renderTabs();render();});
 $('objects').addEventListener('click',e=>{const b=e.target.closest('[data-select]');if(b){selected=b.dataset.select;render();}});
 inspector.addEventListener('input',e=>{const k=e.target.dataset.prop,o=find(selected);if(!k||!o)return;let v=e.target.value;if(e.target.type==='number')v=Number(v);o[k]=v;if(o.type==='background'&&k==='fill')get().bg=v;renderCanvasOnly();});
-function renderCanvasOnly(){const id=selected;render();selected=id;}
+function renderCanvasOnly(){renderCanvas();renderObjects();}
 inspector.addEventListener('change',e=>{if(e.target.dataset.prop){$('status').textContent='Зміни внесено. Натисни «Зберегти».';}});
-canvas.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-resize]'),el=e.target.closest('[data-id]');if(!el)return;selected=el.dataset.id;const o=find(selected),r=canvas.getBoundingClientRect();drag={id:selected,mode:h?'resize':'move',sx:e.clientX,sy:e.clientY,x:o.x,y:o.y,w:o.w,h:o.h,cw:r.width,ch:r.height};canvas.setPointerCapture(e.pointerId);render();});
+canvas.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-resize]'),el=e.target.closest('[data-id]');if(!el)return;selected=el.dataset.id;const o=find(selected);if(o.type==='background'){render();return;}const r=canvas.getBoundingClientRect();drag={id:selected,mode:h?'resize':'move',sx:e.clientX,sy:e.clientY,x:o.x,y:o.y,w:o.w,h:o.h,cw:r.width,ch:r.height};canvas.setPointerCapture(e.pointerId);render();});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const o=find(drag.id),dx=(e.clientX-drag.sx)/drag.cw*100,dy=(e.clientY-drag.sy)/drag.ch*100;if(drag.mode==='move'){o.x=Math.max(0,Math.min(100-o.w,drag.x+dx));o.y=Math.max(0,Math.min(100-o.h,drag.y+dy));}else{o.w=Math.max(1,Math.min(100-drag.x,drag.w+dx));o.h=Math.max(.5,Math.min(100-drag.y,drag.h+dy));}render();});
 canvas.addEventListener('pointerup',()=>{if(drag){drag=null;$('status').textContent='Положення змінено. Натисни «Зберегти».';}});
 $('duplicate').onclick=()=>{const o=find(selected);if(!o)return;const n={...o,id:uid(),x:Math.min(90,o.x+3),y:Math.min(90,o.y+3),z:Date.now()};get().items.push(n);selected=n.id;render();};

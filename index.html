@@ -2206,6 +2206,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function entryFor(key){const d=new Date();if(dayKey==='tomorrow')d.setDate(d.getDate()+1);const expected=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return entryForExpectedDate(key,dayKey,expected)}
  function parts(e){return(Array.isArray(e&&e.slots)?e.slots:[]).filter(s=>Number.isFinite(Number(s.start))&&Number.isFinite(Number(s.end))&&Number(s.end)>Number(s.start)).map(s=>({a:Number(s.start),b:Number(s.end),type:s.type==='Definite'?'off':s.type==='NotPlanned'?'on':'unknown'}))}
  function normalizedDailySlots(e){const source=parts(e).filter(x=>x.b>0&&x.a<1440).map(x=>({...x,a:Math.max(0,x.a),b:Math.min(1440,x.b)})).sort((a,b)=>a.a-b.a||a.b-b.b),out=[];let cursor=0;for(const slot of source){const a=Math.max(cursor,slot.a),b=slot.b;if(b<=a)continue;const last=out[out.length-1];if(last&&last.type===slot.type&&last.b===a)last.b=b;else out.push({a,b,type:slot.type});cursor=b;}return out;}
+ function dailyDtek18Slots(e){const slots=normalizedDailySlots(e);if(e?.status==='NoOutages')return[{a:0,b:1440,type:'on'}];if(e?.status!=='ScheduleApplies')return slots;const out=[];let cursor=0;slots.forEach(slot=>{if(slot.a>cursor)out.push({a:cursor,b:slot.a,type:'on'});const a=Math.max(cursor,slot.a),b=Math.min(1440,slot.b);if(b>a)out.push({a,b,type:slot.type});cursor=Math.max(cursor,b)});if(cursor<1440)out.push({a:cursor,b:1440,type:'on'});return out;}
  function period(e,sec,key){
   if(dayKey!=='today'||!e.date||String(e.date).slice(0,10)!==localDateKey())return null;
   const m=sec/60,p=parts(e).sort((a,b)=>a.a-b.a),cur=p.find(x=>m>=x.a&&m<x.b);
@@ -2616,7 +2617,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow';
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
   const rows=keys.map(key=>{
-   const slots=normalizedDailySlots(entryFor(key));
+   const slots=dailyDtek18Slots(entryFor(key));
    const cells=Array.from({length:24},(_,hour)=>{
     const start=hour*60,end=start+60,overlap=[];
     slots.forEach(slot=>{const a=Math.max(start,slot.a),b=Math.min(end,slot.b);if(b>a)overlap.push({a:a-start,b:b-start,type:slot.type})});
@@ -9789,13 +9790,9 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
  box-shadow:none!important;
  outline:0!important;
 }
-/* Restore the original inset fill behavior used before the recent experiments. */
-#dailySchedulePage .dtek18-cell.mixed{
- background-origin:padding-box!important;
- background-clip:padding-box!important;
-}
+/* Mixed fills use the same paint area as solid tiles: same border-box, only split colors differ. */
 :root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed{
  background-origin:padding-box!important;
- background-clip:padding-box!important;
+ background-clip:border-box!important;
 }
 </style>

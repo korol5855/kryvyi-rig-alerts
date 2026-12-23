@@ -4,7 +4,7 @@ from datetime import datetime
 import unittest
 from zoneinfo import ZoneInfo
 
-from send_push_reminders import _delivery_succeeded, _greeting_event_for_time
+from send_push_reminders import _delivery_succeeded, _greeting_event_for_time, _no_outages_notifications
 
 TZ = ZoneInfo("Europe/Kyiv")
 
@@ -31,6 +31,49 @@ class DailyGreetingWindowTests(unittest.TestCase):
 
     def test_night_greeting_does_not_overlap_next_day(self):
         self.assertIsNone(_greeting_event_for_time(datetime(2026, 12, 24, 0, 1, tzinfo=TZ)))
+
+    def test_no_outages_notice_only_after_last_outage_and_when_power_is_on(self):
+        from detect_schedule_changes import GROUPS
+        now = datetime(2026, 12, 23, 13, 17, tzinfo=TZ)
+        schedule = {}
+        for group in GROUPS:
+            schedule[group] = {"today": {
+                "date": "2026-12-23",
+                "status": "ScheduleApplies",
+                "slots": [{"start": 0, "end": 1440, "type": "NotPlanned"}],
+            }}
+        schedule["1.1"]["today"]["slots"] = [
+            {"start": 0, "end": 300, "type": "NotPlanned"},
+            {"start": 300, "end": 600, "type": "Definite"},
+            {"start": 600, "end": 1440, "type": "NotPlanned"},
+        ]
+        schedule["2.1"]["today"]["slots"] = [
+            {"start": 0, "end": 1440, "type": "Definite"},
+        ]
+        schedule["3.1"]["today"]["slots"] = [
+            {"start": 0, "end": 900, "type": "NotPlanned"},
+            {"start": 900, "end": 1200, "type": "Definite"},
+            {"start": 1200, "end": 1440, "type": "NotPlanned"},
+        ]
+        result = _no_outages_notifications(schedule, now)
+        groups = {item["groups"][0] for item in result}
+        self.assertIn("1.1", groups)
+        self.assertNotIn("2.1", groups)
+        self.assertNotIn("3.1", groups)
+        self.assertEqual(len(result), 16)
+        self.assertTrue(all(item["kind"] == "no_outages_today" for item in result))
+
+    def test_no_outages_notice_requires_all_18_groups_published(self):
+        now = datetime(2026, 12, 23, 13, 17, tzinfo=TZ)
+        schedule = {
+            f"{number}.1": {"today": {
+                "date": "2026-12-23",
+                "status": "ScheduleApplies",
+                "slots": [{"start": 0, "end": 1440, "type": "NotPlanned"}],
+            }}
+            for number in range(1, 18)
+        }
+        self.assertEqual(_no_outages_notifications(schedule, now), [])
 
 
 if __name__ == "__main__":

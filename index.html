@@ -9096,3 +9096,29 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 9px rgba(42,76,103,.08)!important;
 }
 </style>
+
+
+<!-- KR SNOW PAGE TWO: BLUE PANELS WITH CLEAR BLUE EDGES -->
+<style id="kr-snow-page-two-blue-panels-clear-edges">
+/* Keep all schedule panels in the same blue family as the main page; separate them with a clear sky-blue edge. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-current-count,.daily-group-row,.daily-interval,.daily-upcoming-event,
+ .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
+ .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
+ .dash-timeline-section,.dash-timeline-scroll,.dash-timeline-card,.daily-summary-card,
+ .daily-heatmap,.daily-heat-grid-vertical,.daily-heatmap-grid,
+ .dtek18-grid,.dtek18-rows,.dtek-grid-card,.dtek-grid-layout,
+ .dtek-grid-status,.dayweather-layout,.dayweather-card,.dayweather-grid,
+ .twelve-intervals,.daily-groups-list,.daily-intervals-list
+){
+ background:linear-gradient(145deg,#e4f0f7 0%,#dcebf5 55%,#d2e5f1 100%)!important;
+ background-color:#dcebf5!important;
+ border:1px solid #78aeca!important;
+ border-color:#78aeca!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.62),0 3px 12px rgba(67,135,171,.13)!important;
+}
+/* The graph's timeline canvas follows the same blue surface; state bars keep their own green/red/gray fills. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline{
+ background:transparent!important;
+}
+</style>

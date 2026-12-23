@@ -13,10 +13,59 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 from build_push_payload import _reminders_for_schedule
+from detect_schedule_changes import GROUPS, PUBLISHED, day_is_fully_published, day_states
 
 TZ = ZoneInfo("Europe/Kyiv")
 ENDPOINT = "https://svitlo.krrigalerts.pp.ua/api/push/notify"
 GREETING_CATCH_UP_MINUTES = 15
+
+def _no_outages_notifications(schedule: dict, now: datetime) -> list[dict]:
+    """Notify a group once its confirmed current-day schedule has no remaining outages."""
+    if not day_is_fully_published(schedule, "today"):
+        return []
+
+    minute_now = now.hour * 60 + now.minute
+    notifications = []
+    for group in GROUPS:
+        entry = (schedule.get(group) or {}).get("today")
+        if not isinstance(entry, dict) or entry.get("status") not in PUBLISHED:
+            continue
+        if entry.get("status") == "NoOutages":
+            no_future_outages = True
+        else:
+            slots = entry.get("slots")
+            if not isinstance(slots, list) or not slots:
+                continue
+            current_slot = next((slot for slot in slots
+                if isinstance(slot, dict)
+                and isinstance(slot.get("start"), int)
+                and isinstance(slot.get("end"), int)
+                and slot["start"] <= minute_now < slot["end"]), None)
+            if not current_slot or current_slot.get("type") != "NotPlanned":
+                continue
+            no_future_outages = not any(
+                isinstance(slot, dict) and slot.get("type") == "Definite"
+                and isinstance(slot.get("end"), int) and slot["end"] > minute_now
+                for slot in slots
+            )
+        if not no_future_outages:
+            continue
+        identity = {
+            "date": str(entry.get("date", ""))[:10],
+            "status": entry.get("status"),
+            "states": day_states(entry),
+        }
+        digest = hashlib.sha256(
+            json.dumps(identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        notifications.append({
+            "kind": "no_outages_today",
+            "date": identity["date"],
+            "groups": [group],
+            "hash": digest,
+        })
+    return notifications
+
 
 
 def _delivery_succeeded(response_text: str) -> bool:
@@ -52,7 +101,7 @@ def main() -> int:
     try:
         now = datetime.now(TZ)
         schedule = json.loads(schedule_path.read_text(encoding="utf-8"))
-        reminders = _reminders_for_schedule(schedule, now)
+        reminders = _reminders_for_schedule(schedule, now) + _no_outages_notifications(schedule, now)
     except Exception as error:
         print(f"Could not build app reminders: {error}", file=sys.stderr)
         return 1
@@ -85,7 +134,7 @@ def main() -> int:
             print(f"Push endpoint request failed: {error}", file=sys.stderr)
             return 1
     else:
-        print("No confirmed group transitions are 29–31 minutes away.")
+        print("No confirmed group transitions or no-outages notices are due.")
 
     # Catch up briefly if GitHub Actions starts late; persisted state prevents duplicates.
     greeting_event = _greeting_event_for_time(now)

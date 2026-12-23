@@ -9956,3 +9956,18 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 </style>
+
+
+<!-- KR SNOW FORECAST 18: REMOVE THE LAST BLUE BLEED UNDER HOURLY CELLS -->
+<style id="kr-snow-forecast18-solid-white-grid-canvas">
+/* The forecast grid itself must paint white beneath and between every hourly tile.
+   Hour tiles keep their own inline schedule/weather fills; the outer blue frame is untouched. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-card,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-grid{
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+</style>

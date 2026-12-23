@@ -6171,8 +6171,8 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 <!-- KR SNOW ONLY: PAGE TWO SCALE GROUP LABELS -->
 <style id="kr-snow-page-two-scale-labels-light-theme-only">
 /* Require the actual KR Snow theme, not the page-two shell marker, so KR Original stays untouched. */
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row:not(.selected) > .dash-row-label,
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row:not(.selected) > .dash-row-label::before {
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dashTimeline .dash-row:not(.selected) > .dash-row-label,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dashTimeline .dash-row:not(.selected) > .dash-row-label::before {
  background:linear-gradient(145deg,#f1ebf8 0%,#e8def2 100%)!important;
  background-color:#eee6f7!important;
  background-image:linear-gradient(145deg,#f1ebf8 0%,#e8def2 100%)!important;
@@ -6184,8 +6184,8 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
 }
 /* Selected group is a deeper, clearly distinct violet. */
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected > .dash-row-label,
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected > .dash-row-label::before {
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dashTimeline .dash-row.selected > .dash-row-label,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dashTimeline .dash-row.selected > .dash-row-label::before {
  background:linear-gradient(135deg,#d9c5ef 0%,#c9afe8 52%,#b997dc 100%)!important;
  background-color:#d2bce9!important;
  border:1px solid #9870c5!important;
@@ -8591,8 +8591,8 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 <!-- KR SNOW PAGE TWO SCALE TILE OVERRIDE -->
 <style id="kr-snow-page-two-scale-tiles">
 /* Scale view only: force every group-number tile to the same blue treatment as the other Page 2 views. */
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row .dash-row-label,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-row-label{
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row .dash-row-label,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-row-label{
  background:linear-gradient(145deg,#eaf4fa 0%,#dcebf5 100%)!important;
  background-color:#e4eff7!important;
  color:#172f43!important;-webkit-text-fill-color:#172f43!important;
@@ -8601,7 +8601,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  opacity:1!important;
 }
 /* Selected group remains violet, with strong contrast. */
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
  background:linear-gradient(135deg,#d9c5ef 0%,#c9afe8 52%,#b997dc 100%)!important;
  background-color:#d2bce9!important;color:#38204f!important;-webkit-text-fill-color:#38204f!important;
  border:1px solid #9870c5!important;
@@ -8609,16 +8609,16 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 </style>
 <!-- KR SNOW PAGE TWO SCALE TILE FACES FIX -->
 <style id="kr-snow-page-two-scale-tile-faces">
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label::before{
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label::before{
  background:#e4eff7!important;
  background-image:linear-gradient(145deg,#f1f7fb 0%,#dcebf5 100%)!important;
  color:#172f43!important;-webkit-text-fill-color:#172f43!important;
  border-color:#b8cedd!important;text-shadow:none!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px rgba(39,77,104,.08)!important;
 }
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label::before{
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label::before{
  background:#d2bce9!important;
  background-image:linear-gradient(135deg,#e7daf5 0%,#c3a9e1 100%)!important;
  color:#38204f!important;-webkit-text-fill-color:#38204f!important;
@@ -8630,9 +8630,9 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 <!-- KR SNOW PAGE TWO SCALE: REMOVE ROW BACKPLATE UNDER GROUP TILES -->
 <style id="kr-snow-page-two-scale-remove-row-backplate">
 /* Keep the group buttons and timeline tracks; remove only the colored row strip behind them. */
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row:hover,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected{
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row:hover,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected{
  background:transparent!important;
  background-image:none!important;
  box-shadow:none!important;
@@ -8708,12 +8708,12 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 
 <!-- KR SNOW SCALE FINAL OVERRIDE: PURPLE TRACK OUTLINE AND LIVE DOT -->
 <style id="kr-snow-scale-final-purple-fix">
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-track{
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-track{
  outline:2px solid #a98bcf!important;
  outline-color:#a98bcf!important;
  outline-offset:2px!important;
 }
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-now::before{
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-now::before{
  background:#a98bcf!important;
  background-color:#a98bcf!important;
  box-shadow:0 0 7px rgba(169,139,207,.8),0 0 16px rgba(169,139,207,.55)!important;

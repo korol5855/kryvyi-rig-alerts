@@ -9868,29 +9868,31 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <style id="kr-snow-dtekgrid-header-and-countdown-same-blue">
-/* KR Snow main-page hourly DTEK: one identical blue paint surface.
-   Match both Snow theme markers and neutralize nested/pseudo backgrounds
-   that could make the group heading and countdown look like separate panels. */
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"],
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout,
+/* KR Snow main-page hourly DTEK:
+   remove the unwanted pale intermediate panel behind the group/countdown.
+   Keep the outer card's blue surface and the graph card's own blue surface. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"]{
+  background:#eaf3f8!important;background-color:#eaf3f8!important;background-image:none!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dash-dtek-grid-view,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+}
 :root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading,
 :root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading h2,
 :root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status,
 :root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status *,
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer,
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card,
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-title,
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-legend{
-  background:#eaf3f8!important;
-  background-color:#eaf3f8!important;
-  background-image:none!important;
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card{
+  background:#eaf3f8!important;background-color:#eaf3f8!important;background-image:none!important;
 }
 :root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading::before,
 :root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading::after,
 :root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status::before,
 :root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status::after{
-  background:#eaf3f8!important;
-  background-color:#eaf3f8!important;
-  background-image:none!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
 }
 </style>

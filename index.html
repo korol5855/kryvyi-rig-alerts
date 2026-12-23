@@ -9716,3 +9716,38 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
  box-shadow:0 0 0 1px rgba(128,84,181,.18),0 2px 8px rgba(112,70,159,.10)!important;
 }
 </style>
+
+
+<!-- KR ORIGINAL PREVIEW: SUBTLE DEPTH AND BUTTON SHEEN -->
+<style id="kr-original-preview-depth-polish">
+/* Preview only: preserve KR Original hues, dimensions, geometry and behaviour.
+   The Snow theme (including its detailed-schedule shell) is explicitly excluded. */
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) body{
+ background-image:
+  radial-gradient(ellipse at 50% -18%,rgba(34,83,119,.25) 0%,rgba(15,42,66,.12) 38%,transparent 66%),
+  radial-gradient(ellipse at 100% 20%,rgba(22,55,82,.10),transparent 48%)!important;
+}
+/* A restrained top-to-bottom sheen adds depth without changing the underlying palette. */
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
+ .panel,.card,.settings-card,.schedule-card,.dash-hero,.dash-status-card,
+ .dash-timeline-section,.utility-bar,#dailySchedulePage,#secondaryInfoPage,
+ .schedule-details,.daily-interval,.daily-upcoming-event,.daily-group-row,
+ .daily-intervals-empty,.daily-upcoming-empty,.group-choice,.group-picker-summary
+){
+ background-image:linear-gradient(145deg,rgba(255,255,255,.055) 0%,rgba(255,255,255,.012) 46%,rgba(0,0,0,.12) 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(174,216,245,.075),inset 0 -1px 0 rgba(0,0,0,.16),0 5px 18px rgba(0,0,0,.12)!important;
+}
+/* Keep existing button colors; add only a soft glass-like highlight. */
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
+ .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
+ .group-mode-switch button,.tg-link,.vd-tabs span
+){
+ background-image:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.035) 42%,rgba(0,0,0,.12) 100%)!important;
+}
+/* Existing yellow selected states stay yellow; the extra halo is deliberately restrained. */
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
+ .group-choice[aria-pressed="true"],.tab.active,.dash-view-button[aria-pressed="true"]
+){
+ filter:drop-shadow(0 2px 5px rgba(255,209,102,.10));
+}
+</style>

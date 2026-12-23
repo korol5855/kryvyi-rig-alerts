@@ -6094,8 +6094,7 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
   let chosen='kr-original';
   try{chosen=localStorage.getItem(storageKey)||chosen}catch(e){}
   const onSchedule=body.classList.contains('krr-schedule-tab-view');
-  const is18=body.classList.contains('krr-daily-dtek18-view')||body.classList.contains('krr-daily-forecast18-view');
-  const lockGraphTheme=onSchedule&&is18;
+  const lockGraphTheme=onSchedule;
   const effective=chosen==='kr-snow'&&lockGraphTheme?'kr-original':chosen;
   if(root.getAttribute('data-krr-theme')!==effective)root.setAttribute('data-krr-theme',effective);
   if(chosen==='kr-snow'&&lockGraphTheme)root.setAttribute('data-krr-daily-shell','snow');

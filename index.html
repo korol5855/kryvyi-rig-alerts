@@ -3826,6 +3826,18 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     `;
     clonedDocument.head.appendChild(style);
+    // If the user hid group selection, remove selection-state classes from the export-only clone.
+    // This guarantees the shared PNG uses exactly the ordinary unselected group appearance,
+    // even when later export CSS rules target .selected markers.
+    const hideSelectionForExport=!!root.closest("#dailySchedulePage")?.classList.contains("krr-hide-pinned-groups");
+    if(hideSelectionForExport){
+     const selectionClasses=["selected","selected-col","selected-group","selected-group-card"];
+     if(clonedRoot.classList)clonedRoot.classList.remove(...selectionClasses);
+     clonedRoot.querySelectorAll(".selected,.selected-col,.selected-group,.selected-group-card").forEach(node=>{
+      node.classList.remove(...selectionClasses);
+      node.removeAttribute("aria-selected");
+     });
+    }
     clonedRoot.style.overflow="visible";
     // Recalculate the DTEK current-time marker in the export clone.
     // Its live-page coordinate is invalid after the export layout widens to 1800px.

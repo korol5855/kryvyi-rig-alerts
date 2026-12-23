@@ -2514,7 +2514,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     slots.forEach(slot=>{const overlap=Math.max(0,Math.min(end,slot.b)-Math.max(start,slot.a));if(overlap)totals[slot.type]+=overlap});
     const known=totals.on+totals.off,klass=known===0?'unknown':totals.on>0&&totals.off>0?'mixed':totals.off>0?'off':totals.on>0?'on':'unknown';
     const label=klass==='on'?'Світло є':klass==='off'?'Без світла':klass==='mixed'?'Змішаний період':'Немає даних';
-    const currentClass='';
+    const currentClass=h===currentHour?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
      const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow',colors=snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#e5edf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
@@ -9793,9 +9793,14 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.mixed{
  border-color:#b9cbd7!important;
 }
-/* Remove every legacy current-column outline/shadow, regardless of theme. */
-body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
- outline:0!important;outline-offset:0!important;box-shadow:none!important;
+/* Current hour cell outline: yellow in KR Original, violet in KR Snow. */
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:2px solid #ffd166!important;outline-offset:-2px!important;
+ box-shadow:inset 0 0 0 2px #ffd166,0 0 8px rgba(255,209,102,.58)!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:2px solid #9872c4!important;outline-offset:-2px!important;
+ box-shadow:inset 0 0 0 2px #9872c4,0 0 7px rgba(152,114,196,.28)!important;
 }
 /* Snow page-two graph surfaces: retain their fills, remove the unwanted blue frames. */
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(

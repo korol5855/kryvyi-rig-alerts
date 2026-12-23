@@ -9751,3 +9751,46 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
  filter:drop-shadow(0 2px 5px rgba(255,209,102,.10));
 }
 </style>
+
+
+<!-- KR ORIGINAL PREVIEW: REFINED NAVY GLASS PASS -->
+<style id="kr-original-preview-refined-navy-glass">
+/* Preview-only finish: deepen the navy surfaces and add controlled glass highlights.
+   No layout, sizing, typography, spacing, interaction or theme-color changes. */
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) body{
+ background-image:
+  radial-gradient(ellipse 105% 48% at 50% -12%,rgba(57,112,151,.24) 0%,rgba(28,66,96,.13) 42%,transparent 76%),
+  radial-gradient(ellipse 70% 45% at 100% 34%,rgba(29,73,108,.14),transparent 72%),
+  linear-gradient(180deg,rgba(7,22,37,.10),rgba(3,13,25,.20))!important;
+ background-attachment:scroll!important;
+}
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
+ .panel,.card,.settings-card,.schedule-card,.dash-hero,.dash-status-card,
+ .dash-timeline-section,.utility-bar,#dailySchedulePage,#secondaryInfoPage,
+ .schedule-details,.daily-interval,.daily-upcoming-event,.daily-group-row,
+ .daily-intervals-empty,.daily-upcoming-empty,.group-choice,.group-picker-summary
+){
+ border-color:rgba(111,164,201,.22)!important;
+ background-image:
+  linear-gradient(152deg,rgba(126,183,219,.105) 0%,rgba(65,112,148,.045) 30%,rgba(4,17,30,.20) 100%),
+  linear-gradient(180deg,rgba(255,255,255,.025),transparent 36%)!important;
+ box-shadow:
+  inset 0 1px 0 rgba(190,225,247,.12),
+  inset 0 -1px 0 rgba(0,0,0,.24),
+  0 7px 22px rgba(0,0,0,.19)!important;
+}
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
+ .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
+ .group-mode-switch button,.tg-link,.vd-tabs span
+){
+ border-color:rgba(128,177,210,.25)!important;
+ background-image:
+  linear-gradient(180deg,rgba(194,226,247,.17) 0%,rgba(120,168,200,.065) 36%,rgba(0,0,0,.17) 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(226,243,255,.15),0 3px 9px rgba(0,0,0,.16)!important;
+}
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
+ .group-choice[aria-pressed="true"],.tab.active,.dash-view-button[aria-pressed="true"]
+){
+ box-shadow:inset 0 1px 0 rgba(255,245,207,.18),0 0 0 1px rgba(255,209,102,.22),0 4px 13px rgba(255,209,102,.09)!important;
+}
+</style>

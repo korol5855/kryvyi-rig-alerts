@@ -2355,7 +2355,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       colors.push(color+' '+left+'%',color+' '+right+'%');
      });
      const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(snowTheme?'#e5edf2':'#344456');
-     const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=snowTheme?(states.length===0?' unknown':states.length===1?' '+states[0]:' mixed'):'';
+     const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed';
      return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
     return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
@@ -8758,4 +8758,69 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 :root[data-krr-theme="kr-snow"] .group-choice[data-state="off"]{background:linear-gradient(145deg,#f8dce0,#f0c4cb)!important;border-color:#d87988!important}
 :root[data-krr-theme="kr-snow"] .group-choice[data-state="unknown"]{background:linear-gradient(145deg,#f4f8fa,#e5edf2)!important;border-color:#a8bac7!important}
 :root[data-krr-theme="kr-snow"] .group-choice :is(strong,small){color:#29485e!important}
+</style>
+
+
+<!-- KR GRAPH PALETTE: MATCH THE APPROVED GROUP CARDS EVERYWHERE -->
+<style id="kr-graph-palette-match-group-cards">
+/* Every graph uses the exact green / red / neutral colors from the approved 18-group cards. */
+/* Original dark palette. */
+:root:not([data-krr-daily-shell="snow"]) #dailySchedulePage :is(
+ #dashTimeline .dash-scale-segment.on,
+ .daily-heat-cell.on,.daily-group-period.on,.dtek18-cell.on,
+ .dayweather-hour.on,.dash-segment.on,.dash-agenda-row.on,
+ .daily-upcoming-event.on,.daily-interval.on
+){
+ background:#176c4c!important;border-color:#43d69a!important;color:#fff!important;
+}
+:root:not([data-krr-daily-shell="snow"]) #dailySchedulePage :is(
+ #dashTimeline .dash-scale-segment.off,
+ .daily-heat-cell.off,.daily-group-period.off,.dtek18-cell.off,
+ .dayweather-hour.off,.dash-segment.off,.dash-agenda-row.off,
+ .daily-upcoming-event.off,.daily-interval.off
+){
+ background:#922f3b!important;border-color:#f17b8a!important;color:#fff!important;
+}
+:root:not([data-krr-daily-shell="snow"]) #dailySchedulePage :is(
+ #dashTimeline .dash-scale-segment.unknown,
+ .daily-heat-cell.unknown,.daily-group-period.unknown,.dtek18-cell.unknown,
+ .dayweather-hour.unknown,.dash-segment.unknown
+){
+ background:#52677e!important;border-color:#91a5b8!important;color:#fff!important;
+}
+/* Snow palette: same hues and contrast as the approved light-theme cards. */
+:root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
+ #dashTimeline .dash-scale-segment.on,
+ .daily-heat-cell.on,.daily-group-period.on,.dtek18-cell.on,
+ .dayweather-hour.on,.dash-segment.on,.dash-agenda-row.on,
+ .daily-upcoming-event.on,.daily-interval.on
+){
+ background:#bfe5d0!important;border-color:#65b98c!important;color:#174d36!important;
+}
+:root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
+ #dashTimeline .dash-scale-segment.off,
+ .daily-heat-cell.off,.daily-group-period.off,.dtek18-cell.off,
+ .dayweather-hour.off,.dash-segment.off,.dash-agenda-row.off,
+ .daily-upcoming-event.off,.daily-interval.off
+){
+ background:#f0c4cb!important;border-color:#d87988!important;color:#702b36!important;
+}
+:root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
+ #dashTimeline .dash-scale-segment.unknown,
+ .daily-heat-cell.unknown,.daily-group-period.unknown,.dtek18-cell.unknown,
+ .dayweather-hour.unknown,.dash-segment.unknown
+){
+ background:#e5edf2!important;border-color:#a8bac7!important;color:#40586a!important;
+}
+/* Mixed cells keep both states visible, using the same card colors. */
+:root:not([data-krr-daily-shell="snow"]) #dailySchedulePage .daily-heat-cell.mixed,
+:root:not([data-krr-daily-shell="snow"]) #dailySchedulePage .dtek18-cell.mixed{
+ background:linear-gradient(180deg,#176c4c 0 50%,#922f3b 50% 100%)!important;border-color:#91a5b8!important;
+}
+:root[data-krr-daily-shell="snow"] #dailySchedulePage .daily-heat-cell.mixed,
+:root[data-krr-daily-shell="snow"] #dailySchedulePage .dtek18-cell.mixed{
+ background:linear-gradient(180deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;border-color:#a8bac7!important;
+}
+/* Forecast cards use inline segment colors; state classes now let the same palette win. */
+#dailySchedulePage .dayweather-hour{background-image:none!important}
 </style>

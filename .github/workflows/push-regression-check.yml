@@ -1,6 +1,15 @@
 name: Push notification regression tests
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "functions/api/push/**"
+      - "functions/_android-fcm.js"
+      - "scripts/*push*"
+      - "scripts/send_power_reminders.py"
+      - "scripts/test_send_power_reminders.py"
+      - ".github/workflows/push-regression-check.yml"
   pull_request:
     branches: [main]
     paths:

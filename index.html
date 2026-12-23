@@ -2671,7 +2671,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    label.textContent=time;
    label.style.setProperty('left',x+'px','important');
    label.style.display='block';
-   label.style.fontSize='8px';
+   label.style.top='5px';
+   label.style.fontSize='9px';
    label.style.padding='2px 5px';
    const showRight=progress<=0.5;
    label.style.setProperty('transform',showRight?'translateX(0)':'translateX(-100%)','important');

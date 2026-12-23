@@ -8555,4 +8555,22 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  border:1px solid #9870c5!important;
 }
 </style>
-
+<!-- KR SNOW PAGE TWO SCALE TILE FACES FIX -->
+<style id="kr-snow-page-two-scale-tile-faces">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label::before{
+ background:#e4eff7!important;
+ background-image:linear-gradient(145deg,#f1f7fb 0%,#dcebf5 100%)!important;
+ color:#172f43!important;-webkit-text-fill-color:#172f43!important;
+ border-color:#b8cedd!important;text-shadow:none!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px rgba(39,77,104,.08)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label::before{
+ background:#d2bce9!important;
+ background-image:linear-gradient(135deg,#e7daf5 0%,#c3a9e1 100%)!important;
+ color:#38204f!important;-webkit-text-fill-color:#38204f!important;
+ border-color:#9870c5!important;text-shadow:none!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+</style>

@@ -1,0 +1,40 @@
+name: Push notification regression tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "functions/api/push/**"
+      - "functions/_android-fcm.js"
+      - "scripts/*push*"
+      - "scripts/send_power_reminders.py"
+      - "scripts/test_send_power_reminders.py"
+      - ".github/workflows/push-regression-check.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "functions/api/push/**"
+      - "functions/_android-fcm.js"
+      - "scripts/*push*"
+      - "scripts/send_power_reminders.py"
+      - "scripts/test_send_power_reminders.py"
+      - ".github/workflows/push-regression-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  push-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Test group-targeted app push payloads
+        run: python -m unittest discover -s scripts -p "test_*push*.py" -v
+      - name: Test Telegram schedule reminder generation
+        run: python -m unittest discover -s scripts -p "test_send_power_reminders.py" -v

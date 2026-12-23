@@ -2617,7 +2617,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow';
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
   const rows=keys.map(key=>{
-   const slots=dailyDtek18Slots(entryFor(key));
+   const entry=entryFor(key),slots=snowTheme?normalizedDailySlots(entry):dailyDtek18Slots(entry);
    const cells=Array.from({length:24},(_,hour)=>{
     const start=hour*60,end=start+60,overlap=[];
     slots.forEach(slot=>{const a=Math.max(start,slot.a),b=Math.min(end,slot.b);if(b>a)overlap.push({a:a-start,b:b-start,type:slot.type})});

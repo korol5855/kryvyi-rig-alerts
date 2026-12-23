@@ -1,0 +1,35 @@
+name: Dashboard JavaScript checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "scripts/check_inline_js.py"
+      - ".github/workflows/dashboard-js-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "scripts/check_inline_js.py"
+      - ".github/workflows/dashboard-js-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard-js:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check inline dashboard JavaScript syntax
+        run: python scripts/check_inline_js.py

@@ -8968,3 +8968,49 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  box-shadow:0 12px 28px rgba(42,76,103,.16)!important;
 }
 </style>
+
+
+<!-- KR SNOW CLEAN FINISH: UNIFY MAIN SURFACE AND REMOVE EXCESS GRAPH PANEL STRIPES -->
+<style id="kr-snow-clean-panels-and-main-match">
+/* Main page: exactly the detailed schedule's soft blue surface. */
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero{
+ background:linear-gradient(145deg,#e4f0f7 0%,#dcebf5 48%,#cfe2ef 100%)!important;
+ background-color:#dcebf5!important;
+ border:1px solid #a98bcf!important;
+ box-shadow:0 4px 14px rgba(118,80,168,.10)!important;
+}
+/* Keep the detailed schedule as one calm surface; remove nested gradient-on-gradient cards. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-current-count,.daily-group-row,.daily-interval,.daily-upcoming-event,
+ .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
+ .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
+ .dash-timeline-card,.daily-summary-card
+){
+ background:transparent!important;
+ background-image:none!important;
+ box-shadow:none!important;
+ border:0!important;
+}
+/* Do not add decorative separators between every item under the graphs. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-current-count,.daily-group-row,.daily-interval,.daily-upcoming-event,
+ .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
+ .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
+ .dash-timeline-card,.daily-summary-card
+)::before,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-current-count,.daily-group-row,.daily-interval,.daily-upcoming-event,
+ .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
+ .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
+ .dash-timeline-card,.daily-summary-card
+)::after{
+ box-shadow:none!important;
+}
+/* Preserve semantic graph colors and existing geometry. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-cell,.daily-group-period,.dtek18-cell,.dayweather-hour,
+ .dash-segment,.dash-scale-segment,.dash-track,.dash-row
+){
+ background-color:initial;
+}
+</style>

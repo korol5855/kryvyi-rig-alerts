@@ -6026,6 +6026,8 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
 }
 </style>
 
+
+
 <style id="kr-snow-18groups-shell-only">
 /* KR Snow shell for the two 18-group daily views.
    Status tiles and their backgrounds/gradients are deliberately excluded. */
@@ -6074,13 +6076,12 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
   if(chosen==='kr-snow'&&onSchedule&&is18)root.setAttribute('data-krr-daily-shell','snow');
   else root.removeAttribute('data-krr-daily-shell');
  }
- new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class','data-krr-theme']});
  new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['class']});
  window.addEventListener('storage',sync);
  sync();
 })();
 </script>
-
 </body>
 
 </html>

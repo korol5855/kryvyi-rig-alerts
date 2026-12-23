@@ -125,7 +125,7 @@ function installFrameTools(){
   // Prefer the actual visual card/frame over a nested clock, number or text node.
   let target=hit, node=hit, frameCandidate=null, borderedCandidate=null;
   while(node&&node.id!=='dashTimeline'){
-   const cs=w.getComputedStyle(node),rect=node.getBoundingClientRect();
+   const cs=frame.contentWindow.getComputedStyle(node),rect=node.getBoundingClientRect();
    const bw=Math.max(parseFloat(cs.borderTopWidth)||0,parseFloat(cs.borderRightWidth)||0,parseFloat(cs.borderBottomWidth)||0,parseFloat(cs.borderLeftWidth)||0);
    const bg=cs.backgroundColor;
    const hasPaint= bw>0 || (bg&&bg!=='transparent'&&!/rgba\\([^)]*,\\s*0\\s*\\)$/.test(bg));

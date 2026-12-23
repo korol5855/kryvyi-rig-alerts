@@ -28,6 +28,7 @@ button{cursor:pointer}button:active{transform:translateY(1px)}button.primary{bac
 <main><section class="panel">
 <div class="toolbar" id="tools"><button data-add="text">＋ Текст</button><button data-add="frame">▢ Рамка</button><button data-add="line">╱ Лінія</button><button data-add="square">■ Квадрат</button><button data-add="cell">▦ Комірка</button><button data-add="background">Фон</button><button id="duplicate">Дублювати</button><button id="delete">Видалити</button></div>
 <div class="tabs" id="tabs"></div>
+<div class="toolbar" style="margin:8px 0"><select id="scheduleGroup" aria-label="Група"><option value="1.1">Група 1</option><option value="2.1">Група 2</option><option value="3.1">Група 3</option><option value="4.1">Група 4</option><option value="5.1">Група 5</option><option value="6.1">Група 6</option><option value="7.1">Група 7</option><option value="8.1">Група 8</option><option value="9.1">Група 9</option><option value="10.1">Група 10</option><option value="11.1">Група 11</option><option value="12.1">Група 12</option><option value="13.1">Група 13</option><option value="14.1">Група 14</option><option value="15.1">Група 15</option><option value="16.1">Група 16</option><option value="17.1">Група 17</option><option value="18.1">Група 18</option></select><select id="scheduleDay" aria-label="День"><option value="today">Сьогодні</option><option value="tomorrow">Завтра</option></select><button id="loadSchedule" class="primary">Завантажити графік на полотно</button></div>
 <div class="canvas-wrap"><div class="canvas" id="canvas" aria-label="Полотно редактора"></div></div>
 <p class="hint">Торкнись елемента, щоб вибрати його. Перетягуй для переміщення; за нижній правий маркер змінюй ширину й висоту. Масштаб і координати вільні — прив’язки до сітки немає.</p>
 <div class="status" id="status" aria-live="polite"></div>
@@ -85,6 +86,27 @@ function renderInspector(){
  if(o.type!=='background')html+= '<div class="field"><label>Позиція та розмір (%)</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+['x','y','w','h'].map(k=>'<label>'+k.toUpperCase()+'<input style="width:100%" type="number" step=".5" data-prop="'+k+'" value="'+o[k]+'"></label>').join('')+'</div></div>';
  inspector.innerHTML=html;
 }
+async function loadScheduleToCanvas(){
+ const group=$('scheduleGroup').value, day=$('scheduleDay').value;
+ try{
+  const response=await fetch('./schedule.json?ts='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('schedule');
+  const schedules=await response.json(), record=schedules[group]?.[day];
+  if(!record||!Array.isArray(record.slots)||!record.slots.length)throw new Error('empty');
+  const labelDay=day==='today'?'СЬОГОДНІ':'ЗАВТРА';
+  get().items=get().items.filter(o=>!o.fromSchedule);
+  const make=(type, label, text, x,y,w,h, extra={})=>({...defaults[type],id:uid(),z:Date.now()+get().items.length,label,text,x,y,w,h,fromSchedule:true,...extra});
+  get().items.push(make('text','Заголовок графіка',`ГРУПА ${group} · ${labelDay}`,2,3,96,9,{fontSize:24,weight:'700',align:'center',color:'#ffffff'}));
+  record.slots.forEach((slot,i)=>{
+   const outage=slot.type==='Definite', start=slot.start/1440*100, width=(slot.end-slot.start)/1440*100;
+   const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+   get().items.push(make('cell',outage?'Відключення':'Світло є',`${fmt(slot.start)}–${fmt(slot.end)}`,start,25,width,48,{fill:outage?'#8b3038':'#245c43',color:'#ffffff',stroke:1,radius:2,fontSize:Math.max(10,Math.min(18,width*1.1)),weight:'600'}));
+  });
+  get().items.push(make('text','Шкала часу','00:00                         06:00                         12:00                         18:00                         24:00',2,80,96,8,{fontSize:12,color:'#c9cbd1',weight:'500'}));
+  selected=null;render();status.textContent=`Завантажено графік групи ${group} на ${day==='today'?'сьогодні':'завтра'}. Елементи можна редагувати окремо.`;
+ }catch(e){status.textContent='Не вдалося завантажити графік. Перевір, чи доступний schedule.json.';}
+}
+$('loadSchedule').addEventListener('click',loadScheduleToCanvas);
 function add(type){let o={...defaults[type],id:uid(),z:Date.now()};if(type==='background'){get().bg=o.fill;const old=get().items.find(x=>x.type==='background');if(old){old.fill=o.fill;selected=old.id;}else{get().items.unshift(o);selected=o.id;}}else{get().items.push(o);selected=o.id;}render();}
 $('tools').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)add(b.dataset.add);});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;current=+b.dataset.tab;selected=null;renderTabs();render();});

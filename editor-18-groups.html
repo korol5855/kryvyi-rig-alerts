@@ -10,8 +10,8 @@ header strong{margin-right:auto}button,select,input{font:600 13px system-ui;colo
 #status{flex-basis:100%;font-size:12px;color:#a9bfd3;min-height:16px}
 main{padding:10px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;align-items:start}
 #previewWrap{min-width:0;background:#0b1420;border:1px solid #2b4058;border-radius:12px;overflow:hidden}
-#preview{display:block;width:100%;height:70vh;min-height:520px;border:0;background:#080d16}
-#previewLabel{padding:8px 11px;color:#9fb6cc;font-size:12px;border-bottom:1px solid #263b52}
+#preview{display:block;width:100%;height:64vh;min-height:380px;border:0;background:#000}
+#previewLabel{padding:8px 11px;color:#9fb6cc;font-size:12px;border-bottom:1px solid #263b52;background:#000}
 aside{background:#101c2c;border:1px solid #2b4058;border-radius:12px;padding:12px;position:sticky;top:90px;max-height:calc(100dvh - 105px);overflow:auto}
 h3{font-size:13px;color:#9fe0ff;margin:5px 0 10px}.hint{font-size:12px;color:#9fb3c7;line-height:1.45;margin:7px 0 12px}
 .field{display:grid;grid-template-columns:1fr 112px;align-items:center;gap:8px;margin:8px 0}.field label{font-size:12px;color:#c4d5e5}.field input{width:100%;padding:8px}.field .slider-wrap{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center}.field input[type=range]{width:100%;padding:0;accent-color:#53d7b0;touch-action:pan-y}.field output{font-size:12px;color:#9fe0ff;text-align:right;font-variant-numeric:tabular-nums}.field input[type=number]{display:none}
@@ -21,7 +21,7 @@ h3{font-size:13px;color:#9fe0ff;margin:5px 0 10px}.hint{font-size:12px;color:#9f
 #bulk{width:100%;margin:8px 0}
 #message{color:#a6c1d8;font-size:12px;min-height:18px}
 main{display:flex;flex-direction:column;padding:10px;gap:10px}
-#previewWrap{width:100%}#preview{height:48vh;min-height:300px}
+#previewWrap{width:100%;background:#000;border-color:#27384b}#preview{height:62vh;min-height:360px}
 aside{position:static;width:100%;max-height:none;padding:12px}
 #categoryDock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:10px 0}
 .category{min-height:64px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;background:#14263a;border:1px solid #35516d;color:#d8eaff;font-size:11px}
@@ -35,6 +35,7 @@ aside{position:static;width:100%;max-height:none;padding:12px}
 .field .slider-wrap{grid-column:1/-1}
 #selection{font-size:13px}
 @media(max-width:800px){main{padding:8px}#preview{height:42vh;min-height:270px}.field{grid-template-columns:1fr 105px}#categoryDock{gap:5px}.category{min-height:60px;font-size:10px}}
+#canvasControls{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:#000;border-top:1px solid #263b52}.canvas-control{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.canvas-control label{font-size:11px;color:#c4d5e5}.canvas-control input{grid-column:1/-1;width:100%;padding:0;accent-color:#ffe36a}.canvas-control output{font-size:11px;color:#ffe36a}.#canvasControls>span{grid-column:1/-1;color:#8fa6ba;font-size:11px}@media(max-width:520px){#canvasControls{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header><strong>KR Alerts · редактор 18 груп</strong>
@@ -120,28 +121,14 @@ function installFrameTools(){
  const d=frame.contentDocument;if(!d||d.__krrEditorInstalled)return;
  const style=d.createElement('style');style.id='krr-editor-overrides';d.head.appendChild(style);
  const pickStyle=d.createElement('style');pickStyle.textContent='.krr-editor-selected{outline:3px solid #ffe36a!important;outline-offset:2px!important;cursor:crosshair!important}#dailySchedulePage{max-width:none!important}';d.head.appendChild(pickStyle);
- function selectAt(ev){
-  let hit=ev.target&&ev.target.nodeType===1?ev.target:ev.target&&ev.target.parentElement;
-  if(!hit)return;
-  if(!hit.closest||!hit.closest('#dashTimeline')){
-   if(Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)){
-    const under=d.elementFromPoint(ev.clientX,ev.clientY);
-    if(under)hit=under;
-   }
-  }
-  if(!hit||!hit.closest||!hit.closest('#dashTimeline'))return;
-  // Select the exact DOM element under the finger. Do not promote it to a
-  // painted ancestor: doing so makes every tap select only the group frame.
-  const target=hit;
-  const info=identify(target);selected=info;selectedInfo=info;
-  d.querySelectorAll('.krr-editor-selected').forEach(x=>x.classList.remove('krr-editor-selected'));
-  target.classList.add('krr-editor-selected');
-  $('selection').textContent=info.label+' · '+info.tag+(info.classes?' · '+info.classes:'')+' · ВИБРАНО';
-  fillControls(target);say('Вибрано саме той елемент, на який натиснуто. Налаштування застосовуються до нього або до всіх таких елементів.');
-  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
- }
- d.addEventListener('pointerdown',selectAt,true);
- d.addEventListener('click',ev=>{if(ev.detail===0)selectAt(ev)},true);
+ let selectedNode=null,gesture=null,selectionBox=null;
+ function makeSelectionBox(){if(selectionBox)return selectionBox;selectionBox=d.createElement('div');selectionBox.id='krr-free-selection-box';selectionBox.style.cssText='position:fixed;z-index:2147483646;border:2px solid #ffe36a;pointer-events:none;box-sizing:border-box;display:none';['nw','n','ne','e','se','s','sw','w'].forEach(dir=>{const h=d.createElement('i');h.className='krr-free-handle';h.dataset.dir=dir;const pos={nw:'left:0;top:0',n:'left:50%;top:0',ne:'left:100%;top:0',e:'left:100%;top:50%',se:'left:100%;top:100%',s:'left:50%;top:100%',sw:'left:0;top:100%',w:'left:0;top:50%'}[dir];h.style.cssText='position:absolute;width:14px;height:14px;border:2px solid #111;background:#ffe36a;border-radius:3px;pointer-events:auto;touch-action:none;transform:translate(-50%,-50%);'+pos;selectionBox.appendChild(h)});d.body.appendChild(selectionBox);return selectionBox}
+ function updateSelectionBox(){if(!selectedNode||!selectedNode.isConnected||!selectionBox)return;const r=selectedNode.getBoundingClientRect();selectionBox.style.display='block';selectionBox.style.left=r.left+'px';selectionBox.style.top=r.top+'px';selectionBox.style.width=Math.max(1,r.width)+'px';selectionBox.style.height=Math.max(1,r.height)+'px'}
+ function persistGesture(props){if(!selectedNode||!selectedInfo)return;const rules=modeRules();let rule=rules.find(x=>x.selector===selectedInfo.path);if(!rule){rule={selector:selectedInfo.path,props:{}};rules.push(rule)}Object.assign(rule.props,props);applyRules();updateSelectionBox()}
+ function beginGesture(ev,target,kind){const r=target.getBoundingClientRect(),cs=w.getComputedStyle(target),tr=cs.translate&&cs.translate!=='none'?cs.translate.split(/\\s+/):[];gesture={kind,dir:kind==='resize'?ev.target.dataset.dir:'',target,x:ev.clientX,y:ev.clientY,left:parseFloat(target.style.left)||0,top:parseFloat(target.style.top)||0,width:r.width,height:r.height,tx:parseFloat(tr[0])||0,ty:parseFloat(tr[1])||0,moved:false};
+ const move=e=>{if(!gesture)return;const g=gesture,dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)+Math.abs(dy)>2)g.moved=true;if(g.kind==='move')g.target.style.setProperty('translate',(g.tx+dx)+'px '+(g.ty+dy)+'px','important');else{let width=g.width,height=g.height,left=g.left,top=g.top,dir=g.dir;if(dir.includes('e'))width=Math.max(8,g.width+dx);if(dir.includes('s'))height=Math.max(8,g.height+dy);if(dir.includes('w')){width=Math.max(8,g.width-dx);left=g.left+dx}if(dir.includes('n')){height=Math.max(8,g.height-dy);top=g.top+dy}g.target.style.setProperty('position','relative','important');g.target.style.setProperty('width',width+'px','important');g.target.style.setProperty('height',height+'px','important');g.target.style.setProperty('left',left+'px','important');g.target.style.setProperty('top',top+'px','important')}updateSelectionBox();e.preventDefault()};
+ const end=()=>{d.removeEventListener('pointermove',move,true);d.removeEventListener('pointerup',end,true);d.removeEventListener('pointercancel',end,true);const g=gesture;gesture=null;if(!g||!g.moved){updateSelectionBox();return}if(g.kind==='move')persistGesture({translate:g.target.style.translate});else persistGesture({position:'relative',width:g.target.style.width,height:g.target.style.height,left:g.target.style.left,top:g.target.style.top});say(g.kind==='move'?'Елемент переміщено на полотні.':'Розмір елемента змінено на полотні.')};d.addEventListener('pointermove',move,true);d.addEventListener('pointerup',end,true);d.addEventListener('pointercancel',end,true);ev.preventDefault()}
+ function selectAt(ev){const handle=ev.target&&ev.target.closest?ev.target.closest('.krr-free-handle'):null;if(handle&&selectedNode){beginGesture(ev,selectedNode,'resize');ev.stopPropagation();ev.stopImmediatePropagation();return}let hit=ev.target&&ev.target.nodeType===1?ev.target:ev.target&&ev.target.parentElement;if(!hit)return;if(!hit.closest||!hit.closest('#dashTimeline')){if(Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)){const under=d.elementFromPoint(ev.clientX,ev.clientY);if(under)hit=under}}if(!hit||!hit.closest||!hit.closest('#dashTimeline'))return;const target=hit,info=identify(target);selected=info;selectedInfo=info;selectedNode=target;d.querySelectorAll('.krr-editor-selected').forEach(x=>x.classList.remove('krr-editor-selected'));target.classList.add('krr-editor-selected');$('selection').textContent=info.label+' · '+info.tag+(info.classes?' · '+info.classes:'')+' · ВИБРАНО';fillControls(target);makeSelectionBox();updateSelectionBox();say('Вибрано елемент. Перетягни його або зміни розмір за жовті маркери.');beginGesture(ev,target,'move');ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation()}
  const observer=new MutationObserver(()=>{if(!applying)applyRules()});
  observer.observe(d.body,{childList:true,subtree:true});
  d.__krrEditorInstalled=true;
@@ -232,22 +219,19 @@ function buildCategoryDock(){
 }
 buildCategoryDock();
 
+function storeRule(selector,props){const rules=modeRules();let rule=rules.find(x=>x.selector===selector);if(!rule){rule={selector,props:{}};rules.push(rule)}Object.assign(rule.props,props);applyRules()}
 function buildLayoutControls(){
  const box=document.createElement('section');box.id='layoutControls';box.className='category-panel active';
- box.innerHTML='<h3>Розкладка сітки</h3><div class="field"><label for="groupsPerRow">Груп у рядку</label><select id="groupsPerRow"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select></div><div class="field"><label for="cellsPerRow">Комірок у рядку</label><select id="cellsPerRow"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>8</option><option>12</option><option>24</option></select></div><p class="hint">Для добового прогнозу: окремо кількість груп у рядку та кількість годинних комірок у рядку.</p><button id="applyLayout" type="button">Застосувати розкладку</button>';
- const dock=document.getElementById('categoryDock');dock.after(box);
- $('applyLayout').addEventListener('click',()=>{
-  if(mode!=='forecast18'){say('Кількість комірок у рядку зараз налаштовується для «Добового прогнозу · 18 груп».');return}
-  const groups=Number($('groupsPerRow').value),cells=Number($('cellsPerRow').value),rules=modeRules();
-  ['#dashTimeline .daily-forecast18-list','#dashTimeline .dayweather-grid'].forEach((selector,i)=>{
-   const columns=i===0?groups:cells;let rule=rules.find(x=>x.selector===selector);
-   if(!rule){rule={selector,props:{}};rules.push(rule)}
-   rule.props['grid-template-columns']='repeat('+columns+',minmax(0,1fr))';
-  });
-  applyRules();say('Розкладку застосовано: '+groups+' груп у рядку, '+cells+' комірок у рядку.');
- });
+ box.innerHTML='<h3>Вільна розкладка вибраного контейнера</h3><div class="field"><label for="freeColumns">Елементів у рядку</label><select id="freeColumns"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>18</option><option>24</option></select></div><div class="field"><label for="freeGap">Відстань між елементами (px)</label><input id="freeGap" type="range" min="0" max="80" value="8"><output id="freeGapValue">8 px</output></div><button id="applyLayout" type="button">Застосувати до вибраного контейнера</button><p class="hint">Працює для всіх семи графіків. Вибери контейнер, усередині якого треба розкласти елементи.</p>';
+ document.getElementById('categoryDock').after(box);$('freeGap').addEventListener('input',()=>$('freeGapValue').textContent=$('freeGap').value+' px');
+ $('applyLayout').addEventListener('click',()=>{if(!selected){say('Спочатку вибери контейнер на полотні.');return}storeRule(selected.path,{display:'grid','grid-template-columns':'repeat('+Number($('freeColumns').value)+',minmax(0,1fr))',gap:$('freeGap').value+'px','align-items':'stretch'});say('Розкладку застосовано до вибраного контейнера.')});
 }
-buildLayoutControls();
+function buildCanvasControls(){
+ const box=document.createElement('div');box.id='canvasControls';box.innerHTML='<div class="canvas-control"><label for="canvasWidth">Ширина полотна</label><output id="canvasWidthValue">1100 px</output><input id="canvasWidth" type="range" min="320" max="2400" step="10" value="1100"></div><div class="canvas-control"><label for="canvasHeight">Висота полотна</label><output id="canvasHeightValue">760 px</output><input id="canvasHeight" type="range" min="240" max="1800" step="10" value="760"></div><span>Чорне полотно · розмір рамки не залежить від ширини сайту.</span>';$('previewWrap').append(box);
+ const apply=()=>{const d=frame.contentDocument,root=d&&d.getElementById('dashTimeline');if(!root)return;const width=Number($('canvasWidth').value),height=Number($('canvasHeight').value);$('canvasWidthValue').textContent=width+' px';$('canvasHeightValue').textContent=height+' px';const props={width:width+'px','min-width':width+'px',height:height+'px','min-height':height+'px','box-sizing':'border-box',padding:'18px',border:'2px dashed #8ca4bb',background:'#000',overflow:'visible'};Object.entries(props).forEach(([p,v])=>root.style.setProperty(p,v,'important'));const page=d.getElementById('dailySchedulePage');if(page){page.style.setProperty('width','max-content','important');page.style.setProperty('min-width','100%','important');page.style.setProperty('max-width','none','important')}storeRule('#dashTimeline',props)};
+ $('canvasWidth').addEventListener('input',apply);$('canvasHeight').addEventListener('input',apply);
+}
+buildLayoutControls();buildCanvasControls();
 
 $('fontSizeSlider').min='1';$('fontSizeSlider').max='100';$('fontSizeSlider').step='1';
 $('fontSizeOutput').textContent='— px';

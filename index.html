@@ -9041,14 +9041,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 
 
 <!-- KR FORECAST MIXED HOURS: USE SHARED CARD COLORS -->
-<style id="kr-forecast-mixed-hours-shared-palette">
-:root:not([data-krr-daily-shell="snow"]) #dailySchedulePage .dayweather-hour.mixed{
- background:linear-gradient(180deg,#176c4c 0 50%,#922f3b 50% 100%)!important;border-color:#91a5b8!important;
-}
-:root[data-krr-daily-shell="snow"] #dailySchedulePage .dayweather-hour.mixed{
- background:linear-gradient(180deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;border-color:#a8bac7!important;
-}
-</style>
+
 
 
 <!-- KR DAILY FORECAST CURRENT HOUR OUTLINE: SNOW VIOLET -->
@@ -9748,12 +9741,5 @@ body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell
 :root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed{
  background:linear-gradient(90deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;
 }
-/* Daily forecast 18 groups: split left/right. */
-body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.mixed{
- background:linear-gradient(90deg,#176c4c 0 50%,#922f3b 50% 100%)!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.mixed,
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.mixed{
- background:linear-gradient(90deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;
-}
+/* Daily forecast 18 groups: preserve the inline, time-proportional 90deg gradient. */
 </style>

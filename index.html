@@ -9520,3 +9520,17 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 
 <!-- KR SNOW DETAILED GRAPH ONLY: FORCE LAVENDER GROUP LABELS -->
 
+
+
+<!-- KR ORIGINAL SCALE: TIME MARKER WITHOUT GLOW -->
+<style id="kr-original-scale-time-marker-no-glow">
+/* Keep the current-time marker and its time label exactly as styled; remove all glow only. */
+body.krr-schedule-tab-view #dashTimeline .dash-now,
+body.krr-schedule-tab-view #dashTimeline .dash-now span,
+body.krr-schedule-tab-view #dashTimeline .dash-now::before,
+body.krr-schedule-tab-view #dashTimeline .dash-now::after{
+ box-shadow:none!important;
+ filter:none!important;
+ text-shadow:none!important;
+}
+</style>

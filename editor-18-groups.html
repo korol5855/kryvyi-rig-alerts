@@ -115,35 +115,48 @@ function bootFrame(){
  installFrameTools();return true;
 }
 function installFrameTools(){
- const d=frame.contentDocument;if(!d||d.__krrEditorInstalled)return;d.__krrEditorInstalled=true;
+ const d=frame.contentDocument;if(!d||d.__krrEditorInstalled)return;
  const style=d.createElement('style');style.id='krr-editor-overrides';d.head.appendChild(style);
- const observer=new MutationObserver(()=>{if(!applying)applyRules();});
- observer.observe(d.getElementById('dashTimeline'),{childList:true,subtree:true});
- d.addEventListener('click',ev=>{
-  const hit=ev.target.closest('#dashTimeline *');if(!hit)return;
-  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
-  // Prefer the actual visual card/frame over a nested clock, number or text node.
-  let target=hit, node=hit, frameCandidate=null, borderedCandidate=null;
-  while(node&&node.id!=='dashTimeline'){
+ const pickStyle=d.createElement('style');pickStyle.textContent='.krr-editor-selected{outline:3px solid #ffe36a!important;outline-offset:2px!important;cursor:crosshair!important}#dailySchedulePage{max-width:none!important}';d.head.appendChild(pickStyle);
+ function selectAt(ev){
+  let hit=ev.target&&ev.target.nodeType===1?ev.target:ev.target&&ev.target.parentElement;
+  if(!hit||!d.getElementById('dashTimeline'))return;
+  let inside=hit.closest('#dashTimeline');
+  if(!inside&&Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)){
+   const under=d.elementFromPoint(ev.clientX,ev.clientY);
+   if(under)hit=under;
+   inside=hit.closest&&hit.closest('#dashTimeline');
+  }
+  if(!inside)return;
+  const timeline=d.getElementById('dashTimeline');
+  let node=hit,frameCandidate=null,borderedCandidate=null;
+  while(node&&node!==timeline){
    const cs=frame.contentWindow.getComputedStyle(node),rect=node.getBoundingClientRect();
    const bw=Math.max(parseFloat(cs.borderTopWidth)||0,parseFloat(cs.borderRightWidth)||0,parseFloat(cs.borderBottomWidth)||0,parseFloat(cs.borderLeftWidth)||0);
    const bg=cs.backgroundColor;
-   const hasPaint= bw>0 || (bg&&bg!=='transparent'&&!/rgba\\([^)]*,\\s*0\\s*\\)$/.test(bg));
+   const hasPaint=bw>0||(bg&&bg!=='transparent'&&!/rgba\\([^)]*,\\s*0\\s*\\)$/.test(bg));
    const cls=String(node.className&&node.className.baseVal!==undefined?node.className.baseVal:node.className||'');
-   if(hasPaint&&rect.width>=70&&rect.height>=28){
+   if(hasPaint&&rect.width>=35&&rect.height>=18){
     if(!borderedCandidate)borderedCandidate=node;
-    if(/card|frame|panel|layout|row|container|wrap/i.test(cls)){frameCandidate=node;break;}
+    if(/card|frame|panel|layout|row|container|wrap|group/i.test(cls)){frameCandidate=node;break;}
    }
    node=node.parentElement;
   }
-  target=frameCandidate||borderedCandidate||hit;
+  const target=frameCandidate||borderedCandidate||hit;
   const info=identify(target);selected=info;selectedInfo=info;
   d.querySelectorAll('.krr-editor-selected').forEach(x=>x.classList.remove('krr-editor-selected'));
   target.classList.add('krr-editor-selected');
-  $('selection').textContent=info.label+' · '+info.tag+(info.classes?' · '+info.classes:'')+' · РАМКА/БЛОК';
-  fillControls(target);say('Вибрано зовнішній блок. У «Кольори» окремо змінюй фон, рамку та текст.');
- },true);
- const pickStyle=d.createElement('style');pickStyle.textContent='.krr-editor-selected{outline:3px solid #ffe36a!important;outline-offset:2px!important;cursor:crosshair!important}#dailySchedulePage{max-width:none!important}';d.head.appendChild(pickStyle);
+  $('selection').textContent=info.label+' · '+info.tag+(info.classes?' · '+info.classes:'')+' · ВИБРАНО';
+  fillControls(target);say('Елемент вибрано. Налаштування застосовуються до нього або до всіх таких елементів.');
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+ }
+ // Pointer events work consistently for taps, mouse and stylus inside the preview iframe.
+ d.addEventListener('pointerdown',selectAt,true);
+ d.addEventListener('click',ev=>{if(ev.detail===0)selectAt(ev)},true);
+ // Observe the document, not a possibly-not-yet-rendered graph node.
+ const observer=new MutationObserver(()=>{if(!applying)applyRules()});
+ observer.observe(d.body,{childList:true,subtree:true});
+ d.__krrEditorInstalled=true;
 }
 function identify(el){
  const classes=[...el.classList].filter(c=>!['current','selected','selected-group','selected-col','is-current','krr-editor-selected'].includes(c));

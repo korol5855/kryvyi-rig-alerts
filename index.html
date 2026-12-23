@@ -9722,35 +9722,46 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 <!-- KR ORIGINAL PREVIEW: MATTE GRAPHITE-NAVY PALETTE -->
 
 
-<!-- KR ORIGINAL PREVIEW: OLED BLACK + CYAN BUTTON SHEEN + TURQUOISE ACCENT -->
+<!-- KR ORIGINAL PREVIEW: stronger button gradient + violet replaces yellow accent -->
 <style id="kr-original-preview-cyan-button-sheen">
-/* Preview only. Keep the existing OLED-dark surfaces, branding, group/status colors,
-   layout, sizing, typography, borders and interactions unchanged. */
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]){
- --gold:#43c9dc;
- --kr-warning:#43c9dc;
+/* Keep OLED black, existing blue identity, status/group colors and all geometry. */
+:root[data-krr-theme="kr-original"]{
+ --gold:#9b82ff!important;
+ --kr-warning:#9b82ff!important;
 }
-/* Restrained blue-to-cyan depth on controls only; no broad card or page gradients. */
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
- .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
- .group-mode-switch button,.tg-link,.vd-tabs span
-){
- background-image:linear-gradient(118deg,#10283b 0%,#123b52 48%,#15506a 100%)!important;
- border-color:#28617a!important;
- box-shadow:inset 0 1px 0 rgba(159,224,245,.12),0 2px 8px rgba(0,0,0,.22)!important;
+/* Make the button treatment visibly different: deep blue -> vivid cyan -> blue. */
+:root[data-krr-theme="kr-original"] button.btn,
+:root[data-krr-theme="kr-original"] .btn,
+:root[data-krr-theme="kr-original"] .tab,
+:root[data-krr-theme="kr-original"] .header-settings-button,
+:root[data-krr-theme="kr-original"] .header-theme-button,
+:root[data-krr-theme="kr-original"] .dash-view-button,
+:root[data-krr-theme="kr-original"] .group-mode-switch button{
+ background:linear-gradient(112deg,#123451 0%,#087d9d 48%,#155b83 100%)!important;
+ border:1px solid #36c9f2!important;
+ color:#eafaff!important;
+ box-shadow:inset 0 1px 0 rgba(210,248,255,.28),0 3px 12px rgba(0,157,202,.22)!important;
 }
-/* Active controls get a slightly brighter cyan end, without changing their shape. */
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
- .tab.active,.dash-view-button[aria-pressed="true"],
- .group-choice[aria-pressed="true"]
-){
- background-image:linear-gradient(118deg,#12364c 0%,#15506a 52%,#17627a 100%)!important;
- border-color:#43c9dc!important;
+/* Selected controls receive a brighter cyan-violet edge, without changing shape. */
+:root[data-krr-theme="kr-original"] .tab.active,
+:root[data-krr-theme="kr-original"] button[aria-pressed="true"]{
+ background:linear-gradient(112deg,#14516e 0%,#078eaa 55%,#365b9d 100%)!important;
+ border-color:#69e4ff!important;
+ box-shadow:inset 0 1px 0 rgba(230,252,255,.35),0 0 12px rgba(54,201,242,.24)!important;
 }
-/* Replace only the former gold accent treatment with cool turquoise. */
-:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
- .notice,.notice:not(.error)
-){
- border-left-color:#43c9dc!important;
+/* Replace hard-coded yellow time markers and current-column accents too. */
+:root[data-krr-theme="kr-original"] .dash-now,
+:root[data-krr-theme="kr-original"] .dtek18-now{
+ background:#9b82ff!important;
+ box-shadow:0 0 5px #9b82ff,0 0 12px rgba(155,130,255,.72)!important;
+}
+:root[data-krr-theme="kr-original"] .dash-now span,
+:root[data-krr-theme="kr-original"] .dtek18-now-label{
+ border-color:#b8a8ff!important;
+ background:linear-gradient(180deg,#c2b5ff,#8d70f2)!important;
+ color:#171126!important;
+}
+:root[data-krr-theme="kr-original"] body.krr-daily-heatmap-view .daily-heat-cell.selected-col{
+ box-shadow:inset 0 0 0 2px #9b82ff,0 0 8px rgba(155,130,255,.62)!important;
 }
 </style>

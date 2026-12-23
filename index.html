@@ -9834,3 +9834,41 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
  box-shadow:0 0 0 1px rgba(128,84,181,.18),0 2px 8px rgba(112,70,159,.10)!important;
 }
 </style>
+
+
+<!-- FINAL: hidden group selection must return the primary timeline to its exact base appearance -->
+<style id="kr-primary-timeline-hidden-selection-final">
+/* Dark KR Original: selected badge and its inner face exactly match ordinary badges. */
+:root:not([data-krr-theme="kr-snow"]) #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-row-label{
+ background:linear-gradient(180deg,#6f91a8 0%,#29465c 48%,#142b40 100%)!important;
+ color:#f0f8ff!important;text-shadow:0 1px 2px #071421!important;
+ filter:none!important;transform:none!important;box-shadow:none!important;
+}
+:root:not([data-krr-theme="kr-snow"]) #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-row-label::before{
+ background:linear-gradient(180deg,#263f53 0%,#142b40 55%,#0c1c2d 100%)!important;
+ box-shadow:inset 0 1px #ffffff30!important;
+}
+/* KR Snow: selected badge and its inner face exactly match ordinary blue badges with violet edge. */
+:root[data-krr-theme="kr-snow"] #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-row-label{
+ background:linear-gradient(145deg,#eaf4fa 0%,#dcebf5 100%)!important;background-color:#e4eff7!important;
+ color:#172f43!important;-webkit-text-fill-color:#172f43!important;
+ border:2px solid #9872c4!important;text-shadow:none!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px rgba(39,77,104,.08)!important;
+ filter:none!important;transform:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-row-label::before{
+ background:linear-gradient(145deg,#f1f7fb 0%,#dcebf5 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95)!important;
+ border-color:#9872c4!important;
+}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-track{
+ outline:none!important;outline-offset:0!important;box-shadow:none!important;
+}
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected,
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment,
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment.on,
+#dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment.off{
+ filter:none!important;transform:none!important;
+}
+</style>
+

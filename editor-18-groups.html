@@ -91,12 +91,12 @@ function importGraph(){
    const hasPaint=(cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='transparent')||cs.backgroundImage!=='none'||(cs.borderTopWidth!=='0px'&&cs.borderTopStyle!=='none');
    if(!text&&!hasPaint)return;
    let kind='text';
-   if(/daily-heat-cell|daily-interval-group|daily-upcoming-group|daily-heat-group/.test(cls))kind='square';
-   else if(/daily-group-number|dtek18-group|dayweather-group-label|dash-row-label/.test(cls))kind='groupLabel';
+   if(/^\d{1,2}:\d{2}(?:\s*[–-]\s*\d{1,2}:\d{2})?$/.test(text))kind='clock';
+   else if(/daily-heat-cell/.test(cls))kind='square';
+   else if(/daily-group-number|dtek18-group|dayweather-group-label|dash-row-label|daily-interval-group|daily-upcoming-group|daily-heat-group/.test(cls))kind='groupLabel';
    else if(/dayweather-card|dayweather-layout|daily-group-row|daily-interval|daily-upcoming-event/.test(cls))kind='card';
    else if(/daily-heat-hour-label|daily-group-period|daily-upcoming-event-head|daily-interval-top/.test(cls))kind='time';
    else if(!text&&hasPaint)kind='shape';
-   else if(/^\d{1,2}:\d{2}(?:\s*[–-]\s*\d{1,2}:\d{2})?$/.test(text))kind='clock';
    make(n,idx,kind,text?'text':'rect',text,n);
   });
   if(!list.length)return false;

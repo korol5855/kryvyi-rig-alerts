@@ -9753,44 +9753,47 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 </style>
 
 
-<!-- KR ORIGINAL PREVIEW: REFINED NAVY GLASS PASS -->
-<style id="kr-original-preview-refined-navy-glass">
-/* Preview-only finish: deepen the navy surfaces and add controlled glass highlights.
-   No layout, sizing, typography, spacing, interaction or theme-color changes. */
+<!-- KR ORIGINAL PREVIEW: MATTE GRAPHITE-NAVY PALETTE -->
+<style id="kr-original-preview-matte-graphite">
+/* Color-only palette pass: calm matte surfaces, clear tonal hierarchy, no glass or glow.
+   Existing dimensions, spacing, typography, shapes, state colors and behavior stay intact. */
 :root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) body{
- background-image:
-  radial-gradient(ellipse 105% 48% at 50% -12%,rgba(57,112,151,.24) 0%,rgba(28,66,96,.13) 42%,transparent 76%),
-  radial-gradient(ellipse 70% 45% at 100% 34%,rgba(29,73,108,.14),transparent 72%),
-  linear-gradient(180deg,rgba(7,22,37,.10),rgba(3,13,25,.20))!important;
- background-attachment:scroll!important;
+ background-color:#0a111c!important;
+ background-image:linear-gradient(180deg,#0d1724 0%,#0a111c 48%,#080e17 100%)!important;
 }
 :root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
  .panel,.card,.settings-card,.schedule-card,.dash-hero,.dash-status-card,
  .dash-timeline-section,.utility-bar,#dailySchedulePage,#secondaryInfoPage,
- .schedule-details,.daily-interval,.daily-upcoming-event,.daily-group-row,
- .daily-intervals-empty,.daily-upcoming-empty,.group-choice,.group-picker-summary
+ .schedule-details,.daily-intervals-empty,.daily-upcoming-empty,.group-picker-summary
 ){
- border-color:rgba(111,164,201,.22)!important;
- background-image:
-  linear-gradient(152deg,rgba(126,183,219,.105) 0%,rgba(65,112,148,.045) 30%,rgba(4,17,30,.20) 100%),
-  linear-gradient(180deg,rgba(255,255,255,.025),transparent 36%)!important;
- box-shadow:
-  inset 0 1px 0 rgba(190,225,247,.12),
-  inset 0 -1px 0 rgba(0,0,0,.24),
-  0 7px 22px rgba(0,0,0,.19)!important;
+ background-color:#131f2e!important;
+ background-image:none!important;
+ border-color:#2a3c50!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
+ .group,.group-choice,.daily-group-row,.daily-upcoming-event
+){
+ background-color:#172536!important;
+ background-image:none!important;
+ border-color:#30465d!important;
+ box-shadow:none!important;
 }
 :root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
  .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
  .group-mode-switch button,.tg-link,.vd-tabs span
 ){
- border-color:rgba(128,177,210,.25)!important;
- background-image:
-  linear-gradient(180deg,rgba(194,226,247,.17) 0%,rgba(120,168,200,.065) 36%,rgba(0,0,0,.17) 100%)!important;
- box-shadow:inset 0 1px 0 rgba(226,243,255,.15),0 3px 9px rgba(0,0,0,.16)!important;
+ background-color:#1a2a3d!important;
+ background-image:none!important;
+ border-color:#354b62!important;
+ box-shadow:none!important;
 }
 :root[data-krr-theme="kr-original"]:not([data-krr-daily-shell="snow"]) :is(
- .group-choice[aria-pressed="true"],.tab.active,.dash-view-button[aria-pressed="true"]
+ .tab.active,.dash-view-button[aria-pressed="true"],
+ .group-choice[aria-pressed="true"]
 ){
- box-shadow:inset 0 1px 0 rgba(255,245,207,.18),0 0 0 1px rgba(255,209,102,.22),0 4px 13px rgba(255,209,102,.09)!important;
+ background-color:#20364a!important;
+ border-color:#54718b!important;
+ box-shadow:none!important;
 }
 </style>

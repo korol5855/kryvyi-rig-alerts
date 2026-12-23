@@ -6376,11 +6376,13 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 
 <style id="kr-heatmap-legend-match-cells">
 /* Heatmap legend swatches use the exact same colors as the cells above. */
-:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend i.on{
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend span > i.on{
  background:#38c998!important;
+ background-image:none!important;
 }
-:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend i.off{
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend span > i.off{
  background:#e66b79!important;
+ background-image:none!important;
 }
 :root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend i.mixed{
  background:linear-gradient(180deg,#176c4c 0 50%,#922f3b 50% 100%)!important;

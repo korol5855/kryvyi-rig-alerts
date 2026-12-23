@@ -9654,29 +9654,32 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 
 <!-- KR SNOW: MATCH STATUS DOTS AND COUNT TEXT TO SITE PALETTE ONLY -->
 <style id="kr-snow-status-colors-only">
-/* Keep the original legend layout and surfaces; recolor only its three status dots. */
+/* Keep the original legend layout and surfaces; recolor only status dots and label text. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-on){color:#287b59!important;-webkit-text-fill-color:#287b59!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-unknown){color:#718391!important;-webkit-text-fill-color:#718391!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-off){color:#b94d5d!important;-webkit-text-fill-color:#b94d5d!important}
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend .tl-on{
- background:#229768!important;border-color:#14764f!important;
+ background:#3b9b72!important;border-color:#287b59!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend .tl-unknown{
- background:#9aaab6!important;border-color:#748895!important;
+ background:#9aaab6!important;border-color:#718391!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend .tl-off{
- background:#d84d60!important;border-color:#b93449!important;
+ background:#d66a78!important;border-color:#b94d5d!important;
 }
 /* Lower live totals: retain the existing card and spacing; recolor only dots and text. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on,
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on *{
- color:#176b49!important;-webkit-text-fill-color:#176b49!important;
+ color:#287b59!important;-webkit-text-fill-color:#287b59!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off,
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off *{
- color:#a93649!important;-webkit-text-fill-color:#a93649!important;
+ color:#b94d5d!important;-webkit-text-fill-color:#b94d5d!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on .daily-count-dot{
- background:#229768!important;border:0!important;box-shadow:none!important;
+ background:#3b9b72!important;border:0!important;box-shadow:none!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off .daily-count-dot{
- background:#d84d60!important;border:0!important;box-shadow:none!important;
+ background:#d66a78!important;border:0!important;box-shadow:none!important;
 }
 </style>

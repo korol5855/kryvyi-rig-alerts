@@ -1721,7 +1721,17 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
 <style id="main-heading-detail-button">.wrap>.top{margin-bottom:8px}.main-heading-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 8px}.main-heading-copy{min-width:0}.main-heading-copy h1{margin:0 0 8px}.main-heading-copy .sub{margin:0 0 20px}.main-detail-schedule-button{flex:0 0 auto;align-self:flex-start;transform:translateY(4px);min-height:38px;padding:0 15px;border:1px solid rgba(145,180,210,.25);border-radius:10px;background:rgba(25,43,62,.9);color:#c9d8e8;font:750 13px/1 Manrope,system-ui,sans-serif;cursor:pointer}.main-detail-schedule-button:hover,.main-detail-schedule-button[aria-current="page"]{border-color:rgba(83,211,255,.55);background:rgba(24,91,121,.30);color:#9bcbdc}@media(max-width:600px){.main-heading-row{gap:8px}.main-detail-schedule-button{min-height:36px;padding:0 10px;font-size:11px;white-space:nowrap}.main-heading-copy h1{font-size:clamp(21px,6vw,30px)}}</style>
 
 <div class="daytabs main-daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><div class="dash-schedule-pending tomorrow-pending-notice" id="mainTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
-<div class="dash-group-switch" id="dashGroupSwitch" hidden aria-label="Перемикання між вибраними групами"></div><div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-view-tools main-view-tools"><button type="button" class="dash-view-button" id="dashViewButton" aria-expanded="false">Вигляд</button><div class="dash-view-menu" id="dashViewMenu" hidden><button type="button" data-dash-view="clock">24 години</button><button type="button" data-dash-view="twelve">12 годин</button><button type="button" data-dash-view="timeline">Шкала часу</button><button type="button" data-dash-view="agenda">Вертикальний розклад</button><button type="button" data-dash-view="dtekgrid">Погодинний</button><button type="button" data-dash-view="dayweather">Добовий прогноз</button></div></div><div class="dash-state" id="dashState">Огляд усіх 18 груп</div><div class="dash-view-group-label" id="dashViewGroupLabel" hidden></div><div class="dash-dial" id="dashDial"></div><div class="dash-alt-view" id="dashAltView" hidden><div class="dash-alt-topline"><div class="dash-alt-group" id="dashAltGroup">ГРУПА —</div><div class="dash-alt-state" id="dashAltState">СТАН НЕВІДОМИЙ</div></div><div class="dash-alt-countdown"><span id="dashAltLabel">До наступної зміни</span><b id="dashAltCountdown">--:--:--</b><small id="dashAltNext">Оберіть групу</small></div><div class="dash-scale"><div class="dash-scale-hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="dash-scale-track" id="dashScaleTrack"></div></div><div class="dash-alt-details" id="dashAltDetails"></div></div><div class="dash-agenda-view" id="dashAgendaView" hidden></div><div class="dash-compare-view" id="dashCompareView" hidden></div><div class="dash-twelve-view" id="dashTwelveView" hidden></div><div class="dash-dtek-grid-view" id="dashDtekGridView" hidden></div><div class="dash-dayweather-view" id="dashDayWeatherView" hidden></div><div class="dash-minimal-view" id="dashMinimalView" hidden><div class="dash-minimal-group" id="dashMinimalGroup">ГРУПА —</div><div class="dash-minimal-state" id="dashMinimalState">ОБЕРІТЬ ГРУПУ</div><div class="dash-minimal-label" id="dashMinimalLabel">До наступної зміни</div><div class="dash-minimal-countdown" id="dashMinimalCountdown">--:--:--</div><div class="dash-minimal-next" id="dashMinimalNext">Оберіть групу, щоб побачити наступну зміну</div><div class="dash-minimal-events" id="dashMinimalEvents"></div></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу в загальному списку нижче, щоб відкрити персональний огляд</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
+<style id="dash-no-outages-notice-style">
+#dashNoOutagesNotice{margin:0 0 12px;padding:13px 16px;border:1px solid var(--kr-line);border-radius:13px;background:var(--kr-panel);color:var(--kr-text);box-shadow:0 6px 20px rgba(0,0,0,.08)}
+#dashNoOutagesNotice[hidden]{display:none!important}
+#dashNoOutagesNotice strong{display:block;color:var(--kr-on);font-size:15px;font-weight:800;line-height:1.35}
+#dashNoOutagesNotice span{display:block;margin-top:4px;color:var(--kr-muted);font-size:12px;line-height:1.4}
+#dashHero.dash-no-outages :is(.dash-center-label,.dash-center-countdown,.dash-alt-countdown,.dash-agenda-countdown,.twelve-countdown,.dtek-grid-timer,.dash-minimal-label,.dash-minimal-countdown,.dash-minimal-next,.dash-progress){visibility:hidden!important}
+#dashHero.dash-no-outages .dash-progress{height:0!important;margin:0!important}
+</style>
+<div class="dash-group-switch" id="dashGroupSwitch" hidden aria-label="Перемикання між вибраними групами"></div>
+<div id="dashNoOutagesNotice" hidden role="status" aria-live="polite"><strong>На сьогодні відключень не планується</strong><span data-no-outages-detail>Очікуйте графік на завтра (можливі зміни на сьогодні).</span></div>
+<div class="dash-hero-pair" id="dashHeroPair"><section class="dash-hero card" id="dashHero" aria-live="polite"><div class="dash-view-tools main-view-tools"><button type="button" class="dash-view-button" id="dashViewButton" aria-expanded="false">Вигляд</button><div class="dash-view-menu" id="dashViewMenu" hidden><button type="button" data-dash-view="clock">24 години</button><button type="button" data-dash-view="twelve">12 годин</button><button type="button" data-dash-view="timeline">Шкала часу</button><button type="button" data-dash-view="agenda">Вертикальний розклад</button><button type="button" data-dash-view="dtekgrid">Погодинний</button><button type="button" data-dash-view="dayweather">Добовий прогноз</button></div></div><div class="dash-state" id="dashState">Огляд усіх 18 груп</div><div class="dash-view-group-label" id="dashViewGroupLabel" hidden></div><div class="dash-dial" id="dashDial"></div><div class="dash-alt-view" id="dashAltView" hidden><div class="dash-alt-topline"><div class="dash-alt-group" id="dashAltGroup">ГРУПА —</div><div class="dash-alt-state" id="dashAltState">СТАН НЕВІДОМИЙ</div></div><div class="dash-alt-countdown"><span id="dashAltLabel">До наступної зміни</span><b id="dashAltCountdown">--:--:--</b><small id="dashAltNext">Оберіть групу</small></div><div class="dash-scale"><div class="dash-scale-hours"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="dash-scale-track" id="dashScaleTrack"></div></div><div class="dash-alt-details" id="dashAltDetails"></div></div><div class="dash-agenda-view" id="dashAgendaView" hidden></div><div class="dash-compare-view" id="dashCompareView" hidden></div><div class="dash-twelve-view" id="dashTwelveView" hidden></div><div class="dash-dtek-grid-view" id="dashDtekGridView" hidden></div><div class="dash-dayweather-view" id="dashDayWeatherView" hidden></div><div class="dash-minimal-view" id="dashMinimalView" hidden><div class="dash-minimal-group" id="dashMinimalGroup">ГРУПА —</div><div class="dash-minimal-state" id="dashMinimalState">ОБЕРІТЬ ГРУПУ</div><div class="dash-minimal-label" id="dashMinimalLabel">До наступної зміни</div><div class="dash-minimal-countdown" id="dashMinimalCountdown">--:--:--</div><div class="dash-minimal-next" id="dashMinimalNext">Оберіть групу, щоб побачити наступну зміну</div><div class="dash-minimal-events" id="dashMinimalEvents"></div></div><div class="dash-info"><div class="dash-caption" id="dashCaption">Оберіть групу в загальному списку нижче, щоб відкрити персональний огляд</div><div class="dash-progress"><i id="dashProgress"></i></div><div class="dash-events" id="dashEvents"></div></div></section></div>
 <section class="dash-section group-picker-section" aria-label="Усі 18 груп">
  <div class="group-picker-summary" id="groupPickerSummary" aria-live="polite">Оберіть свою групу або перегляньте стан усіх 18 груп.</div>
  <div class="group-choice-actions" id="groupChoiceActions">
@@ -2200,7 +2210,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    result={state:'on',a:prev?prev.b:0,b:next?next.a:1440};
   }
   // If today's current interval reaches midnight, continue it through
-  // tomorrow's published schedule before declaring the next transition.
+  // tomorrow's published schedule before deciding whether a countdown is useful.
   if(result.b===1440&&key){
    const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
    const expected=localDateKey(tomorrow);
@@ -2214,8 +2224,33 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     if(slot.a<=cursor&&slot.type===result.state){cursor=slot.b;result.b=1440+cursor;}
     else break;
    }
+   // If the user currently has power and today's last interval is over,
+   // do not show a long timer to a daytime outage tomorrow.
+   if(result.state==='on'){
+    const tomorrowPublished=['ScheduleApplies','NoOutages'].includes(nextEntry.status)&&String(nextEntry.date||'').slice(0,10)===expected;
+    const firstOff=nextParts.find(slot=>slot.type==='off');
+    if(!tomorrowPublished||!firstOff)return null;
+    const eventMinute=firstOff.a;
+    const activationMinute=eventMinute===0?sec/60:eventMinute<360?1440:1440+eventMinute-120;
+    if(sec/60<activationMinute)return null;
+   }
   }
   return result;
+ }
+ function noOutagesNoticeFor(key,sec){
+  if(dayKey!=='today'||!key)return null;
+  const entry=entryForExpectedDate(key,'today',localDateKey());
+  if(currentIndicator(entry,'today').cls!=='on')return null;
+  if(period(entry,sec,key))return null;
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  const expected=localDateKey(tomorrow),next=entryForExpectedDate(key,'tomorrow',expected);
+  if(!['ScheduleApplies','NoOutages'].includes(next.status)||String(next.date||'').slice(0,10)!==expected){
+   return {detail:'Очікуйте графік на завтра (можливі зміни на сьогодні).'};
+  }
+  if(next.status==='NoOutages')return {detail:'Графік на завтра вже доступний (можливі зміни на сьогодні).'};
+  const nextOff=parts(next).sort((a,b)=>a.a-b.a).find(slot=>slot.type==='off');
+  if(!nextOff)return {detail:'Графік на завтра вже доступний (можливі зміни на сьогодні).'};
+  return {detail:'Наступне відключення завтра о '+clockFormat(nextOff.a)+'.'};
  }
  const periodEndLabel=m=>m>=1440?'завтра о '+clockFormat(m-1440):clockFormat(m);
  function dial(e,sec,key){
@@ -2368,7 +2403,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  // Per-second path: only the clock, countdown and progress bar change between minutes.
  function tickOne(key,suffix,sec){
   if(!key)return;
-  const e=entryFor(key),p=e?period(e,sec,key):null;
+  const e=entryFor(key),p=e?period(e,sec,key):null,idleNotice=noOutagesNoticeFor(key,sec),hero=$('dashHero'),noticeNode=$('dashNoOutagesNotice');
+  if(hero)hero.classList.toggle('dash-no-outages',Boolean(idleNotice));
+  if(noticeNode){noticeNode.hidden=!idleNotice;if(idleNotice){const detail=noticeNode.querySelector('[data-no-outages-detail]');if(detail)detail.textContent=idleNotice.detail;}}
   center=$('dashCenterCountdown'+suffix),progress=$('dashProgress'+suffix),dtekGridCountdown=$('dtekGridCountdown'),altCenter=$('dashAltCountdown'),altLabel=$('dashAltLabel'),altNext=$('dashAltNext'),agendaCenter=$('dashAgendaCountdown'),agendaProgress=$('dashAgendaProgress'),agendaLabel=$('dashAgendaLabel'),agendaNext=$('dashAgendaNext'),minimalCenter=$('dashMinimalCountdown'),minimalLabel=$('dashMinimalLabel'),minimalNext=$('dashMinimalNext'),scaleNow=$('dashScaleNow');
   if(p&&(p.state==='off'||p.state==='on')){
    if(dtekGridCountdown){const dtekStatus=dtekGridCountdown.closest('.dtek-grid-status');if(dtekStatus){dtekStatus.classList.toggle('on',p.state==='on');dtekStatus.classList.toggle('off',p.state==='off')}}

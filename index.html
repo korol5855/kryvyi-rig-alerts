@@ -6415,6 +6415,57 @@ body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeli
 }
 </style>
 
+
+<!-- FINAL HIDDEN-SELECTION NORMALIZATION: keep every group tile and status cell identical to unselected peers -->
+<style id="kr-final-hidden-selection-normalization">
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected,
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-row.selected,
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-row.selected,
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dayweather-layout.selected-group-card{
+ background:transparent!important;background-image:none!important;border-color:transparent!important;outline:0!important;box-shadow:none!important;filter:none!important;
+}
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected>.dash-row-label,
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-row.selected .daily-group-number,
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-group.selected,
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-row.selected .dtek18-group{
+ background:#0c263d!important;background-image:linear-gradient(145deg,#142b40 0%,#0c263d 100%)!important;border:1px solid #34516d!important;color:#c8eaf0!important;-webkit-text-fill-color:#c8eaf0!important;text-shadow:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected>.dash-row-label,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-row.selected .daily-group-number,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-group.selected,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-row.selected .dtek18-group{
+ background:#e4eff7!important;background-image:linear-gradient(145deg,#f1f7fb 0%,#dcebf5 100%)!important;border:2px solid #9872c4!important;color:#172f43!important;-webkit-text-fill-color:#172f43!important;text-shadow:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px rgba(39,77,104,.08)!important;
+}
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-track,
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dash-row.selected .dash-segment,
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-cell.selected-col,
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-row.selected .daily-group-period,
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-row.selected .dtek18-cell,
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dayweather-layout.selected-group-card .dayweather-hour{
+ outline:0!important;outline-offset:0!important;box-shadow:none!important;filter:none!important;transform:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-cell.off,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-period.off,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-cell.off,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dayweather-hour.off{background:#f0c4cb!important;border-color:#d87988!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-cell.on,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-period.on,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-cell.on,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dayweather-hour.on{background:#bfe5d0!important;border-color:#65b98c!important}
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-cell.off,
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-period.off,
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-cell.off,
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dayweather-hour.off{background:#922f3b!important;border-color:#f17b8a!important}
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-heat-cell.on,
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-group-period.on,
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dtek18-cell.on,
+:root:not([data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .dayweather-hour.on{background:#176c4c!important;border-color:#43d69a!important}
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-interval-group.selected-group,
+body.krr-schedule-tab-view #dailySchedulePage.krr-hide-pinned-groups #dashTimeline .daily-upcoming-group.selected-group{
+ background:inherit!important;border-color:inherit!important;color:inherit!important;box-shadow:none!important;outline:0!important;
+}
+</style>
+
 </body>
 
 </html>

@@ -144,7 +144,7 @@ function draw(){
  const W=template.naturalWidth,H=template.naturalHeight;
  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
  ctx.clearRect(0,0,W,H);
- ctx.fillStyle='#000000';ctx.fillRect(0,0,W,H);
+ ctx.drawImage(template,0,0,W,H);
  const gridX=W*cfg.gridX/100,gridY=H*cfg.gridY/100,gridW=W*cfg.gridW/100,gridH=H*cfg.gridH/100;
  if(cfg.watermarkEnabled&&cfg.watermarkText){
   ctx.save();ctx.beginPath();ctx.rect(gridX,gridY,gridW,gridH);ctx.clip();
@@ -172,13 +172,11 @@ function draw(){
   const transform=transforms[i];
   if(transform)r={x:W*transform.x/100,y:H*transform.y/100,w:W*transform.w/100,h:H*transform.h/100};
   const lines=groupLines(i);
-  ctx.save();ctx.fillStyle='#050505';ctx.strokeStyle=(selected==='column'&&activeGroup===i)?'#55dcff':'#647080';ctx.lineWidth=(selected==='column'&&activeGroup===i)?3:1.5;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,Math.max(4,Math.min(16,r.w*.045)));ctx.fill();ctx.stroke();
-  ctx.fillStyle='#f4f7fb';ctx.textAlign='left';ctx.textBaseline='top';ctx.font='700 '+Math.max(12,Math.min(30,r.h*.16))+'px '+cfg.fontFamily;ctx.fillText(groups[i].key.replace('.1',''),r.x+r.w*.07,r.y+r.h*.06);ctx.restore();
   const maxTextWidth=r.w*.72;
-  const textCenterX=r.x+r.w*.58;
+  const textCenterX=r.x+r.w*.61;
   const count=Math.max(1,lines.length);
-  const firstCenterY=r.y+r.h*.32;
-  const safeBottomY=r.y+r.h*.91;
+  const firstCenterY=r.y+r.h*.30;
+  const safeBottomY=r.y+r.h*.88;
   const availableStep=count>1?(safeBottomY-firstCenterY)/(count-1):r.h*.14;
   const lineStep=count>1?Math.min(r.h*.14,availableStep):0;
   const baseSize=count>1?lineStep*.78:r.h*.105;

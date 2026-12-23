@@ -2637,7 +2637,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
     const label=String(hour).padStart(2,'0');
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
-    return '<span class="dtek18-cell '+cls+'" style="background:linear-gradient(90deg,'+stops+')" title="'+label+':00 · '+detail+'">'+label+'</span>';
+    return '<span class="dtek18-cell '+cls+'" style="background-image:linear-gradient(90deg,'+stops+')" title="'+label+':00 · '+detail+'">'+label+'</span>';
    }).join('');
    const exportRanges=[];let exportCursor=0;
    slots.forEach(slot=>{
@@ -6367,6 +6367,25 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 <!-- FINAL HIDDEN-SELECTION NORMALIZATION: keep every group tile and status cell identical to unselected peers -->
 
 
+
+<!-- KR DTEK18 FINAL: identical state fills and one shared cell outline -->
+<style id="kr-dtek18-identical-state-colors-final">
+body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{
+  border:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:none!important;
+  outline:0!important;
+  background-blend-mode:normal!important;
+  filter:none!important;
+  opacity:1!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{
+  border-color:#bdcbd5!important;
+}
+body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.mixed{
+  background-origin:padding-box!important;
+  background-clip:padding-box!important;
+}
+</style>
 </body>
 
 </html>

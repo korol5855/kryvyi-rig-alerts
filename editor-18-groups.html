@@ -23,7 +23,7 @@ h3{font-size:13px;color:#9fe0ff;margin:5px 0 10px}.hint{font-size:12px;color:#9f
 main{display:flex;flex-direction:column;padding:10px;gap:10px}
 #previewWrap{width:100%}#preview{height:48vh;min-height:300px}
 aside{position:static;width:100%;max-height:none;padding:12px}
-#categoryDock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:10px 0}
+#categoryDock{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:10px 0}
 .category{min-height:64px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;background:#14263a;border:1px solid #35516d;color:#d8eaff;font-size:11px}
 .category .symbol{font-size:21px;line-height:1}.category.active{background:#174b50;border-color:#55d7b2;color:#fff}
 .category-panel{display:none;padding:10px;border:1px solid #2b4058;border-radius:12px;background:#0b1624}
@@ -64,9 +64,30 @@ aside{position:static;width:100%;max-height:none;padding:12px}
 <div class="field"><label>Товщина рамки (px)</label><input id="borderWidth" type="number" step="1" placeholder="Без змін"></div>
 <div class="field"><label>Колір рамки</label><input id="borderColor" type="color" value="#38516b"></div>
 <div class="field"><label>Прозорість (%)</label><input id="opacity" type="number" min="0" max="100" step="1" placeholder="Без змін"></div>
-<h3>Додаткові CSS-властивості</h3>
-<div class="field"><label>CSS-властивість</label><input id="customProperty" type="text" placeholder="наприклад transform"></div>
-<div class="field"><label>Значення</label><input id="customValue" type="text" placeholder="наприклад scale(1.2)"></div>
+<h3>Додаткові налаштування</h3>
+<div class="field"><label>Внутрішній відступ зверху (px)</label><input id="paddingTop" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Внутрішній відступ справа (px)</label><input id="paddingRight" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Внутрішній відступ знизу (px)</label><input id="paddingBottom" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Внутрішній відступ зліва (px)</label><input id="paddingLeft" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Зовнішній відступ зверху (px)</label><input id="marginTop" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Зовнішній відступ справа (px)</label><input id="marginRight" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Зовнішній відступ знизу (px)</label><input id="marginBottom" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Зовнішній відступ зліва (px)</label><input id="marginLeft" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Мінімальна ширина (px)</label><input id="minWidth" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Максимальна ширина (px)</label><input id="maxWidth" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Мінімальна висота (px)</label><input id="minHeight" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Максимальна висота (px)</label><input id="maxHeight" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Міжрядковий інтервал</label><input id="lineHeight" type="number" step="0.1" placeholder="Без змін"></div>
+<div class="field"><label>Інтервал між літерами (px)</label><input id="letterSpacing" type="number" step="0.1" placeholder="Без змін"></div>
+<div class="field"><label>Гарнітура шрифту</label><select id="fontFamily"><option value="">Без змін</option><option value="system-ui">Системний</option><option value="Arial, sans-serif">Arial</option><option value="Roboto, sans-serif">Roboto</option><option value="Georgia, serif">Georgia</option><option value="monospace">Моноширинний</option></select></div>
+<div class="field"><label>Регістр тексту</label><select id="textTransform"><option value="">Без змін</option><option value="none">Звичайний</option><option value="uppercase">Усі великі</option><option value="lowercase">Усі малі</option><option value="capitalize">З великої літери</option></select></div>
+<div class="field"><label>Стиль рамки</label><select id="borderStyle"><option value="">Без змін</option><option value="none">Без рамки</option><option value="solid">Суцільна</option><option value="dashed">Пунктирна</option><option value="dotted">Крапкова</option><option value="double">Подвійна</option></select></div>
+<div class="field"><label>Тінь (CSS)</label><input id="boxShadow" type="text" placeholder="напр. 0 2px 8px #0006"></div>
+<div class="field"><label>Трансформація (CSS)</label><input id="transform" type="text" placeholder="напр. scale(1.05)"></div>
+<div class="field"><label>Порядок накладання (z-index)</label><input id="zIndex" type="number" step="1" placeholder="Без змін"></div>
+<div class="field"><label>Вирівнювання по вертикалі</label><select id="verticalAlign"><option value="">Без змін</option><option value="top">Вгорі</option><option value="middle">По центру</option><option value="bottom">Внизу</option></select></div>
+<div class="field"><label>CSS-властивість вручну</label><input id="customProperty" type="text" placeholder="наприклад filter"></div>
+<div class="field"><label>Значення CSS</label><input id="customValue" type="text" placeholder="наприклад brightness(1.2)"></div>
 <div class="row"><button id="apply">Застосувати</button><button id="clear">Очистити властивості</button></div>
 </div><p class="hint">Налаштування зберігаються окремо для кожного з 7 графіків. Вони накладаються на оригінальний графік, не змінюючи дані розкладу.</p><div id="message"></div></aside></main>
 <script>
@@ -123,20 +144,20 @@ function applyRules(){
 }
 function fillControls(el){
  const cs=frame.contentWindow.getComputedStyle(el);
- ['width','height','left','top','padding','margin','fontSize','fontWeight','radius','borderWidth','opacity'].forEach(id=>{$(id).value='';});
- ['textAlign'].forEach(id=>{$(id).value='';});
+ ['width','height','left','top','padding','margin','fontSize','fontWeight','radius','borderWidth','opacity','paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','marginRight','marginBottom','marginLeft','minWidth','maxWidth','minHeight','maxHeight','lineHeight','letterSpacing','zIndex'].forEach(id=>{$(id).value='';});
+ ['textAlign','fontFamily','textTransform','borderStyle','boxShadow','transform','verticalAlign'].forEach(id=>{$(id).value='';});
  const colors={color:cs.color,backgroundColor:cs.backgroundColor,borderColor:cs.borderTopColor};
  Object.entries(colors).forEach(([id,v])=>{$(id).value=toHex(v);$(id).dataset.initial=$(id).value;});
  $('width').placeholder='Зараз: '+cs.width;$('height').placeholder='Зараз: '+cs.height;
  $('fontSize').placeholder='Зараз: '+cs.fontSize;$('fontWeight').placeholder='Зараз: '+cs.fontWeight;
  $('padding').placeholder='Зараз: '+cs.paddingTop;$('margin').placeholder='Зараз: '+cs.marginTop;
  $('radius').placeholder='Зараз: '+cs.borderTopLeftRadius;$('opacity').placeholder='Зараз: '+cs.opacity;
- const vals={width:cs.width,height:cs.height,left:parseFloat(cs.left)||0,top:parseFloat(cs.top)||0,padding:cs.paddingTop,margin:cs.marginTop,fontSize:cs.fontSize,fontWeight:cs.fontWeight,radius:cs.borderTopLeftRadius,borderWidth:cs.borderTopWidth,opacity:Math.round(Number(cs.opacity)*100)};
+ const vals={width:cs.width,height:cs.height,left:parseFloat(cs.left)||0,top:parseFloat(cs.top)||0,padding:cs.paddingTop,margin:cs.marginTop,fontSize:cs.fontSize,fontWeight:cs.fontWeight,radius:cs.borderTopLeftRadius,borderWidth:cs.borderTopWidth,opacity:Math.round(Number(cs.opacity)*100),paddingTop:cs.paddingTop,paddingRight:cs.paddingRight,paddingBottom:cs.paddingBottom,paddingLeft:cs.paddingLeft,marginTop:cs.marginTop,marginRight:cs.marginRight,marginBottom:cs.marginBottom,marginLeft:cs.marginLeft,minWidth:cs.minWidth,maxWidth:cs.maxWidth,minHeight:cs.minHeight,maxHeight:cs.maxHeight,lineHeight:cs.lineHeight==='normal'?1.2:parseFloat(cs.lineHeight)/parseFloat(cs.fontSize),letterSpacing:cs.letterSpacing==='normal'?0:cs.letterSpacing,fontWeight:cs.fontWeight,zIndex:cs.zIndex};
  Object.entries(vals).forEach(([id,v])=>setSlider(id,v));
 }
 function toHex(v){const m=(v||'').match(/\d+/g);return m&&m.length>=3?'#'+m.slice(0,3).map(x=>Number(x).toString(16).padStart(2,'0')).join(''):'#ffffff'}
-const fields={width:['width','px'],height:['height','px'],left:['left','px'],top:['top','px'],padding:['padding','px'],margin:['margin','px'],fontSize:['font-size','px'],fontWeight:['font-weight',''],textAlign:['text-align',''],color:['color',''],backgroundColor:['background-color',''],radius:['border-radius','px'],borderWidth:['border-width','px'],borderColor:['border-color',''],opacity:['opacity','']};
-const sliderLimits={width:[20,1200,1],height:[10,1000,1],left:[-500,500,1],top:[-500,500,1],padding:[0,160,1],margin:[-100,200,1],fontSize:[6,120,1],fontWeight:[100,900,100],radius:[0,100,1],borderWidth:[0,30,1],opacity:[0,100,1]};
+const fields={width:['width','px'],height:['height','px'],left:['left','px'],top:['top','px'],padding:['padding','px'],margin:['margin','px'],fontSize:['font-size','px'],fontWeight:['font-weight',''],textAlign:['text-align',''],color:['color',''],backgroundColor:['background-color',''],radius:['border-radius','px'],borderWidth:['border-width','px'],borderColor:['border-color',''],opacity:['opacity',''],paddingTop:['padding-top','px'],paddingRight:['padding-right','px'],paddingBottom:['padding-bottom','px'],paddingLeft:['padding-left','px'],marginTop:['margin-top','px'],marginRight:['margin-right','px'],marginBottom:['margin-bottom','px'],marginLeft:['margin-left','px'],minWidth:['min-width','px'],maxWidth:['max-width','px'],minHeight:['min-height','px'],maxHeight:['max-height','px'],lineHeight:['line-height',''],letterSpacing:['letter-spacing','px'],fontFamily:['font-family',''],textTransform:['text-transform',''],borderStyle:['border-style',''],boxShadow:['box-shadow',''],transform:['transform',''],zIndex:['z-index',''],verticalAlign:['vertical-align','']};
+const sliderLimits={width:[20,1200,1],height:[10,1000,1],left:[-500,500,1],top:[-500,500,1],padding:[0,160,1],margin:[-100,200,1],fontSize:[1,100,1],fontWeight:[100,900,100],radius:[0,100,1],borderWidth:[0,30,1],opacity:[0,100,1],paddingTop:[0,160,1],paddingRight:[0,160,1],paddingBottom:[0,160,1],paddingLeft:[0,160,1],marginTop:[-100,200,1],marginRight:[-100,200,1],marginBottom:[-100,200,1],marginLeft:[-100,200,1],minWidth:[0,1200,1],maxWidth:[0,1600,1],minHeight:[0,1000,1],maxHeight:[0,1200,1],lineHeight:[0.5,4,0.1],letterSpacing:[-5,30,0.1],zIndex:[-10,100,1]};
 function setupSliders(){
  Object.keys(sliderLimits).forEach(id=>{
   const number=$(id),[min,max,step]=sliderLimits[id],wrap=document.createElement('div');wrap.className='slider-wrap';
@@ -164,11 +185,12 @@ setupSliders();
 function buildCategoryDock(){
  const controls=$('controls'),fields=[...controls.querySelectorAll('.field')];
  const groups={
-  position:{title:'Положення',icon:'↔',ids:['left','top','padding','margin']},
-  size:{title:'Розмір',icon:'▦',ids:['width','height','radius','borderWidth']},
-  text:{title:'Текст',icon:'Аа',ids:['fontSize','fontWeight','textAlign']},
-  color:{title:'Кольори',icon:'◉',ids:['color','backgroundColor','borderColor','opacity']},
-  extra:{title:'Інше',icon:'⚙',ids:['customProperty','customValue']}
+  position:{title:'Положення',icon:'↔',ids:['left','top','margin','marginTop','marginRight','marginBottom','marginLeft']},
+  size:{title:'Розмір',icon:'▦',ids:['width','height','minWidth','maxWidth','minHeight','maxHeight','padding','radius','borderWidth']},
+  text:{title:'Текст',icon:'Аа',ids:['fontSize','fontWeight','fontFamily','textAlign','textTransform','lineHeight','letterSpacing','verticalAlign']},
+  color:{title:'Кольори',icon:'◉',ids:['color','backgroundColor','borderColor','borderStyle','opacity']},
+  detail:{title:'Деталі',icon:'＋',ids:['paddingTop','paddingRight','paddingBottom','paddingLeft','boxShadow','transform','zIndex']},
+  extra:{title:'CSS',icon:'⚙',ids:['customProperty','customValue']}
  };
  const dock=document.createElement('nav');dock.id='categoryDock';dock.setAttribute('aria-label','Категорії редагування');
  const panels=document.createElement('div');panels.id='categoryPanels';

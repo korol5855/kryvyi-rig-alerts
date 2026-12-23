@@ -151,6 +151,9 @@ async function sendOne(record, change, env) {
   } else if (kind === "reminder_power") {
     title = "💡 За 30 хвилин буде світло";
     body = "Група " + record.group + ": відновлення о " + change.time + ".";
+  } else if (kind === "no_outages_today") {
+    title = "🟢 На сьогодні відключень не планується";
+    body = "📅 Очікуйте графік на завтра\n⚠️ Можливі зміни на сьогодні.";
   }
   const payload = {
     title,
@@ -267,9 +270,11 @@ export async function onRequestPost({ request, env }) {
       const dailyGreeting = kind === "daily_greeting";
       const globalBroadcast = scheduleChange || dailyGreeting;
       const reminder = ["reminder_outage", "reminder_power"].includes(kind);
-      if ((!scheduleChange && !reminder && !installCampaign && !dailyGreeting) ||
+      const noOutagesNotice = kind === "no_outages_today";
+      if ((!scheduleChange && !reminder && !noOutagesNotice && !installCampaign && !dailyGreeting) ||
           (scheduleChange && (!["today", "tomorrow"].includes(change.day) || typeof change.date !== "string")) ||
           (reminder && (typeof change.date !== "string" || typeof change.time !== "string" || !/^\d{2}:\d{2}$/.test(change.time))) ||
+          (noOutagesNotice && typeof change.date !== "string") ||
           (dailyGreeting && (typeof change.date !== "string" || typeof change.title !== "string" || typeof change.body !== "string")) ||
           typeof change.hash !== "string" || !/^[a-f0-9]{64}$/i.test(change.hash) ||
           !Array.isArray(change.groups) ||
@@ -336,9 +341,10 @@ export async function onRequestPost({ request, env }) {
           const kind = change.kind || "schedule_changed";
           const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
           const reminder = ["reminder_outage", "reminder_power"].includes(kind);
+          const noOutagesNotice = kind === "no_outages_today";
           const dailyGreeting = kind === "daily_greeting";
           const globalBroadcast = scheduleChange || dailyGreeting;
-          if ((!scheduleChange && !reminder && !dailyGreeting) || typeof change.hash !== "string" ||
+          if ((!scheduleChange && !reminder && !noOutagesNotice && !dailyGreeting) || typeof change.hash !== "string" ||
               !/^[a-f0-9]{64}$/i.test(change.hash) || !Array.isArray(change.groups)) continue;
           const affected = new Set(change.groups.filter((group) => GROUP_RE.test(group)));
           for (const row of androidRows.results || []) {
@@ -372,6 +378,9 @@ export async function onRequestPost({ request, env }) {
               } else if (kind === "reminder_power") {
                 title = "💡 За 30 хвилин буде світло";
                 body = "Група " + delivery.group + ": відновлення о " + change.time + ".";
+              } else if (kind === "no_outages_today") {
+                title = "🟢 На сьогодні відключень не планується";
+                body = "📅 Очікуйте графік на завтра\n⚠️ Можливі зміни на сьогодні.";
               }
               try {
                 const sent = await sendAndroidFcm(env, row.token, { title, body, kind, group: delivery.group });

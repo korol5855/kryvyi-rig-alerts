@@ -6106,6 +6106,45 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
  sync();
 })();
 </script>
+
+<style id="kr-snow-page-two-controls-final">
+/* Page 2 chrome only: force readable Snow controls and the view dropdown.
+   Graph markup under #dashTimeline is intentionally excluded. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-button,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .tab,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .page-back-row .daily-back-button,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .support-weather .support-link,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .header-settings-button,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .header-theme-button {
+ background:linear-gradient(110deg,#ffffff 0%,#f1f7fb 52%,#e4eff6 100%)!important;
+ background-color:#edf4f8!important;
+ color:#28516c!important;
+ -webkit-text-fill-color:#28516c!important;
+ border:1px solid #bfd1df!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 9px rgba(42,76,103,.09)!important;
+ text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .tab.active,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-button[aria-pressed="true"] {
+ background:linear-gradient(110deg,#e7f3fa 0%,#dceef8 48%,#cde4f1 100%)!important;
+ color:#104f70!important;-webkit-text-fill-color:#104f70!important;border-color:#75a9c7!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu {
+ background:linear-gradient(145deg,#ffffff 0%,#f1f7fb 55%,#e7f0f6 100%)!important;
+ background-color:#f1f7fb!important;border:1px solid #bfd1df!important;
+ box-shadow:0 12px 28px rgba(42,76,103,.18)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu button {
+ background:transparent!important;color:#28516c!important;-webkit-text-fill-color:#28516c!important;
+ border:0!important;box-shadow:none!important;text-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu button[aria-checked="true"] {
+ background:#dceef8!important;color:#104f70!important;-webkit-text-fill-color:#104f70!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu button:active {
+ background:#cfe4f1!important;
+}
+</style>
 </body>
 
 </html>

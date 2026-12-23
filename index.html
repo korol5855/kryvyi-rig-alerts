@@ -2266,7 +2266,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(period(entry,sec,key))return null;
   const earlierOutage=todayParts.some(slot=>slot.type==='off'&&slot.b<=minute);
   const todayOff=!earlierOutage?todayParts.find(slot=>slot.type==='off'&&slot.a>=minute):null;
-  if(todayOff)return {title:'Поки відключень немає',detail:'Наступне відключення сьогодні о '+clockFormat(todayOff.a)+'.'};
+  if(todayOff)return null;
   const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
   const expected=localDateKey(tomorrow),next=entryForExpectedDate(key,'tomorrow',expected);
   if(!['ScheduleApplies','NoOutages'].includes(next.status)||String(next.date||'').slice(0,10)!==expected){

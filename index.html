@@ -35,8 +35,10 @@
 (function(){
   var theme="kr-original";
   try { theme=localStorage.getItem("krr_alerts_theme_v1")||theme; } catch(e) {}
-  document.documentElement.setAttribute("data-krr-theme",theme);
-  if(theme==="kr-snow") document.documentElement.setAttribute("data-krr-daily-shell","snow");
+  var savedPage="";try{savedPage=localStorage.getItem("krr_alerts_last_page_v1")||""}catch(e){}
+  var scheduleSnow=theme==="kr-snow"&&savedPage==="schedule";
+  document.documentElement.setAttribute("data-krr-theme",scheduleSnow?"kr-original":theme);
+  if(scheduleSnow) document.documentElement.setAttribute("data-krr-daily-shell","snow");
 })();
 </script>
 <style id="krr-theme-tokens">

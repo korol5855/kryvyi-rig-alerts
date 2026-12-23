@@ -9124,10 +9124,19 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 </style>
 
 
-<!-- KR SNOW MAIN PAGE: COPY EXACT DETAILED-SCHEDULE OUTER BACKGROUND -->
+<!-- KR SNOW MAIN PAGE: EXACT DETAILED-SCHEDULE BACKGROUND WITHOUT WHITE WASH -->
 <style id="kr-snow-main-page-exact-daily-shell-background">
-/* Copy the detailed schedule's outer page background verbatim; do not alter cards or controls. */
+/* Match the detailed schedule's outer background; remove the legacy white overlay that was washing it out. */
 :root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view){
  background:radial-gradient(ellipse at 18% 0%,rgba(196,220,239,.42),transparent 38%),radial-gradient(ellipse at 88% 12%,rgba(222,211,239,.34),transparent 42%),linear-gradient(120deg,#f0f5f9 0%,#eaf2f7 48%,#f3eef9 100%)!important;
+ background-color:#eaf2f7!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view):after{
+ background:none!important;
+ background-image:none!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .wrap{
+ background:transparent!important;
+ background-color:transparent!important;
 }
 </style>

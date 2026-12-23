@@ -6148,27 +6148,22 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
 </style>
 
 <!-- KR SNOW DETAILED SCHEDULE: DIRECT ROOT TIMELINE LABEL OVERRIDE -->
-<style id="kr-snow-detailed-schedule-direct-timeline-label-override">
-body.krr-schedule-tab-view #dashTimeline .dash-row-label,
+
+
+
+<!-- KR SNOW DETAILED SCHEDULE: UNSELECTED GROUP LABELS ONLY -->
+<style id="kr-snow-detailed-schedule-unselected-labels-only">
+body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) > .dash-row-label,
 body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-label,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dashTimeline .dash-row-label{
- background:#eee6f7!important;
+body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-label:hover,
+body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-label:focus{
+ background:linear-gradient(145deg,#f1ebf8 0%,#e8def2 100%)!important;
  background-color:#eee6f7!important;
  background-image:linear-gradient(145deg,#f1ebf8 0%,#e8def2 100%)!important;
  border:1px solid #b99bdc!important;
  color:#493264!important;
  -webkit-text-fill-color:#493264!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
-}
-body.krr-schedule-tab-view #dashTimeline .dash-row.selected .dash-row-label,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dashTimeline .dash-row.selected .dash-row-label{
- background:#d9c8e9!important;
- background-color:#d9c8e9!important;
- background-image:linear-gradient(145deg,#e5d9f1 0%,#d9c8e9 100%)!important;
- border:1px solid #9872bd!important;
- color:#392451!important;
- -webkit-text-fill-color:#392451!important;
- box-shadow:0 0 9px rgba(169,139,207,.28)!important;
 }
 </style>
 

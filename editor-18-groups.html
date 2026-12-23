@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KR Alerts — редактор графіків · тест</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1a1c21;--line:#30333b;--muted:#9ba1ad;--accent:#8d6bd1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f7;font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:17px;margin:0}small,.muted{color:var(--muted)}
+main{max-width:1400px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.toolbar,.tabs,.actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+button,select,input,textarea{font:inherit;color:inherit;background:#252831;border:1px solid #414550;border-radius:8px;padding:9px}
+button{cursor:pointer}button:active{transform:translateY(1px)}button.primary{background:#63469a;border-color:#8d6bd1}button.active{border-color:#b59be9;background:#403353}
+.tabs{margin:10px 0}.tabs button{flex:1;min-width:76px}.canvas-wrap{background:#08090b;border:1px solid #363943;border-radius:10px;padding:8px;overflow:hidden}
+.canvas{position:relative;width:100%;aspect-ratio:900/560;background:#000;overflow:hidden;touch-action:none;user-select:none}
+.obj{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:pre-wrap;word-break:break-word;touch-action:none;cursor:move}
+.obj.selected{outline:1px dashed #c6a9ff;outline-offset:2px}
+.handle{position:absolute;width:13px;height:13px;background:#c5a7ff;border:2px solid #17131e;border-radius:3px;right:-2px;bottom:-2px;z-index:5;touch-action:none}
+.side h2{font-size:15px;margin:0 0 10px}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:12px;color:#b6bbc5}.field input,.field select,.field textarea{width:100%;min-width:0}.field textarea{min-height:65px;resize:vertical}
+.inspector-empty{padding:14px;border:1px dashed #454955;border-radius:8px;color:var(--muted);line-height:1.45}
+.object-list{display:grid;gap:5px;margin-top:10px}.object-list button{text-align:left;font-size:12px;padding:7px}.object-list button.active{border-color:#b59be9}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:10px 0}.status{font-size:12px;color:#9fdfb0;min-height:18px}
+@media(max-width:850px){main{grid-template-columns:1fr}.side{order:2}.canvas-wrap{padding:5px}.toolbar button{flex:1}.panel{padding:10px}}
+</style></head>
+<body>
+<header><div><h1>KR Alerts · редактор графіків</h1><small>Окрема тестова сторінка · 18 груп · 7 незалежних шаблонів</small></div><div class="actions"><button id="save" class="primary">Зберегти</button><button id="export">Експорт JSON</button><button id="import">Імпорт JSON</button><input id="file" type="file" accept="application/json" hidden></div></header>
+<main><section class="panel">
+<div class="toolbar" id="tools"><button data-add="text">＋ Текст</button><button data-add="frame">▢ Рамка</button><button data-add="line">╱ Лінія</button><button data-add="square">■ Квадрат</button><button data-add="cell">▦ Комірка</button><button data-add="background">Фон</button><button id="duplicate">Дублювати</button><button id="delete">Видалити</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="canvas-wrap"><div class="canvas" id="canvas" aria-label="Полотно редактора"></div></div>
+<p class="hint">Торкнись елемента, щоб вибрати його. Перетягуй для переміщення; за нижній правий маркер змінюй ширину й висоту. Масштаб і координати вільні — прив’язки до сітки немає.</p>
+<div class="status" id="status" aria-live="polite"></div>
+</section>
+<aside class="panel side"><h2 id="inspectorTitle">Властивості елемента</h2><div id="inspector" class="inspector-empty">Вибери елемент на полотні або додай новий. Для кожного типу відкриваються власні налаштування.</div><h2 style="margin-top:18px">Елементи шаблону</h2><div id="objects" class="object-list"></div></aside></main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), canvas=$('canvas'), inspector=$('inspector'), status=$('status');
+const names=['Шаблон 1','Шаблон 2','Шаблон 3','Шаблон 4','Шаблон 5','Шаблон 6','Шаблон 7'];
+const fresh=()=>({bg:'#000000',items:[]});
+let data=JSON.parse(localStorage.getItem('kr18-editor-v1')||'null')||names.map(()=>fresh()), current=0, selected=null, drag=null;
+if(!Array.isArray(data)||data.length!==7)data=names.map(()=>fresh());
+const get=()=>data[current], find=id=>get().items.find(x=>x.id===id);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const defaults={
+ text:{type:'text',label:'Текст',text:'Новий текст',x:8,y:8,w:30,h:10,color:'#ffffff',fill:'transparent',fontSize:24,weight:'600',align:'center',opacity:100},
+ frame:{type:'frame',label:'Рамка',text:'',x:8,y:8,w:35,h:20,color:'#ffffff',fill:'transparent',stroke:2,style:'solid',radius:0,opacity:100},
+ line:{type:'line',label:'Лінія',text:'',x:8,y:8,w:35,h:2,color:'#ffffff',stroke:3,style:'solid',opacity:100},
+ square:{type:'square',label:'Квадрат',text:'',x:8,y:8,w:18,h:18,color:'#ffffff',fill:'#30343d',stroke:1,style:'solid',radius:0,opacity:100},
+ cell:{type:'cell',label:'Комірка',text:'Група 1\n00:00–06:00',x:8,y:8,w:22,h:15,color:'#ffffff',fill:'#263d31',stroke:1,style:'solid',radius:5,fontSize:16,weight:'600',align:'center',opacity:100},
+ background:{type:'background',label:'Фон полотна',text:'',x:0,y:0,w:100,h:100,color:'#ffffff',fill:'#000000',opacity:100}
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderTabs(){ $('tabs').innerHTML=names.map((n,i)=>'<button data-tab="'+i+'" class="'+(i===current?'active':'')+'">'+n+'</button>').join('');}
+function render(){
+ canvas.style.background=get().bg||'#000';
+ canvas.innerHTML='';
+ get().items.slice().sort((a,b)=>(a.z||0)-(b.z||0)).forEach(o=>{
+  const el=document.createElement('div');el.className='obj'+(o.id===selected?' selected':'');el.dataset.id=o.id;
+  Object.assign(el.style,{left:o.x+'%',top:o.y+'%',width:o.w+'%',height:o.h+'%',color:o.color||'#fff',background:o.type==='background'?'transparent':(o.fill||'transparent'),opacity:(o.opacity??100)/100,border:o.type==='frame'||o.type==='square'||o.type==='cell'?(o.stroke||1)+'px '+(o.style||'solid')+' '+(o.color||'#fff'):'none',borderRadius:(o.radius||0)+'px',fontSize:(o.fontSize||18)+'px',fontWeight:o.weight||'400',textAlign:o.align||'center'});
+  if(o.type==='line'){el.style.height=Math.max(0.4,o.h)+'%';el.style.background=o.color||'#fff';}
+  if(o.type==='background'){el.style.left='0';el.style.top='0';el.style.width='100%';el.style.height='100%';el.style.background=o.fill||get().bg;}
+  el.textContent=o.text||''; if(o.type!=='line'&&o.type!=='background'){const h=document.createElement('span');h.className='handle';h.dataset.resize=o.id;el.append(h);}
+  canvas.append(el);
+ });
+ renderObjects(); renderInspector();
+}
+function renderObjects(){ $('objects').innerHTML=get().items.map(o=>'<button data-select="'+o.id+'" class="'+(o.id===selected?'active':'')+'">'+esc(o.label||o.type)+' · '+esc(o.text||o.id)+'</button>').join('')||'<small>Поки порожньо</small>';}
+function field(label,key,type='text',opts={}){
+ const o=find(selected);let val=o?.[key]??opts.value??'';
+ if(type==='select')return '<div class="field"><label>'+label+'</label><select data-prop="'+key+'">'+opts.options.map(v=>'<option '+(v===val?'selected':'')+'>'+v+'</option>').join('')+'</select></div>';
+ if(type==='textarea')return '<div class="field"><label>'+label+'</label><textarea data-prop="'+key+'">'+esc(val)+'</textarea></div>';
+ if(type==='color')return '<div class="field"><label>'+label+'</label><input type="color" data-prop="'+key+'" value="'+esc(val||'#ffffff')+'"></div>';
+ return '<div class="field"><label>'+label+'</label><input type="'+type+'" data-prop="'+key+'" value="'+esc(val)+'" '+(opts.min!==undefined?'min="'+opts.min+'"':'')+' '+(opts.max!==undefined?'max="'+opts.max+'"':'')+'></div>';
+}
+function renderInspector(){
+ const o=find(selected); if(!o){$('inspectorTitle').textContent='Властивості елемента';inspector.className='inspector-empty';inspector.textContent='Вибери елемент на полотні або додай новий. Для кожного типу відкриваються власні налаштування.';return;}
+ $('inspectorTitle').textContent=o.label||o.type;inspector.className='';
+ let html='';
+ if(o.type==='background')html+=field('Колір фону','fill','color')+field('Прозорість (%)','opacity','number',{min:0,max:100});
+ if(o.type==='text'||o.type==='cell')html+=field('Текст','text','textarea')+field('Колір тексту','color','color')+field('Колір заливки','fill','color')+field('Розмір шрифту (px)','fontSize','number',{min:6,max:120})+field('Насиченість','weight','select',{options:['400','500','600','700','800']})+field('Вирівнювання','align','select',{options:['left','center','right']})+field('Прозорість (%)','opacity','number',{min:0,max:100});
+ if(o.type==='frame')html+=field('Колір рамки','color','color')+field('Заливка всередині','fill','color')+field('Товщина рамки (px)','stroke','number',{min:0,max:30})+field('Стиль рамки','style','select',{options:['solid','dashed','dotted','double']})+field('Заокруглення (px)','radius','number',{min:0,max:100})+field('Прозорість (%)','opacity','number',{min:0,max:100});
+ if(o.type==='line')html+=field('Колір лінії','color','color')+field('Товщина лінії (у % висоти полотна)','h','number',{min:.2,max:20})+field('Стиль','style','select',{options:['solid','dashed','dotted']})+field('Прозорість (%)','opacity','number',{min:0,max:100});
+ if(o.type==='square')html+=field('Колір заливки','fill','color')+field('Колір рамки','color','color')+field('Товщина рамки (px)','stroke','number',{min:0,max:30})+field('Стиль рамки','style','select',{options:['solid','dashed','dotted','double']})+field('Заокруглення (px)','radius','number',{min:0,max:100})+field('Прозорість (%)','opacity','number',{min:0,max:100});
+ if(o.type!=='background')html+= '<div class="field"><label>Позиція та розмір (%)</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+['x','y','w','h'].map(k=>'<label>'+k.toUpperCase()+'<input style="width:100%" type="number" step=".5" data-prop="'+k+'" value="'+o[k]+'"></label>').join('')+'</div></div>';
+ inspector.innerHTML=html;
+}
+function add(type){let o={...defaults[type],id:uid(),z:Date.now()};if(type==='background'){get().bg=o.fill;const old=get().items.find(x=>x.type==='background');if(old){old.fill=o.fill;selected=old.id;}else{get().items.unshift(o);selected=o.id;}}else{get().items.push(o);selected=o.id;}render();}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)add(b.dataset.add);});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;current=+b.dataset.tab;selected=null;renderTabs();render();});
+$('objects').addEventListener('click',e=>{const b=e.target.closest('[data-select]');if(b){selected=b.dataset.select;render();}});
+inspector.addEventListener('input',e=>{const k=e.target.dataset.prop,o=find(selected);if(!k||!o)return;let v=e.target.value;if(e.target.type==='number')v=Number(v);o[k]=v;if(o.type==='background'&&k==='fill')get().bg=v;renderCanvasOnly();});
+function renderCanvasOnly(){const id=selected;render();selected=id;}
+inspector.addEventListener('change',e=>{if(e.target.dataset.prop){$('status').textContent='Зміни внесено. Натисни «Зберегти».';}});
+canvas.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-resize]'),el=e.target.closest('[data-id]');if(!el)return;selected=el.dataset.id;const o=find(selected),r=canvas.getBoundingClientRect();drag={id:selected,mode:h?'resize':'move',sx:e.clientX,sy:e.clientY,x:o.x,y:o.y,w:o.w,h:o.h,cw:r.width,ch:r.height};canvas.setPointerCapture(e.pointerId);render();});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const o=find(drag.id),dx=(e.clientX-drag.sx)/drag.cw*100,dy=(e.clientY-drag.sy)/drag.ch*100;if(drag.mode==='move'){o.x=Math.max(0,Math.min(100-o.w,drag.x+dx));o.y=Math.max(0,Math.min(100-o.h,drag.y+dy));}else{o.w=Math.max(1,Math.min(100-drag.x,drag.w+dx));o.h=Math.max(.5,Math.min(100-drag.y,drag.h+dy));}render();});
+canvas.addEventListener('pointerup',()=>{if(drag){drag=null;$('status').textContent='Положення змінено. Натисни «Зберегти».';}});
+$('duplicate').onclick=()=>{const o=find(selected);if(!o)return;const n={...o,id:uid(),x:Math.min(90,o.x+3),y:Math.min(90,o.y+3),z:Date.now()};get().items.push(n);selected=n.id;render();};
+$('delete').onclick=()=>{if(!selected)return;get().items=get().items.filter(o=>o.id!==selected);selected=null;render();};
+$('save').onclick=()=>{localStorage.setItem('kr18-editor-v1',JSON.stringify(data));status.textContent='Збережено на цьому пристрої.';};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kr-alerts-18-templates.json';a.click();URL.revokeObjectURL(a.href);};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const parsed=JSON.parse(await f.text());if(!Array.isArray(parsed)||parsed.length!==7)throw Error();data=parsed;selected=null;render();status.textContent='Шаблони імпортовано. Натисни «Зберегти».';}catch{status.textContent='Не вдалося імпортувати: перевір JSON із сімома шаблонами.';}e.target.value='';};
+renderTabs();render();
+})();
+</script></body></html>

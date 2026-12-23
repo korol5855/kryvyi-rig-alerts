@@ -42,9 +42,9 @@ function importGraph(){
    if(r.width<2||r.height<2||r.bottom<=base.top||r.top>=base.bottom||r.right<=base.left||r.left>=base.right)return;
    let text='';
    if(hourTile){
-    const b=n.querySelector('b'),raw=(b?.textContent||'').replace(/\\s+/g,'').trim();
-    text=/^\\d{4}$/.test(raw)?raw.slice(0,2)+':'+raw.slice(2):raw;
-   }else if(cell){text=(n.textContent||'').trim();if(/^\\d{2}$/.test(text))text+=':00';}
+    const b=n.querySelector('b'),raw=(b?.textContent||'').replace(/\s+/g,'').trim();
+    text=/^\d{4}$/.test(raw)?raw.slice(0,2)+':'+raw.slice(2):raw;
+   }else if(cell){text=(n.textContent||'').trim();if(/^\d{2}$/.test(text))text+=':00';}
    else if(n.children.length===0)text=(n.innerText||n.textContent||'').trim().slice(0,500);
    const textNode=hourTile?n.querySelector('b'):n;
    const ts=textNode?w.getComputedStyle(textNode):cs;
@@ -66,10 +66,10 @@ $('export').onclick=()=>{
  objects.forEach((o,index)=>{
   let fill=o.bg==='transparent'?'none':(o.bg||'none');
   const css=o.backgroundImage||'';
-  if(/^linear-gradient\\(/i.test(css)){
-   const inner=css.slice(css.indexOf('(')+1,-1),tokens=inner.split(/,(?![^()]*\\))/).map(x=>x.trim()),angle=/^(-?\\d+(?:\\.\\d+)?deg)/i.exec(tokens[0]||'');
+  if(/^linear-gradient\(/i.test(css)){
+   const inner=css.slice(css.indexOf('(')+1,-1),tokens=inner.split(/,(?![^()]*\))/).map(x=>x.trim()),angle=/^(-?\d+(?:\.\d+)?deg)/i.exec(tokens[0]||'');
    if(angle)tokens.shift();
-   const stops=tokens.map((token,i)=>{const m=token.match(/(#[0-9a-f]{3,8}|rgba?\\([^)]*\\)|[a-z]+)\\s*(-?\\d+(?:\\.\\d+)?%)?/i);if(!m)return '';return '<stop offset="'+(m[2]||((i/Math.max(1,tokens.length-1))*100)+'%')+'" stop-color="'+esc(m[1])+'"/>'}).join('');
+   const stops=tokens.map((token,i)=>{const m=token.match(/(#[0-9a-f]{3,8}|rgba?\([^)]*\)|[a-z]+)\s*(-?\d+(?:\.\d+)?%)?/i);if(!m)return '';return '<stop offset="'+(m[2]||((i/Math.max(1,tokens.length-1))*100)+'%')+'" stop-color="'+esc(m[1])+'"/>'}).join('');
    if(stops){const id='grad'+index;defs.push('<linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="0%">'+stops+'</linearGradient>');fill='url(#'+id+')'}
   }
   if(o.type==='line'){parts.push('<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+Math.max(2,o.bw)+'" fill="'+esc(o.color)+'" opacity="'+(o.opacity/100)+'"/>');return}
@@ -87,7 +87,7 @@ $('export').onclick=()=>{
 };
 // Зручні повзунки синхронізовані з точними значеннями.
 [['x',0,4000,1],['y',0,6000,1],['w',1,4000,1],['h',1,6000,1],['bw',0,30,1],['radius',0,200,1],['font',6,200,1],['opacity',0,100,1]].forEach(([id,min,max,step])=>{const input=$(id);if(!input)return;const wrap=document.createElement('div');wrap.className='numwrap';input.parentNode.insertBefore(wrap,input);wrap.append(input);const range=document.createElement('input');range.type='range';range.id=id+'Range';range.min=min;range.max=max;range.step=step;const out=document.createElement('output');out.id=id+'Out';wrap.append(range,out);const sync=(v)=>{input.value=v;range.value=v;out.textContent=v;const o=objects.find(v=>v.id===selected);if(o){o[id]=Number(v);render()}};range.addEventListener('input',()=>sync(range.value));input.addEventListener('input',()=>{range.value=input.value;out.textContent=input.value})});
-const f=$('source');f.src='/';function activateSource(){try{const d=f.contentDocument,w=f.contentWindow,root=d&&d.querySelector('#dailySchedulePage');if(!root)return false;let node=root;while(node&&node!==d.body){node.style.setProperty('display','block','important');node.style.setProperty('visibility','visible','important');if(node.parentElement)for(const sib of node.parentElement.children)if(sib!==node)sib.style.setProperty('display','none','important');node=node.parentElement}d.body.style.cssText='margin:0!important;padding:12px!important;background:#000!important;overflow:auto!important';const classes=['krr-daily-intervals-view','krr-daily-upcoming-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-dtek18-view','krr-daily-forecast18-view'];d.body.classList.add('krr-daily-view');classes.forEach(c=>d.body.classList.remove(c));const cls={intervals:classes[0],upcoming:classes[1],heatmap:classes[2],groups:classes[3],dtek18:classes[4],forecast18:classes[5]};if(cls[mode])d.body.classList.add(cls[mode]);if(w.render)w.render();if(w.renderGroups)w.renderGroups();return true}catch(e){return false}}f.addEventListener('load',()=>{let n=0;const timer=setInterval(()=>{if(activateSource()){clearInterval(timer);if(!importGraph())say('Джерело відкрите, але графік ще не сформований.')}else if(++n>80){clearInterval(timer);say('Не вдалося завантажити джерело графіка.')}},300)});
+const f=$('source');f.src='/';function activateSource(){try{const d=f.contentDocument,w=f.contentWindow,root=d&&d.querySelector('#dailySchedulePage');if(!root)return false;let node=root;while(node&&node!==d.body){node.style.setProperty('display','block','important');node.style.setProperty('visibility','visible','important');if(node.parentElement)for(const sib of node.parentElement.children)if(sib!==node)sib.style.setProperty('display','none','important');node=node.parentElement}d.body.style.cssText='margin:0!important;padding:12px!important;background:#000!important;overflow:auto!important';const classes=['krr-daily-intervals-view','krr-daily-upcoming-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-dtek18-view','krr-daily-forecast18-view'];d.body.classList.add('krr-daily-view');classes.forEach(c=>d.body.classList.remove(c));const cls={intervals:classes[0],upcoming:classes[1],heatmap:classes[2],groups:classes[3],dtek18:classes[4],forecast18:classes[5]};if(cls[mode])d.body.classList.add(cls[mode]);if(w.render)w.render();if(w.renderGroups)w.renderGroups();d.querySelectorAll('.dayweather-hour b').forEach(b=>{const raw=(b.textContent||'').replace(/\s+/g,'').trim();if(/^\d{4}$/.test(raw))b.textContent=raw.slice(0,2)+':'+raw.slice(2)});d.querySelectorAll('.dtek18-cell').forEach(cell=>{const raw=(cell.textContent||'').trim();if(/^\d{2}$/.test(raw))cell.textContent=raw+':00'});return true}catch(e){return false}}f.addEventListener('load',()=>{let n=0;const timer=setInterval(()=>{if(activateSource()){clearInterval(timer);if(!importGraph())say('Джерело відкрите, але графік ще не сформований.')}else if(++n>80){clearInterval(timer);say('Не вдалося завантажити джерело графіка.')}},300)});
 loadMode();
 })();
 </script></body></html>

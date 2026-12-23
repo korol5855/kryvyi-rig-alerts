@@ -2673,7 +2673,10 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    label.style.display='block';
    label.style.top='5px';
    label.style.fontSize='9px';
-   label.style.padding='2px 5px';
+   label.style.lineHeight='1.2';
+   label.style.padding='3px 7px';
+   label.style.minHeight='17px';
+   label.style.boxSizing='border-box';
    const showRight=progress<=0.5;
    label.style.setProperty('transform',showRight?'translateX(0)':'translateX(-100%)','important');
    label.style.setProperty('margin-left',showRight?'4px':'-4px','important');

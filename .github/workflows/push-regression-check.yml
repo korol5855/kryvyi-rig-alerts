@@ -9,6 +9,8 @@ on:
       - "scripts/*push*"
       - "scripts/send_power_reminders.py"
       - "scripts/test_send_power_reminders.py"
+      - "index.html"
+      - "scripts/check_inline_js.py"
       - ".github/workflows/push-regression-check.yml"
   pull_request:
     branches: [main]
@@ -34,6 +36,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check inline dashboard JavaScript syntax
+        run: python scripts/check_inline_js.py
       - name: Test group-targeted app push payloads
         run: python -m unittest discover -s scripts -p "test_*push*.py" -v
       - name: Test Telegram schedule reminder generation

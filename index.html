@@ -2637,6 +2637,10 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
     const label=String(hour).padStart(2,'0');
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
+    if(!snowTheme&&cls==='mixed'){
+     const parts=ranges.map(x=>'<span style="display:block;flex:0 0 '+(((x.b-x.a)/60)*100).toFixed(4)+'%;height:100%;background-color:'+color[x.type]+'"></span>').join('');
+     return '<span class="dtek18-cell mixed" style="position:relative" title="'+label+':00 · '+detail+'"><span aria-hidden="true" style="position:absolute;inset:0;display:flex;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0">'+parts+'</span><span style="position:relative;z-index:1">'+label+'</span></span>';
+    }
     return '<span class="dtek18-cell '+cls+'" style="background:linear-gradient(90deg,'+stops+')!important" title="'+label+':00 · '+detail+'">'+label+'</span>';
    }).join('');
    const exportRanges=[];let exportCursor=0;

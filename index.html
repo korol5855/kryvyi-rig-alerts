@@ -8824,3 +8824,14 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 /* Forecast cards use inline segment colors; state classes now let the same palette win. */
 #dailySchedulePage .dayweather-hour{background-image:none!important}
 </style>
+
+
+<!-- KR FORECAST MIXED HOURS: USE SHARED CARD COLORS -->
+<style id="kr-forecast-mixed-hours-shared-palette">
+:root:not([data-krr-daily-shell="snow"]) #dailySchedulePage .dayweather-hour.mixed{
+ background:linear-gradient(180deg,#176c4c 0 50%,#922f3b 50% 100%)!important;border-color:#91a5b8!important;
+}
+:root[data-krr-daily-shell="snow"] #dailySchedulePage .dayweather-hour.mixed{
+ background:linear-gradient(180deg,#bfe5d0 0 50%,#f0c4cb 50% 100%)!important;border-color:#a8bac7!important;
+}
+</style>

@@ -2516,12 +2516,17 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const currentClass=isPinnedGroup(key)&&h===currentHour?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
-     const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow',colors=snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#dce5eb'}:{on:'#38c998',off:'#e66b79',unknown:'#64748b'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a);
-     const stops=[];
+     const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow',colors=snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#dce5eb'}:{on:'#38c998',off:'#e66b79',unknown:'#64748b'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const stops=[];let cursor=start;
      segments.forEach(segment=>{
-      const from=Math.max(0,Math.min(100,(segment.a-start)/60*100)),to=Math.max(0,Math.min(100,(segment.b-start)/60*100)),color=colors[segment.type]||colors.unknown;
-      stops.push(color+' '+from+'%',color+' '+to+'%');
+      const a=Math.max(cursor,segment.a),b=segment.b;
+      if(b<=a)return;
+      if(a>cursor){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' '+((a-start)/60*100)+'%')}
+      const color=colors[segment.type]||colors.unknown;
+      stops.push(color+' '+((a-start)/60*100)+'%',color+' '+((b-start)/60*100)+'%');
+      cursor=b;
      });
+     if(cursor<end){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' 100%')}
      if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')"';
     }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
@@ -2616,11 +2621,19 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const start=hour*60,end=start+60,overlap=[];
     slots.forEach(slot=>{const a=Math.max(start,slot.a),b=Math.min(end,slot.b);if(b>a)overlap.push({a:a-start,b:b-start,type:slot.type})});
     const ranges=[];let cursor=0;
-    overlap.forEach(slot=>{if(slot.a>cursor)ranges.push({a:cursor,b:slot.a,type:'unknown'});ranges.push(slot);cursor=Math.max(cursor,slot.b)});
+    overlap.sort((a,b)=>a.a-b.a||a.b-b.b).forEach(slot=>{
+     const a=Math.max(cursor,Math.max(0,slot.a)),b=Math.min(60,slot.b);
+     if(b<=a)return;
+     if(a>cursor)ranges.push({a:cursor,b:a,type:'unknown'});
+     const last=ranges[ranges.length-1];
+     if(last&&last.type===slot.type&&last.b===a)last.b=b;
+     else ranges.push({a,b,type:slot.type});
+     cursor=b;
+    });
     if(cursor<60)ranges.push({a:cursor,b:60,type:'unknown'});
     if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
     const color=snowTheme?{on:'#a9dfbf',off:'#e9a3ae',unknown:'#c7b1e2'}:{on:'#27dca0',off:'#df596d',unknown:'#40556b'};
-    const stops=ranges.map(x=>color[x.type]+' '+(x.a/60*100).toFixed(2)+'% '+(x.b/60*100).toFixed(2)+'%').join(',');
+    const stops=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
     const label=String(hour).padStart(2,'0');
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
@@ -9350,6 +9363,20 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 </style>
 
+
+<!-- FIX: keep selected heatmap cells free of the unwanted blue perimeter. -->
+<style id="heatmap-remove-blue-cell-outline">
+body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:0!important;
+ outline-offset:0!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:0!important;
+ outline-offset:0!important;
+ box-shadow:none!important;
+}
+</style>
 
 <!-- KR SNOW DAILY GRAPH: CLEAR SEPARATE CANVAS -->
 <style id="kr-snow-daily-graph-clear-separated-canvas">

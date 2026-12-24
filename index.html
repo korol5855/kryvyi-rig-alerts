@@ -2278,8 +2278,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
   for(const p of schedule){
    const current=active===p;
-   const aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
-   const currentColor=aurora24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
+   const baseColor=p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b';
+   const currentColor=p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8';
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
    if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,.48);
    if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
@@ -2310,7 +2310,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    '<circle cx="112" cy="112" r="'+baseR+'" fill="none" stroke="#26384d" stroke-width="14"/>'+arcs+
    '<circle cx="112" cy="112" r="65" fill="none" stroke="#26384d" stroke-width="1.5"/>'+
    ticks+labels+
-   '<line class="dash-hand" x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="'+(aurora24?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):'#53d3ff')+'" stroke-width="2.8" stroke-linecap="round"/>'+
+   '<line class="dash-hand" x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="#53d3ff" stroke-width="2.8" stroke-linecap="round"/>'+
    '</svg><div class="dash-dial-center">'+
    '<span class="dash-center-label">'+label+'</span>'+
    '<b class="dash-center-countdown '+state+'" id="dashCenterCountdown">'+countdown+'</b>'+
@@ -2369,12 +2369,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const tiles=Array.from({length:24},(_,h)=>{
      const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];
      inside.forEach(x=>{
-      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#D98268':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5edf2':'#52677e');
+      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#62c5b0':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#d58eae':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#a59bc5':snowTheme?'#e5edf2':'#52677e');
       colors.push(color+' '+left+'%',color+' '+right+'%');
      });
-     const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2'):'#344456');
+     const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#a59bc5':snowTheme?(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2'):'#344456');
      const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed';
-     return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+(auroraTheme?'!important':'')+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
+     return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
     return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
    }).join('');
@@ -2387,7 +2387,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const from=hour*60,to=from+60,partsInHour=[];let cursor=from;
     slots.forEach(x=>{const a=Math.max(from,x.a),b=Math.min(to,x.b);if(b<=a)return;if(a>cursor)partsInHour.push({a:cursor,b:a,type:'unknown'});partsInHour.push({a,b,type:x.type==='on'?'on':x.type==='off'?'off':'unknown'});cursor=Math.max(cursor,b)});
     if(cursor<to)partsInHour.push({a:cursor,b:to,type:'unknown'});
-    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#47d69a'):p.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#ef8585'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
+    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(auroraTheme?'#62c5b0':snowTheme?'#8bc9a8':'#47d69a'):p.type==='off'?(auroraTheme?'#d58eae':snowTheme?'#e2a0aa':'#ef8585'):(auroraTheme?'#a59bc5':snowTheme?'#e5dcf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
     const current=dayKey==='today'&&hour===Math.floor(minute/60),secondHalf=minute%60>=30;
     const title=partsInHour.map(p=>clockFormat(p.a)+'–'+clockFormat(p.b)+' '+(p.type==='on'?'Світло':p.type==='off'?'Відключення':'Немає даних')).join(' · ');
     return '<div class="dtek-grid-hour '+(current?'current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:linear-gradient(90deg,'+smoothColorStops(stops).join(',')+')" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
@@ -2533,7 +2533,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const currentClass=h===currentHour&&(key===selectedGroup||key===selectedGroup2)?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
-     const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#e5edf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#e5edf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
      const stops=[];let cursor=start;
      segments.forEach(segment=>{
       const a=Math.max(cursor,segment.a),b=segment.b;
@@ -2544,7 +2544,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       cursor=b;
      });
      if(cursor<end){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' 100%')}
-     if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')'+(document.documentElement.getAttribute('data-krr-theme')==='kr-aurora'?'!important':'')+'"';
+     if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')"';
     }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');
@@ -2569,12 +2569,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function durationLabel(minutes){const h=Math.floor(minutes/60),m=Math.round(minutes%60),n=h%10,word=n===1&&h%100!==11?'година':n>=2&&n<=4&&(h%100<12||h%100>14)?'години':'годин';return h+' '+word+(m?' '+m+' хв':'');}
  function twelveMarkup(e,sec,key){
-  const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60,auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
+  const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60,half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
   const active=dayKey==='today'?slots.find(x=>minute>=x.a&&minute<x.b):null,state=active?.type||'unknown';
   const polar=(r,a)=>({x:150+r*Math.cos(a),y:150+r*Math.sin(a)}),radius=101,circ=2*Math.PI*radius;
   let arcs='';
   const point=(m,r)=>{const a=((m-half)/720)*Math.PI*2-Math.PI/2;return {x:150+r*Math.cos(a),y:150+r*Math.sin(a)}};
-  const visibleSlots=slots.map(x=>({slot:x,start:Math.max(half,x.a),end:Math.min(halfEnd,x.b),color:auroraTheme?(x.type==='off'?'#D98268':x.type==='on'?'#B7C96A':'#A9A39A'):(x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd'),r:dayKey==='tomorrow'&&x.type==='off'?111:radius})).filter(x=>x.end>x.start);
+  const visibleSlots=slots.map(x=>({slot:x,start:Math.max(half,x.a),end:Math.min(halfEnd,x.b),color:x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd',r:dayKey==='tomorrow'&&x.type==='off'?111:radius})).filter(x=>x.end>x.start);
   visibleSlots.forEach(({slot:x,start,end,color, r:ringRadius})=>{
    const ringCirc=2*Math.PI*ringRadius;
    const drawPart=(a,b,opacity)=>{
@@ -2600,13 +2600,13 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(1440,x.b)-Math.max(0,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});
   const merged=[];slots.filter(x=>x.type==='off').forEach(x=>{const a=Math.max(half,x.a),b=Math.min(halfEnd,x.b);if(b<=a)return;const last=merged[merged.length-1];if(last&&last.b===a)last.b=b;else merged.push({a,b})});
   const intervals=merged.length?merged.map(x=>'<span>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</span>').join(''):'<em>Відключень у цьому 12-годинному періоді немає</em>';
-  return '<div class="twelve-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="twelve-layout"><div class="twelve-dial-wrap"><div class="twelve-dial"><svg viewBox="0 0 300 300" role="img" aria-label="12-годинний циферблат групи '+safeText(displayGroup(key))+'"><circle cx="150" cy="150" r="101" fill="none" stroke="#26384d" stroke-width="17"/>'+arcs+'<circle cx="150" cy="150" r="78" fill="none" stroke="#26384d" stroke-width="1"/>'+ticks+labels+'<text x="150" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#e6eff9">12 / 24</text><line id="twelveHand" class="dash-hand" x1="'+handStart.x.toFixed(1)+'" y1="'+handStart.y.toFixed(1)+'" x2="'+handEnd.x.toFixed(1)+'" y2="'+handEnd.y.toFixed(1)+'" stroke="'+(auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):'#f4c36a')+'" stroke-width="2.8" stroke-linecap="round"/><circle cx="150" cy="150" r="5" fill="'+(auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):'#f4c36a')+'"/></svg></div></div><div class="twelve-info"><div class="twelve-current '+state+'"><span>ПОТОЧНИЙ СТАН</span><strong id="twelveStatus">'+status+'</strong></div><div class="twelve-countdown"><small id="twelveCountdownLabel">'+(state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни')+'</small><b id="twelveCountdown">'+count+'</b><em id="twelveNext">'+(active?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(active.b):'Час наступної зміни не визначено')+'</em></div></div></div><div class="twelve-intervals"><div class="twelve-summary-totals"><div class="twelve-totals"><div><span>Без світла · за добу</span><b>'+durationLabel(off)+'</b></div><div><span>Зі світлом · за добу</span><b>'+durationLabel(on)+'</b></div></div></div><div class="twelve-interval-heading"><small>Проміжки цього 12-годинного циклу</small></div><div class="twelve-interval-list">'+intervals+'</div></div>';
+  return '<div class="twelve-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="twelve-layout"><div class="twelve-dial-wrap"><div class="twelve-dial"><svg viewBox="0 0 300 300" role="img" aria-label="12-годинний циферблат групи '+safeText(displayGroup(key))+'"><circle cx="150" cy="150" r="101" fill="none" stroke="#26384d" stroke-width="17"/>'+arcs+'<circle cx="150" cy="150" r="78" fill="none" stroke="#26384d" stroke-width="1"/>'+ticks+labels+'<text x="150" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#e6eff9">12 / 24</text><line id="twelveHand" x1="'+handStart.x.toFixed(1)+'" y1="'+handStart.y.toFixed(1)+'" x2="'+handEnd.x.toFixed(1)+'" y2="'+handEnd.y.toFixed(1)+'" stroke="#f4c36a" stroke-width="2.8" stroke-linecap="round"/><circle cx="150" cy="150" r="5" fill="#f4c36a"/></svg></div></div><div class="twelve-info"><div class="twelve-current '+state+'"><span>ПОТОЧНИЙ СТАН</span><strong id="twelveStatus">'+status+'</strong></div><div class="twelve-countdown"><small id="twelveCountdownLabel">'+(state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни')+'</small><b id="twelveCountdown">'+count+'</b><em id="twelveNext">'+(active?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(active.b):'Час наступної зміни не визначено')+'</em></div></div></div><div class="twelve-intervals"><div class="twelve-summary-totals"><div class="twelve-totals"><div><span>Без світла · за добу</span><b>'+durationLabel(off)+'</b></div><div><span>Зі світлом · за добу</span><b>'+durationLabel(on)+'</b></div></div></div><div class="twelve-interval-heading"><small>Проміжки цього 12-годинного циклу</small></div><div class="twelve-interval-list">'+intervals+'</div></div>';
  }
  function tickTwelve(sec){
   if(dayKey!=='today')return;
   const e=activeGroup?entryFor(activeGroup):null;if(!e)return;
   const minute=sec/60,half=minute>=720?720:0,angle=((minute-half)/720)*Math.PI*2-Math.PI/2;
-  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),aurora=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',handState=p?.state||'unknown';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora)hand.setAttribute('stroke',handState==='on'?'#B7C96A':handState==='off'?'#D98268':'#A9A39A')}
+  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle);hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1))}
   const p=period(e,sec,activeGroup),state=p?.state||'unknown',hasFutureOff=parts(e).some(slot=>slot.type==='off'&&slot.a>=minute),showTimer=Boolean(p&&(p.state==='off'||hasFutureOff)),rem=showTimer?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
   if(status){status.innerHTML=statusBulbMarkup(state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено',state);if(card)card.className='twelve-current '+state}
   if(timer)timer.textContent=rem===null?'--:--:--':[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
@@ -2649,8 +2649,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     });
     if(cursor<60)ranges.push({a:cursor,b:60,type:'unknown'});
     if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
-    const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',color=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
-    const edgeColor=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'#61efbd',off:'#f17b8a',unknown:'#71869a'};
+    const color=snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
+    const edgeColor=snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'#61efbd',off:'#f17b8a',unknown:'#71869a'};
     const stops=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
     const edgeStops=ranges.flatMap(x=>[edgeColor[x.type]+' '+(x.a/60*100).toFixed(2)+'%',edgeColor[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
@@ -6777,7 +6777,10 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 :root[data-krr-theme="kr-aurora"] #dashTwelveView svg circle{
  stroke:rgba(231,213,255,.68)!important;fill:rgba(255,255,255,.035)!important;
 }
-
+:root[data-krr-theme="kr-aurora"] #dashHero svg .dash-hand,
+:root[data-krr-theme="kr-aurora"] #dashTwelveView svg .dash-hand{
+ stroke:#a8fff0!important;
+}
 :root[data-krr-theme="kr-aurora"] .dash-now,
 :root[data-krr-theme="kr-aurora"] .dtek18-now,
 :root[data-krr-theme="kr-aurora"] .daily-interval.is-current,
@@ -11459,58 +11462,3 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 
-<!-- KR AURORA: STATUS COLORS AND READABILITY — exact chart elements only -->
-<style id="kr-aurora-status-rendering-fix">
-:root[data-krr-theme="kr-aurora"]{
- --a-status-on:#B7C96A!important;
- --a-status-off:#D98268!important;
- --a-status-unknown:#A9A39A!important;
-}
-/* Status fills: opaque, uniform and never inherited from the nebula. Text inside cells remains white. */
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage :is(.dash-segment.on,.dash-scale-segment.on,.daily-group-period.on,.daily-interval.on,.daily-upcoming-event.on,.daily-heat-cell.on,.dtek18-cell.on,.dtek-grid-hour.on,.dayweather-hour.on){background:#B7C96A!important;background-image:none!important;border-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage :is(.dash-segment.off,.dash-scale-segment.off,.daily-group-period.off,.daily-interval.off,.daily-upcoming-event.off,.daily-heat-cell.off,.dtek18-cell.off,.dtek-grid-hour.off,.dayweather-hour.off){background:#D98268!important;background-image:none!important;border-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage :is(.dash-segment.unknown,.dash-scale-segment.unknown,.daily-group-period.unknown,.daily-interval.unknown,.daily-upcoming-event.unknown,.daily-heat-cell.unknown,.dtek18-cell.unknown,.dtek18-cell.na,.dtek-grid-hour.unknown,.dayweather-hour.unknown){background:#A9A39A!important;background-image:none!important;border-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage :is(.dash-segment,.dash-scale-segment,.daily-group-period,.daily-interval,.daily-upcoming-event,.daily-heat-cell,.dtek18-cell,.dtek-grid-hour,.dayweather-hour) :is(b,span,strong,small){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;opacity:1!important}
-/* Mixed segments are painted by their generators using the same three solid palette colors. */
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-hour:before,
-:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-hour:before{display:none!important;content:none!important;background:none!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-hour{background:var(--hour-fill)!important;background-image:var(--hour-fill)!important;background-color:transparent!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-hour :is(span,b){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-hour i{background:#A9A39A!important;border-color:#A9A39A!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-/* Daily forecast and hourly forecast cells must show their generated state fill, not transparent nebula. */
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-hour{background-color:#A9A39A!important;background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-hour.on{background:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-hour.off{background:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-hour.unknown{background:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-hour :is(b,span){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;opacity:1!important}
-/* 24-hour and 12-hour dial hands follow the current schedule state. */
-
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-center-countdown.on{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-center-countdown.off{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-center-countdown.unknown{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
-/* 12-hour totals, labels and interval times stay high-contrast; only the state-bearing numbers use status colors. */
-:root[data-krr-theme="kr-aurora"] #dashHero .twelve-info :is(span,strong,small,em),
-:root[data-krr-theme="kr-aurora"] #dashHero .twelve-totals :is(span,b),
-:root[data-krr-theme="kr-aurora"] #dashHero .twelve-intervals :is(small,em){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;text-shadow:none!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .twelve-totals>div:first-child b,
-:root[data-krr-theme="kr-aurora"] #dashHero .twelve-totals>div:last-child b{color:#fff!important;-webkit-text-fill-color:#fff!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .twelve-interval-list span{background:#D98268!important;background-image:none!important;border-color:#D98268!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-/* The 24-hour scale is split into state-colored segments; the moving NOW marker is neutral. */
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-scale-segment.on{background:#B7C96A!important;border-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-scale-segment.off{background:#D98268!important;border-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-scale-segment.unknown{background:#A9A39A!important;border-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-now,.dash-scale-now,.dtek18-now){background:#A9A39A!important;background-image:none!important;box-shadow:0 0 7px #A9A39A!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-now span,.dtek18-now-label,.daily-heat-hour-label.current-time-hour){background:#A9A39A!important;border-color:#A9A39A!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-:root[data-krr-theme="kr-aurora"] :is(.dash-now:before,.dash-now:after,.dash-scale-now:before){background:#A9A39A!important;box-shadow:0 0 7px #A9A39A!important}
-/* 18-group vertical schedule: keep hour numerals and group labels crisp white. */
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-cell,
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-group,
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-now-label{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;opacity:1!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-cell.on{background:#B7C96A!important;background-image:none!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-cell.off{background:#D98268!important;background-image:none!important}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-cell.unknown,
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-cell.na{background:#A9A39A!important;background-image:none!important}
-/* Current-time outlines do not repaint the state fill of the selected hour. */
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek-grid-hour.current,
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-hour.current{outline-color:#A9A39A!important}
-</style>

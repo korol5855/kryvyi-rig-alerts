@@ -5942,7 +5942,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
       const changed=name=>Object.prototype.hasOwnProperty.call(raw,name);
       graphCss+=`
         ${changed("text")?`${x.root}{color:${c("text")}!important}`:""}
-        ${changed("bg")?`${x.root},${x.root} ${x.surface}{background:${c("bg")}!important}`:""}
+        ${changed("bg")&&!(document.documentElement.dataset.krrDailyShell==="snow"&&document.body.classList.contains("krr-schedule-tab-view")&&key.startsWith("daily"))?`${x.root},${x.root} ${x.surface}{background:${c("bg")}!important}`:""}
         ${changed("border")?`${x.root},${x.root} ${x.surface}{border-color:${c("border")}!important}`:""}
         ${changed("radius")?`${x.root},${x.root} ${x.surface}{border-radius:${n("radius",0,24)}px!important}`:""}
         ${changed("fontSize")?`${x.root}{font-size:${n("fontSize",10,24)}px!important}`:""}

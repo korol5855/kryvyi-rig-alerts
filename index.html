@@ -11360,3 +11360,27 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 }
 </style>
 
+<style id="kr-aurora-main-view-menu-match-daily">
+/* KR Aurora: make the main-screen View popup visually identical to the detailed-schedule popup.
+   Only option labels differ; keep each page's own options and behavior. */
+:root[data-krr-theme="kr-aurora"] #dashViewMenu{
+ background:linear-gradient(145deg,rgba(38,45,75,.96),rgba(64,43,77,.96),rgba(43,67,84,.96))!important;
+ border:1px solid rgba(255,125,204,.72)!important;
+ border-radius:14px!important;
+ box-shadow:0 12px 28px rgba(15,9,30,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashViewMenu button{
+ display:block!important;width:100%!important;
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:9px!important;
+ box-shadow:none!important;filter:none!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-align:left!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashViewMenu button[aria-checked="true"]{
+ background:linear-gradient(110deg,rgba(83,190,174,.28),rgba(139,111,190,.34),rgba(220,113,174,.30))!important;
+ border:1px solid rgba(255,145,211,.52)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+</style>
+

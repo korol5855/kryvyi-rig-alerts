@@ -11217,3 +11217,20 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   border-color:rgba(255,112,198,.96)!important;
 }
 </style>
+
+
+<!-- KR AURORA: EXPLICIT ROSE OUTLINES FOR GROUP ACTION BUTTONS -->
+<style id="kr-aurora-group-action-button-rose-outline">
+/* These four group-management actions need the same vivid rose border as the main panel. */
+:root[data-krr-theme="kr-aurora"] body :is(
+  #changePrimaryGroup,
+  #removeSecondaryGroup,
+  #changeSecondaryGroup,
+  #groupChoiceActions button,
+  #groupChoiceActions .btn
+){
+  border:1px solid rgba(255,112,198,.96)!important;
+  border-color:rgba(255,112,198,.96)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,112,198,.18)!important;
+}
+</style>

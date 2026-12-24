@@ -8402,6 +8402,31 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 }
 </style>
 
+
+<style id="kr-aurora-switches-stronger-contrast">
+/* Aurora only: clearer switch colors that remain harmonious with the pastel cards. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .animation-toggle{
+  border:1px solid rgba(111,75,119,.82)!important;
+  background:linear-gradient(112deg,#C99BB9 0%,#B995C5 48%,#91AFCB 100%)!important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.24),0 1px 3px rgba(67,45,83,.22)!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .animation-toggle[aria-checked="true"]{
+  border-color:rgba(75,52,91,.92)!important;
+  background:linear-gradient(112deg,#94729F 0%,#A66F98 52%,#718EAE 100%)!important;
+  box-shadow:inset 0 1px 3px rgba(35,23,49,.24),0 1px 3px rgba(48,31,64,.28)!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .animation-toggle .animation-toggle-knob{
+  border:1px solid #896B91!important;
+  background:linear-gradient(135deg,#F0C9DE 0%,#E4B9D5 55%,#C8C3E5 100%)!important;
+  box-shadow:0 1px 3px rgba(55,35,70,.34)!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .animation-toggle[aria-checked="true"] .animation-toggle-knob{
+  border-color:rgba(238,218,246,.82)!important;
+  background:linear-gradient(135deg,#51445F 0%,#60465F 58%,#43566F 100%)!important;
+  box-shadow:0 1px 3px rgba(27,18,39,.42)!important;
+}
+</style>
+
 </html>
 
 

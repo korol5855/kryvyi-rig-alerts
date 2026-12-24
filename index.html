@@ -6979,6 +6979,84 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 </style>
 
 
+
+<style id="aurora-all-buttons-nebula-flow">
+/* KR Aurora only: every button gets its own moving nebula gradient.
+   Color-only treatment; dimensions, spacing, shape and behavior stay untouched. */
+:root[data-krr-theme="kr-aurora"] :is(
+ button,.btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
+ .header-schedule-button,.kr-theme-choice,.secondary-action-button,.daily-back-button,
+ .daily-share-button,.daily-hide-groups-button,.krr-pwa-install,.group-choice,
+ .group-remove-btn,.dash-group-tab,.dash-group-switch,.secondary-action-icon,
+ .support-link,.main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
+ .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a
+){
+ color:#fffaff!important;
+ background-color:rgba(90,112,166,.42)!important;
+ background-image:linear-gradient(118deg,
+   rgba(63,205,184,.88) 0%,
+   rgba(76,158,207,.88) 24%,
+   rgba(135,119,207,.88) 49%,
+   rgba(207,119,181,.88) 74%,
+   rgba(75,190,174,.88) 100%)!important;
+ background-size:300% 300%!important;
+ background-position:0% 50%!important;
+ background-attachment:scroll!important;
+ border-color:rgba(255,105,196,.96)!important;
+ animation:auroraButtonNebulaFlow 11s ease-in-out infinite alternate!important;
+}
+:root[data-krr-theme="kr-aurora"] button:nth-of-type(4n+2){
+ background-image:linear-gradient(118deg,
+   rgba(87,205,190,.9) 0%,rgba(89,157,218,.9) 26%,
+   rgba(143,128,213,.9) 52%,rgba(194,132,196,.9) 76%,
+   rgba(87,205,190,.9) 100%)!important;
+ animation-delay:-2.5s!important;
+}
+:root[data-krr-theme="kr-aurora"] button:nth-of-type(4n+3){
+ background-image:linear-gradient(118deg,
+   rgba(106,190,207,.9) 0%,rgba(113,145,211,.9) 26%,
+   rgba(174,126,207,.9) 52%,rgba(220,132,181,.9) 76%,
+   rgba(106,190,207,.9) 100%)!important;
+ animation-delay:-5s!important;
+}
+:root[data-krr-theme="kr-aurora"] button:nth-of-type(4n){
+ background-image:linear-gradient(118deg,
+   rgba(76,190,174,.9) 0%,rgba(99,166,211,.9) 26%,
+   rgba(151,128,204,.9) 52%,rgba(205,119,174,.9) 76%,
+   rgba(76,190,174,.9) 100%)!important;
+ animation-delay:-7.5s!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(button,.btn,.tab,.dash-view-button,
+ .header-settings-button,.header-theme-button,.header-schedule-button,
+ .kr-theme-choice,.secondary-action-button,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+ .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+ .main-detail-schedule-button,.daily-entry-button,.tg-link,.view-toggle,.show-all-btn):is(
+ [aria-pressed="true"],[aria-current="page"],.active
+){
+ background-image:linear-gradient(118deg,
+   rgba(112,224,195,.96) 0%,rgba(112,179,225,.96) 28%,
+   rgba(165,145,226,.96) 54%,rgba(230,145,195,.96) 78%,
+   rgba(112,224,195,.96) 100%)!important;
+ border-color:#ff69c4!important;
+}
+@keyframes auroraButtonNebulaFlow{
+ 0%{background-position:0% 45%}
+ 50%{background-position:55% 55%}
+ 100%{background-position:100% 45%}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-krr-theme="kr-aurora"] :is(button,.btn,.tab,.dash-view-button,
+  .header-settings-button,.header-theme-button,.header-schedule-button,
+  .kr-theme-choice,.secondary-action-button,.daily-back-button,.daily-share-button,
+  .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+  .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+  .main-detail-schedule-button,.daily-entry-button,.tg-link,.view-toggle,.show-all-btn){
+  animation:none!important;background-position:50% 50%!important;
+ }
+}
+</style>
+
 </body>
 
 </html>

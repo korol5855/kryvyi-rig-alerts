@@ -11564,6 +11564,14 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] :is(.tl-off,.indicator-legend .red,.time-change-legend .red,.status-off){background:var(--kr-aurora-status-off)!important;color:var(--kr-aurora-status-off)!important}
 :root[data-krr-theme="kr-aurora"] :is(.tl-unknown,.indicator-legend .gray,.time-change-legend .gray,.status-unknown){background:var(--kr-aurora-status-unknown)!important;color:var(--kr-aurora-status-unknown)!important}
 
+/* Group overview cards: color the live marker and group number from the current state. */
+:root[data-krr-theme="kr-aurora"] .group:has(.led.on) .gnum,
+:root[data-krr-theme="kr-aurora"] .group:has(.led.on) .led.on{color:var(--kr-aurora-status-on)!important;-webkit-text-fill-color:var(--kr-aurora-status-on)!important;background-color:var(--kr-aurora-status-on)!important;border-color:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] .group:has(.led.off) .gnum,
+:root[data-krr-theme="kr-aurora"] .group:has(.led.off) .led.off{color:var(--kr-aurora-status-off)!important;-webkit-text-fill-color:var(--kr-aurora-status-off)!important;background-color:var(--kr-aurora-status-off)!important;border-color:var(--kr-aurora-status-off)!important}
+:root[data-krr-theme="kr-aurora"] .group:has(.led.unknown) .gnum,
+:root[data-krr-theme="kr-aurora"] .group:has(.led.na) .gnum{color:var(--kr-aurora-status-unknown)!important;-webkit-text-fill-color:var(--kr-aurora-status-unknown)!important}
+
 /* SVG status markers in all Aurora graph surfaces. */
 :root[data-krr-theme="kr-aurora"] :is(#dashHero,#dailySchedulePage,#dashTwelveView) svg .status-on{stroke:var(--kr-aurora-status-on)!important;fill:var(--kr-aurora-status-on)!important}
 :root[data-krr-theme="kr-aurora"] :is(#dashHero,#dailySchedulePage,#dashTwelveView) svg .status-off{stroke:var(--kr-aurora-status-off)!important;fill:var(--kr-aurora-status-off)!important}

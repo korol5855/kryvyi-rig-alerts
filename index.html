@@ -7567,6 +7567,40 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 </style>
 
+
+<style id="kr-aurora-timeline-remove-structural-frames">
+/* Aurora timeline: structural wrappers are layout only, never visible panels. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-alt-topline,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-alt-countdown,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-scale,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-alt-details,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-scale > .dash-scale-hours {
+  border:0!important;
+  border-image:none!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  background-image:none!important;
+  -webkit-mask:none!important;
+  mask:none!important;
+  filter:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-alt-topline::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-alt-topline::after,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-alt-countdown::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-alt-countdown::after,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-scale::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-scale::after,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-alt-details::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-alt-details::after,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-scale > .dash-scale-hours::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView > .dash-scale > .dash-scale-hours::after {
+  content:none!important;
+  display:none!important;
+}
+</style>
+
 </body>
 
 </html>

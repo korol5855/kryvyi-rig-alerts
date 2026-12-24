@@ -14012,15 +14012,17 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <style id="kr-aurora-detailed-schedule-legend-capsule">
-/* KR Aurora, Detailed Schedule: restore the shared blended nebula capsule behind the status legend.
-   Preserve the existing capsule geometry, spacing and legend markers. */
+/* KR Aurora only: green → neutral gray → red blended capsule and matching state dots.
+   Keep the existing frame geometry, spacing, labels and legend order unchanged. */
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
-  background-color:rgba(255,255,255,.035)!important;
-  background-image:var(--a-nebula)!important;
-  background-size:220vw 220vh!important;
-  background-position:center center!important;
-  background-attachment:fixed!important;
-  border-color:rgba(255,112,198,.88)!important;
+  border:1px solid transparent!important;
+  background:
+    linear-gradient(110deg,rgba(183,201,106,.20) 0%,rgba(169,163,154,.22) 50%,rgba(217,130,104,.20) 100%) padding-box,
+    linear-gradient(100deg,#B7C96A 0%,#A9A39A 50%,#D98268 100%) border-box!important;
+  background-color:transparent!important;
+  background-size:auto!important;
+  background-position:center!important;
+  background-attachment:scroll!important;
   color:#fffaff!important;
 }
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head .dash-timeline-legend{
@@ -14030,5 +14032,14 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head .dash-timeline-legend span{
   color:#fffaff!important;
   -webkit-text-fill-color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-on{
+  background:#B7C96A!important;background-color:#B7C96A!important;color:#B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-unknown{
+  background:#A9A39A!important;background-color:#A9A39A!important;color:#A9A39A!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-off{
+  background:#D98268!important;background-color:#D98268!important;color:#D98268!important;
 }
 </style>

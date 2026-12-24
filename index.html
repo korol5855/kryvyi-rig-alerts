@@ -11164,3 +11164,32 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   border-color:rgba(231,184,225,.86)!important;
 }
 </style>
+
+
+<!-- KR AURORA: FINAL ROSE OUTLINE COVERAGE FOR MAIN CARD, GROUP SWITCH AND VIEW TILES -->
+<style id="kr-aurora-final-main-outline-coverage">
+/* Color only existing frames on the main page. Keep dimensions, fills, state colors and behavior unchanged. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero{
+  border-color:rgba(255,112,198,.96)!important;
+}
+/* The group selector's existing outer capsule and the active tab's existing inset frame. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch{
+  border-color:rgba(255,112,198,.96)!important;
+}
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
+  box-shadow:inset 0 0 0 1px rgba(255,112,198,.88),0 0 0 2px rgba(210,125,190,.14)!important;
+}
+/* Existing framed cards, graph canvases and outlined hourly/schedule tiles across main-page views. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero :is(
+  .dash-status-card,.dash-chip,.dash-event,.dash-agenda-row,.dash-alt-state,
+  .dash-scale-track,.dash-alt-details,.dash-agenda-countdown,
+  .dash-compare-card,.dash-compare-next,.dash-compare-countdown,
+  .dash-minimal-event,.dash-caption,
+  .twelve-intervals,.twelve-current,.twelve-countdown,.twelve-totals>div,
+  .dtek-grid-layout,.dtek-grid-card,.dtek-grid-hours,.dtek-grid-hour,.dtek-grid-status,
+  .dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-hour,.dayweather-total,
+  .dash-segment,.dash-scale-segment
+){
+  border-color:rgba(255,112,198,.88)!important;
+}
+</style>

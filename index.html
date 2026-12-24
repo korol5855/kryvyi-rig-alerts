@@ -7761,11 +7761,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
     background-image:url("/assets/kr-aurora-bg-mobile.svg")!important;
   }
 }
-/* Do not hide the Aurora interface behind the boot curtain during a reload. */
-html[data-krr-theme="kr-aurora"].krr-app-booting body .wrap{
-  opacity:1!important;
-  visibility:visible!important;
-}
+/* Aurora uses the same reload boot curtain as KR Original and KR Snow. */
 :root[data-krr-theme="kr-aurora"] body{
   position:relative!important;
   background:transparent!important;

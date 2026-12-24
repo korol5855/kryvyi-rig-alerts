@@ -2275,7 +2275,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    if(!arcLen)return;
    const circumference=2*Math.PI*r;
    const arcClass=elapsedType?'dash-arc dash-arc-elapsed dash-arc-elapsed-'+elapsedType:(current?'dash-arc-current':'dash-arc');
-   arcs+='<circle class="'+arcClass+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+color+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
+   const auroraElapsed=elapsedType&&document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';
+   const arcStroke=auroraElapsed?(elapsedType==='on'?'#65713A':elapsedType==='off'?'#804B3C':'#625F59'):color;
+   arcs+='<circle class="'+arcClass+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+arcStroke+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
   }
   for(const p of schedule){
    const current=active===p,aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';
@@ -11607,13 +11609,13 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 }
 /* The 24-hour dial uses a plain countdown (not a filled capsule), matching Original/Snow. */
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.on) .dash-center-label{
-  color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
 }
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.off) .dash-center-label{
-  color:#D98268!important;-webkit-text-fill-color:#D98268!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
 }
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.unknown) .dash-center-label{
-  color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
 }
 
 /* Match the current Aurora SVG stroke values emitted by dial(); keep all three states visible. */

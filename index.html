@@ -10914,13 +10914,15 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 
-<!-- KR AURORA FINAL: REMOVE THE EXTRA BACKING TILE UNDER MAIN-SCREEN CONTENT -->
+<!-- KR AURORA FINAL: REMOVE SECONDARY SURFACES, KEEP THE MAIN CARD -->
 <style id="kr-aurora-final-remove-main-underlays">
-/* This block is deliberately last in the file so no later legacy Aurora rule can repaint these wrappers.
-   Remove only the secondary wrapper surface; retain #dashHero, individual event tiles,
-   schedule segments, group buttons, their colors, dimensions and behavior. */
+/* Remove only wrapper/backing layers that were still receiving the Aurora nebula.
+   Keep #dashHero, individual event tiles, schedule segments and action buttons intact. */
 :root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) :is(
+  #dashHeroPair,
+  .dash-info,
   .dash-events,
+  .dash-events-heading,
   .dash-timeline-section,
   .dash-timeline-scroll,
   .dash-agenda-view,
@@ -10933,6 +10935,30 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   background:transparent!important;
   background-color:transparent!important;
   background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) :is(
+  .dash-info,
+  .dash-events,
+  .dash-timeline-section,
+  .dash-agenda-view,
+  .dash-minimal-events,
+  .group-picker-section,
+  .group-picker-grid,
+  .group-picker-summary
+)::before,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) :is(
+  .dash-info,
+  .dash-events,
+  .dash-timeline-section,
+  .dash-agenda-view,
+  .dash-minimal-events,
+  .group-picker-section,
+  .group-picker-grid,
+  .group-picker-summary
+)::after{
+  background:transparent!important;
   border-color:transparent!important;
   box-shadow:none!important;
 }

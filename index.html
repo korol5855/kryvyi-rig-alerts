@@ -12804,21 +12804,18 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <style id="kr-aurora-dayweather-summary-status-colors">
+/* Aurora main daily forecast: one clean status-colored perimeter, no stacked outline. */
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-total.on{
   background:rgba(183,201,106,.16)!important;
-  background-color:rgba(183,201,106,.16)!important;
   border:1px solid #B7C96A!important;
-  outline:1px solid #B7C96A!important;
-  outline-offset:0!important;
-  box-shadow:0 0 0 1px rgba(183,201,106,.72)!important;
+  outline:none!important;
+  box-shadow:none!important;
 }
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-total.off{
   background:rgba(217,130,104,.16)!important;
-  background-color:rgba(217,130,104,.16)!important;
   border:1px solid #D98268!important;
-  outline:1px solid #D98268!important;
-  outline-offset:0!important;
-  box-shadow:0 0 0 1px rgba(217,130,104,.72)!important;
+  outline:none!important;
+  box-shadow:none!important;
 }
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-total.on :is(small,strong){
   color:#B7C96A!important;

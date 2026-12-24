@@ -2285,15 +2285,21 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
   }
   let ticks='',labels='';
+  const aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';
   for(let h=0;h<24;h++){
    const angle=h/24*Math.PI*2-Math.PI/2;
    // Enlarge only the hour labels belonging to the currently active interval.
    // The end boundary is included so the label remains prominent at the exact switch.
    const inActive=!!active&&h*60>=active.a&&h*60<=active.b;
    const elapsedHour=showElapsed&&h*60<elapsedMinute;
+   const hourPeriod=schedule.find(p=>h*60>=p.a&&h*60<p.b);
+   const hourState=hourPeriod?.type||'unknown';
+   const hourColor=hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A';
    const p1=polar(inActive?93:96,angle),p2=polar(inActive?99:99,angle),pt=polar(inActive?106:105,angle);
-   ticks+='<line x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+(inActive?'#dce8f4':'#61758c')+'" stroke-width="'+(inActive?'1.7':'1')+'" stroke-linecap="round"/>';
-   labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+2.8).toFixed(2)+'" text-anchor="middle" font-size="'+(inActive?'8.8':'6.5')+'" font-weight="'+(inActive?'800':'500')+'" fill="'+(inActive?'#f2f7ff':'#8495a9')+'" fill-opacity="'+(elapsedHour&&!inActive?'.48':'1')+'">'+String(h).padStart(2,'0')+'</text>';
+   const tickColor=aurora24?hourColor:(inActive?'#dce8f4':'#61758c');
+   const labelColor=aurora24?hourColor:(inActive?'#f2f7ff':'#8495a9');
+   ticks+='<line x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+tickColor+'" stroke-opacity="'+(aurora24?(inActive?'1':'.82'):'1')+'" stroke-width="'+(inActive?'1.7':'1')+'" stroke-linecap="round"/>';
+   labels+='<text x="'+pt.x.toFixed(2)+'" y="'+(pt.y+2.8).toFixed(2)+'" text-anchor="middle" font-size="'+(inActive?'8.8':'6.5')+'" font-weight="'+(inActive?'800':'500')+'" fill="'+labelColor+'" fill-opacity="'+(elapsedHour&&!inActive?'.48':'1')+'">'+String(h).padStart(2,'0')+'</text>';
   }
   const angle=sec/86400*Math.PI*2-Math.PI/2,inner=polar(62,angle),outer=polar(active?105:98,angle);
   const label=active?(active.type==='off'?'До увімкнення':'До вимкнення'):'До наступної зміни';
@@ -11441,6 +11447,16 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   color:#D98268!important;-webkit-text-fill-color:#D98268!important;
 }
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-countdown.unknown{
+  color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important;
+}
+/* The 24-hour dial uses a plain countdown (not a filled capsule), matching Original/Snow. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.on) .dash-center-label{
+  color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.off) .dash-center-label{
+  color:#D98268!important;-webkit-text-fill-color:#D98268!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.unknown) .dash-center-label{
   color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important;
 }
 </style>

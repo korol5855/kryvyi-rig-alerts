@@ -1983,6 +1983,149 @@ body>.wrap{
  :root[data-krr-theme="kr-aurora"] .btn,
  :root[data-krr-theme="kr-aurora"] .tab{animation:none!important}
 }
+
+
+/* KR Aurora — final site-wide surface map.
+   Structural wrappers stay transparent; only real cards/canvases receive a surface.
+   State-colored schedule cells are deliberately excluded. */
+:root[data-krr-theme="kr-aurora"]{
+ --aurora-edge:rgba(151,224,235,.20);
+ --aurora-surface:linear-gradient(118deg,rgba(10,103,119,.46) 0%,rgba(27,76,130,.48) 34%,rgba(91,58,132,.40) 62%,rgba(10,112,113,.46) 100%);
+ --aurora-canvas:linear-gradient(122deg,rgba(4,48,76,.34) 0%,rgba(10,91,105,.36) 28%,rgba(45,61,125,.38) 58%,rgba(91,48,111,.30) 78%,rgba(5,83,91,.34) 100%);
+}
+:root[data-krr-theme="kr-aurora"] body,
+:root[data-krr-theme="kr-aurora"] .wrap,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage,
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage,
+:root[data-krr-theme="kr-aurora"] .dash-hero-pair,
+:root[data-krr-theme="kr-aurora"] .daily-forecast18-list,
+:root[data-krr-theme="kr-aurora"] .daily-groups-list,
+:root[data-krr-theme="kr-aurora"] .daily-interval-groups,
+:root[data-krr-theme="kr-aurora"] .daily-upcoming-groups,
+:root[data-krr-theme="kr-aurora"] .daily-heatmap,
+:root[data-krr-theme="kr-aurora"] .daily-heatmap-grid,
+:root[data-krr-theme="kr-aurora"] .daily-heat-grid-vertical,
+:root[data-krr-theme="kr-aurora"] .dtek18-grid,
+:root[data-krr-theme="kr-aurora"] .dtek18-rows,
+:root[data-krr-theme="kr-aurora"] .dtek-grid-layout,
+:root[data-krr-theme="kr-aurora"] .dash-timeline-scroll,
+:root[data-krr-theme="kr-aurora"] .dash-timeline,
+:root[data-krr-theme="kr-aurora"] .daily-page-title,
+:root[data-krr-theme="kr-aurora"] .daily-heat-head,
+:root[data-krr-theme="kr-aurora"] .daily-heat-hour-row,
+:root[data-krr-theme="kr-aurora"] .daily-group-periods,
+:root[data-krr-theme="kr-aurora"] .dayweather-grid{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+/* Main page: all seven graph modes use the same nebula canvas language. */
+:root[data-krr-theme="kr-aurora"] #dashHero,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-dial,
+:root[data-krr-theme="kr-aurora"] #dashHero .twelve-dial-wrap,
+:root[data-krr-theme="kr-aurora"] #dashHero .twelve-intervals,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-alt-view,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-scale,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-alt-details,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-agenda-row,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-agenda-countdown,
+:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-card,
+:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-hours,
+:root[data-krr-theme="kr-aurora"] #dashHero .dayweather-card,
+:root[data-krr-theme="kr-aurora"] #dashHero .dayweather-total{
+ background-color:rgba(8,48,76,.34)!important;
+ background-image:var(--aurora-canvas)!important;
+ background-size:240% 240%!important;
+ border-color:var(--aurora-edge)!important;
+ box-shadow:none!important;
+}
+/* Detailed schedule: real cards get a soft translucent spectrum; their wrappers do not. */
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .panel,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-group-row,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-interval:not(.on):not(.off),
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-upcoming-event:not(.on):not(.off),
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-layout,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-card,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-row,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek-grid-card,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-heat-grid-vertical{
+ background-color:rgba(8,48,76,.34)!important;
+ background-image:var(--aurora-surface)!important;
+ background-size:240% 240%!important;
+ border-color:var(--aurora-edge)!important;
+ box-shadow:none!important;
+}
+/* Graph canvases are continuous: no nested colored underlays or extra frames. */
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-heat-head,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-heat-hour-row,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-group-periods,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-rows,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-grid,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-grid,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-forecast18-list,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-groups-list{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+/* DTEK/heatmap/forecast status tiles retain their green, red, mixed and unknown meanings. */
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage :is(
+ .daily-heat-cell,.dtek18-cell,.dayweather-hour,
+ .daily-group-period.on,.daily-group-period.off,
+ .daily-interval.on,.daily-interval.off,
+ .daily-upcoming-event.on,.daily-upcoming-event.off,
+ .dash-segment,.dash-scale-segment,.dtek-grid-hour
+){
+ background-image:none!important;
+ box-shadow:none!important;
+}
+/* Remove decorative seams between adjoining panels; retain only deliberate selection outlines. */
+:root[data-krr-theme="kr-aurora"] .panel,
+:root[data-krr-theme="kr-aurora"] .card,
+:root[data-krr-theme="kr-aurora"] .group,
+:root[data-krr-theme="kr-aurora"] .settings-card,
+:root[data-krr-theme="kr-aurora"] .schedule-card,
+:root[data-krr-theme="kr-aurora"] .dash-hero,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-group-row,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-layout{
+ border-color:var(--aurora-edge)!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] .group::after{display:none!important}
+:root[data-krr-theme="kr-aurora"] .group.selected,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-group-row.selected,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-layout.selected-group-card{
+ border-color:#83e5e6!important;
+}
+/* One shared slow drift across all Aurora surfaces, not isolated button-only animation. */
+@media(prefers-reduced-motion:no-preference){
+ :root[data-krr-theme="kr-aurora"] #dashHero,
+ :root[data-krr-theme="kr-aurora"] #dashHero .dash-dial,
+ :root[data-krr-theme="kr-aurora"] #dashHero .twelve-dial-wrap,
+ :root[data-krr-theme="kr-aurora"] #dashHero .twelve-intervals,
+ :root[data-krr-theme="kr-aurora"] #dashHero .dash-alt-view,
+ :root[data-krr-theme="kr-aurora"] #dashHero .dash-scale,
+ :root[data-krr-theme="kr-aurora"] #dashHero .dash-alt-details,
+ :root[data-krr-theme="kr-aurora"] #dashHero .dash-agenda-row,
+ :root[data-krr-theme="kr-aurora"] #dashHero .dash-agenda-countdown,
+ :root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-card,
+ :root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-hours,
+ :root[data-krr-theme="kr-aurora"] #dashHero .dayweather-card,
+ :root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-group-row,
+ :root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-layout,
+ :root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-card,
+ :root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-row,
+ :root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek-grid-card,
+ :root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-heat-grid-vertical{
+  animation:krrAuroraSurfaceFlow 42s ease-in-out infinite alternate!important;
+ }
+}
+
 </style>
 </head>
 <body class="krr-intro-running">

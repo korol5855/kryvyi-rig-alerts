@@ -13981,24 +13981,12 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 <style id="kr-aurora-push-buttons-static-fill-final">
-/* Freeze only the existing Aurora fill on these two controls. Preserve all other Aurora styling. */
+/* Match the existing KR Aurora Back button fill; change fill only. */
 :root[data-krr-theme="kr-aurora"] body .push-settings-controls #pushEnableButton,
-:root[data-krr-theme="kr-aurora"] body .push-settings-controls #pushDisableButton,
-:root[data-krr-theme="kr-aurora"] body .push-settings-controls #pushEnableButton:hover,
-:root[data-krr-theme="kr-aurora"] body .push-settings-controls #pushDisableButton:hover,
-:root[data-krr-theme="kr-aurora"] body .push-settings-controls #pushEnableButton:focus,
-:root[data-krr-theme="kr-aurora"] body .push-settings-controls #pushDisableButton:focus,
-:root[data-krr-theme="kr-aurora"] body .push-settings-controls #pushEnableButton:active,
-:root[data-krr-theme="kr-aurora"] body .push-settings-controls #pushDisableButton:active {
- background-color:rgba(119,91,151,.28)!important;
- background-image:linear-gradient(118deg,
-  rgba(153,165,220,.58) 0%,
-  rgba(190,145,205,.60) 27%,
-  rgba(222,151,194,.62) 50%,
-  rgba(184,157,218,.60) 73%,
-  rgba(139,177,218,.56) 100%)!important;
- background-size:220% 220%!important;
- background-position:0% 50%!important;
- background-attachment:scroll!important;
+:root[data-krr-theme="kr-aurora"] body .push-settings-controls #pushDisableButton {
+ background:var(--a-control)!important;
+ background-size:220vw 220vh!important;
+ background-position:center center!important;
+ background-attachment:fixed!important;
 }
 </style>

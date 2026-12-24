@@ -5947,18 +5947,21 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
       const c=n=>/^#[0-9a-f]{6}$/i.test(v[n])?v[n]:base[n];
       const n=(name,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(v[name]))?Number(v[name]):base[name]));
       const changed=name=>Object.prototype.hasOwnProperty.call(raw,name);
+      /* The admin graph editor keeps its saved styling in Original/Snow.
+         Aurora owns its complete palette and must not inherit those per-graph paints. */
+      const graphThemeRoot=':root:not([data-krr-theme="kr-aurora"])';
       graphCss+=`
-        ${changed("text")?`${x.root}{color:${c("text")}!important}`:""}
-        ${changed("bg")?`${x.root},${x.root} ${x.surface}{background:${c("bg")}!important}`:""}
-        ${changed("border")?`${x.root},${x.root} ${x.surface}{border-color:${c("border")}!important}`:""}
-        ${changed("radius")?`${x.root},${x.root} ${x.surface}{border-radius:${n("radius",0,24)}px!important}`:""}
-        ${changed("fontSize")?`${x.root}{font-size:${n("fontSize",10,24)}px!important}`:""}
-        ${changed("muted")?`${x.root} ${x.labels}{color:${c("muted")}!important;fill:${c("muted")}!important}`:""}
-        ${changed("labelSize")?`${x.root} ${x.labels}{font-size:${n("labelSize",9,20)}px!important}`:""}
-        ${changed("on")?`${x.root} ${x.on}{color:${c("on")}!important;border-color:${c("on")}!important;stroke:${c("on")}!important}${x.segmentOn?`${x.root} ${x.segmentOn}{background:linear-gradient(90deg,color-mix(in srgb,${c("on")} 78%,#07131c),${c("on")})!important}`:""}`:""}
-        ${changed("off")?`${x.root} ${x.off}{color:${c("off")}!important;border-color:${c("off")}!important;stroke:${c("off")}!important}${x.segmentOff?`${x.root} ${x.segmentOff}{background:repeating-linear-gradient(135deg,${c("off")} 0 4px,color-mix(in srgb,${c("off")} 70%,#190d15) 4px 8px)!important}`:""}`:""}
-        ${changed("accent")?`${x.root} ${x.marker}{border-color:${c("accent")}!important;accent-color:${c("accent")}!important;stroke:${c("accent")}!important}`:""}
-        ${changed("gap")?`${x.root} ${x.gap}{gap:${n("gap",0,20)}px!important}`:""}
+        ${changed("text")?`${graphThemeRoot} ${x.root}{color:${c("text")}!important}`:""}
+        ${changed("bg")?`${graphThemeRoot} ${x.root},${graphThemeRoot} ${x.root} ${x.surface}{background:${c("bg")}!important}`:""}
+        ${changed("border")?`${graphThemeRoot} ${x.root},${graphThemeRoot} ${x.root} ${x.surface}{border-color:${c("border")}!important}`:""}
+        ${changed("radius")?`${graphThemeRoot} ${x.root},${graphThemeRoot} ${x.root} ${x.surface}{border-radius:${n("radius",0,24)}px!important}`:""}
+        ${changed("fontSize")?`${graphThemeRoot} ${x.root}{font-size:${n("fontSize",10,24)}px!important}`:""}
+        ${changed("muted")?`${graphThemeRoot} ${x.root} ${x.labels}{color:${c("muted")}!important;fill:${c("muted")}!important}`:""}
+        ${changed("labelSize")?`${graphThemeRoot} ${x.root} ${x.labels}{font-size:${n("labelSize",9,20)}px!important}`:""}
+        ${changed("on")?`${graphThemeRoot} ${x.root} ${x.on}{color:${c("on")}!important;border-color:${c("on")}!important;stroke:${c("on")}!important}${x.segmentOn?`${graphThemeRoot} ${x.root} ${x.segmentOn}{background:linear-gradient(90deg,color-mix(in srgb,${c("on")} 78%,#07131c),${c("on")})!important}`:""}`:""}
+        ${changed("off")?`${graphThemeRoot} ${x.root} ${x.off}{color:${c("off")}!important;border-color:${c("off")}!important;stroke:${c("off")}!important}${x.segmentOff?`${graphThemeRoot} ${x.root} ${x.segmentOff}{background:repeating-linear-gradient(135deg,${c("off")} 0 4px,color-mix(in srgb,${c("off")} 70%,#190d15) 4px 8px)!important}`:""}`:""}
+        ${changed("accent")?`${graphThemeRoot} ${x.root} ${x.marker}{border-color:${c("accent")}!important;accent-color:${c("accent")}!important;stroke:${c("accent")}!important}`:""}
+        ${changed("gap")?`${graphThemeRoot} ${x.root} ${x.gap}{gap:${n("gap",0,20)}px!important}`:""}
       `;    }
     style.textContent+=graphCss;
     const old=document.getElementById("krr-admin-custom-content");
@@ -10542,6 +10545,13 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 /* Aurora only: the dial itself is transparent; never paint a square nebula card behind the SVG. */
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial.dash-dial{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center small{
  background:transparent!important;
  background-color:transparent!important;
  background-image:none!important;

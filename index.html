@@ -7427,6 +7427,12 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  color:#fff!important;
 }
 /* Status labels and their dots use the approved Aurora state palette. */
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice .choice-current{
+ /* Match the dark glyph outline used by the 24-hour dial countdown. */
+ -webkit-text-stroke:.7px rgba(5,10,18,.92)!important;
+ paint-order:stroke fill;
+ text-shadow:0 1px 2px rgba(0,0,0,.72)!important;
+}
 :root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[data-state="on"] .choice-current{
  color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;
 }

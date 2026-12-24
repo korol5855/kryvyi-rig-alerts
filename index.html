@@ -7018,7 +7018,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
  .header-theme-button,.header-schedule-button,.kr-theme-choice,
  .secondary-action-button,.daily-back-button,.daily-share-button,
- .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+ .daily-hide-groups-button,.krr-pwa-install,.group-remove-btn,
  .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
  .main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
  .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,.info-page-link,
@@ -7066,7 +7066,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
  .header-schedule-button,.kr-theme-choice,.secondary-action-button,
  .daily-back-button,.daily-share-button,.daily-hide-groups-button,
- .krr-pwa-install,.group-choice,.group-remove-btn,.dash-group-tab,
+ .krr-pwa-install,.group-remove-btn,.dash-group-tab,
  .dash-group-switch,.secondary-action-icon,.support-link,
  .main-detail-schedule-button,.daily-entry-button,.tg-link,.view-toggle,
  .show-all-btn,.info-page-link
@@ -7088,7 +7088,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
   .header-schedule-button,.kr-theme-choice,.secondary-action-button,
   .daily-back-button,.daily-share-button,.daily-hide-groups-button,
-  .krr-pwa-install,.group-choice,.group-remove-btn,.dash-group-tab,
+  .krr-pwa-install,.group-remove-btn,.dash-group-tab,
   .dash-group-switch,.secondary-action-icon,.support-link,
   .main-detail-schedule-button,.daily-entry-button,.tg-link,.view-toggle,
   .show-all-btn,.info-page-link
@@ -7385,6 +7385,46 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  background-image:linear-gradient(115deg,#8e9bbd 0%,#aa91b3 48%,#c08fa8 100%)!important;
  border:1px solid rgba(220,174,205,.78)!important;
  box-shadow:inset 0 0 0 1px rgba(255,231,248,.08)!important;
+}
+</style>
+
+<style id="kr-aurora-group-picker-tiles-final">
+/* Aurora group picker: distinguish selected groups from unselected tiles.
+   Keep each tile's outage state label; only selection changes the tile surface. */
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice{
+ background:#536783!important;
+ background-color:rgba(83,103,131,.78)!important;
+ background-image:linear-gradient(145deg,rgba(105,132,164,.82),rgba(66,78,112,.88))!important;
+ border:1px solid rgba(177,195,224,.76)!important;
+ color:#fffaff!important;
+ -webkit-text-fill-color:#fffaff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 2px 7px rgba(12,10,28,.18)!important;
+ animation:none!important;
+}
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[aria-pressed="true"]{
+ background:#a66caa!important;
+ background-color:rgba(166,108,170,.96)!important;
+ background-image:linear-gradient(135deg,#777fc0 0%,#9a75b8 48%,#c17ca9 100%)!important;
+ border:2px solid #ffd0ec!important;
+ outline:2px solid rgba(255,191,229,.94)!important;
+ outline-offset:2px!important;
+ color:#fffaff!important;
+ -webkit-text-fill-color:#fffaff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 0 4px rgba(255,126,201,.20),0 5px 14px rgba(27,12,39,.26)!important;
+}
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice strong,
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice small{
+ color:#fffaff!important;
+ -webkit-text-fill-color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[aria-pressed="true"] strong{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice:after{
+ color:rgba(255,250,255,.76)!important;
+}
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[aria-pressed="true"]:after{
+ color:#fff!important;
 }
 </style>
 </body>

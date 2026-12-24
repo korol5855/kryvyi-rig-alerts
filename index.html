@@ -11234,3 +11234,16 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:inset 0 0 0 1px rgba(255,112,198,.18)!important;
 }
 </style>
+
+
+<!-- KR AURORA: OVERRIDE THE HIGH-SPECIFICITY GROUP BUTTON BORDER RULE -->
+<style id="kr-aurora-group-actions-border-specificity-fix">
+/* The compact control rule uses two IDs and !important; match its specificity explicitly. */
+:root[data-krr-theme="kr-aurora"] body #groupChoiceActions button#changePrimaryGroup,
+:root[data-krr-theme="kr-aurora"] body #groupChoiceActions button#changeSecondaryGroup,
+:root[data-krr-theme="kr-aurora"] body #groupChoiceActions button#removeSecondaryGroup{
+  border:1px solid #ff70c6!important;
+  border-color:#ff70c6!important;
+  border-style:solid!important;
+}
+</style>

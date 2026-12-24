@@ -11061,3 +11061,14 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   font-size:var(--krr-editor-font-size,15px)!important;
 }
 </style>
+
+
+<!-- KR AURORA: GROUP PICKER SELECTED TILE FRAME -->
+<style id="kr-aurora-group-picker-selected-tile-frame">
+/* Match Original/Snow selection framing: one clear outer frame, retaining Aurora's palette. */
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+ outline:2px solid rgba(255,112,198,.96)!important;
+ outline-offset:2px!important;
+ box-shadow:0 0 0 4px rgba(255,112,198,.16)!important;
+}
+</style>

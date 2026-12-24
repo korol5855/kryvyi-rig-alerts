@@ -2583,7 +2583,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const drawPart=(a,b,opacity,strokeColor=color)=>{
     if(b<=a)return;
     const len=(b-a)/720*ringCirc;
-    arcs+='<circle cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+strokeColor+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>';
+    arcs+='<circle class="twelve-arc twelve-arc-'+x.type+'" cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+strokeColor+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>';
    };
    const split=dayKey==='today'?Math.max(start,Math.min(end,minute)):start;
    const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):color;
@@ -2604,14 +2604,14 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(1440,x.b)-Math.max(0,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});
   const merged=[];slots.filter(x=>x.type==='off').forEach(x=>{const a=Math.max(half,x.a),b=Math.min(halfEnd,x.b);if(b<=a)return;const last=merged[merged.length-1];if(last&&last.b===a)last.b=b;else merged.push({a,b})});
   const intervals=merged.length?merged.map(x=>'<span>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</span>').join(''):'<em>Відключень у цьому 12-годинному періоді немає</em>';
-  return '<div class="twelve-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="twelve-layout"><div class="twelve-dial-wrap"><div class="twelve-dial"><svg viewBox="0 0 300 300" role="img" aria-label="12-годинний циферблат групи '+safeText(displayGroup(key))+'"><circle cx="150" cy="150" r="101" fill="none" stroke="#26384d" stroke-width="17"/>'+arcs+'<circle cx="150" cy="150" r="78" fill="none" stroke="#26384d" stroke-width="1"/>'+ticks+labels+'<text x="150" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#e6eff9">12 / 24</text><line id="twelveHand" x1="'+handStart.x.toFixed(1)+'" y1="'+handStart.y.toFixed(1)+'" x2="'+handEnd.x.toFixed(1)+'" y2="'+handEnd.y.toFixed(1)+'" stroke="'+handColor+'" stroke-width="2.8" stroke-linecap="round"/><circle cx="150" cy="150" r="5" fill="'+handColor+'"/></svg></div></div><div class="twelve-info"><div class="twelve-current '+state+'"><span>ПОТОЧНИЙ СТАН</span><strong id="twelveStatus">'+status+'</strong></div><div class="twelve-countdown"><small id="twelveCountdownLabel">'+(state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни')+'</small><b id="twelveCountdown">'+count+'</b><em id="twelveNext">'+(active?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(active.b):'Час наступної зміни не визначено')+'</em></div></div></div><div class="twelve-intervals"><div class="twelve-summary-totals"><div class="twelve-totals"><div><span>Без світла · за добу</span><b>'+durationLabel(off)+'</b></div><div><span>Зі світлом · за добу</span><b>'+durationLabel(on)+'</b></div></div></div><div class="twelve-interval-heading"><small>Проміжки цього 12-годинного циклу</small></div><div class="twelve-interval-list">'+intervals+'</div></div>';
+  return '<div class="twelve-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="twelve-layout"><div class="twelve-dial-wrap"><div class="twelve-dial"><svg viewBox="0 0 300 300" role="img" aria-label="12-годинний циферблат групи '+safeText(displayGroup(key))+'"><circle cx="150" cy="150" r="101" fill="none" stroke="#26384d" stroke-width="17"/>'+arcs+'<circle cx="150" cy="150" r="78" fill="none" stroke="#26384d" stroke-width="1"/>'+ticks+labels+'<text x="150" y="27" text-anchor="middle" font-size="11" font-weight="800" fill="#e6eff9">12 / 24</text><line id="twelveHand" x1="'+handStart.x.toFixed(1)+'" y1="'+handStart.y.toFixed(1)+'" x2="'+handEnd.x.toFixed(1)+'" y2="'+handEnd.y.toFixed(1)+'" stroke="'+handColor+'" stroke-width="2.8" stroke-linecap="round"/><circle id="twelveHandDot" cx="150" cy="150" r="5" fill="'+handColor+'"/></svg></div></div><div class="twelve-info"><div class="twelve-current '+state+'"><span>ПОТОЧНИЙ СТАН</span><strong id="twelveStatus">'+status+'</strong></div><div class="twelve-countdown"><small id="twelveCountdownLabel">'+(state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни')+'</small><b id="twelveCountdown">'+count+'</b><em id="twelveNext">'+(active?(state==='off'?'Світло очікується о ':'Відключення очікується о ')+clockFormat(active.b):'Час наступної зміни не визначено')+'</em></div></div></div><div class="twelve-intervals"><div class="twelve-summary-totals"><div class="twelve-totals"><div><span>Без світла · за добу</span><b>'+durationLabel(off)+'</b></div><div><span>Зі світлом · за добу</span><b>'+durationLabel(on)+'</b></div></div></div><div class="twelve-interval-heading"><small>Проміжки цього 12-годинного циклу</small></div><div class="twelve-interval-list">'+intervals+'</div></div>';
  }
  function tickTwelve(sec){
   if(dayKey!=='today')return;
   const e=activeGroup?entryFor(activeGroup):null;if(!e)return;
   const minute=sec/60,half=minute>=720?720:0,angle=((minute-half)/720)*Math.PI*2-Math.PI/2;
   const p=period(e,sec,activeGroup),state=p?.state||'unknown';
-  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),aurora=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora)hand.setAttribute('stroke',state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A')}
+  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),aurora=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora){const handColor=state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A';hand.setAttribute('stroke',handColor);hand.style.setProperty('stroke',handColor,'important');const dot=$('twelveHandDot');if(dot){dot.setAttribute('fill',handColor);dot.setAttribute('stroke',handColor);dot.style.setProperty('fill',handColor,'important');dot.style.setProperty('stroke',handColor,'important')}}}
   const hasFutureOff=parts(e).some(slot=>slot.type==='off'&&slot.a>=minute),showTimer=Boolean(p&&(p.state==='off'||hasFutureOff)),rem=showTimer?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
   if(status){status.innerHTML=statusBulbMarkup(state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено',state);if(card)card.className='twelve-current '+state}
   if(timer)timer.textContent=rem===null?'--:--:--':[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
@@ -11861,5 +11861,67 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.unknown strong,
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-info:has(.twelve-current.unknown) .twelve-countdown b{
  color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important;
+}
+</style>
+<style id="kr-aurora-12h-layout-and-state-final">
+/* Match the 12-hour dial placement to the established Original/Snow geometry. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-layout{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ align-items:center!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial-wrap{
+ justify-self:center!important;margin-left:auto!important;margin-right:auto!important;
+ transform:none!important;
+}
+@media(max-width:600px){
+ :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-layout{
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+ }
+ :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial-wrap{
+  width:100%!important;max-width:275px!important;
+ }
+}
+/* Use the approved Aurora status palette for all 12-hour schedule arcs. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-on{stroke:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-off{stroke:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-unknown{stroke:#A9A39A!important}
+/* Override legacy lilac hand/center-dot rules; hand and dot follow the live state. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg line#twelveHand[stroke="#B7C96A"]{stroke:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg line#twelveHand[stroke="#D98268"]{stroke:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg line#twelveHand[stroke="#A9A39A"]{stroke:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg #twelveHandDot[fill="#B7C96A"]{fill:#B7C96A!important;stroke:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg #twelveHandDot[fill="#D98268"]{fill:#D98268!important;stroke:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg #twelveHandDot[fill="#A9A39A"]{fill:#A9A39A!important;stroke:#A9A39A!important}
+/* Keep the live status cards light and readable, not dark gradient panels. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-countdown{
+ background:rgba(169,163,154,.12)!important;background-image:none!important;
+ box-shadow:none!important;border:1px solid rgba(169,163,154,.55)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.on{
+ background:rgba(183,201,106,.18)!important;border-color:rgba(183,201,106,.78)!important;
+ border-left:3px solid #B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.off{
+ background:rgba(217,130,104,.18)!important;border-color:rgba(217,130,104,.78)!important;
+ border-left:3px solid #D98268!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.unknown{
+ background:rgba(169,163,154,.16)!important;border-left:3px solid #A9A39A!important;
+}
+/* Countdown and expected-change line stay together inside one continuous card. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-countdown{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-countdown b{margin:3px 0 0!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-countdown em{display:block!important;margin:0!important;line-height:1.25!important}
+/* Daily totals use the same Aurora off/on colors as the other views. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-totals>div:first-child b{
+ color:#D98268!important;-webkit-text-fill-color:#D98268!important;
+ -webkit-text-stroke:.55px rgba(5,10,18,.82)!important;paint-order:stroke fill!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-totals>div:last-child b{
+ color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;
+ -webkit-text-stroke:.55px rgba(5,10,18,.82)!important;paint-order:stroke fill!important;
 }
 </style>

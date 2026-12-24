@@ -7602,6 +7602,34 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 </style>
 
 
+<style id="kr-aurora-timeline-current-time-progress">
+/* Restore the elapsed-time indicator above upcoming changes in Aurora timeline mode. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details > .dash-progress{
+  display:block!important;
+  visibility:visible!important;
+  height:3px!important;
+  min-height:3px!important;
+  background:rgba(169,163,154,.28)!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:20px!important;
+  overflow:hidden!important;
+  opacity:1!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-on .dash-alt-details > .dash-progress > i{
+  background:#B7C96A!important;
+  background-image:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-details > .dash-progress > i{
+  background:#D98268!important;
+  background-image:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-unknown .dash-alt-details > .dash-progress > i{
+  background:#A9A39A!important;
+  background-image:none!important;
+}
+</style>
+
 <style id="all-themes-timeline-rounded-scale-ends">
 /* Every theme: round the colored scale at the same outer corners as its track frame. */
 #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-segment:first-child{

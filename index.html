@@ -7926,6 +7926,26 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 
 
 
+
+<style id="kr-aurora-timeline-empty-scale-blue">
+/* Aurora only: when tomorrow has no timeline data, give the empty-scale message
+   the same blue control fill used by the pending-schedule notice. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track:has(> .hint){
+  background:var(--a-control)!important;
+  background-color:rgba(54,113,151,.64)!important;
+  background-image:linear-gradient(118deg,rgba(48,125,132,.64) 0%,rgba(54,113,151,.64) 20%,rgba(91,91,157,.64) 40%,rgba(127,78,142,.64) 60%,rgba(153,79,122,.64) 80%,rgba(46,121,115,.64) 100%)!important;
+  background-size:220vw 220vh!important;
+  background-position:center center!important;
+  background-attachment:fixed!important;
+  color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track:has(> .hint) > .hint{
+  color:#fffaff!important;
+  -webkit-text-fill-color:#fffaff!important;
+  background:transparent!important;
+}
+</style>
+
 </body>
 
 </html>

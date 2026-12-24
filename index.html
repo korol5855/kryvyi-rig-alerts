@@ -2410,7 +2410,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
      });
      const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2'):'#344456');
      const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed';
-     return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
+     return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+(auroraTheme?'!important':'')+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
     return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
    }).join('');

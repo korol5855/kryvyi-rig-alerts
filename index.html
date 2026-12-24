@@ -11614,6 +11614,17 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.unknown) .dash-center-label{
   color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important;
 }
+
+/* Match the current Aurora SVG stroke values emitted by dial(); keep all three states visible. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#B7C96A"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#B7C96A"]{stroke:#B7C96A!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#D98268"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#D98268"]{stroke:#D98268!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#A9A39A"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#A9A39A"]{stroke:#A9A39A!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-label{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
 </style>
 
 

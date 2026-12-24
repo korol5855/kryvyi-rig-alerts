@@ -7135,87 +7135,34 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 
 
 <style id="aurora-all-buttons-nebula-flow">
-/* KR Aurora only: consistent flowing rose-lavender nebula across every interactive button. */
-:root[data-krr-theme="kr-aurora"] body :is(
+/* Main screen Aurora buttons share the exact viewport nebula beneath them. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) :is(
  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
  input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
- .header-theme-button,.header-schedule-button,.kr-theme-choice,
- .secondary-action-button,.daily-back-button,.daily-share-button,
- .daily-hide-groups-button,.krr-pwa-install,.group-remove-btn,
- .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
- .main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
- .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,.info-page-link,
- .app-page-nav a,.group-mode-switch button
+ .header-theme-button,.header-schedule-button,.secondary-action-button,
+ .secondary-action-icon,.dash-group-tab,.dash-group-switch,.support-link,
+ .main-detail-schedule-button,.view-toggle,.show-all-btn,.group-choice-actions a,
+ .app-page-nav button,.app-page-nav a,.group-mode-switch button
 ){
  color:#fffaff!important;
- background-color:rgba(157,119,174,.48)!important;
- background-image:linear-gradient(118deg,
-   rgba(150,126,195,.92) 0%,
-   rgba(183,126,181,.94) 22%,
-   rgba(218,139,177,.94) 44%,
-   rgba(166,151,207,.94) 66%,
-   rgba(139,165,207,.92) 84%,
-   rgba(150,126,195,.92) 100%)!important;
- background-size:260% 260%!important;
- background-position:0% 50%!important;
- background-attachment:scroll!important;
+ background-color:transparent!important;
+ background-image:var(--a-nebula)!important;
+ background-size:220vw 220vh!important;
+ background-position:center center!important;
+ background-attachment:fixed!important;
  border-color:rgba(255,112,198,.96)!important;
- animation:auroraButtonNebulaFlow 12s ease-in-out infinite alternate!important;
+ animation:none!important;
 }
-:root[data-krr-theme="kr-aurora"] body button:nth-of-type(4n+2),
-:root[data-krr-theme="kr-aurora"] body :is(a[role="button"],input[type="button"],input[type="submit"]):nth-of-type(4n+2){
- background-image:linear-gradient(118deg,
-   rgba(166,143,207,.94) 0%,rgba(205,132,183,.95) 30%,
-   rgba(225,153,187,.94) 52%,rgba(151,166,211,.94) 78%,
-   rgba(166,143,207,.94) 100%)!important;
- animation-delay:-3s!important;
-}
-:root[data-krr-theme="kr-aurora"] body button:nth-of-type(4n+3){
- background-image:linear-gradient(118deg,
-   rgba(139,162,207,.94) 0%,rgba(172,143,203,.94) 27%,
-   rgba(213,137,181,.95) 56%,rgba(190,151,207,.94) 80%,
-   rgba(139,162,207,.94) 100%)!important;
- animation-delay:-6s!important;
-}
-:root[data-krr-theme="kr-aurora"] body button:nth-of-type(4n){
- background-image:linear-gradient(118deg,
-   rgba(194,137,184,.94) 0%,rgba(222,151,188,.94) 30%,
-   rgba(169,151,210,.94) 58%,rgba(143,169,211,.94) 82%,
-   rgba(194,137,184,.94) 100%)!important;
- animation-delay:-9s!important;
-}
-:root[data-krr-theme="kr-aurora"] body :is(
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) :is(
  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
  .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
- .header-schedule-button,.kr-theme-choice,.secondary-action-button,
- .daily-back-button,.daily-share-button,.daily-hide-groups-button,
- .krr-pwa-install,.group-remove-btn,.dash-group-tab,
- .dash-group-switch,.secondary-action-icon,.support-link,
- .main-detail-schedule-button,.daily-entry-button,.tg-link,.view-toggle,
- .show-all-btn,.info-page-link
+ .header-schedule-button,.secondary-action-button,.secondary-action-icon,
+ .dash-group-tab,.dash-group-switch,.support-link,.main-detail-schedule-button,
+ .view-toggle,.show-all-btn,.app-page-nav button,.group-mode-switch button
 ):is([aria-pressed="true"],[aria-current="page"],.active,[aria-checked="true"]){
- background-image:linear-gradient(118deg,
-   rgba(174,146,215,.98) 0%,rgba(220,145,190,.98) 35%,
-   rgba(238,166,199,.98) 56%,rgba(178,164,220,.98) 82%,
-   rgba(174,146,215,.98) 100%)!important;
+ background-image:var(--a-nebula)!important;
+ filter:brightness(1.08)!important;
  border-color:#ff70c6!important;
-}
-@keyframes auroraButtonNebulaFlow{
- 0%{background-position:0% 48%}
- 50%{background-position:52% 52%}
- 100%{background-position:100% 48%}
-}
-@media(prefers-reduced-motion:reduce){
- :root[data-krr-theme="kr-aurora"] body :is(
-  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
-  .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
-  .header-schedule-button,.kr-theme-choice,.secondary-action-button,
-  .daily-back-button,.daily-share-button,.daily-hide-groups-button,
-  .krr-pwa-install,.group-remove-btn,.dash-group-tab,
-  .dash-group-switch,.secondary-action-icon,.support-link,
-  .main-detail-schedule-button,.daily-entry-button,.tg-link,.view-toggle,
-  .show-all-btn,.info-page-link
- ){animation:none!important;background-position:50% 50%!important}
 }
 </style>
 
@@ -11781,15 +11728,15 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 <style id="kr-aurora-main-view-menu-match-daily">
 /* Main Aurora popup: counter the global Aurora button fills so only the checked option is highlighted, exactly like Page 2. */
 :root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashHero .dash-view-menu{
- /* Main-screen view menu: translucent nebula glass, with the original background blur visible. */
- background:linear-gradient(125deg,rgba(104,151,194,.66),rgba(190,132,180,.66),rgba(224,157,190,.66))!important;
- background-color:rgba(150,132,174,.66)!important;
- background-image:linear-gradient(125deg,rgba(104,151,194,.66),rgba(190,132,180,.66),rgba(224,157,190,.66))!important;
+ /* Restore the original opaque view-menu surface and blur. */
+ background:linear-gradient(125deg,rgba(104,151,194,.96),rgba(190,132,180,.96),rgba(224,157,190,.96))!important;
+ background-color:rgba(150,132,174,.96)!important;
+ background-image:linear-gradient(125deg,rgba(104,151,194,.96),rgba(190,132,180,.96),rgba(224,157,190,.96))!important;
  border:1px solid rgba(255,125,204,.72)!important;
  border-radius:14px!important;
  box-shadow:0 12px 28px rgba(15,9,30,.28),inset 0 1px 0 rgba(255,255,255,.16)!important;
- backdrop-filter:blur(16px) saturate(145%)!important;
- -webkit-backdrop-filter:blur(16px) saturate(145%)!important;
+ backdrop-filter:blur(16px)!important;
+ -webkit-backdrop-filter:blur(16px)!important;
 }
 :root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashHero .dash-view-menu>button{
  display:block!important;width:100%!important;

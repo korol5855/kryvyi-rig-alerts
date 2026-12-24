@@ -1692,15 +1692,12 @@ body>.wrap{
 </style>
 
 <style id="kr-aurora-mobile-scroll-performance">
-/* Keep the Aurora palette and gradients, but avoid viewport-fixed background painting on mobile. */
-@media (max-width: 900px){
-  :root[data-krr-theme="kr-aurora"] body{
-    animation:none!important;
-    background-attachment:scroll!important;
-  }
-  :root[data-krr-theme="kr-aurora"] body *{
-    background-attachment:scroll!important;
-  }
+/* Keep Aurora colors, gradients, layout and interactions; stop continuous animation
+   and viewport-fixed repainting that make scrolling expensive. */
+:root[data-krr-theme="kr-aurora"] body,
+:root[data-krr-theme="kr-aurora"] body *{
+  animation:none!important;
+  background-attachment:scroll!important;
 }
 </style>
 </head>

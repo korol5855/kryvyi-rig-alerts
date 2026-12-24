@@ -10912,3 +10912,28 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
 }
 </style>
+
+
+<!-- KR AURORA FINAL: REMOVE THE EXTRA BACKING TILE UNDER MAIN-SCREEN CONTENT -->
+<style id="kr-aurora-final-remove-main-underlays">
+/* This block is deliberately last in the file so no later legacy Aurora rule can repaint these wrappers.
+   Remove only the secondary wrapper surface; retain #dashHero, individual event tiles,
+   schedule segments, group buttons, their colors, dimensions and behavior. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) :is(
+  .dash-events,
+  .dash-timeline-section,
+  .dash-timeline-scroll,
+  .dash-agenda-view,
+  .dash-minimal-events,
+  .group-picker-section,
+  .group-picker-grid,
+  .group-picker-summary,
+  .group-choice-actions
+){
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+</style>

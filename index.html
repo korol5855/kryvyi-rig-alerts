@@ -2533,7 +2533,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const currentClass=h===currentHour&&(key===selectedGroup||key===selectedGroup2)?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
-     const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#e5edf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#e5edf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
      const stops=[];let cursor=start;
      segments.forEach(segment=>{
       const a=Math.max(cursor,segment.a),b=segment.b;
@@ -7266,6 +7266,14 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 :root[data-krr-theme="kr-aurora"] #dashHero .dayweather-legend i.off{background:#D98268!important}
 :root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-legend i.unknown,
 :root[data-krr-theme="kr-aurora"] #dashHero .dayweather-legend i.unknown{background:#A9A39A!important}
+
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-heat-cell.on{background:#B7C96A!important;background-image:none!important}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-heat-cell.off{background:#D98268!important;background-image:none!important}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-heat-cell.unknown{background:#A9A39A!important;background-image:none!important}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-group-period.on{background:#B7C96A!important;border-color:#B7C96A!important;color:#fff!important}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-group-period.off{background:#D98268!important;border-color:#D98268!important;color:#fff!important}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-group-period.unknown{background:#A9A39A!important;border-color:#A9A39A!important;color:#fff!important}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-group-period :is(b,span){color:#fff!important;-webkit-text-fill-color:#fff!important}
 </style>
 </body>
 

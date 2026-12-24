@@ -14012,27 +14012,20 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <style id="kr-aurora-detailed-schedule-legend-capsule">
-/* KR Aurora only: restore a clearly visible three-color inner blend and matching gradient frame. */
-:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
+/* KR Aurora only: style the same .dash-timeline-legend capsule used by Original and Snow. */
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head .dash-timeline-legend{
   box-sizing:border-box!important;
-  border:2px solid transparent!important;
-  border-color:transparent!important;
+  border:1px solid transparent!important;
+  border-radius:12px!important;
   background-color:rgba(169,163,154,.12)!important;
   background-image:
     linear-gradient(110deg,rgba(183,201,106,.38) 0%,rgba(169,163,154,.38) 50%,rgba(217,130,104,.38) 100%),
     linear-gradient(100deg,#B7C96A 0%,#A9A39A 50%,#D98268 100%)!important;
   background-origin:padding-box,border-box!important;
   background-clip:padding-box,border-box!important;
-  background-size:auto!important;
-  background-position:center!important;
-  background-attachment:scroll!important;
   color:#fffaff!important;
 }
-:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head .dash-timeline-legend{
-  background:transparent!important;
-  color:#fffaff!important;
-}
-:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head .dash-timeline-legend span{
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span{
   color:#fffaff!important;
   -webkit-text-fill-color:#fffaff!important;
 }

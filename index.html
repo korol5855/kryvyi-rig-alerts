@@ -5927,11 +5927,11 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
     if(!style){style=document.createElement("style");style.id="krr-admin-appearance-style";document.head.append(style)}
     style.textContent=`
       :root:not([data-krr-theme="kr-aurora"]) body{background-color:var(--krr-editor-bg)!important;color:var(--krr-editor-text)!important}
-      body{font-family:var(--krr-editor-font),system-ui,sans-serif!important;font-size:var(--krr-editor-font-size)!important}
-      body .wrap{max-width:var(--krr-editor-content-width)!important}
-      body .panel,body .card,body .settings-card,body .schedule-card,body .group,body .daily-card{border-radius:var(--krr-editor-radius)!important;box-shadow:var(--krr-editor-shadow)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body{font-family:var(--krr-editor-font),system-ui,sans-serif!important;font-size:var(--krr-editor-font-size)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body .wrap{max-width:var(--krr-editor-content-width)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body .panel,:root:not([data-krr-theme="kr-aurora"]) body .card,:root:not([data-krr-theme="kr-aurora"]) body .settings-card,:root:not([data-krr-theme="kr-aurora"]) body .schedule-card,:root:not([data-krr-theme="kr-aurora"]) body .group,:root:not([data-krr-theme="kr-aurora"]) body .daily-card{border-radius:var(--krr-editor-radius)!important;box-shadow:var(--krr-editor-shadow)!important}
       :root:not([data-krr-theme="kr-aurora"]) body .panel{background-color:var(--krr-editor-panel)!important;border-color:var(--krr-editor-line)!important;color:var(--krr-editor-text)!important}
-      body h1{font-size:var(--krr-editor-heading-size)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body h1{font-size:var(--krr-editor-heading-size)!important}
       :root:not([data-krr-theme="kr-aurora"]) body .sub,:root:not([data-krr-theme="kr-aurora"]) body .hint,:root:not([data-krr-theme="kr-aurora"]) body .muted{color:var(--krr-editor-muted)!important}
       :root:not([data-krr-theme="kr-aurora"]) body .tab.active,:root:not([data-krr-theme="kr-aurora"]) body .tg-link,:root:not([data-krr-theme="kr-aurora"]) body .header-settings-button,:root:not([data-krr-theme="kr-aurora"]) body .header-theme-button{border-color:var(--krr-editor-accent)!important}
       :root:not([data-krr-theme="kr-aurora"]) body .tab.active{color:var(--krr-editor-accent)!important}
@@ -5955,14 +5955,14 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
         ${changed("text")?`${graphThemeRoot} ${x.root}{color:${c("text")}!important}`:""}
         ${changed("bg")?`${graphThemeRoot} ${x.root},${graphThemeRoot} ${x.root} ${x.surface}{background:${c("bg")}!important}`:""}
         ${changed("border")?`${graphThemeRoot} ${x.root},${graphThemeRoot} ${x.root} ${x.surface}{border-color:${c("border")}!important}`:""}
-        ${changed("radius")?`${x.root},${x.root} ${x.surface}{border-radius:${n("radius",0,24)}px!important}`:""}
-        ${changed("fontSize")?`${x.root}{font-size:${n("fontSize",10,24)}px!important}`:""}
+        ${changed("radius")?`${graphThemeRoot} ${x.root},${graphThemeRoot} ${x.root} ${x.surface}{border-radius:${n("radius",0,24)}px!important}`:""}
+        ${changed("fontSize")?`${graphThemeRoot} ${x.root}{font-size:${n("fontSize",10,24)}px!important}`:""}
         ${changed("muted")?`${graphThemeRoot} ${x.root} ${x.labels}{color:${c("muted")}!important;fill:${c("muted")}!important}`:""}
-        ${changed("labelSize")?`${x.root} ${x.labels}{font-size:${n("labelSize",9,20)}px!important}`:""}
+        ${changed("labelSize")?`${graphThemeRoot} ${x.root} ${x.labels}{font-size:${n("labelSize",9,20)}px!important}`:""}
         ${changed("on")?`${graphThemeRoot} ${x.root} ${x.on}{color:${c("on")}!important;border-color:${c("on")}!important;stroke:${c("on")}!important}${x.segmentOn?`${graphThemeRoot} ${x.root} ${x.segmentOn}{background:linear-gradient(90deg,color-mix(in srgb,${c("on")} 78%,#07131c),${c("on")})!important}`:""}`:""}
         ${changed("off")?`${graphThemeRoot} ${x.root} ${x.off}{color:${c("off")}!important;border-color:${c("off")}!important;stroke:${c("off")}!important}${x.segmentOff?`${graphThemeRoot} ${x.root} ${x.segmentOff}{background:repeating-linear-gradient(135deg,${c("off")} 0 4px,color-mix(in srgb,${c("off")} 70%,#190d15) 4px 8px)!important}`:""}`:""}
         ${changed("accent")?`${graphThemeRoot} ${x.root} ${x.marker}{border-color:${c("accent")}!important;accent-color:${c("accent")}!important;stroke:${c("accent")}!important}`:""}
-        ${changed("gap")?`${x.root} ${x.gap}{gap:${n("gap",0,20)}px!important}`:""}
+        ${changed("gap")?`${graphThemeRoot} ${x.root} ${x.gap}{gap:${n("gap",0,20)}px!important}`:""}
       `;    }
     style.textContent+=graphCss;
     const old=document.getElementById("krr-admin-custom-content");

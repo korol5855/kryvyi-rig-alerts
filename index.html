@@ -12004,22 +12004,24 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg #twelveHandDot[fill="#B7C96A"]{fill:#B7C96A!important;stroke:#B7C96A!important}
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg #twelveHandDot[fill="#D98268"]{fill:#D98268!important;stroke:#D98268!important}
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg #twelveHandDot[fill="#A9A39A"]{fill:#A9A39A!important;stroke:#A9A39A!important}
-/* Keep the live status cards light and readable, not dark gradient panels. */
+/* One continuous shared surface for live status + countdown; the status is separated only by its outline. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-info{
+ background:rgba(169,163,154,.12)!important;background-image:none!important;
+ border:1px solid rgba(169,163,154,.55)!important;border-radius:13px!important;
+ padding:8px!important;gap:8px!important;box-shadow:none!important;
+}
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current,
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-countdown{
- background:rgba(169,163,154,.12)!important;background-image:none!important;
- box-shadow:none!important;border:1px solid rgba(169,163,154,.55)!important;
+ background:transparent!important;background-image:none!important;
+ box-shadow:none!important;border:0!important;border-radius:0!important;
 }
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.on{
- background:rgba(183,201,106,.18)!important;border-color:rgba(183,201,106,.78)!important;
- border-left:3px solid #B7C96A!important;
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current{
+ border:1px solid rgba(255,112,198,.88)!important;border-radius:9px!important;
 }
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.off{
- background:rgba(217,130,104,.18)!important;border-color:rgba(217,130,104,.78)!important;
- border-left:3px solid #D98268!important;
-}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.on,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.off,
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.unknown{
- background:rgba(169,163,154,.16)!important;border-left:3px solid #A9A39A!important;
+ background:transparent!important;border-left:1px solid rgba(255,112,198,.88)!important;
 }
 /* Countdown and expected-change line stay together inside one continuous card. */
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-countdown{

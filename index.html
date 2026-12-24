@@ -10963,3 +10963,60 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 </style>
+
+
+<!-- KR AURORA: SUBTLE BUTTON FILL, BORDER-LED EMPHASIS -->
+<style id="kr-aurora-subtle-button-finish">
+/* Keep the nebula identity, but lower button fill contrast and motion.
+   The outline carries the emphasis; no geometry or interaction changes. */
+:root[data-krr-theme="kr-aurora"] body :is(
+ button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
+ input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
+ .header-theme-button,.header-schedule-button,.kr-theme-choice,
+ .secondary-action-button,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+ .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+ .main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
+ .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,.info-page-link,
+ .app-page-nav button,.app-page-nav a,.group-mode-switch button,
+ #changePrimaryGroup,#changeSecondaryGroup,#removeSecondaryGroup,
+ .group-choice-actions>.btn,.group-remove-btn,#dailySchedulePage button,
+ #dailySchedulePage a[role="button"],.daily-view-tools button,
+ .daily-view-tools .tab,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.daily-entry-button,#dashHero .dash-view-menu>button
+){
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ background-color:rgba(42,34,57,.78)!important;
+ background-image:linear-gradient(118deg,
+  rgba(145,126,174,.38) 0%,
+  rgba(171,126,160,.40) 28%,
+  rgba(190,139,164,.42) 48%,
+  rgba(151,139,179,.40) 72%,
+  rgba(133,151,181,.38) 100%)!important;
+ background-size:220% 220%!important;
+ background-position:0% 50%!important;
+ background-attachment:scroll!important;
+ border-color:rgba(224,174,218,.78)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,231,248,.07)!important;
+ animation:auroraButtonNebulaFlow 24s ease-in-out infinite alternate!important;
+}
+:root[data-krr-theme="kr-aurora"] body :is(
+ button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
+ input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
+ .header-theme-button,.header-schedule-button,.kr-theme-choice,
+ .secondary-action-button,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+ .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+ .main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
+ .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,.info-page-link,
+ .app-page-nav button,.app-page-nav a,.group-mode-switch button,
+ #changePrimaryGroup,#changeSecondaryGroup,#removeSecondaryGroup,
+ .group-choice-actions>.btn,#dailySchedulePage button,
+ #dailySchedulePage a[role="button"],.daily-view-tools button,
+ .daily-view-tools .tab,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.daily-entry-button,#dashHero .dash-view-menu>button
+):is(:hover,:focus-visible,:active){
+ border-color:rgba(255,207,237,.96)!important;
+ filter:none!important;
+}
+</style>

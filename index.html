@@ -1701,6 +1701,8 @@ body>.wrap{
 }
 </style>
 
+<link rel="preload" as="image" href="/assets/kr-aurora-bg.svg" media="(min-width: 701px)">
+<link rel="preload" as="image" href="/assets/kr-aurora-bg-mobile.svg" media="(max-width: 700px)">
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -7694,14 +7696,25 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 </style>
 
 <style id="kr-aurora-single-background-no-blur">
-/* Aurora: one static multicolor background painted on the page itself; no extra layers or motion. */
-:root[data-krr-theme="kr-aurora"] body{
-  position:relative!important;
-  background-color:#3299a7!important;
+/* Aurora: paint the static image on the document canvas, not the scrolling body layer. */
+:root[data-krr-theme="kr-aurora"]{
+  background-color:#269c99!important;
   background-image:url("/assets/kr-aurora-bg.svg")!important;
   background-size:cover!important;
-  background-position:center center!important;
+  background-position:center top!important;
   background-repeat:no-repeat!important;
+  background-attachment:scroll!important;
+}
+@media(max-width:700px){
+  :root[data-krr-theme="kr-aurora"]{
+    background-image:url("/assets/kr-aurora-bg-mobile.svg")!important;
+  }
+}
+:root[data-krr-theme="kr-aurora"] body{
+  position:relative!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
   background-attachment:scroll!important;
 }
 :root[data-krr-theme="kr-aurora"] body::before{
@@ -7724,47 +7737,6 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
   box-shadow:0 0 0 1px rgba(255,112,198,.12),0 8px 26px rgba(91,66,120,.28),0 0 16px rgba(255,112,198,.16)!important;
-}
-:root[data-krr-theme="kr-aurora"] body :is(
-  .panel,.card,.settings-card,.schedule-card,.group,.dash-hero,.dash-status-card,
-  .dash-timeline-section,.dash-event,.dash-section,.dash-info,.info-card,
-  .daily-group-row,.daily-group-period,.daily-interval,.daily-upcoming-event,
-  .dtek18-cell,.dtek-grid-hour,.dayweather-hour,.daily-heat-cell,
-  .dash-segment,.dash-scale-segment,.dash-row-label,.dash-agenda-row,
-  .dash-compare-card,.dayweather-total,.group-choice,.daily-count-card,
-  .daily-section-card,.daily-summary-card,.daily-group-card,.daily-group-item,
-  .daily-groups-panel,.daily-groups-block,.daily-intervals-empty,
-  .daily-upcoming-empty,.daily-current-count,.daily-forecast18-list,
-  .daily-interval-group,.daily-upcoming-group,.daily-groups-list,
-  .daily-interval-groups,.daily-upcoming-groups,.dtek-grid-card,
-  .dtek-grid-layout,.dtek-grid-hours,.dtek18-grid,.dtek18-rows,
-  .dayweather-card,.dayweather-layout,.dayweather-grid,.daily-heatmap,
-  .daily-heatmap-grid,.daily-heat-grid-vertical,.dash-timeline-card,
-  .dash-timeline-scroll,.dash-alt-view,.dash-alt-details,.dash-scale,
-  .dash-view-tools,.dash-view-menu,.group-picker-section,.group-picker-grid,
-  .group-picker-summary,.secondary-actions,.settings-community,
-  .settings-community-links,.main-heading-row,.main-heading-copy,
-  .main-detail-schedule-button,.header-action-buttons,.info-toolbar,
-  .timeline-toolbar,.main-view-tools,.daily-view-tools,.push-settings-panel,
-  .animation-setting-panel,.legal-dialog,.kr-theme-picker
-){
-  background-color:transparent!important;
-  background-image:none!important;
-  border-color:rgba(255,244,255,.34)!important;
-  box-shadow:none!important;
-}
-:root[data-krr-theme="kr-aurora"] body :is(
-  .on,.off,.unknown,.na,.mixed,.dash-segment,.dash-scale-segment,
-  .dtek18-cell,.dtek-grid-hour,.dayweather-hour,.daily-heat-cell,
-  .daily-group-period,.daily-interval,.daily-upcoming-event,.dash-row-label
-){
-  background-image:none!important;
-}
-
-@media(max-width:700px){
- :root[data-krr-theme="kr-aurora"] body{
-  background-image:url("/assets/kr-aurora-bg-mobile.svg")!important;
- }
 }
 </style>
 </body>

@@ -7924,6 +7924,40 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 })();
 </script>
 
+
+<style id="kr-timeline-scale-state-outline-overlay">
+/* Timeline scale: add a second state-colored outline over each segment without replacing its existing edge. */
+:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-segment.on{
+  outline:1.5px solid #34e3a4!important;
+  outline-offset:-1.5px!important;
+  border-radius:3px;
+}
+:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-segment.off{
+  outline:1.5px solid #ff5263!important;
+  outline-offset:-1.5px!important;
+  border-radius:3px;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.on{
+  outline:1.5px solid #16845f!important;
+  outline-offset:-1.5px!important;
+  border-radius:3px;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.off{
+  outline:1.5px solid #c94757!important;
+  outline-offset:-1.5px!important;
+  border-radius:3px;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.on{
+  outline:1.5px solid #B7C96A!important;
+  outline-offset:-1.5px!important;
+  border-radius:3px;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.off{
+  outline:1.5px solid #D98268!important;
+  outline-offset:-1.5px!important;
+  border-radius:3px;
+}
+</style>
 </body>
 
 </html>

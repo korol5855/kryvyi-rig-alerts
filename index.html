@@ -2580,14 +2580,13 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const visibleSlots=slots.map(x=>({slot:x,start:Math.max(half,x.a),end:Math.min(halfEnd,x.b),color:auroraTheme?(x.type==='on'?'#B7C96A':x.type==='off'?'#D98268':'#A9A39A'):(x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd'),r:dayKey==='tomorrow'&&x.type==='off'?111:radius})).filter(x=>x.end>x.start);
   visibleSlots.forEach(({slot:x,start,end,color, r:ringRadius})=>{
    const ringCirc=2*Math.PI*ringRadius;
-   const drawPart=(a,b,opacity,strokeColor=color)=>{
+   const drawPart=(a,b,opacity)=>{
     if(b<=a)return;
     const len=(b-a)/720*ringCirc;
-    arcs+='<circle cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+strokeColor+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>';
+    arcs+='<circle cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+color+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>';
    };
    const split=dayKey==='today'?Math.max(start,Math.min(end,minute)):start;
-   const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):color;
-   if(split>start)drawPart(start,split,auroraTheme?'1':'.30',elapsedColor);
+   if(split>start)drawPart(start,split,'.30');
    if(end>split){
     drawPart(split,end,'.62');
     if(dayKey==='today'&&x.a<=minute&&minute<x.b){
@@ -11747,91 +11746,3 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 
-
-
-<!-- KR AURORA: apply the approved 24-hour status treatment to the other five dashboard views. -->
-<style id="kr-aurora-matching-status-treatment-other-views">
-/* 12-hour dial: same muted status palette, dark elapsed arcs and outlined status typography. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.on{background:linear-gradient(145deg,rgba(183,201,106,.28),rgba(101,113,58,.38))!important;border-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.off{background:linear-gradient(145deg,rgba(217,130,104,.29),rgba(128,75,60,.40))!important;border-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.unknown{background:linear-gradient(145deg,rgba(169,163,154,.22),rgba(98,95,89,.34))!important;border-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.on strong,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-info .twelve-current.on strong .status-bulb-wrap>span{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.off strong,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-info .twelve-current.off strong .status-bulb-wrap>span{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.unknown strong .status-bulb-wrap>span{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current strong .status-bulb-wrap>span,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-countdown b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-totals b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-interval-list span{
- -webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.on+.twelve-countdown b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-totals>div:last-child b{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.off+.twelve-countdown b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-totals>div:first-child b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-interval-list span{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-interval-list span{background:rgba(128,75,60,.38)!important;border-color:rgba(217,130,104,.72)!important}
-
-/* Timeline scale: future segments use the exact palette; elapsed portions are darker, not faded. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.on{background:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.off{background:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.unknown{background:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed{opacity:1!important;filter:none!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed.on{background:#65713A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed.off{background:#804B3C!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed.unknown{background:#625F59!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-on .dash-alt-state{background:#B7C96A!important;border-color:#E2E9B8!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-state{background:#D98268!important;border-color:#F0B5A2!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-unknown .dash-alt-state{background:#A9A39A!important;border-color:#D8D2C9!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-countdown b{-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-on .dash-alt-countdown b{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-countdown b{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-unknown .dash-alt-countdown b{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
-
-/* Vertical schedule: status-colored rows; completed intervals become darker while staying legible. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.on{background:rgba(183,201,106,.22)!important;border-color:rgba(183,201,106,.78)!important;border-left-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.off{background:rgba(217,130,104,.23)!important;border-color:rgba(217,130,104,.80)!important;border-left-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown{background:rgba(169,163,154,.18)!important;border-color:rgba(169,163,154,.68)!important;border-left-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.past{opacity:1!important;box-shadow:inset 0 0 0 999px rgba(5,10,18,.24)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.on span,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.on em{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.off span,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.off em{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown span{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row :is(span,em),
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-countdown b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-progress i{-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-on .dash-agenda-countdown b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-on .dash-agenda-progress i{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;background-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-off .dash-agenda-countdown b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-off .dash-agenda-progress i{color:#D98268!important;-webkit-text-fill-color:#D98268!important;background-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-unknown .dash-agenda-countdown b{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
-
-/* Hourly DTEK view: keep each existing split-hour gradient and give all time labels a dark outline. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.on{background:rgba(183,201,106,.22)!important;border-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.off{background:rgba(217,130,104,.23)!important;border-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.unknown{background:rgba(169,163,154,.18)!important;border-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.on strong .status-bulb-wrap>span{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.off strong .status-bulb-wrap>span{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.unknown strong{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status :is(strong,b),
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour :is(span,b){-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"].clock-state-on .dtek-grid-timer b{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"].clock-state-off .dtek-grid-timer b{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"].clock-state-unknown .dtek-grid-timer b{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-legend i.on{background:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-legend i.off{background:#D98268!important}
-
-/* Daily forecast: status fills stay on the whole hour tile; white labels get the same dark glyph edge. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-hour.on{border:1px solid rgba(183,201,106,.88)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-hour.off{border:1px solid rgba(217,130,104,.90)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-hour.unknown{border:1px solid rgba(169,163,154,.82)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-hour :is(b,span,em){color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;-webkit-text-stroke:.65px rgba(5,10,18,.94)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-total.on strong{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-total.off strong{color:#D98268!important;-webkit-text-fill-color:#D98268!important;-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-legend i.on{background:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-legend i.off{background:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-legend i.unknown{background:#A9A39A!important}
-</style>

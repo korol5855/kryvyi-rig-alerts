@@ -11845,6 +11845,17 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-countdown b{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-unknown .dash-alt-countdown b{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
 
+/* The full timeline content wrapper must remain visually unframed from group label through upcoming changes. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-view,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-view::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-view::after{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
 /* Timeline-only finish: keep the scale itself neutral, remove the stray tinted wrapper,
    and give upcoming change tiles their approved Aurora state colors. */
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale{

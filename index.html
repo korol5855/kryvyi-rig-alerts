@@ -11419,3 +11419,28 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 }
 </style>
 
+
+<!-- KR AURORA: 24-HOUR DIAL STATUS COLORS — graph 1 only -->
+<style id="kr-aurora-24h-status-palette">
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#287e68"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#48cba2"]{
+  stroke:#B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#8f4652"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#d96a77"]{
+  stroke:#D98268!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#64748b"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#aab8c8"]{
+  stroke:#A9A39A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-countdown.on{
+  color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-countdown.off{
+  color:#D98268!important;-webkit-text-fill-color:#D98268!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-countdown.unknown{
+  color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important;
+}
+</style>

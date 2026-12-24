@@ -11076,7 +11076,7 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 <!-- KR AURORA: SINGLE ACTIVE GROUP IN DASHBOARD CAPSULE -->
 <style id="kr-aurora-group-switch-single-active-final">
-/* Active capsule tab uses Aurora's teal-blue-violet-rose palette, without a metallic sheen. */
+/* Aurora active tab: continuous animated blue-to-violet-to-rose nebula gradient. */
 :root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="false"]{
  background:transparent!important;
  background-color:transparent!important;
@@ -11088,17 +11088,26 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  animation:none!important;
 }
 :root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
- background-color:rgba(91,116,157,.88)!important;
- background-image:linear-gradient(118deg,
-  rgba(65,164,158,.92) 0%,
-  rgba(68,139,177,.94) 28%,
-  rgba(112,112,177,.95) 58%,
-  rgba(174,111,157,.94) 82%,
-  rgba(65,164,158,.92) 100%)!important;
- border-color:rgba(218,174,220,.82)!important;
+ background-color:rgba(111,112,171,.92)!important;
+ background-image:linear-gradient(112deg,
+  #438fbd 0%,
+  #5e83bd 18%,
+  #8177b9 38%,
+  #a875b0 58%,
+  #c17b9f 76%,
+  #d28aa9 88%,
+  #438fbd 100%)!important;
+ background-size:260% 260%!important;
+ background-position:0% 50%!important;
+ border-color:rgba(226,151,204,.78)!important;
  color:#fffaff!important;
  -webkit-text-fill-color:#fffaff!important;
- box-shadow:0 0 0 2px rgba(160,128,244,.14)!important;
- animation:none!important;
+ box-shadow:0 0 0 2px rgba(210,125,190,.14)!important;
+ animation:auroraButtonNebulaFlow 12s ease-in-out infinite alternate!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
+  animation:none!important;background-position:50% 50%!important;
+ }
 }
 </style>

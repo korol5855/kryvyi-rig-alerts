@@ -8317,6 +8317,19 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
   border:1px solid rgba(255,112,198,.78)!important;
   box-shadow:none!important;
 }
+/* Restore the approved Aurora three-tone fill on the individual cards; keep the current thin pink outline. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage :is(
+  .push-settings-panel,.animation-setting-panel,.snow-setting-panel,
+  .settings-community-link,.secondary-action-button,
+  .info-card,.unique-visitor-counter
+){
+  background:var(--aurora-settings-surface)!important;
+  background-color:rgba(105,94,157,.76)!important;
+  background-image:var(--aurora-settings-surface)!important;
+  background-size:100% 100%!important;
+  background-position:center!important;
+  background-attachment:scroll!important;
+}
 /* Notification and switch rows keep their original size; animation/snow rows are slightly more compact. */
 :root[data-krr-theme="kr-aurora"] #secondaryInfoPage .animation-setting-panel,
 :root[data-krr-theme="kr-aurora"] #secondaryInfoPage .snow-setting-panel{

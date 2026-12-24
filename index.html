@@ -5926,16 +5926,17 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
     let style=document.getElementById("krr-admin-appearance-style");
     if(!style){style=document.createElement("style");style.id="krr-admin-appearance-style";document.head.append(style)}
     style.textContent=`
-      body{background-color:var(--krr-editor-bg)!important;color:var(--krr-editor-text)!important;font-family:var(--krr-editor-font),system-ui,sans-serif!important;font-size:var(--krr-editor-font-size)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body{background-color:var(--krr-editor-bg)!important;color:var(--krr-editor-text)!important}
+      body{font-family:var(--krr-editor-font),system-ui,sans-serif!important;font-size:var(--krr-editor-font-size)!important}
       body .wrap{max-width:var(--krr-editor-content-width)!important}
       body .panel,body .card,body .settings-card,body .schedule-card,body .group,body .daily-card{border-radius:var(--krr-editor-radius)!important;box-shadow:var(--krr-editor-shadow)!important}
-      body .panel{background-color:var(--krr-editor-panel)!important;border-color:var(--krr-editor-line)!important;color:var(--krr-editor-text)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body .panel{background-color:var(--krr-editor-panel)!important;border-color:var(--krr-editor-line)!important;color:var(--krr-editor-text)!important}
       body h1{font-size:var(--krr-editor-heading-size)!important}
-      body .sub,body .hint,body .muted{color:var(--krr-editor-muted)!important}
-      body .tab.active,body .tg-link,body .header-settings-button,body .header-theme-button{border-color:var(--krr-editor-accent)!important}
-      body .tab.active{color:var(--krr-editor-accent)!important}
-      body .indicator-legend .green,body .status-on{background:var(--krr-editor-on)!important;color:var(--krr-editor-on)!important}
-      body .indicator-legend .red,body .status-off{background:var(--krr-editor-off)!important;color:var(--krr-editor-off)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body .sub,:root:not([data-krr-theme="kr-aurora"]) body .hint,:root:not([data-krr-theme="kr-aurora"]) body .muted{color:var(--krr-editor-muted)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body .tab.active,:root:not([data-krr-theme="kr-aurora"]) body .tg-link,:root:not([data-krr-theme="kr-aurora"]) body .header-settings-button,:root:not([data-krr-theme="kr-aurora"]) body .header-theme-button{border-color:var(--krr-editor-accent)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body .tab.active{color:var(--krr-editor-accent)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body .indicator-legend .green,:root:not([data-krr-theme="kr-aurora"]) body .status-on{background:var(--krr-editor-on)!important;color:var(--krr-editor-on)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body .indicator-legend .red,:root:not([data-krr-theme="kr-aurora"]) body .status-off{background:var(--krr-editor-off)!important;color:var(--krr-editor-off)!important}
       ${String(s.customCss||"").slice(0,20000)}
       ${String(s.css||"").slice(0,50000).replace(/<\/style/gi,"")}
     `;

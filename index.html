@@ -12983,3 +12983,39 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   text-shadow:0 1px 2px rgba(0,0,0,.85)!important;
 }
 </style>
+
+
+<style id="kr-aurora-detailed-view-menu-match-main">
+/* Detailed schedule Aurora popup: exactly match the readable main-screen View menu. */
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage #dailyViewMenu{
+ background:linear-gradient(125deg,rgba(104,151,194,.96),rgba(190,132,180,.96),rgba(224,157,190,.96))!important;
+ background-color:rgba(150,132,174,.96)!important;
+ background-image:linear-gradient(125deg,rgba(104,151,194,.96),rgba(190,132,180,.96),rgba(224,157,190,.96))!important;
+ border:1px solid rgba(255,125,204,.72)!important;
+ border-radius:14px!important;
+ box-shadow:0 12px 28px rgba(15,9,30,.28),inset 0 1px 0 rgba(255,255,255,.16)!important;
+ backdrop-filter:blur(16px)!important;
+ -webkit-backdrop-filter:blur(16px)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage #dailyViewMenu>button{
+ display:block!important;width:100%!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;border-radius:9px!important;
+ box-shadow:none!important;filter:none!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-align:left!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage #dailyViewMenu>button+button{
+ border-top:0!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage #dailyViewMenu>button[aria-checked="true"]{
+ background:linear-gradient(110deg,rgba(83,190,174,.28),rgba(139,111,190,.34),rgba(220,113,174,.30))!important;
+ background-color:rgba(139,111,190,.28)!important;
+ background-image:linear-gradient(110deg,rgba(83,190,174,.28),rgba(139,111,190,.34),rgba(220,113,174,.30))!important;
+ border:1px solid rgba(255,145,211,.52)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage #dailyViewMenu>button[aria-checked="true"]::after{
+ content:none!important;
+}
+</style>

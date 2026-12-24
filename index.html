@@ -6375,35 +6375,47 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 </style>
 
 <style id="kr-theme-picker-minimal-all-themes">
-/* The pencil menu contains only each theme palette and its name, in every theme. */
+
+/* Theme picker: three separate compact capsules; palette above the name. */
 .kr-theme-picker{
-  padding:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+  width:min(260px,calc(100vw - 32px))!important;
+  padding:10px!important;
+  border:1px solid var(--line,rgba(160,195,225,.3))!important;
+  border-radius:18px!important;
+  background:var(--panel,#101a29)!important;
   background-image:none!important;
-  box-shadow:none!important;
+  color:var(--text,#edf5ff)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.28)!important;
 }
 .kr-theme-picker .kr-theme-choice{
+  width:100%!important;
+  min-height:0!important;
   display:flex!important;
+  flex-direction:column!important;
   align-items:center!important;
-  gap:10px!important;
-  padding:8px 0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:transparent!important;
+  justify-content:center!important;
+  gap:6px!important;
+  padding:10px 8px!important;
+  border:1px solid var(--line,rgba(160,195,225,.3))!important;
+  border-radius:13px!important;
+  background:rgba(255,255,255,.055)!important;
   background-image:none!important;
   box-shadow:none!important;
   color:inherit!important;
+  text-align:center!important;
 }
 .kr-theme-picker .kr-theme-choice[aria-pressed="true"]{
-  border:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
+  border-color:var(--kr-accent,#53d3ff)!important;
+  background:rgba(255,255,255,.10)!important;
+  box-shadow:inset 0 0 0 1px var(--kr-accent,#53d3ff)!important;
 }
 .kr-theme-picker .kr-theme-swatches{
   display:flex!important;
   flex:0 0 auto!important;
+  justify-content:center!important;
   gap:4px!important;
   padding:0!important;
   border:0!important;
@@ -6419,8 +6431,8 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   min-width:14px!important;
   height:24px!important;
   padding:0!important;
-  border:1px solid rgba(255,255,255,.65)!important;
-  border-radius:3px!important;
+  border:1px solid rgba(255,255,255,.58)!important;
+  border-radius:4px!important;
   box-shadow:none!important;
   background-image:none!important;
   opacity:1!important;
@@ -6428,9 +6440,10 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 .kr-theme-picker .kr-theme-choice-copy{
   display:block!important;
-  flex:1 1 auto!important;
+  flex:0 0 auto!important;
   color:inherit!important;
-  font-size:13px!important;
+  font-size:12px!important;
+  line-height:1.2!important;
   font-weight:800!important;
 }
 .kr-theme-picker .kr-theme-choice-copy small,
@@ -6439,6 +6452,33 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 .kr-theme-picker .kr-theme-check{
   display:none!important;
 }
+/* Current-theme shell: dark, light, or Aurora nebula. */
+:root:not([data-krr-theme="kr-snow"]):not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-aurora"]) .kr-theme-picker{
+  --picker-bg:#101a29;
+  --picker-line:rgba(83,211,255,.38);
+  background:linear-gradient(145deg,#17263b,#0b1422)!important;
+  border-color:#49647d!important;
+  color:#edf5ff!important;
+}
+:root:not([data-krr-theme="kr-snow"]):not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-aurora"]) .kr-theme-picker .kr-theme-choice{
+  border-color:rgba(83,211,255,.28)!important;
+  background:rgba(8,20,34,.62)!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) .kr-theme-picker{
+  background:linear-gradient(145deg,#ffffff,#edf4fa)!important;
+  border-color:#b9cbd9!important;
+  color:#19354b!important;
+  box-shadow:0 12px 30px rgba(45,75,95,.18)!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) .kr-theme-picker .kr-theme-choice{
+  background:rgba(255,255,255,.82)!important;
+  border-color:#c5d8e5!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) .kr-theme-picker .kr-theme-choice[aria-pressed="true"]{
+  border-color:#a98bcf!important;
+  box-shadow:inset 0 0 0 1px #a98bcf!important;
+}
+
 </style>
 
 <!-- KR SNOW THEME PICKER: CLEAR COLOR SWATCHES ON PURPLE SELECTION -->
@@ -12038,38 +12078,30 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 <style id="kr-aurora-theme-picker-palette">
-/* KR Aurora only: keep the picker on the Aurora nebula surface; keep the swatch rail transparent. */
+
+/* Aurora picker uses the same nebula identity, with distinct translucent capsules. */
 :root[data-krr-theme="kr-aurora"] #krThemePicker.kr-theme-picker{
- background-color:rgba(255,255,255,.025)!important;
- background-image:var(--a-nebula)!important;
- background-size:220vw 220vh!important;
- background-position:center center!important;
- border:1px solid #d2b8e8!important;
- color:#fffaff!important;
+  background-color:rgba(35,25,62,.76)!important;
+  background-image:var(--a-nebula)!important;
+  background-size:220vw 220vh!important;
+  background-position:center center!important;
+  border:1px solid #e4b5df!important;
+  color:#fffaff!important;
+  box-shadow:0 12px 34px rgba(10,5,25,.38)!important;
 }
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice{
- background-color:rgba(255,255,255,.07)!important;
- background-image:none!important;
- border:1px solid rgba(210,184,232,.62)!important;
- color:#fffaff!important;
+  background:rgba(28,20,49,.62)!important;
+  background-image:none!important;
+  border:1px solid rgba(228,181,223,.48)!important;
+  color:#fffaff!important;
 }
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[aria-pressed="true"]{
- border-color:#e4b5df!important;
- box-shadow:inset 0 0 0 1px rgba(228,181,223,.32)!important;
-}
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-swatches{
- display:flex!important;flex:0 0 auto!important;gap:4px!important;
- padding:0!important;min-height:24px!important;box-sizing:border-box!important;
- background:transparent!important;background-image:none!important;
- border:0!important;border-radius:0!important;
+  border-color:#e4b5df!important;
+  background:rgba(66,43,88,.72)!important;
+  box-shadow:inset 0 0 0 1px rgba(228,181,223,.62)!important;
 }
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-swatches i{
- display:block!important;flex:0 0 14px!important;
- width:14px!important;min-width:14px!important;height:24px!important;
- padding:0!important;box-sizing:border-box!important;
- border:1px solid rgba(255,255,255,.72)!important;
- border-radius:3px!important;box-shadow:none!important;
- background-image:none!important;opacity:1!important;visibility:visible!important;
+  border-color:rgba(255,255,255,.72)!important;
 }
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(1){background-color:#3299a7!important}
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(2){background-color:#796eaf!important}
@@ -12077,7 +12109,5 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(4){background-color:#D98268!important}
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(5){background-color:#A9A39A!important}
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(6){background-color:#e4b5df!important}
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice-copy small,
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-picker-note{color:#f0e5fb!important}
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-check{color:#e4b5df!important}
+
 </style>

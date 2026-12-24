@@ -7948,25 +7948,26 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 
 
 <style id="kr-aurora-no-outages-match-pending">
-/* Aurora only: both main-page notices share the exact same capsule typography, colors and surface.
-   ID selectors plus !important intentionally override later/global hard rules. */
-:root[data-krr-theme="kr-aurora"] :is(#dashNoOutagesNotice,#mainTomorrowPending){
+/* Aurora only: style TODAY's no-outages notice to match the existing TOMORROW notice.
+   Do not target or modify either tomorrow notice. High-specificity rules beat global overrides. */
+:root[data-krr-theme="kr-aurora"] #dashNoOutagesNotice{
  display:flex!important;
  flex-direction:column!important;
  gap:4px!important;
  padding:12px 15px!important;
- border:1px solid rgba(255,105,196,.94)!important;
+ border:1px solid #ff69c4!important;
  border-radius:13px!important;
- background:linear-gradient(118deg,rgba(48,125,132,.64) 0%,rgba(54,113,151,.64) 20%,rgba(91,91,157,.64) 40%,rgba(127,78,142,.64) 60%,rgba(153,79,122,.64) 80%,rgba(46,121,115,.64) 100%)!important;
+ background:linear-gradient(112deg,#278f91 0%,#6574b8 48%,#bd659f 100%)!important;
+ background-color:#6574b8!important;
  background-size:220vw 220vh!important;
  background-position:center center!important;
  background-attachment:fixed!important;
+ box-shadow:inset 0 0 0 1px rgba(255,220,246,.30),0 4px 16px rgba(35,12,48,.22)!important;
  color:#fffaff!important;
  -webkit-text-fill-color:#fffaff!important;
- box-shadow:inset 0 0 0 1px rgba(255,153,218,.12)!important;
  font-family:Manrope,system-ui,sans-serif!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(#dashNoOutagesNotice,#mainTomorrowPending) strong{
+:root[data-krr-theme="kr-aurora"] #dashNoOutagesNotice strong{
  display:block!important;
  margin:0!important;
  color:#fffaff!important;
@@ -7975,18 +7976,21 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  font-size:12px!important;
  font-weight:800!important;
  line-height:1.35!important;
+ text-shadow:0 1px 2px rgba(35,12,48,.72)!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(#dashNoOutagesNotice,#mainTomorrowPending) span{
+:root[data-krr-theme="kr-aurora"] #dashNoOutagesNotice span{
  display:block!important;
  margin:0!important;
- color:#ffc4df!important;
- -webkit-text-fill-color:#ffc4df!important;
+ color:#ffe0f2!important;
+ -webkit-text-fill-color:#ffe0f2!important;
  font-family:Manrope,system-ui,sans-serif!important;
  font-size:11px!important;
- font-weight:400!important;
+ font-weight:700!important;
  line-height:1.4!important;
+ text-shadow:0 1px 2px rgba(35,12,48,.82)!important;
+ opacity:1!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(#dashNoOutagesNotice,#mainTomorrowPending)[hidden]{
+:root[data-krr-theme="kr-aurora"] #dashNoOutagesNotice[hidden]{
  display:none!important;
 }
 </style>

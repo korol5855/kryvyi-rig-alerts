@@ -10559,3 +10559,84 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  box-shadow:none!important;color:#a8fff0!important;-webkit-text-fill-color:#a8fff0!important;
 }
 </style>
+
+
+<style id="aurora-dashboard-view-regression-fix">
+/* KR Aurora only: restore the View button and keep its choices in a popup. */
+:root[data-krr-theme="kr-aurora"] #dashHero.dash-hero{padding-top:56px!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools{
+ position:absolute!important;top:10px!important;left:auto!important;right:12px!important;
+ width:auto!important;display:flex!important;align-items:center!important;
+ justify-content:flex-end!important;z-index:1000!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewButton{
+ display:inline-flex!important;position:relative!important;z-index:1002!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu,
+:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu[hidden]{
+ position:absolute!important;top:calc(100% + 6px)!important;right:0!important;left:auto!important;
+ display:none!important;grid-template-columns:1fr!important;
+ width:min(220px,calc(100vw - 48px))!important;min-width:0!important;
+ margin:0!important;padding:5px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu:not([hidden]){
+ display:grid!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu button{
+ display:block!important;width:100%!important;min-height:0!important;
+ margin:0!important;padding:10px 12px!important;
+ border:0!important;border-radius:0!important;background:transparent!important;
+ color:#f7efff!important;-webkit-text-fill-color:#f7efff!important;
+ box-shadow:none!important;text-align:left!important;
+ font:600 12px/1.35 Manrope,system-ui,sans-serif!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu button+button{
+ border-top:1px solid rgba(255,244,255,.18)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu button[aria-checked="true"]{
+ color:#a8fff0!important;-webkit-text-fill-color:#a8fff0!important;
+ background:rgba(255,255,255,.08)!important;
+ border-left:2px solid #8ef0d4!important;
+}
+/* Keep the 24-hour clock face above its transparent dial holder. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial{
+ position:relative!important;z-index:2!important;
+ background:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg{
+ position:relative!important;z-index:3!important;display:block!important;
+}
+/* Reassert distinct electricity states in every dashboard mode. */
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+ .line.on,.group.on,.daily-group-period.on,.daily-interval.on,.daily-upcoming-event.on,
+ .daily-count-on,.dtek-grid-hour.on,.dtek18-cell.on,.dash-segment.on,.dash-scale-segment.on,
+ .daily-heat-cell.on,.dayweather-hour.on,.dash-row-label.on,.dash-track .on
+){
+ background:linear-gradient(120deg,#42bca9 0%,#69cdb9 48%,#77b8d0 100%)!important;
+ background-color:#58c6b0!important;color:#f5fffb!important;
+ -webkit-text-fill-color:#f5fffb!important;border-color:rgba(205,255,239,.55)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+ .line.off,.group.off,.daily-group-period.off,.daily-interval.off,.daily-upcoming-event.off,
+ .daily-count-off,.dtek-grid-hour.off,.dtek18-cell.off,.dash-segment.off,.dash-scale-segment.off,
+ .daily-heat-cell.off,.dayweather-hour.off,.dash-row-label.off,.dash-track .off
+){
+ background:linear-gradient(120deg,#c778a1 0%,#d88eae 48%,#b58bc6 100%)!important;
+ background-color:#d087aa!important;color:#fff5fa!important;
+ -webkit-text-fill-color:#fff5fa!important;border-color:rgba(255,226,241,.55)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+ .line.na,.daily-group-no-data,.dtek18-cell.na,.dtek18-cell.unknown,
+ .daily-heat-cell.na,.daily-heat-cell.unknown,.dayweather-hour.unknown,.dtek-grid-hour.unknown
+){
+ background:linear-gradient(120deg,#948ab5 0%,#a69bc8 52%,#8eabc4 100%)!important;
+ background-color:#9d97bf!important;color:#fffaff!important;
+ -webkit-text-fill-color:#fffaff!important;border-color:rgba(240,231,255,.45)!important;
+}
+@media(max-width:600px){
+ :root[data-krr-theme="kr-aurora"] #dashHero.dash-hero{padding-top:56px!important}
+}
+</style>

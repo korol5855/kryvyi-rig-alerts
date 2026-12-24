@@ -12581,4 +12581,15 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   content:none!important;
   display:none!important;
 }
+/* State-specific fills have higher selector weight; explicitly remove those too. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.on,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.off,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.unknown{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
 </style>

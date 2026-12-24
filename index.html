@@ -8243,11 +8243,19 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 </style>
 
 <style id="kr-aurora-telegram-icons-match-header-actions">
-/* KR Aurora: copy the exact fill and outline used by the header gear/info controls. */
-:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #secondaryInfoPage .settings-community-link .community-link-icon{
-  background:linear-gradient(135deg,rgba(65,177,174,.82),rgba(111,145,198,.82))!important;
-  background-color:rgba(65,177,174,.82)!important;
-  border:1px solid rgba(255,125,204,.78)!important;
+/* KR Aurora: match Telegram icons to the exact pink-lilac-blue fill and outline of the Administration/Information icons. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .settings-community-link .community-link-icon{
+  background-color:rgba(119,91,151,.28)!important;
+  background-image:linear-gradient(118deg,
+    rgba(153,165,220,.58) 0%,
+    rgba(190,145,205,.60) 27%,
+    rgba(222,151,194,.62) 50%,
+    rgba(184,157,218,.60) 73%,
+    rgba(139,177,218,.56) 100%)!important;
+  background-size:220% 220%!important;
+  background-position:0% 50%!important;
+  background-attachment:scroll!important;
+  border:1px solid rgba(255,220,246,.38)!important;
   color:#fffaff!important;
 }
 </style>

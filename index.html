@@ -11856,6 +11856,13 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  outline:0!important;
  box-shadow:none!important;
 }
+/* Remove the remaining perimeter on the upcoming-changes container only; keep each event card framed. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details{
+ border:0!important;
+ border-color:transparent!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
 /* Timeline-only finish: keep the scale itself neutral, remove the stray tinted wrapper,
    and give upcoming change tiles their approved Aurora state colors. */
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale{

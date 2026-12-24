@@ -11072,3 +11072,37 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  box-shadow:0 0 0 4px rgba(255,112,198,.16)!important;
 }
 </style>
+
+
+<!-- KR AURORA: SINGLE ACTIVE GROUP IN DASHBOARD CAPSULE -->
+<style id="kr-aurora-group-switch-single-active-final">
+/* Match KR Original/Snow behavior: only activeGroup is highlighted in the two-group capsule. */
+:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="false"]{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ color:rgba(244,226,248,.82)!important;
+ -webkit-text-fill-color:rgba(244,226,248,.82)!important;
+ box-shadow:none!important;
+ animation:none!important;
+}
+:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
+ background:linear-gradient(118deg,
+  rgba(174,146,215,.98) 0%,
+  rgba(220,145,190,.98) 42%,
+  rgba(238,166,199,.98) 58%,
+  rgba(178,164,220,.98) 100%)!important;
+ background-color:rgba(220,145,190,.96)!important;
+ background-image:linear-gradient(118deg,
+  rgba(174,146,215,.98) 0%,
+  rgba(220,145,190,.98) 42%,
+  rgba(238,166,199,.98) 58%,
+  rgba(178,164,220,.98) 100%)!important;
+ border-color:rgba(255,112,198,.96)!important;
+ color:#fffaff!important;
+ -webkit-text-fill-color:#fffaff!important;
+ box-shadow:0 0 0 2px rgba(255,112,198,.16)!important;
+ animation:none!important;
+}
+</style>

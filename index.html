@@ -2589,7 +2589,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):color;
    if(split>start)drawPart(start,split,auroraTheme?'1':'.30',elapsedColor);
    if(end>split){
-    drawPart(split,end,'.62');
+    drawPart(split,end,'1');
     if(dayKey==='today'&&x.a<=minute&&minute<x.b){
      const p1=point(split,radius+10),p2=point(end,radius+10),large=end-split>360?1:0;
      const sector='M 150 150 L '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+' A '+(radius+10)+' '+(radius+10)+' 0 '+large+' 1 '+p2.x.toFixed(2)+' '+p2.y.toFixed(2)+' Z';
@@ -2598,7 +2598,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    }
   });
   let labels='',ticks='';
-  for(let h=1;h<=11;h++){const a=h/12*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a);labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#a9bbce">'+String(h).padStart(2,'0')+'</text>';ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="#71839a" stroke-width="1"/>'}
+  for(let h=1;h<=11;h++){const a=h/12*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a),hourMinute=half+h*60,hourSlot=slots.find(x=>hourMinute>=x.a&&hourMinute<x.b),hourState=hourSlot?.type||'unknown',hourColor=auroraTheme?(hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A'):'#a9bbce',elapsedHour=dayKey==='today'&&hourMinute<minute,labelColor=auroraTheme?hourColor:'#a9bbce',tickColor=auroraTheme?hourColor:'#71839a';labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="'+labelColor+'" fill-opacity="'+(elapsedHour?'.48':'1')+'">'+String(h).padStart(2,'0')+'</text>';ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+tickColor+'" stroke-opacity="'+(auroraTheme?'.9':'1')+'" stroke-width="1"/>'}
   const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
   const remaining=active?Math.max(0,Math.round(active.b*60-(dayKey==='today'?sec:0))):null,count=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
   let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(1440,x.b)-Math.max(0,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});
@@ -11751,27 +11751,7 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 <!-- KR AURORA: apply the approved 24-hour status treatment to the other five dashboard views. -->
 <style id="kr-aurora-matching-status-treatment-other-views">
-/* 12-hour dial: same muted status palette, dark elapsed arcs and outlined status typography. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.on{background:linear-gradient(145deg,rgba(183,201,106,.28),rgba(101,113,58,.38))!important;border-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.off{background:linear-gradient(145deg,rgba(217,130,104,.29),rgba(128,75,60,.40))!important;border-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.unknown{background:linear-gradient(145deg,rgba(169,163,154,.22),rgba(98,95,89,.34))!important;border-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.on strong,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-info .twelve-current.on strong .status-bulb-wrap>span{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.off strong,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-info .twelve-current.off strong .status-bulb-wrap>span{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.unknown strong .status-bulb-wrap>span{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current strong .status-bulb-wrap>span,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-countdown b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-totals b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-interval-list span{
- -webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.on+.twelve-countdown b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-totals>div:last-child b{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-current.off+.twelve-countdown b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-totals>div:first-child b,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-interval-list span{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] .twelve-interval-list span{background:rgba(128,75,60,.38)!important;border-color:rgba(217,130,104,.72)!important}
+/* 12-hour dial only: status-colored hour markers; no panel or page backgrounds are changed. */
 
 /* Timeline scale: future segments use the exact palette; elapsed portions are darker, not faded. */
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.on{background:#B7C96A!important}

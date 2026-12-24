@@ -7602,16 +7602,16 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 </style>
 
 
-<style id="kr-aurora-timeline-rounded-scale-ends">
-/* Round only the two outer ends of the colored time bar to follow its frame. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-segment:first-child{
+<style id="all-themes-timeline-rounded-scale-ends">
+/* Every theme: round the colored scale at the same outer corners as its track frame. */
+#dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-segment:first-child{
   border-radius:7px 0 0 7px!important;
 }
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-segment:last-child,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-segment:nth-last-child(2):has(+ .dash-scale-now){
+#dashHero[data-view-mode="timeline"] .dash-scale-track:not(:has(.dash-scale-now)) > .dash-scale-segment:last-child,
+#dashHero[data-view-mode="timeline"] .dash-scale-track:has(.dash-scale-now) > .dash-scale-segment:nth-last-child(2){
   border-radius:0 7px 7px 0!important;
 }
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-segment:only-child{
+#dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-segment:only-child{
   border-radius:7px!important;
 }
 </style>

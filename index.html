@@ -7696,11 +7696,12 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 </style>
 
 <style id="kr-aurora-single-background-no-blur">
-/* Aurora: paint the static image on the document canvas, not the scrolling body layer. */
+/* Aurora: one continuous document background, sized to the full page to avoid an image-edge seam. */
 :root[data-krr-theme="kr-aurora"]{
+  min-height:100%!important;
   background-color:#269c99!important;
   background-image:url("/assets/kr-aurora-bg.svg")!important;
-  background-size:cover!important;
+  background-size:100% 100%!important;
   background-position:center top!important;
   background-repeat:no-repeat!important;
   background-attachment:scroll!important;
@@ -7709,6 +7710,11 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   :root[data-krr-theme="kr-aurora"]{
     background-image:url("/assets/kr-aurora-bg-mobile.svg")!important;
   }
+}
+/* Do not hide the Aurora interface behind the boot curtain during a reload. */
+html[data-krr-theme="kr-aurora"].krr-app-booting body .wrap{
+  opacity:1!important;
+  visibility:visible!important;
 }
 :root[data-krr-theme="kr-aurora"] body{
   position:relative!important;

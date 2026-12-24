@@ -1856,6 +1856,133 @@ body>.wrap{
  0%{background-position:0% 50%}
  100%{background-position:100% 50%}
 }
+
+/* Aurora spectrum v2 — blended nebula, no hard surface seams */
+:root[data-krr-theme="kr-aurora"] body{
+ background-color:#071326!important;
+ background-image:
+  radial-gradient(ellipse 90% 78% at 8% 12%,rgba(0,176,190,.46) 0%,rgba(0,176,190,.28) 24%,rgba(0,176,190,0) 68%),
+  radial-gradient(ellipse 88% 82% at 92% 8%,rgba(39,104,220,.52) 0%,rgba(39,104,220,.27) 28%,rgba(39,104,220,0) 70%),
+  radial-gradient(ellipse 92% 80% at 78% 94%,rgba(103,67,201,.40) 0%,rgba(103,67,201,.22) 30%,rgba(103,67,201,0) 70%),
+  radial-gradient(ellipse 85% 78% at 12% 88%,rgba(0,145,135,.42) 0%,rgba(0,145,135,.22) 30%,rgba(0,145,135,0) 70%),
+  radial-gradient(ellipse 72% 64% at 48% 46%,rgba(28,112,177,.30) 0%,rgba(28,112,177,.16) 34%,transparent 72%),
+  radial-gradient(ellipse 62% 58% at 52% 4%,rgba(173,71,157,.22) 0%,rgba(173,71,157,.10) 36%,transparent 72%),
+  radial-gradient(ellipse 70% 62% at 48% 100%,rgba(33,159,174,.22) 0%,rgba(33,159,174,.10) 38%,transparent 74%),
+  linear-gradient(122deg,#071326 0%,#102c51 12%,#104c62 24%,#126b70 35%,#244d88 47%,#513b88 58%,#754477 68%,#176b79 80%,#0c354f 91%,#071326 100%)!important;
+ background-size:190% 190%,190% 190%,190% 190%,190% 190%,170% 170%,180% 180%,180% 180%,260% 260%!important;
+ animation:krrAuroraCosmicFlow 34s ease-in-out infinite alternate!important;
+ background-attachment:fixed!important;
+}
+/* Surfaces are translucent windows into the same nebula, not separate stacked tiles */
+:root[data-krr-theme="kr-aurora"] .panel,
+:root[data-krr-theme="kr-aurora"] .card,
+:root[data-krr-theme="kr-aurora"] .settings-card,
+:root[data-krr-theme="kr-aurora"] .schedule-card,
+:root[data-krr-theme="kr-aurora"] .group,
+:root[data-krr-theme="kr-aurora"] .dash-hero,
+:root[data-krr-theme="kr-aurora"] .dash-status-card,
+:root[data-krr-theme="kr-aurora"] .dash-event,
+:root[data-krr-theme="kr-aurora"] .dash-status-grid,
+:root[data-krr-theme="kr-aurora"] .info-card,
+:root[data-krr-theme="kr-aurora"] .dayweather-card,
+:root[data-krr-theme="kr-aurora"] .dash-section,
+:root[data-krr-theme="kr-aurora"] .dash-info,
+:root[data-krr-theme="kr-aurora"] .dash-timeline-section,
+:root[data-krr-theme="kr-aurora"] .dash-view-tools,
+:root[data-krr-theme="kr-aurora"] .dash-view-menu,
+:root[data-krr-theme="kr-aurora"] .group-picker-section,
+:root[data-krr-theme="kr-aurora"] .push-settings-panel,
+:root[data-krr-theme="kr-aurora"] .animation-setting-panel,
+:root[data-krr-theme="kr-aurora"] .legal-dialog,
+:root[data-krr-theme="kr-aurora"] .kr-theme-picker{
+ background-color:rgba(13,39,66,.52)!important;
+ background-image:
+  radial-gradient(ellipse at 8% 0%,rgba(0,177,180,.28),transparent 58%),
+  radial-gradient(ellipse at 100% 100%,rgba(73,81,190,.30),transparent 62%),
+  linear-gradient(116deg,rgba(15,77,103,.68),rgba(29,57,111,.72) 36%,rgba(86,53,119,.58) 62%,rgba(13,103,111,.70))!important;
+ background-size:180% 180%,180% 180%,240% 240%!important;
+ border-color:rgba(147,220,231,.14)!important;
+ box-shadow:none!important;
+ backdrop-filter:blur(18px) saturate(145%);
+ -webkit-backdrop-filter:blur(18px) saturate(145%);
+}
+/* Charts and schedule canvases: blended color fields, while on/off status colors stay intact */
+:root[data-krr-theme="kr-aurora"] .dash-dial,
+:root[data-krr-theme="kr-aurora"] .dash-scale-track,
+:root[data-krr-theme="kr-aurora"] .dash-scale-segment,
+:root[data-krr-theme="kr-aurora"] .dash-segment,
+:root[data-krr-theme="kr-aurora"] .dayweather-grid,
+:root[data-krr-theme="kr-aurora"] .dayweather-hour,
+:root[data-krr-theme="kr-aurora"] .dash-twelve-view,
+:root[data-krr-theme="kr-aurora"] .dash-dtek-grid-view,
+:root[data-krr-theme="kr-aurora"] .dash-dayweather-view,
+:root[data-krr-theme="kr-aurora"] .dash-agenda-view,
+:root[data-krr-theme="kr-aurora"] .dash-compare-view{
+ background-color:rgba(9,35,61,.32)!important;
+ background-image:
+  radial-gradient(ellipse at 0% 15%,rgba(0,187,177,.24),transparent 64%),
+  radial-gradient(ellipse at 100% 90%,rgba(75,92,202,.28),transparent 65%),
+  linear-gradient(120deg,rgba(19,99,119,.42),rgba(46,65,131,.46) 42%,rgba(103,59,132,.34) 68%,rgba(16,111,112,.44))!important;
+ border-color:rgba(139,215,228,.12)!important;
+ box-shadow:none!important;
+}
+/* Controls have a third dominant hue, but share the same continuous ten-tone spectrum */
+:root[data-krr-theme="kr-aurora"] .tab,
+:root[data-krr-theme="kr-aurora"] .dash-view-button,
+:root[data-krr-theme="kr-aurora"] .header-settings-button,
+:root[data-krr-theme="kr-aurora"] .header-theme-button,
+:root[data-krr-theme="kr-aurora"] .header-schedule-button,
+:root[data-krr-theme="kr-aurora"] .btn,
+:root[data-krr-theme="kr-aurora"] .kr-theme-choice,
+:root[data-krr-theme="kr-aurora"] .secondary-action-button,
+:root[data-krr-theme="kr-aurora"] .daily-back-button,
+:root[data-krr-theme="kr-aurora"] .krr-pwa-install{
+ background-color:rgba(17,93,122,.72)!important;
+ background-image:linear-gradient(112deg,#087d8c 0%,#078f91 12%,#147caa 25%,#315fb1 38%,#5a55ad 50%,#80518f 62%,#a04f82 72%,#278e9a 84%,#087d8c 100%)!important;
+ background-size:260% 260%!important;
+ border-color:rgba(161,232,235,.18)!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] .tab.active,
+:root[data-krr-theme="kr-aurora"] .dash-view-button[aria-pressed="true"],
+:root[data-krr-theme="kr-aurora"] button[aria-pressed="true"],
+:root[data-krr-theme="kr-aurora"] .header-schedule-button[aria-current="page"]{
+ background-image:linear-gradient(112deg,#07989a 0%,#168eb2 18%,#3978c0 36%,#695db5 54%,#93609d 70%,#18a0a0 88%,#07989a 100%)!important;
+ border-color:rgba(178,242,241,.28)!important;
+}
+:root[data-krr-theme="kr-aurora"] input,
+:root[data-krr-theme="kr-aurora"] select,
+:root[data-krr-theme="kr-aurora"] textarea,
+:root[data-krr-theme="kr-aurora"] .group-select{
+ background-image:linear-gradient(118deg,rgba(9,48,72,.76),rgba(13,83,91,.72) 28%,rgba(39,57,105,.78) 56%,rgba(83,49,100,.66) 78%,rgba(9,48,72,.76))!important;
+ background-color:rgba(9,48,72,.76)!important;
+ border-color:rgba(143,218,227,.14)!important;
+}
+:root[data-krr-theme="kr-aurora"] .panel,
+:root[data-krr-theme="kr-aurora"] .card,
+:root[data-krr-theme="kr-aurora"] .btn,
+:root[data-krr-theme="kr-aurora"] .tab,
+:root[data-krr-theme="kr-aurora"] .header-settings-button,
+:root[data-krr-theme="kr-aurora"] .header-theme-button,
+:root[data-krr-theme="kr-aurora"] .header-schedule-button,
+:root[data-krr-theme="kr-aurora"] .kr-theme-choice,
+:root[data-krr-theme="kr-aurora"] .info-card,
+:root[data-krr-theme="kr-aurora"] .dayweather-card{
+ animation:krrAuroraSurfaceFlow 28s ease-in-out infinite alternate;
+}
+:root[data-krr-theme="kr-aurora"] .panel:hover,
+:root[data-krr-theme="kr-aurora"] .card:hover,
+:root[data-krr-theme="kr-aurora"] .btn:hover,
+:root[data-krr-theme="kr-aurora"] .tab:hover{
+ box-shadow:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-krr-theme="kr-aurora"] body,
+ :root[data-krr-theme="kr-aurora"] .panel,
+ :root[data-krr-theme="kr-aurora"] .card,
+ :root[data-krr-theme="kr-aurora"] .btn,
+ :root[data-krr-theme="kr-aurora"] .tab{animation:none!important}
+}
 </style>
 </head>
 <body class="krr-intro-running">

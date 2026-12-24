@@ -2270,18 +2270,19 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const polar=(r,a)=>({x:112+r*Math.cos(a),y:112+r*Math.sin(a)});
   let arcs='';
   const showElapsed=dayKey==='today',elapsedMinute=showElapsed?Math.max(0,Math.min(1440,minute)):0;
-  function addArc(a,b,color,r,w,current,opacity=1){
+  function addArc(a,b,color,r,w,current,opacity=1,elapsedType=''){
    const arcLen=Math.max(0,(b-a)/1440*(2*Math.PI*r));
    if(!arcLen)return;
    const circumference=2*Math.PI*r;
-   arcs+='<circle class="'+(current?'dash-arc-current':'dash-arc')+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+color+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
+   const arcClass=elapsedType?'dash-arc dash-arc-elapsed dash-arc-elapsed-'+elapsedType:(current?'dash-arc-current':'dash-arc');
+   arcs+='<circle class="'+arcClass+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+color+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
   }
   for(const p of schedule){
    const current=active===p,aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';
    const baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
    const currentColor=aurora24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
-   if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,.48);
+   if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,1,p.type);
    if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
   }
   let ticks='',labels='';
@@ -11624,6 +11625,21 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#A9A39A"]{stroke:#A9A39A!important;stroke-opacity:1!important}
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-label{
  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+
+/* Elapsed part of each 24-hour segment: deliberately darker, not translucent. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed-on{stroke:#65713A!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed-off{stroke:#804B3C!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed-unknown{stroke:#625F59!important;stroke-opacity:1!important}
+/* Center label stays white in every schedule state. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-label{
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+/* Fine dark outline keeps every timer glyph legible over the dial. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-countdown{
+ -webkit-text-stroke:.7px rgba(5,10,18,.92)!important;
+ paint-order:stroke fill;
+ text-shadow:0 1px 2px rgba(0,0,0,.72)!important;
 }
 </style>
 

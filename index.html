@@ -1700,6 +1700,32 @@ body>.wrap{
   background-attachment:scroll!important;
 }
 </style>
+
+<style id="kr-aurora-freeze-color-flow">
+/* Freeze Aurora's existing nebula colors in place; remove only moving color drift. */
+:root[data-krr-theme="kr-aurora"] body{
+  animation:none!important;
+  background-position:center center!important;
+  background-attachment:scroll!important;
+}
+:root[data-krr-theme="kr-aurora"] body :is(
+  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],input[type="reset"],
+  .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,.header-schedule-button,
+  .kr-theme-choice,.secondary-action-button,.daily-back-button,.daily-share-button,
+  .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,.dash-group-tab,
+  .dash-group-switch,.secondary-action-icon,.support-link,.main-detail-schedule-button,
+  .daily-entry-button,.daily-view-tools a,.tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,
+  .info-page-link,.app-page-nav button,.app-page-nav a,.group-mode-switch button,
+  #changePrimaryGroup,#changeSecondaryGroup,#removeSecondaryGroup,#dashHero .dash-view-menu>button
+){
+  animation:none!important;
+  background-position:50% 50%!important;
+}
+:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
+  animation:none!important;
+  background-position:50% 50%!important;
+}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">

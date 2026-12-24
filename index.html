@@ -7925,27 +7925,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 </script>
 
 
-<style id="kr-timeline-status-pill-border">
-/* Timeline status capsule: recolor its existing border only; preserve fill, size and shape. */
-:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-alt-state.on{
-  border-color:#34e3a4!important;
-}
-:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-alt-state.off{
-  border-color:#ff5263!important;
-}
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-alt-state.on{
-  border-color:#16845f!important;
-}
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-alt-state.off{
-  border-color:#c94757!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-state.on{
-  border-color:#B7C96A!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-state.off{
-  border-color:#D98268!important;
-}
-</style>
+
 </body>
 
 </html>
@@ -13365,6 +13345,29 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   border-color:#B7C96A!important;
 }
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] > .dash-state.state-off{
+  border-color:#D98268!important;
+}
+</style>
+
+
+<style id="kr-timeline-status-pill-border-fix">
+/* Timeline status pill: use the live state classes on #dashHero; change border only. */
+:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"].clock-state-on .dash-alt-state{
+  border-color:#34e3a4!important;
+}
+:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-state{
+  border-color:#ff5263!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"].clock-state-on .dash-alt-state{
+  border-color:#16845f!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-state{
+  border-color:#c94757!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-on .dash-alt-state{
+  border-color:#B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-state{
   border-color:#D98268!important;
 }
 </style>

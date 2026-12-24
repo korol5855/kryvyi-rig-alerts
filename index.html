@@ -14009,3 +14009,26 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  background-attachment:fixed!important;
 }
 </style>
+
+
+<style id="kr-aurora-detailed-schedule-legend-capsule">
+/* KR Aurora, Detailed Schedule: restore the shared blended nebula capsule behind the status legend.
+   Preserve the existing capsule geometry, spacing and legend markers. */
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
+  background-color:rgba(255,255,255,.035)!important;
+  background-image:var(--a-nebula)!important;
+  background-size:220vw 220vh!important;
+  background-position:center center!important;
+  background-attachment:fixed!important;
+  border-color:rgba(255,112,198,.88)!important;
+  color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head .dash-timeline-legend{
+  background:transparent!important;
+  color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head .dash-timeline-legend span{
+  color:#fffaff!important;
+  -webkit-text-fill-color:#fffaff!important;
+}
+</style>

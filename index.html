@@ -11247,3 +11247,65 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   border-style:solid!important;
 }
 </style>
+
+<!-- KR AURORA: remove scroll repaint artifacts without changing its color palette -->
+<style id="kr-aurora-scroll-rendering-fix">
+:root[data-krr-theme="kr-aurora"] body{
+  animation:none!important;
+  background-attachment:fixed!important;
+  background-position:center center!important;
+}
+:root[data-krr-theme="kr-aurora"] body :is(
+  .wrap,#dashHero,#dailySchedulePage,#secondaryInfoPage,.info-page,
+  .panel,.card,.settings-card,.schedule-card,.group,.dash-hero,.dash-status-card,
+  .dash-event,.dash-status-grid,.info-card,.dash-section,.dash-info,.dash-timeline-section,
+  .dash-view-tools,.dash-view-menu,.group-picker-section,.push-settings-panel,
+  .animation-setting-panel,.legal-dialog,.kr-theme-picker,.daily-group-row,.dtek18-row,
+  .dtek-grid-card,.dayweather-card,.dayweather-layout,.daily-current-count,
+  .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
+  .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
+  .dash-timeline-card,.daily-summary-card,.daily-heatmap,.daily-heatmap-grid,
+  .dash-dial,.twelve-dial-wrap,.twelve-intervals,.dash-alt-view,.dash-scale,
+  .dash-alt-details,.dash-agenda-row,.dash-agenda-countdown,.dtek-grid-hours,
+  .dayweather-total,.dash-compare-card,.dash-compare-grid,.dash-timeline,
+  .dash-timeline-scroll,.daily-heat-grid-vertical,.daily-group-periods,
+  .daily-interval,.daily-upcoming-event,.dtek18-grid,.dtek18-rows,.dayweather-grid,
+  .daily-view-tools,.daily-interval-group,.daily-upcoming-group,.daily-groups-list,
+  .daily-forecast18-list,.daily-interval-groups,.daily-upcoming-groups,
+  .dash-hero-pair,.dash-events,.dash-events-heading,.group-picker-grid,
+  .group-picker-summary,.secondary-actions,.settings-community,
+  .settings-community-links,.info-toolbar,.timeline-toolbar,.main-view-tools,
+  .header-action-buttons,.main-heading-row,.main-heading-copy,.main-detail-schedule-button,
+  .schedule-panel,.utility-bar,.top,.dash-events,.dash-compare-view,
+  .dash-minimal-view,.dash-minimal-event,.dash-minimal-events,.dash-agenda-view,
+  .dash-dayweather-view,.dash-dtek-grid-view,.dash-twelve-view,.dash-scale-hours,
+  .dash-track,.dash-progress,.dash-row,.dash-row-label,.daily-heat-head,
+  .daily-heat-hour-row,.daily-heat-group,.daily-intervals,.daily-interval-group,
+  .daily-upcoming-groups,.daily-forecast18-list,.dtek18-cell,.dtek-grid-layout,
+  .dtek-grid-hour,.daily-heat-cell,.group-choice,.group-picker-section
+){
+  background-image:none!important;
+  background-attachment:scroll!important;
+}
+:root[data-krr-theme="kr-aurora"] body [style*="background"]:not(.on):not(.off):not(.unknown):not(.na):not(.mixed):not(svg):not(path),
+:root[data-krr-theme="kr-aurora"] body [style*="background-color"]:not(.on):not(.off):not(.unknown):not(.na):not(.mixed){
+  background-image:none!important;
+  background-attachment:scroll!important;
+}
+:root[data-krr-theme="kr-aurora"] body :is(
+  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
+  input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
+  .header-theme-button,.header-schedule-button,.kr-theme-choice,
+  .secondary-action-button,.daily-back-button,.daily-share-button,
+  .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+  .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+  .main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
+  .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,.info-page-link,
+  .app-page-nav a,.group-mode-switch button
+){
+  animation:none!important;
+  background-attachment:scroll!important;
+  background-position:50% 50%!important;
+}
+</style>
+

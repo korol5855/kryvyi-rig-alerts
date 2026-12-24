@@ -2337,7 +2337,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    else if(valid){let cursor=0;slots.forEach(x=>{if(x.a>cursor){on+=x.a-cursor;segments.push({from:cursor,to:x.a,type:'on'})}const a=Math.max(cursor,x.a),b=Math.min(1440,x.b);if(b>a){if(x.type==='off')off+=b-a;else if(x.type==='on')on+=b-a;else unknown+=b-a;segments.push({from:a,to:b,type:x.type})}cursor=Math.max(cursor,b)});if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}}
    else unknown=1440;
    const total=(m)=>Math.floor(m/60)+' год '+(m%60)+' хв',summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
-   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(auroraTheme?'#62c5b0':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#d58eae':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#a59bc5':snowTheme?'#e5edf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#a59bc5':snowTheme?'#e5edf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;const states=[...new Set(inside.map(x=>x.type))],stateClass=states.length>1?' mixed':(snowTheme?(states.length===0?' unknown':states.length===1?' '+states[0]:''):'');return '<div class="dayweather-hour'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
+   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(auroraTheme?'#62c5b0':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#d58eae':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#a59bc5':snowTheme?'#e5edf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#a59bc5':snowTheme?'#e5edf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;const states=[...new Set(inside.map(x=>x.type))],stateClass=states.length>1?' mixed':((snowTheme||auroraTheme)?(states.length===0?' unknown':states.length===1?' '+states[0]:''):'');return '<div class="dayweather-hour'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
    return '<div class="dayweather-layout '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div><p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
   }
 
@@ -6922,6 +6922,29 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
  border-color:rgba(239,231,255,.48)!important;
 }
+
+/* Preserve each generated hourly segment instead of allowing the legacy nebula layer to cover it. */
+:root[data-krr-theme="kr-aurora"] .dtek-grid-hour{
+ background:var(--hour-fill)!important;background-image:var(--hour-fill)!important;
+ background-color:transparent!important;
+}
+:root[data-krr-theme="kr-aurora"] .dayweather-hour.mixed{
+ background:linear-gradient(120deg,#62c5b0 0%,#d58eae 52%,#a59bc5 100%)!important;
+ background-image:linear-gradient(120deg,#62c5b0 0%,#d58eae 52%,#a59bc5 100%)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#287e68"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#48cba2"]{stroke:#62c5b0!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#8f4652"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#d96a77"]{stroke:#d58eae!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#64748b"]{stroke:#a59bc5!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView svg circle[stroke="#35dfa0"]{stroke:#62c5b0!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView svg circle[stroke="#ff596b"]{stroke:#d58eae!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView svg circle[stroke="#9aaabd"]{stroke:#a59bc5!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView svg line#twelveHand{stroke:#ffe2bd!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView svg circle:last-of-type{fill:#ffe2bd!important;stroke:#ffe2bd!important}
+:root[data-krr-theme="kr-aurora"] .status-bulb.on path{stroke:#ffe2bd!important}
+:root[data-krr-theme="kr-aurora"] .status-bulb.off path{stroke:#c8c0dc!important}
+:root[data-krr-theme="kr-aurora"] .status-bulb.off path:last-child{stroke:#50334f!important}
 </style>
 
 

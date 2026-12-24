@@ -7905,7 +7905,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   try{localStorage.setItem(KEY,enabled?'1':'0')}
   catch(error){console.warn('[KRR snow] Could not save preference.',error)}
  }
- try{enabled=localStorage.getItem(KEY)==='1'}catch(error){}
+ try{const savedPreference=localStorage.getItem(KEY);enabled=savedPreference===null?true:savedPreference==='1'}catch(error){enabled=true}
  if(reducedMotion&&enabled)enabled=false;
  toggle.addEventListener('click',()=>{
   enabled=!enabled;

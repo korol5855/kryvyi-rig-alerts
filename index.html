@@ -1703,6 +1703,19 @@ body>.wrap{
 
 <link rel="preload" as="image" href="/assets/kr-aurora-bg.svg" media="(min-width: 701px)">
 <link rel="preload" as="image" href="/assets/kr-aurora-bg-mobile.svg" media="(max-width: 700px)">
+<style id="krr-snowfall-style">
+#krrSnowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:30;display:none;pointer-events:none;opacity:.9}
+html.krr-snow-enabled #krrSnowCanvas{display:block}
+.snow-setting-panel .push-settings-main{grid-template-columns:42px minmax(0,1fr) 52px}
+.snow-setting-panel .push-settings-symbol{display:grid;place-items:center;font-size:22px;color:#a9dcf4}
+.snow-setting-panel .push-settings-copy .animation-setting-note{display:block;margin-top:4px;color:#91a7bd;font-size:10px;font-weight:500;line-height:1.35}
+.snow-setting-panel .animation-toggle[aria-checked="true"]{background:#16445a;border-color:#53d3ff}
+.snow-setting-panel .animation-toggle[aria-checked="true"] .animation-toggle-knob{background:#d7e2ec}
+html[data-krr-theme="kr-snow"] .snow-setting-panel .animation-toggle[aria-checked="true"]{background:#d8ebf7!important;border-color:#5b9fc3!important}
+html[data-krr-theme="kr-snow"] .snow-setting-panel .animation-toggle[aria-checked="true"] .animation-toggle-knob{background:#247da8!important}
+@media(max-width:600px){.snow-setting-panel .push-settings-main{grid-template-columns:38px minmax(0,1fr) 48px;gap:9px}.snow-setting-panel .push-settings-symbol{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){#krrSnowCanvas{opacity:.55}}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -1837,6 +1850,19 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
    <span class="animation-setting-note">Радар і привітання під час відкриття застосунку.</span>
   </div>
   <button class="animation-toggle" id="animationToggle" type="button" role="switch" aria-checked="true" aria-label="Вимкнути анімацію">
+   <span class="animation-toggle-knob"></span>
+  </button>
+ </div>
+</section>
+
+<section class="dash-section push-settings-panel snow-setting-panel" aria-labelledby="snowToggleLabel">
+ <div class="push-settings-main">
+  <div class="push-settings-symbol" aria-hidden="true">❄</div>
+  <div class="push-settings-copy">
+   <h2 id="snowToggleLabel">Увімкнути сніг</h2>
+   <span class="animation-setting-note">Снігопад поверх сторінки. Не заважає натисканню кнопок.</span>
+  </div>
+  <button class="animation-toggle" id="snowToggle" type="button" role="switch" aria-checked="false" aria-label="Увімкнути сніг">
    <span class="animation-toggle-knob"></span>
   </button>
  </div>
@@ -7799,6 +7825,107 @@ html[data-krr-theme="kr-aurora"].krr-app-booting body .wrap{
   opacity:1!important;
 }
 </style>
+
+<script id="krr-snowfall-controller">
+(function(){
+ const KEY='krr_alerts_snow_enabled_v1';
+ const toggle=document.getElementById('snowToggle');
+ const label=document.getElementById('snowToggleLabel');
+ if(!toggle||!label)return;
+
+ const canvas=document.createElement('canvas');
+ canvas.id='krrSnowCanvas';
+ canvas.setAttribute('aria-hidden','true');
+ document.body.appendChild(canvas);
+ const ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx){canvas.remove();return;}
+
+ let enabled=false;
+ let width=0,height=0,dpr=1,lastTime=0,frameId=0,flakes=[];
+ const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const random=(min,max)=>Math.random()*(max-min)+min;
+ const createFlake=(fromTop)=>({
+  x:random(0,width||window.innerWidth),
+  y:fromTop?random(-height,0):random(-40,height||window.innerHeight),
+  radius:random(0.8,3.1),
+  speed:random(22,76),
+  drift:random(-13,13),
+  phase:random(0,Math.PI*2),
+  opacity:random(.28,.88)
+ });
+ function resize(){
+  dpr=Math.min(window.devicePixelRatio||1,1.5);
+  width=Math.max(1,window.innerWidth);
+  height=Math.max(1,window.innerHeight);
+  canvas.width=Math.round(width*dpr);
+  canvas.height=Math.round(height*dpr);
+  canvas.style.width=width+'px';
+  canvas.style.height=height+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.min(115,Math.max(42,Math.round(width*height/11500)));
+  if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(true))}
+  else if(flakes.length>count)flakes.length=count;
+ }
+ function draw(time){
+  if(!enabled||document.hidden){frameId=0;lastTime=0;return}
+  const delta=lastTime?Math.min((time-lastTime)/1000,.05):0;
+  lastTime=time;
+  ctx.clearRect(0,0,width,height);
+  for(const flake of flakes){
+   flake.y+=flake.speed*delta;
+   flake.x+=(flake.drift+Math.sin(time*.00045+flake.phase)*8)*delta;
+   if(flake.y>height+8){Object.assign(flake,createFlake(true));flake.y=-8}
+   if(flake.x>width+8)flake.x=-8;
+   else if(flake.x<-8)flake.x=width+8;
+   ctx.beginPath();
+   ctx.fillStyle='rgba(255,255,255,'+flake.opacity+')';
+   ctx.shadowColor='rgba(210,235,255,.65)';
+   ctx.shadowBlur=flake.radius>2?5:2;
+   ctx.arc(flake.x,flake.y,flake.radius,0,Math.PI*2);
+   ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  frameId=window.requestAnimationFrame(draw);
+ }
+ function start(){
+  if(!enabled||document.hidden||frameId)return;
+  resize();
+  frameId=window.requestAnimationFrame(draw);
+ }
+ function stop(){
+  if(frameId)window.cancelAnimationFrame(frameId);
+  frameId=0;lastTime=0;
+  ctx.clearRect(0,0,width,height);
+ }
+ function render(){
+  document.documentElement.classList.toggle('krr-snow-enabled',enabled);
+  toggle.setAttribute('aria-checked',String(enabled));
+  const action=enabled?'Вимкнути сніг':'Увімкнути сніг';
+  toggle.setAttribute('aria-label',action);
+  label.textContent=action;
+  if(enabled)start();else stop();
+ }
+ function save(){
+  try{localStorage.setItem(KEY,enabled?'1':'0')}
+  catch(error){console.warn('[KRR snow] Could not save preference.',error)}
+ }
+ try{enabled=localStorage.getItem(KEY)==='1'}catch(error){}
+ if(reducedMotion&&enabled)enabled=false;
+ toggle.addEventListener('click',()=>{
+  enabled=!enabled;
+  save();
+  render();
+ });
+ window.addEventListener('resize',()=>{if(enabled)resize()},{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start()});
+ window.addEventListener('storage',event=>{
+  if(event.key!==KEY)return;
+  enabled=event.newValue==='1';
+  render();
+ });
+ render();
+})();
+</script>
 
 </body>
 

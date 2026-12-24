@@ -11572,6 +11572,11 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] .group:has(.led.unknown) .gnum,
 :root[data-krr-theme="kr-aurora"] .group:has(.led.na) .gnum{color:var(--kr-aurora-status-unknown)!important;-webkit-text-fill-color:var(--kr-aurora-status-unknown)!important}
 
+/* 12-hour dial status arcs use the same three approved Aurora colors. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView svg circle[stroke="#35dfa0"]{stroke:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView svg circle[stroke="#ff596b"]{stroke:var(--kr-aurora-status-off)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView svg circle[stroke="#9aaabd"]{stroke:var(--kr-aurora-status-unknown)!important}
+
 /* SVG status markers in all Aurora graph surfaces. */
 :root[data-krr-theme="kr-aurora"] :is(#dashHero,#dailySchedulePage,#dashTwelveView) svg .status-on{stroke:var(--kr-aurora-status-on)!important;fill:var(--kr-aurora-status-on)!important}
 :root[data-krr-theme="kr-aurora"] :is(#dashHero,#dailySchedulePage,#dashTwelveView) svg .status-off{stroke:var(--kr-aurora-status-off)!important;fill:var(--kr-aurora-status-off)!important}

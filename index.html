@@ -6744,7 +6744,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 /* Main-screen controls inherit the exact same moving nebula as the surface beneath them. */
 :root[data-krr-theme="kr-aurora"] :is(
- #dashHero button,#dashHero .btn,#dashHero .tab,#dashHero .dash-view-button,
+ #dashHero button:not(.dash-view-button),#dashHero .btn,#dashHero .tab,
  #dashHero .dash-group-tab,#dashHero .dash-group-switch,#dashHero .secondary-action-icon,
  .main-heading-row button,.main-heading-row .btn,.main-view-tools button,
  .main-detail-schedule-button
@@ -7138,7 +7138,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 /* Main screen Aurora buttons share the exact viewport nebula beneath them. */
 :root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) :is(
  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
- input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
+ input[type="reset"],.btn,.tab,.header-settings-button,
  .header-theme-button,.header-schedule-button,.secondary-action-button,
  .secondary-action-icon,.dash-group-tab,.dash-group-switch,.support-link,
  .main-detail-schedule-button,.view-toggle,.show-all-btn,.group-choice-actions a,
@@ -7155,7 +7155,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 :root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) :is(
  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
- .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,
+ .btn,.tab,.header-settings-button,.header-theme-button,
  .header-schedule-button,.secondary-action-button,.secondary-action-icon,
  .dash-group-tab,.dash-group-switch,.support-link,.main-detail-schedule-button,
  .view-toggle,.show-all-btn,.app-page-nav button,.group-mode-switch button

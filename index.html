@@ -12528,3 +12528,18 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:0 0 0 2px rgba(255,79,216,.95)!important;
 }
 </style>
+
+
+<style id="kr-aurora-main-status-pill-state-background">
+/* Aurora status capsule: retain bulb, text, outline and layout; tint only its background by state. */
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.on){
+  background:rgba(183,201,106,.24)!important;
+  background-color:rgba(183,201,106,.24)!important;
+  background-image:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.off){
+  background:rgba(217,130,104,.24)!important;
+  background-color:rgba(217,130,104,.24)!important;
+  background-image:none!important;
+}
+</style>

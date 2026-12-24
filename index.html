@@ -7176,6 +7176,26 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 :root[data-krr-theme="kr-aurora"] #headerWeatherIcon svg.mix .wet{stroke:#a8fff0!important}
 :root[data-krr-theme="kr-aurora"] #headerWeatherIcon svg.mix .cloud{stroke:#fffaff!important}
 </style>
+
+<!-- KR AURORA: MAIN PANEL USES PAGE BACKGROUND; KEEP ONLY ITS OUTLINE -->
+<style id="kr-aurora-main-panel-transparent-surface">
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+/* The schedule heading must not receive the global nebula layer behind its text. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero .dash-events-heading,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero .dash-events-heading::before,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero .dash-events-heading::after{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+</style>
+
 </body>
 
 </html>

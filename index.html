@@ -11247,3 +11247,23 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   border-style:solid!important;
 }
 </style>
+
+<!-- KR AURORA: PREVENT TURQUOISE FLASHES DURING MOBILE SCROLL -->
+<style id="kr-aurora-scroll-paint-stability">
+/* Keep the nebula colors and surfaces unchanged; stop animating the page-wide
+   background while the browser is compositing a mobile scroll. Use a dark
+   fallback so the old teal base can never flash through during repaint. */
+:root[data-krr-theme="kr-aurora"]{
+  --bg:#171327!important;
+  --kr-bg:#171327!important;
+}
+:root[data-krr-theme="kr-aurora"] body{
+  background-color:#171327!important;
+  animation:none!important;
+}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-krr-theme="kr-aurora"] body{
+    animation:none!important;
+  }
+}
+</style>

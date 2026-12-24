@@ -1673,6 +1673,23 @@ body>.wrap{
 }
 </style>
 
+<style id="kr-aurora-timeline-remove-residual-edge">
+/* Remove the faint perimeter/shadow around the timeline content only; preserve event tiles and scale track. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-view,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-view::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-view::after{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-box-shadow:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  background:none!important;
+  background-image:none!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">

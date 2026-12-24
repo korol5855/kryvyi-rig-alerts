@@ -1752,21 +1752,19 @@ html[data-krr-theme="kr-snow"] .snow-setting-panel .animation-toggle[aria-checke
  </div>
 </div>
 <main class="wrap">
-<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="128" height="128" loading="eager" decoding="async" fetchpriority="high"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><div class="header-action-buttons"><button type="button" class="header-theme-button" id="appThemeButton" aria-label="Тема" title="Тема"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <g stroke="currentColor" stroke-width="1.8">
-    <path d="m18.5 7.5 4 4"/>
-    <path d="m6 26 4.8-1.2L23.2 12.4a2.83 2.83 0 0 0-4-4L6.8 20.8 6 26Z"/>
-    <path d="M6 26c2.4-.1 3.7-1.4 3.8-3.8"/>
-  </g>
-  <g stroke-width="1.7">
-    <path d="M15 29v2.2M13.9 30.1h2.2" stroke="#ed5364"/>
-    <path d="M23 28v2.8M21.6 29.4h2.8" stroke="#48b982"/>
-    <path d="M29 26.5v2M28 27.5h2" stroke="#4ca8dc"/>
-  </g>
-  <circle cx="19" cy="31" r="1" fill="#9b72cf"/>
-  <circle cx="26.5" cy="31" r="1" fill="#f2bd45"/>
-  <circle cx="31" cy="23.5" r=".9" fill="#ed5364"/>
-</svg></button><button type="button" class="header-settings-button" data-app-page="settings" aria-label="Налаштування" title="Налаштування">⚙️</button></div><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
+<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="128" height="128" loading="eager" decoding="async" fetchpriority="high"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><div class="header-action-buttons"><button type="button" class="header-theme-button" id="appThemeButton" aria-label="Змінити тему" title="Змінити тему">
+<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 3a9 9 0 1 0 0 18h1.1a2.1 2.1 0 0 0 1.45-3.62 1.7 1.7 0 0 1 1.2-2.9H18a3 3 0 0 0 3-3c0-4.68-4.03-8.48-9-8.48Z"/>
+<circle cx="7.5" cy="10" r="1" fill="currentColor" stroke="none"/>
+<circle cx="10" cy="6.8" r="1" fill="currentColor" stroke="none"/>
+<circle cx="15" cy="7.2" r="1" fill="currentColor" stroke="none"/>
+<circle cx="17.2" cy="11" r="1" fill="currentColor" stroke="none"/>
+</svg></button><button type="button" class="header-settings-button" data-app-page="settings" aria-label="Налаштування" title="Налаштування">
+<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/>
+<circle cx="15" cy="7" r="2" fill="var(--kr-panel, #101a29)" />
+<circle cx="9" cy="17" r="2" fill="var(--kr-panel, #101a29)"/>
+</svg></button></div><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
 <style id="page-back-under-logo">
 .page-back-row{display:none;align-items:center;justify-content:flex-start;min-height:40px;margin:8px 0 16px}
 .page-back-row .daily-back-button{margin:0!important}
@@ -13258,5 +13256,60 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 /* Aurora: match the existing header divider to the vivid rose used by the site's outlines. */
 :root[data-krr-theme="kr-aurora"] .wrap>.top{
   border-bottom-color:rgba(255,112,198,.96)!important;
+}
+</style>
+
+
+<style id="krr-header-actions-theme-adaptive-polish">
+/* Header controls: use the active theme's own text, border and surface colors. */
+.header-action-buttons{
+ display:flex;align-items:center;justify-content:flex-end;gap:7px;
+}
+.header-action-buttons :is(.header-theme-button,.header-settings-button){
+ box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+ flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;
+ padding:0;border-radius:11px;line-height:1;color:var(--kr-accent,var(--cyan,#53d3ff));
+}
+.header-action-buttons :is(.header-theme-button,.header-settings-button) svg{
+ display:block;width:20px;height:20px;flex:0 0 20px;
+ stroke:currentColor;transition:transform .18s ease,opacity .18s ease;
+}
+.header-action-buttons :is(.header-theme-button,.header-settings-button):hover svg{
+ transform:scale(1.08);
+}
+.header-action-buttons :is(.header-theme-button,.header-settings-button):focus-visible{
+ outline:2px solid var(--kr-accent,var(--cyan,#53d3ff));outline-offset:3px;
+}
+.header-action-buttons :is(.header-theme-button,.header-settings-button):active svg{
+ transform:scale(.94);
+}
+:root[data-krr-theme="kr-snow"] .header-action-buttons :is(.header-theme-button,.header-settings-button){
+ color:#315f7b!important;
+}
+:root[data-krr-theme="kr-aurora"] .header-action-buttons :is(.header-theme-button,.header-settings-button){
+ color:#fffaff!important;
+}
+:root[data-krr-theme="kr-original"] .header-action-buttons :is(.header-theme-button,.header-settings-button){
+ color:#a8eaff!important;
+}
+
+/* A restrained light sweep on the support link: one pass every two seconds. */
+.support-link{
+ position:relative!important;isolation:isolate;overflow:hidden;
+}
+.support-link::after{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ border-radius:inherit;
+ background:linear-gradient(110deg,transparent 34%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.08) 54%,transparent 68%);
+ background-size:230% 100%;background-position:150% 0;
+ animation:krrSupportLinkShimmer 2s ease-in-out infinite!important;
+}
+@keyframes krrSupportLinkShimmer{
+ 0%,12%{background-position:150% 0}
+ 62%,100%{background-position:-55% 0}
+}
+@media(prefers-reduced-motion:reduce){
+ .support-link::after{animation:none!important;display:none!important}
+ .header-action-buttons svg{transition:none!important}
 }
 </style>

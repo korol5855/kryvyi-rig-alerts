@@ -11309,3 +11309,33 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 }
 </style>
 
+
+
+<!-- KR AURORA: single static page nebula; no nested fixed repaint or animated controls -->
+<style id="kr-aurora-single-layer-scroll-final">
+:root[data-krr-theme="kr-aurora"] body{
+  animation:none!important;
+  background-attachment:scroll!important;
+  background-position:center top!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+}
+/* The page owns the nebula. Surfaces reveal it through their existing translucent fills. */
+:root[data-krr-theme="kr-aurora"] body *:not(.on):not(.off):not(.unknown):not(.na):not(.mixed):not(button):not([role="button"]):not(a[role="button"]):not(input):not(select):not(textarea):not(.btn):not(.tab):not(.dash-view-button):not(.header-settings-button):not(.header-theme-button):not(.header-schedule-button):not(.kr-theme-choice):not(.secondary-action-button):not(.daily-back-button):not(.daily-share-button):not(.daily-hide-groups-button):not(.krr-pwa-install):not(.group-choice):not(.group-remove-btn):not(.dash-group-tab):not(.dash-group-switch):not(.secondary-action-icon):not(.support-link):not(.main-detail-schedule-button):not(.daily-entry-button):not(.daily-view-tools):not(.view-toggle):not(.show-all-btn):not(.info-page-link):not(.app-page-nav):not(.group-mode-switch):not(#krrIntro):not(.dash-now):not(.dtek18-now):not(.notice):not(.warning):not(.error):not(.alert-error):not(.dash-progress):not(.dash-progress i){
+  background-image:none!important;
+  background-attachment:scroll!important;
+}
+/* Keep all Aurora controls' existing gradients and palette, but stop their continuous animation. */
+:root[data-krr-theme="kr-aurora"] body :is(
+ button,[role="button"],a[role="button],input[type="button"],input[type="submit"],input[type="reset"],
+ .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,.header-schedule-button,
+ .kr-theme-choice,.secondary-action-button,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,.dash-group-tab,
+ .dash-group-switch,.secondary-action-icon,.support-link,.main-detail-schedule-button,
+ .daily-entry-button,.daily-view-tools a,.tg-link,.view-toggle,.show-all-btn,.info-page-link,
+ .app-page-nav a,.group-mode-switch button
+){
+  animation:none!important;
+  background-attachment:scroll!important;
+}
+</style>

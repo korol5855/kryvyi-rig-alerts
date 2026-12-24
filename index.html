@@ -8212,6 +8212,100 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 
 </body>
 
+
+<style id="kr-aurora-settings-one-system-fill-final">
+/* One identical three-tone system surface for every settings card and row in Aurora. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage{
+  --aurora-settings-surface:linear-gradient(118deg,
+    rgba(48,125,132,.76) 0%,
+    rgba(105,94,157,.76) 50%,
+    rgba(153,79,122,.76) 100%);
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage :is(
+  .push-settings-panel,
+  .animation-setting-panel,
+  .secondary-actions,
+  .secondary-action-button,
+  .settings-community,
+  .settings-community-links,
+  .settings-community-link,
+  .unique-visitor-counter,
+  .info-card,
+  .info-toolbar,
+  .info-warning
+){
+  background:var(--aurora-settings-surface)!important;
+  background-color:rgba(105,94,157,.76)!important;
+  background-image:var(--aurora-settings-surface)!important;
+  background-size:100% 100%!important;
+  background-position:center!important;
+  background-attachment:scroll!important;
+  border-color:rgba(255,112,198,.92)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,230,248,.13)!important;
+  color:#fffaff!important;
+  -webkit-text-fill-color:#fffaff!important;
+}
+/* Nested rows remain individually visible but use the exact same fill. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .secondary-action-button{
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .secondary-action-button+.secondary-action-button,
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .settings-community-link+.settings-community-link{
+  border-top:1px solid rgba(255,220,246,.3)!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage :is(
+  .push-settings-symbol,
+  .secondary-action-icon,
+  .community-link-icon,
+  .info-card-icon
+){
+  background:var(--aurora-settings-surface)!important;
+  background-color:rgba(105,94,157,.76)!important;
+  background-image:var(--aurora-settings-surface)!important;
+  border:1px solid rgba(255,220,246,.38)!important;
+  color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage :is(
+  .push-settings-copy,
+  .push-settings-copy h2,
+  .push-settings-copy p,
+  .push-settings-status,
+  .push-group-label,
+  .secondary-action-copy,
+  .secondary-action-copy strong,
+  .secondary-action-copy small,
+  .settings-community-heading,
+  .settings-community-link,
+  .settings-community-link strong,
+  .settings-community-link small,
+  .secondary-action-arrow,
+  .community-link-arrow,
+  .unique-visitor-counter,
+  .unique-visitor-counter strong,
+  .unique-visitor-counter small
+){
+  color:#fffaff!important;
+  -webkit-text-fill-color:#fffaff!important;
+}
+/* Back and notification action buttons use the same three-tone fill as the cards. */
+:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #krSettingsBackButton,
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage #pushEnableButton,
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage #pushDisableButton{
+  background:var(--aurora-settings-surface)!important;
+  background-color:rgba(105,94,157,.76)!important;
+  background-image:var(--aurora-settings-surface)!important;
+  background-size:100% 100%!important;
+  background-position:center!important;
+  background-attachment:scroll!important;
+  border:1px solid rgba(255,112,198,.92)!important;
+  color:#fffaff!important;
+  -webkit-text-fill-color:#fffaff!important;
+  box-shadow:inset 0 0 0 1px rgba(255,230,248,.13)!important;
+}
+</style>
+
 </html>
 
 

@@ -7707,7 +7707,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   display:block!important;
   position:fixed!important;
   inset:0!important;
-  z-index:-1!important;
+  z-index:0!important;
   pointer-events:none!important;
   background-color:#3299a7!important;
   background-image:var(--a-nebula)!important;
@@ -7724,9 +7724,15 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   backdrop-filter:none!important;
 }
 :root[data-krr-theme="kr-aurora"] #krr-pull-indicator{
+  background:linear-gradient(110deg,#269fc2 0%,#557fca 32%,#a66fbd 62%,#df79ad 82%,#269fc2 100%)!important;
+  background-color:#557fca!important;
   background-image:linear-gradient(110deg,#269fc2 0%,#557fca 32%,#a66fbd 62%,#df79ad 82%,#269fc2 100%)!important;
   background-size:300% 100%!important;
   background-position:0% 50%!important;
+  border:1px solid rgba(255,150,214,.9)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  box-shadow:0 0 0 1px rgba(255,112,198,.12),0 8px 26px rgba(91,66,120,.28),0 0 16px rgba(255,112,198,.16)!important;
 }
 :root[data-krr-theme="kr-aurora"] body :is(
   .panel,.card,.settings-card,.schedule-card,.group,.dash-hero,.dash-status-card,

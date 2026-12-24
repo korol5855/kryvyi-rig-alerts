@@ -1737,7 +1737,7 @@ body>.wrap{
  </div>
 </div>
 <main class="wrap">
-<header class="top"><div class="mark"><img src="assets/logo-original.png" alt="Кривий Ріг Alerts" width="1254" height="1254"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><div class="header-action-buttons"><button type="button" class="header-theme-button" id="appThemeButton" aria-label="Тема" title="Тема"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<header class="top"><div class="mark"><img src="assets/logo.png" alt="Кривий Ріг Alerts" width="128" height="128" loading="eager" decoding="async" fetchpriority="high"></div><div class="brand">КРИВИЙ РІГ ALERTS<small>POWER MONITOR / ДНІПРОПЕТРОВСЬКА ОБЛАСТЬ</small></div><div class="support-weather"><a class="support-link" href="https://donate.krrigalerts.pp.ua/" target="_blank" rel="noopener noreferrer">Підтримати нас</a><div class="header-action-buttons"><button type="button" class="header-theme-button" id="appThemeButton" aria-label="Тема" title="Тема"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <g stroke="currentColor" stroke-width="1.8">
     <path d="m18.5 7.5 4 4"/>
     <path d="m6 26 4.8-1.2L23.2 12.4a2.83 2.83 0 0 0-4-4L6.8 20.8 6 26Z"/>
@@ -7676,6 +7676,20 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 :root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
   animation:none!important;
   background-position:50% 50%!important;
+}
+</style>
+
+<style id="kr-aurora-real-scroll-performance-fix">
+/* Keep Aurora's nebula, but remove the expensive fixed layers and glass blur from scrolling. */
+:root[data-krr-theme="kr-aurora"]{scroll-behavior:auto!important}
+:root[data-krr-theme="kr-aurora"] body{
+  background-attachment:scroll!important;
+  background-position:center center!important;
+}
+:root[data-krr-theme="kr-aurora"] body::before{display:none!important}
+:root[data-krr-theme="kr-aurora"] body *{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
 }
 </style>
 </body>

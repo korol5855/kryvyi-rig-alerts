@@ -10654,10 +10654,43 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 }
 </style>
 
-
-
-
-
-
-
-
+<style id="aurora-daily-controls-refinement">
+/* Aurora only: daily schedule day tabs and view picker, soft liquid surfaces. */
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .daytabs>.tab{
+ background:linear-gradient(125deg,rgba(47,128,137,.55),rgba(76,93,151,.55),rgba(139,83,133,.55))!important;
+ border:1px solid rgba(255,105,196,.88)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .daytabs>.tab.active{
+ background:linear-gradient(125deg,rgba(83,190,174,.76),rgba(112,128,190,.76),rgba(185,111,157,.76))!important;
+ border-color:#ff69c4!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 10px rgba(255,105,196,.12)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools>.dash-view-button{
+ background:linear-gradient(125deg,rgba(47,128,137,.55),rgba(76,93,151,.55),rgba(139,83,133,.55))!important;
+ border:1px solid rgba(255,105,196,.88)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .dash-view-menu{
+ background:linear-gradient(145deg,rgba(38,45,75,.96),rgba(64,43,77,.96),rgba(43,67,84,.96))!important;
+ border:1px solid rgba(255,125,204,.72)!important;
+ border-radius:14px!important;
+ box-shadow:0 12px 28px rgba(15,9,30,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .dash-view-menu button{
+ display:block!important;width:100%!important;
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:9px!important;
+ box-shadow:none!important;filter:none!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-align:left!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .dash-view-menu button[aria-checked="true"]{
+ background:linear-gradient(110deg,rgba(83,190,174,.28),rgba(139,111,190,.34),rgba(220,113,174,.30))!important;
+ border:1px solid rgba(255,145,211,.52)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+</style>

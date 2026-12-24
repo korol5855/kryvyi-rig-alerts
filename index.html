@@ -13323,3 +13323,26 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   filter:saturate(.82)!important;
 }
 </style>
+
+
+<style id="kr-status-capsule-outline-by-live-state">
+/* Match every main status capsule outline to its actual live state; preserve geometry and fills. */
+:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.on){
+  border-color:#34e3a4!important;
+}
+:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.off){
+  border-color:#ff5263!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.on){
+  border-color:#16845f!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.off){
+  border-color:#c94757!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.on){
+  border-color:#B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-state,.dash-alt-state):has(.status-bulb.off){
+  border-color:#D98268!important;
+}
+</style>

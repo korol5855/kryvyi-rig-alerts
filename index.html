@@ -2400,7 +2400,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function scaleMarkup(e,sec){const slots=parts(e),elapsed=dayKey==='today'?Math.max(0,Math.min(1440,sec/60)):0;let html='';slots.forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,elapsed)):x.a;if(dayKey==='today'&&split>x.a)html+='<i class="dash-scale-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+'–'+clockFormat(split)+' · Минув"></i>';if(x.b>split)html+='<i class="dash-scale-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+'–'+clockFormat(x.b)+'"></i>';});if(dayKey==='today')html+='<i class="dash-scale-now" id="dashScaleNow" style="left:'+(sec/86400*100)+'%"></i>';return html||'<span class="hint">Немає даних для шкали часу</span>';}
  function statusBulbMarkup(label,state){
   if(state!=='on'&&state!=='off')return label;
-  const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',color=state==='on'?(auroraTheme?'#ffe2bd':'#ffd34e'):(auroraTheme?'#c8c0dc':'#8b98a5');
+  const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',color=state==='on'?(auroraTheme?'#B7C96A':'#ffd34e'):(auroraTheme?'#D98268':'#8b98a5');
   return '<span class="status-bulb-wrap"><svg class="status-bulb '+state+'" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-8-2a8 8 0 1 1 16 0c0 3-2 5-4 7-1 1-1 2-1 3h-6c0-1 0-2-1-3-2-2-4-4-4-7ZM-2 12h4M-1 16h2M-12-2h-3M12-2h3M0-14v-3M-10-11l-2-2M10-11l2-2" fill="none" stroke="'+color+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'+(state==='off'?'<path d="M-12-12L12 12" fill="none" stroke="'+(auroraTheme?'#50334f':'#111820')+'" stroke-width="2.2" stroke-linecap="round"/>':'')+'</svg><span>'+label+'</span></span>';
  }
   function smoothColorStops(stops){
@@ -11459,4 +11459,113 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.unknown) .dash-center-label{
   color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important;
 }
+</style>
+
+<!-- KR AURORA: COMPLETE SITE-WIDE STATUS PALETTE -->
+<style id="kr-aurora-complete-status-palette">
+:root[data-krr-theme="kr-aurora"]{
+  --kr-aurora-status-on:#B7C96A;
+  --kr-aurora-status-off:#D98268;
+  --kr-aurora-status-unknown:#A9A39A;
+}
+
+/* 24-hour dial: arcs, active arcs, hour marks and hour numerals. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#287e68"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#48cba2"]{stroke:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#8f4652"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#d96a77"]{stroke:var(--kr-aurora-status-off)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#64748b"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#aab8c8"]{stroke:var(--kr-aurora-status-unknown)!important}
+
+/* Shared state text, labels, countdowns and status dots. */
+:root[data-krr-theme="kr-aurora"] :is(.dash-state,.dash-alt-state,.dash-minimal-state,.dash-status-card h3,.dash-event,.dash-agenda-row,.dash-minimal-event,.dash-compare-card,.dash-state-label,.twelve-current,.dtek-grid-status,.dayweather-total,.daily-count-card,.daily-count-on,.daily-count-off,.status-on,.status-off):has(.status-bulb.on),
+:root[data-krr-theme="kr-aurora"] :is(.dash-state,.dash-alt-state,.dash-minimal-state,.dash-status-card h3,.dash-event,.dash-agenda-row,.dash-minimal-event,.dash-compare-card,.dash-state-label,.twelve-current,.dtek-grid-status,.dayweather-total):is(.on){color:var(--kr-aurora-status-on)!important;-webkit-text-fill-color:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] :is(.dash-state,.dash-alt-state,.dash-minimal-state,.dash-status-card h3,.dash-event,.dash-agenda-row,.dash-minimal-event,.dash-compare-card,.dash-state-label,.twelve-current,.dtek-grid-status,.dayweather-total,.daily-count-card,.daily-count-on,.daily-count-off,.status-on,.status-off):has(.status-bulb.off),
+:root[data-krr-theme="kr-aurora"] :is(.dash-state,.dash-alt-state,.dash-minimal-state,.dash-status-card h3,.dash-event,.dash-agenda-row,.dash-minimal-event,.dash-compare-card,.dash-state-label,.twelve-current,.dtek-grid-status,.dayweather-total):is(.off){color:var(--kr-aurora-status-off)!important;-webkit-text-fill-color:var(--kr-aurora-status-off)!important}
+:root[data-krr-theme="kr-aurora"] :is(.dash-state,.dash-alt-state,.dash-minimal-state,.dash-status-card h3,.dash-event,.dash-agenda-row,.dash-minimal-event,.dash-compare-card,.dash-state-label,.twelve-current,.dtek-grid-status,.dayweather-total):is(.unknown,.na){color:var(--kr-aurora-status-unknown)!important;-webkit-text-fill-color:var(--kr-aurora-status-unknown)!important}
+:root[data-krr-theme="kr-aurora"] .dash-center-countdown.on,
+:root[data-krr-theme="kr-aurora"] .dash-center-label:has(+.dash-center-countdown.on){color:var(--kr-aurora-status-on)!important;-webkit-text-fill-color:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] .dash-center-countdown.off,
+:root[data-krr-theme="kr-aurora"] .dash-center-label:has(+.dash-center-countdown.off){color:var(--kr-aurora-status-off)!important;-webkit-text-fill-color:var(--kr-aurora-status-off)!important}
+:root[data-krr-theme="kr-aurora"] .dash-center-countdown.unknown{color:var(--kr-aurora-status-unknown)!important;-webkit-text-fill-color:var(--kr-aurora-status-unknown)!important}
+:root[data-krr-theme="kr-aurora"] .dash-state:has(.status-bulb.on):before,
+:root[data-krr-theme="kr-aurora"] .dash-alt-state:has(.status-bulb.on):before{background:var(--kr-aurora-status-on)!important;box-shadow:0 0 10px color-mix(in srgb,var(--kr-aurora-status-on) 55%,transparent)!important}
+:root[data-krr-theme="kr-aurora"] .dash-state:has(.status-bulb.off):before,
+:root[data-krr-theme="kr-aurora"] .dash-alt-state:has(.status-bulb.off):before{background:var(--kr-aurora-status-off)!important;box-shadow:0 0 10px color-mix(in srgb,var(--kr-aurora-status-off) 55%,transparent)!important}
+
+/* Bulb icon: the lamp body and rays carry the status color; the off slash stays visible but subdued. */
+:root[data-krr-theme="kr-aurora"] .status-bulb.on path{stroke:var(--kr-aurora-status-on)!important;filter:drop-shadow(0 0 1.5px color-mix(in srgb,var(--kr-aurora-status-on) 45%,transparent))}
+:root[data-krr-theme="kr-aurora"] .status-bulb.off path{stroke:var(--kr-aurora-status-off)!important}
+:root[data-krr-theme="kr-aurora"] .status-bulb.off path:last-child{stroke:color-mix(in srgb,var(--kr-aurora-status-off) 72%,#3b2630)!important}
+
+/* Schedule segments, timeline bars, heatmap cells, hourly cells and interval blocks. */
+:root[data-krr-theme="kr-aurora"] :is(
+ .line.on,.group.on,.daily-group-period.on,.daily-interval.on,.daily-upcoming-event.on,
+ .daily-count-on,.dtek-grid-hour.on,.dtek18-cell.on,.dash-segment.on,.dash-scale-segment.on,
+ .daily-heat-cell.on,.dayweather-hour.on,.dash-row-label.on,.dash-track .on,
+ .dash-agenda-row.on,.dash-event.on,.dash-minimal-event.on,.dash-status-card.is-on,
+ .dash-compare-card.on,.twelve-current.on,.dtek-grid-status.on,.group-choice[data-state="on"]
+){
+ background:color-mix(in srgb,var(--kr-aurora-status-on) 34%,transparent)!important;
+ background-image:none!important;
+ color:var(--kr-aurora-status-on)!important;-webkit-text-fill-color:var(--kr-aurora-status-on)!important;
+ border-color:var(--kr-aurora-status-on)!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(
+ .line.off,.group.off,.daily-group-period.off,.daily-interval.off,.daily-upcoming-event.off,
+ .daily-count-off,.dtek-grid-hour.off,.dtek18-cell.off,.dash-segment.off,.dash-scale-segment.off,
+ .daily-heat-cell.off,.dayweather-hour.off,.dash-row-label.off,.dash-track .off,
+ .dash-agenda-row.off,.dash-event.off,.dash-minimal-event.off,.dash-status-card.is-off,
+ .dash-compare-card.off,.twelve-current.off,.dtek-grid-status.off,.group-choice[data-state="off"]
+){
+ background:color-mix(in srgb,var(--kr-aurora-status-off) 34%,transparent)!important;
+ background-image:none!important;
+ color:var(--kr-aurora-status-off)!important;-webkit-text-fill-color:var(--kr-aurora-status-off)!important;
+ border-color:var(--kr-aurora-status-off)!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(
+ .line.na,.daily-group-no-data,.dtek18-cell.na,.dtek18-cell.unknown,.dtek-grid-hour.unknown,
+ .daily-heat-cell.na,.daily-heat-cell.unknown,.dayweather-hour.unknown,.dash-segment.unknown,
+ .dash-scale-segment.unknown,.daily-group-period.unknown,.daily-interval.unknown,
+ .daily-upcoming-event.unknown,.dash-row-label.unknown,.group-choice[data-state="unknown"]
+){
+ background:color-mix(in srgb,var(--kr-aurora-status-unknown) 30%,transparent)!important;
+ background-image:none!important;
+ color:var(--kr-aurora-status-unknown)!important;-webkit-text-fill-color:var(--kr-aurora-status-unknown)!important;
+ border-color:var(--kr-aurora-status-unknown)!important;
+}
+
+/* Keep timeline scale state-colored, including elapsed portions; its neutral track stays neutral. */
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-scale-segment.on,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-segment.on{background:var(--kr-aurora-status-on)!important;opacity:.78}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-scale-segment.off,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-segment.off{background:var(--kr-aurora-status-off)!important;opacity:.78}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-scale-segment.unknown,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-segment.unknown{background:var(--kr-aurora-status-unknown)!important;opacity:.78}
+
+/* Group selector, upcoming changes and filled state capsules follow the same state palette. */
+:root[data-krr-theme="kr-aurora"] .group-choice[data-state="on"] :is(strong,small,.choice-current),
+:root[data-krr-theme="kr-aurora"] .group-choice[data-state="on"] .choice-current:before{color:var(--kr-aurora-status-on)!important;-webkit-text-fill-color:var(--kr-aurora-status-on)!important;background-color:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] .group-choice[data-state="off"] :is(strong,small,.choice-current),
+:root[data-krr-theme="kr-aurora"] .group-choice[data-state="off"] .choice-current:before{color:var(--kr-aurora-status-off)!important;-webkit-text-fill-color:var(--kr-aurora-status-off)!important;background-color:var(--kr-aurora-status-off)!important}
+:root[data-krr-theme="kr-aurora"] .group-choice[data-state="unknown"] :is(strong,small,.choice-current),
+:root[data-krr-theme="kr-aurora"] .group-choice[data-state="unknown"] .choice-current:before{color:var(--kr-aurora-status-unknown)!important;-webkit-text-fill-color:var(--kr-aurora-status-unknown)!important;background-color:var(--kr-aurora-status-unknown)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-state,.dash-alt-state,.dash-minimal-state,.dash-event,.dash-agenda-row,.dash-minimal-event,.dash-status-card,.dash-compare-card,.twelve-current,.dtek-grid-status):has(.status-bulb.on){background-color:color-mix(in srgb,var(--kr-aurora-status-on) 18%,transparent)!important;border-color:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(.dash-state,.dash-alt-state,.dash-minimal-state,.dash-event,.dash-agenda-row,.dash-minimal-event,.dash-status-card,.dash-compare-card,.twelve-current,.dtek-grid-status):has(.status-bulb.off){background-color:color-mix(in srgb,var(--kr-aurora-status-off) 18%,transparent)!important;border-color:var(--kr-aurora-status-off)!important}
+
+/* Upcoming-change cards: state is visible in the time, label, border and subtle fill. */
+:root[data-krr-theme="kr-aurora"] .dash-event.on :is(b,span,time),
+:root[data-krr-theme="kr-aurora"] .dash-agenda-row.on :is(b,span,time){color:var(--kr-aurora-status-on)!important;-webkit-text-fill-color:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] .dash-event.off :is(b,span,time),
+:root[data-krr-theme="kr-aurora"] .dash-agenda-row.off :is(b,span,time){color:var(--kr-aurora-status-off)!important;-webkit-text-fill-color:var(--kr-aurora-status-off)!important}
+
+/* Status legend swatches and timeline legend dots. */
+:root[data-krr-theme="kr-aurora"] :is(.tl-on,.indicator-legend .green,.time-change-legend .green,.status-on){background:var(--kr-aurora-status-on)!important;color:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] :is(.tl-off,.indicator-legend .red,.time-change-legend .red,.status-off){background:var(--kr-aurora-status-off)!important;color:var(--kr-aurora-status-off)!important}
+:root[data-krr-theme="kr-aurora"] :is(.tl-unknown,.indicator-legend .gray,.time-change-legend .gray,.status-unknown){background:var(--kr-aurora-status-unknown)!important;color:var(--kr-aurora-status-unknown)!important}
+
+/* SVG status markers in all Aurora graph surfaces. */
+:root[data-krr-theme="kr-aurora"] :is(#dashHero,#dailySchedulePage,#dashTwelveView) svg .status-on{stroke:var(--kr-aurora-status-on)!important;fill:var(--kr-aurora-status-on)!important}
+:root[data-krr-theme="kr-aurora"] :is(#dashHero,#dailySchedulePage,#dashTwelveView) svg .status-off{stroke:var(--kr-aurora-status-off)!important;fill:var(--kr-aurora-status-off)!important}
+:root[data-krr-theme="kr-aurora"] :is(#dashHero,#dailySchedulePage,#dashTwelveView) svg .status-unknown{stroke:var(--kr-aurora-status-unknown)!important;fill:var(--kr-aurora-status-unknown)!important}
 </style>

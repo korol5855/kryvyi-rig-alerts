@@ -5942,7 +5942,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
       const changed=name=>Object.prototype.hasOwnProperty.call(raw,name);
       graphCss+=`
         ${changed("text")?`${x.root}{color:${c("text")}!important}`:""}
-        ${changed("bg")&&!(document.documentElement.dataset.krrDailyShell==="snow"&&document.body.classList.contains("krr-schedule-tab-view")&&key.startsWith("daily"))?`${x.root},${x.root} ${x.surface}{background:${c("bg")}!important}`:""}
+        ${changed("bg")?`${x.root},${x.root} ${x.surface}{background:${c("bg")}!important}`:""}
         ${changed("border")?`${x.root},${x.root} ${x.surface}{border-color:${c("border")}!important}`:""}
         ${changed("radius")?`${x.root},${x.root} ${x.surface}{border-radius:${n("radius",0,24)}px!important}`:""}
         ${changed("fontSize")?`${x.root}{font-size:${n("fontSize",10,24)}px!important}`:""}
@@ -6489,55 +6489,10 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 
 
 
-<!-- KR SNOW PAGE TWO: WHITE ONLY THE GRAPH BACKING SURFACES -->
-<style id="kr-snow-page-two-graph-backing-white">
-/* The page shell is untouched. These are the backing surfaces inside the seven graph views.
-   Hour/status cells and their individual colors are deliberately excluded. */
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
- .dash-timeline-section,.dash-timeline-scroll,
- .daily-heatmap,.daily-heat-grid-vertical,.daily-heatmap-grid,
- .daily-groups-list,.daily-group-periods,
- .dtek18-grid,.dtek18-rows,.dtek18-hours,
- .dtek-grid-card,.dtek-grid-layout,
- .dayweather-layout,.dayweather-card,.dayweather-grid,
- .daily-forecast18-list,.daily-intervals-list,.daily-upcoming-list,
- .twelve-intervals
-){
- background:#fff!important;
- background-color:#fff!important;
- background-image:none!important;
-}
-</style>
 
 
-<!-- KR SNOW: FINAL WHITE BACKING UNDER ALL SEVEN GRAPH VIEWS -->
-<style id="kr-snow-final-seven-graph-backing-white">
-/* Only the neutral backing behind graph content is white.
-   Do not touch status tiles, group labels, borders, or the page background. */
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
- .dash-timeline-section,.dash-timeline-scroll,
- .daily-heatmap,.daily-heat-grid-vertical,.daily-heatmap-grid,
- .daily-groups-list,.daily-group-row,.daily-group-periods,
- .dtek18-grid,.dtek18-rows,.dtek18-hours,
- .dtek-grid-card,.dtek-grid-layout,.dtek-grid-status,
- .dayweather-layout,.dayweather-card,.dayweather-grid,
- .daily-forecast18-list,.daily-intervals-list,.daily-upcoming-list,
- .twelve-intervals
-){
- background:#fff!important;
- background-color:#fff!important;
- background-image:none!important;
-}
-/* Preserve each colored time interval and each group-number tile. */
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
- .daily-group-period,.daily-group-number,.daily-heat-cell,.daily-heat-group,
- .dtek18-cell,.dtek18-group,.dayweather-hour,
- .dash-segment,.dash-scale-segment,.dash-agenda-row,
- .daily-upcoming-group,.daily-interval-group
-){
- background-image:initial;
-}
-</style>
+
+
 
 </body>
 

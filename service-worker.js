@@ -1,9 +1,11 @@
-const CACHE_NAME = "krr-alerts-app-shell-v5";
+const CACHE_NAME = "krr-alerts-app-shell-v6";
 const APP_URL = new URL("./", self.registration.scope).href;
 const LOGO_URL = new URL("./assets/logo.png", self.registration.scope).href;
 const ICON_URL = new URL("./assets/app-icon.svg", self.registration.scope).href;
 const PWA_ICON_192_URL = new URL("./assets/pwa-icon-192.png", self.registration.scope).href;
 const PWA_ICON_512_URL = new URL("./assets/pwa-icon-512.png", self.registration.scope).href;
+const AURORA_BG_URL = new URL("./assets/kr-aurora-bg.svg", self.registration.scope).href;
+const AURORA_BG_MOBILE_URL = new URL("./assets/kr-aurora-bg-mobile.svg", self.registration.scope).href;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -17,7 +19,9 @@ self.addEventListener("install", (event) => {
           LOGO_URL,
           ICON_URL,
           PWA_ICON_192_URL,
-          PWA_ICON_512_URL
+          PWA_ICON_512_URL,
+          AURORA_BG_URL,
+          AURORA_BG_MOBILE_URL
         ].map((url) => cache.add(url)));
       })
       .then(() => self.skipWaiting())
@@ -100,7 +104,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if ([LOGO_URL, ICON_URL, PWA_ICON_192_URL, PWA_ICON_512_URL].includes(url.href)) {
+  if ([LOGO_URL, ICON_URL, PWA_ICON_192_URL, PWA_ICON_512_URL, AURORA_BG_URL, AURORA_BG_MOBILE_URL].includes(url.href)) {
     event.respondWith(
       caches.match(request).then((cached) => cached || fetch(request))
     );

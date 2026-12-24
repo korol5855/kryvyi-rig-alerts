@@ -2333,7 +2333,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 
   function dailyForecast18Markup(keys,sec){
    const cards=keys.map(key=>{
-    const e=entryFor(key),slots=normalizedDailySlots(e),valid=['ScheduleApplies','NoOutages'].includes(e?.status),snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow',segments=[];
+    const e=entryFor(key),slots=normalizedDailySlots(e),valid=['ScheduleApplies','NoOutages'].includes(e?.status),snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),segments=[];
     let on=0,off=0;
     if(e?.status==='NoOutages'){on=1440;segments.push({from:0,to:1440,type:'on'})}
     else if(valid){

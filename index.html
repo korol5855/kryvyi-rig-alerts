@@ -6659,6 +6659,172 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 @media(prefers-reduced-motion:reduce){
  :root[data-krr-theme="kr-aurora"] body{animation:none!important}
 }
+
+/* HARD OVERRIDE LAYER — replace legacy dark/yellow/black graph paint only in Aurora. */
+:root[data-krr-theme="kr-aurora"]{
+ --gold:#e8c9ff!important;--cyan:#d7f7ff!important;--green:#9df3d9!important;
+ --red:#ffc4df!important;--line:rgba(239,220,255,.28)!important;
+ --dash-state:#c6b5ff!important;--kr-accent:#e6b8ee!important;
+}
+/* No inherited opaque black/navy surfaces inside the Aurora app shell. */
+:root[data-krr-theme="kr-aurora"] body :is(
+ body>.wrap>.panel,.wrap>.panel,.panel,.schedule-panel,.utility-bar,.top,
+ .dash-hero,.dash-hero-pair,.dash-info,.dash-section,.dash-timeline-section,
+ .dash-timeline-card,.dash-view-tools,.dash-view-menu,.dash-events,
+ .dash-status-card,.dash-status-grid,.dash-event,.dash-compare-card,.dash-compare-grid,
+ .dash-dial,.dash-dial-center,.twelve-dial-wrap,.twelve-intervals,.dash-alt-view,
+ .dash-alt-details,.dash-agenda-view,.dash-agenda-row,.dash-agenda-countdown,
+ .dash-minimal-view,.dash-minimal-event,.dash-minimal-events,.dash-compare-view,
+ .dash-dayweather-view,.dash-dtek-grid-view,.dash-twelve-view,.dash-scale,
+ .dash-scale-hours,.dash-track,.dash-progress,.dash-row,.dash-row-label,
+ .daily-heatmap,.daily-heatmap-grid,.daily-heat-grid-vertical,.daily-heat-head,
+ .daily-heat-hour-row,.daily-heat-group,.daily-groups-list,.daily-group-row,
+ .daily-group-periods,.daily-group-period,.daily-intervals,.daily-interval-group,
+ .daily-interval,.daily-upcoming-groups,.daily-upcoming-group,.daily-upcoming-event,
+ .daily-forecast18-list,.dayweather-layout,.dayweather-card,.dayweather-grid,
+ .dayweather-hour,.dtek18-grid,.dtek18-rows,.dtek18-row,.dtek18-cell,
+ .dtek-grid-layout,.dtek-grid-card,.dtek-grid-hours,.dtek-grid-hour,
+ .daily-current-count,.daily-count-card,.daily-section-card,.daily-summary-card,
+ .daily-group-card,.daily-group-item,.daily-groups-panel,.daily-groups-block,
+ .group-picker-section,.group-picker-grid,.group-picker-summary,.group-choice,
+ .settings-card,.settings-community,.settings-community-links,.info-card,
+ .info-toolbar,.info-page,.secondary-actions,.secondary-action-button,
+ .header-action-buttons,.main-heading-row,.main-view-tools,.main-detail-schedule-button
+){
+ background-color:transparent!important;
+ background-image:var(--a-nebula)!important;
+ background-size:220vw 220vh!important;background-position:center center!important;
+ background-attachment:fixed!important;
+ border-color:rgba(239,220,255,.22)!important;
+ box-shadow:none!important;
+}
+/* Nested shells must not create stacked opaque panels: they reveal the same nebula. */
+:root[data-krr-theme="kr-aurora"] :is(
+ .dash-hero-pair,.dash-info,.dash-section,.dash-timeline-section,.dash-timeline-scroll,
+ .dash-timeline,.dash-compare-grid,.dash-compare-view,.dash-alt-details,
+ .daily-groups-list,.daily-group-periods,.daily-interval-groups,.daily-upcoming-groups,
+ .daily-forecast18-list,.daily-heatmap-grid,.daily-heat-grid-vertical,
+ .dtek18-grid,.dtek18-rows,.dtek-grid-layout,.dtek-grid-hours,.dayweather-grid,
+ .group-picker-grid,.settings-community-links,.secondary-actions
+){
+ background-color:transparent!important;background-image:none!important;
+ border-color:transparent!important;box-shadow:none!important;
+}
+/* Graph tiles are translucent windows into the same full-page nebula, never black boxes. */
+:root[data-krr-theme="kr-aurora"] :is(
+ .group,.daily-group-row,.daily-group-period,.daily-interval,.daily-upcoming-event,
+ .dtek18-cell,.dtek-grid-hour,.dayweather-hour,.daily-heat-cell,
+ .dash-segment,.dash-scale-segment,.dash-track,.dash-row-label,
+ .dash-agenda-row,.dash-event,.dash-compare-card,.dash-status-card
+){
+ background-color:rgba(255,255,255,.10)!important;
+ background-image:var(--a-nebula)!important;background-size:220vw 220vh!important;
+ background-position:center center!important;background-attachment:fixed!important;
+ border-color:rgba(245,229,255,.24)!important;box-shadow:none!important;
+}
+/* Explicit on/off/unknown colors override all old DTEK, heatmap, and weather cell fills. */
+:root[data-krr-theme="kr-aurora"] :is(
+ .line.on,.group.on,.daily-group-period.on,.daily-interval.on,.daily-upcoming-event.on,
+ .daily-count-on,.dtek-grid-hour.on,.dtek18-cell.on,.dash-segment.on,.dash-scale-segment.on,
+ .daily-heat-cell.on,.dayweather-hour.on,.dash-row-label.on,.dash-track .on
+){
+ background:linear-gradient(120deg,#42bca9 0%,#69cdb9 48%,#77b8d0 100%)!important;
+ color:#f5fffb!important;-webkit-text-fill-color:#f5fffb!important;
+ border-color:rgba(205,255,239,.48)!important;box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(
+ .line.off,.group.off,.daily-group-period.off,.daily-interval.off,.daily-upcoming-event.off,
+ .daily-count-off,.dtek-grid-hour.off,.dtek18-cell.off,.dash-segment.off,.dash-scale-segment.off,
+ .daily-heat-cell.off,.dayweather-hour.off,.dash-row-label.off,.dash-track .off
+){
+ background:linear-gradient(120deg,#c778a1 0%,#d88eae 48%,#b58bc6 100%)!important;
+ color:#fff5fa!important;-webkit-text-fill-color:#fff5fa!important;
+ border-color:rgba(255,226,241,.48)!important;box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] :is(
+ .line.na,.daily-group-no-data,.dtek18-cell.na,.dtek18-cell.unknown,
+ .daily-heat-cell.na,.daily-heat-cell.unknown,.dayweather-hour.unknown,.dtek-grid-hour.unknown
+){
+ background:linear-gradient(120deg,#948ab5 0%,#a69bc8 52%,#8eabc4 100%)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ border-color:rgba(240,231,255,.38)!important;box-shadow:none!important;
+}
+/* Clock face: remove legacy black numerals, navy circles and yellow tick/hand accents. */
+:root[data-krr-theme="kr-aurora"] #dashHero svg text,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage svg text,
+:root[data-krr-theme="kr-aurora"] #dashTwelveView svg text{
+ fill:#fffaff!important;stroke:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero svg line:not(.dash-hand),
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage svg line:not(.dash-hand),
+:root[data-krr-theme="kr-aurora"] #dashTwelveView svg line:not(.dash-hand){
+ stroke:rgba(242,226,255,.72)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero svg circle,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage svg circle,
+:root[data-krr-theme="kr-aurora"] #dashTwelveView svg circle{
+ stroke:rgba(231,213,255,.68)!important;fill:rgba(255,255,255,.035)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero svg .dash-hand,
+:root[data-krr-theme="kr-aurora"] #dashTwelveView svg .dash-hand{
+ stroke:#a8fff0!important;
+}
+:root[data-krr-theme="kr-aurora"] .dash-now,
+:root[data-krr-theme="kr-aurora"] .dtek18-now,
+:root[data-krr-theme="kr-aurora"] .daily-interval.is-current,
+:root[data-krr-theme="kr-aurora"] .dayweather-hour.current,
+:root[data-krr-theme="kr-aurora"] .dtek-grid-hour.current,
+:root[data-krr-theme="kr-aurora"] .daily-heat-cell.selected-col{
+ background:linear-gradient(180deg,#e8d8ff,#c9b2f4 55%,#9f9de0)!important;
+ border-color:#f0e4ff!important;outline-color:#e5d5ff!important;
+ box-shadow:0 0 8px rgba(213,190,255,.48)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] .dash-now span,
+:root[data-krr-theme="kr-aurora"] .dtek18-now-label{
+ background:linear-gradient(120deg,#8c80c5,#bd8fbd)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ border:1px solid rgba(255,240,255,.55)!important;
+ box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] .dash-progress,
+:root[data-krr-theme="kr-aurora"] .dash-scale-track{
+ background:linear-gradient(100deg,#4bb7ad,#788dca,#b98bbd)!important;
+}
+:root[data-krr-theme="kr-aurora"] .dash-progress i{
+ background:linear-gradient(90deg,#8ff0d7,#b9b0f1,#f0b8d5)!important;
+}
+/* Remove the old dark overlay painted above weather and DTEK hour cells. */
+:root[data-krr-theme="kr-aurora"] .dayweather-hour:after,
+:root[data-krr-theme="kr-aurora"] .dtek-grid-hour:before{
+ content:none!important;display:none!important;background:none!important;
+}
+/* Group numbers, clock labels, hour numerals and status text all use Aurora typography colors. */
+:root[data-krr-theme="kr-aurora"] :is(
+ .gnum,.daily-group-number,.dash-row-label,.daily-heat-group,.daily-heat-hour-label,
+ .dtek18-group,.dtek-grid-title,.dtek-grid-title span,.dtek-grid-hour span,.dtek-grid-hour b,
+ .dayweather-hour b,.dayweather-hour span,.dash-clock,.dash-timer,.dash-center-label,
+ .dash-center-countdown,.twelve-current,.twelve-countdown,.dash-scale-hours,.dash-hours,
+ .dash-now span,.dtek18-now-label,.dash-timeline-legend,.daily-heat-legend
+){
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;text-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] .gnum{
+ -webkit-text-stroke:0!important;text-shadow:0 1px 5px rgba(72,45,110,.28)!important;
+}
+/* SVG weather symbols: no legacy yellow sun or blue rain strokes. */
+:root[data-krr-theme="kr-aurora"] .dayweather-weather svg,
+:root[data-krr-theme="kr-aurora"] .dayweather-weather svg *{
+ stroke:#e9e0ff!important;fill:none!important;
+}
+:root[data-krr-theme="kr-aurora"] .dayweather-weather svg .sun,
+:root[data-krr-theme="kr-aurora"] .dayweather-weather svg .wet{
+ stroke:#a8fff0!important;
+}
+:root[data-krr-theme="kr-aurora"] .dayweather-weather svg .cloud{
+ stroke:#fffaff!important;
+}
+
 </style>
 </body>
 

@@ -5247,17 +5247,15 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   var menu=document.createElement("section");
   menu.className="kr-theme-picker";menu.id="krThemePicker";menu.hidden=true;
   menu.setAttribute("role","dialog");menu.setAttribute("aria-label","Оформлення");
-  menu.innerHTML='<div class="kr-theme-picker-title">Кольорова тема</div>'+
-    '<button class="kr-theme-choice" type="button" data-theme="kr-original">'+
+  menu.innerHTML='<button class="kr-theme-choice" type="button" data-theme="kr-original">'+
     '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#080d16"></i><i style="background:#101a29"></i><i style="background:#53d3ff"></i><i style="background:#34e3a4"></i><i style="background:#ff5a6a"></i><i style="background:#ffd166"></i></span>'+
-    '<span class="kr-theme-choice-copy">KR Original<small>Базове фірмове оформлення</small></span><span class="kr-theme-check">✓</span></button>'+
+    '<span class="kr-theme-choice-copy">KR Original</span></button>'+
     '<button class="kr-theme-choice" type="button" data-theme="kr-snow">'+
     '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#eaf2f7"></i><i style="background:#dcebf5"></i><i style="background:#eee6f7"></i><i style="background:#bfe5d0"></i><i style="background:#f0c4cb"></i><i style="background:#a98bcf"></i></span>'+
-    '<span class="kr-theme-choice-copy">KR Snow<small>Світла біло-блакитна палітра</small></span><span class="kr-theme-check">✓</span></button>'+
-    '<button class="kr-theme-choice" type="button" data-theme="kr-aurora">' +
-    '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#100d1b"></i><i style="background:#241c35"></i><i style="background:#b99cff"></i><i style="background:#55d6c2"></i><i style="background:#ff718e"></i><i style="background:#f2c078"></i></span>'+
-    '<span class="kr-theme-choice-copy">KR Aurora<small>Сливово-графітова з бірюзою та лавандою</small></span><span class="kr-theme-check">✓</span></button>'+
-     '<p class="kr-theme-picker-note">Оберіть оформлення KR Alerts.</p>';
+    '<span class="kr-theme-choice-copy">KR Snow</span></button>'+
+    '<button class="kr-theme-choice" type="button" data-theme="kr-aurora">'+
+    '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#3299a7"></i><i style="background:#796eaf"></i><i style="background:#B7C96A"></i><i style="background:#D98268"></i><i style="background:#A9A39A"></i><i style="background:#e4b5df"></i></span>'+
+    '<span class="kr-theme-choice-copy">KR Aurora</span></button>';
   document.body.appendChild(menu);
   var palettes={
     "kr-original":{color:"#080d16",intro:["#000000","#edf7ff","#78a9bb","#8be2ff","#43e49b"]},
@@ -6376,6 +6374,72 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 </style>
 
+<style id="kr-theme-picker-minimal-all-themes">
+/* The pencil menu contains only each theme palette and its name, in every theme. */
+.kr-theme-picker{
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+.kr-theme-picker .kr-theme-choice{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  padding:8px 0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  color:inherit!important;
+}
+.kr-theme-picker .kr-theme-choice[aria-pressed="true"]{
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.kr-theme-picker .kr-theme-swatches{
+  display:flex!important;
+  flex:0 0 auto!important;
+  gap:4px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+.kr-theme-picker .kr-theme-swatches i{
+  display:block!important;
+  flex:0 0 14px!important;
+  width:14px!important;
+  min-width:14px!important;
+  height:24px!important;
+  padding:0!important;
+  border:1px solid rgba(255,255,255,.65)!important;
+  border-radius:3px!important;
+  box-shadow:none!important;
+  background-image:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+.kr-theme-picker .kr-theme-choice-copy{
+  display:block!important;
+  flex:1 1 auto!important;
+  color:inherit!important;
+  font-size:13px!important;
+  font-weight:800!important;
+}
+.kr-theme-picker .kr-theme-choice-copy small,
+.kr-theme-picker .kr-theme-picker-title,
+.kr-theme-picker .kr-theme-picker-note,
+.kr-theme-picker .kr-theme-check{
+  display:none!important;
+}
+</style>
 
 <!-- KR SNOW THEME PICKER: CLEAR COLOR SWATCHES ON PURPLE SELECTION -->
 

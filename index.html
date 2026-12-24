@@ -5926,7 +5926,8 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
     let style=document.getElementById("krr-admin-appearance-style");
     if(!style){style=document.createElement("style");style.id="krr-admin-appearance-style";document.head.append(style)}
     style.textContent=`
-      :root:not([data-krr-theme="kr-aurora"]) body{background-color:var(--krr-editor-bg)!important;color:var(--krr-editor-text)!important}
+      :root:not([data-krr-theme="kr-aurora"]):not([data-krr-theme="kr-original"]) body{background-color:var(--krr-editor-bg)!important}
+      :root:not([data-krr-theme="kr-aurora"]) body{color:var(--krr-editor-text)!important}
       :root:not([data-krr-theme="kr-aurora"]) body{font-family:var(--krr-editor-font),system-ui,sans-serif!important;font-size:var(--krr-editor-font-size)!important}
       :root:not([data-krr-theme="kr-aurora"]) body .wrap{max-width:var(--krr-editor-content-width)!important}
       :root:not([data-krr-theme="kr-aurora"]) body .panel,:root:not([data-krr-theme="kr-aurora"]) body .card,:root:not([data-krr-theme="kr-aurora"]) body .settings-card,:root:not([data-krr-theme="kr-aurora"]) body .schedule-card,:root:not([data-krr-theme="kr-aurora"]) body .group,:root:not([data-krr-theme="kr-aurora"]) body .daily-card{border-radius:var(--krr-editor-radius)!important;box-shadow:var(--krr-editor-shadow)!important}

@@ -11846,6 +11846,34 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-countdown b{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-unknown .dash-alt-countdown b{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
 
+/* Timeline-only finish: keep the scale itself neutral, remove the stray tinted wrapper,
+   and give upcoming change tiles their approved Aurora state colors. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track{
+ background:#282A2D!important;background-image:none!important;
+ border:1px solid rgba(167,198,225,.28)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ border:1px solid rgba(255,255,255,.55)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.on{
+ background:#B7C96A!important;background-image:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.off{
+ background:#D98268!important;background-image:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event :is(b,span){
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.empty{
+ background:#A9A39A!important;background-image:none!important;
+}
+
 /* Vertical schedule: status-colored rows; completed intervals become darker while staying legible. */
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.on{background:rgba(183,201,106,.22)!important;border-color:rgba(183,201,106,.78)!important;border-left-color:#B7C96A!important}
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.off{background:rgba(217,130,104,.23)!important;border-color:rgba(217,130,104,.80)!important;border-left-color:#D98268!important}

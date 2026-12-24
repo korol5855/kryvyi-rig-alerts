@@ -10539,4 +10539,13 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  background-color:#9d97bf!important;color:#fffaff!important;
  -webkit-text-fill-color:#fffaff!important;border-color:rgba(240,231,255,.45)!important;
 }
+
+/* Aurora only: remove the colored square/backplate behind the 24-hour dial's center group label. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center small{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
 </style>

@@ -7175,6 +7175,28 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  ){animation:none!important}
 }
 </style>
+
+<!-- KR AURORA: REMOVE NESTED PANEL TILES, KEEP THE SINGLE BASE SURFACE -->
+<style id="kr-aurora-single-surface-main">
+/* Aurora only: remove duplicate nebula panels layered over the main card.
+   Keep #dashHero and all individual action buttons exactly as they are. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHeroPair,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .dash-events,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .dash-timeline-section,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .dash-timeline-scroll,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .dash-minimal-events,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .group-picker-section,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .group-picker-grid,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .group-picker-summary{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+ box-shadow:none!important;
+}
+/* The buttons retain their animated Aurora gradients; only their extra backing panel is removed. */
+</style>
+
 </body>
 
 </html>

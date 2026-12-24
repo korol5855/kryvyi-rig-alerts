@@ -7694,28 +7694,19 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 </style>
 
 <style id="kr-aurora-single-background-no-blur">
-/* Aurora: one static viewport-sized nebula layer; content does not repaint it while scrolling. */
+/* Aurora: one static multicolor background painted on the page itself; no extra layers or motion. */
 :root[data-krr-theme="kr-aurora"] body{
   position:relative!important;
-  isolation:isolate!important;
-  background-color:#3299a7!important;
-  background-image:none!important;
-  background-attachment:scroll!important;
-}
-:root[data-krr-theme="kr-aurora"] body::before{
-  content:""!important;
-  display:block!important;
-  position:fixed!important;
-  inset:0!important;
-  z-index:0!important;
-  pointer-events:none!important;
   background-color:#3299a7!important;
   background-image:var(--a-nebula)!important;
   background-size:cover!important;
   background-position:center center!important;
   background-repeat:no-repeat!important;
   background-attachment:scroll!important;
-  transform:translateZ(0);
+}
+:root[data-krr-theme="kr-aurora"] body::before{
+  content:none!important;
+  display:none!important;
 }
 :root[data-krr-theme="kr-aurora"] body *{
   background-image:none!important;

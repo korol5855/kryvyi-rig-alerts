@@ -8427,6 +8427,22 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 }
 </style>
 
+
+<style id="kr-aurora-snow-toggle-pink-outline">
+/* Match the snow switch outline to the animation switch in Aurora only. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage #snowToggle{
+  border:1px solid rgba(255,225,245,.56)!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage #snowToggle[aria-checked="true"]{
+  border-color:rgba(83,55,104,.58)!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage #snowToggle .animation-toggle-knob{
+  border:1px solid rgba(255,242,255,.68)!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage #snowToggle[aria-checked="true"] .animation-toggle-knob{
+  border-color:rgba(48,34,65,.62)!important;
+}
+</style>
 </html>
 
 

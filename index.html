@@ -5008,16 +5008,22 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 #krr-pull-indicator{position:fixed;z-index:99999;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-54px);opacity:0;pointer-events:none;padding:8px 14px;border:1px solid rgba(130,170,205,.22);border-radius:999px;background:rgba(10,19,30,.96);color:#d9e8f7;font:600 12px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);transition:transform .16s ease,opacity .16s ease}
 #krr-pull-indicator.visible{opacity:1}
 #krr-pull-indicator.refreshing{transform:translate(-50%,8px)}
-/* Aurora pull-to-refresh: dark glass with the theme's rose outline and cool nebula tint. */
+/* Aurora pull-to-refresh: subtle blue-to-rose nebula shimmer. */
 :root[data-krr-theme="kr-aurora"] #krr-pull-indicator{
-  background:linear-gradient(115deg,rgba(39,91,112,.96),rgba(54,111,139,.96),rgba(91,91,157,.96));
-  background-color:rgba(48,98,126,.96);
+  background:linear-gradient(115deg,rgba(39,145,169,.96),rgba(66,133,190,.96),rgba(126,105,184,.96),rgba(190,105,164,.96),rgba(66,133,190,.96));
+  background-size:220% 100%;
+  background-color:rgba(66,133,190,.96);
+  animation:krrAuroraPullShimmer 9s ease-in-out infinite alternate;
   border:1px solid rgba(255,112,198,.82);
   color:#fff;
   -webkit-text-fill-color:#fff;
   box-shadow:0 0 0 1px rgba(255,112,198,.12),0 8px 26px rgba(91,66,120,.28),0 0 16px rgba(255,112,198,.16);
   -webkit-backdrop-filter:blur(14px) saturate(140%);
   backdrop-filter:blur(14px) saturate(140%);
+}
+@keyframes krrAuroraPullShimmer{
+  from{background-position:0% 50%}
+  to{background-position:100% 50%}
 }
 </style>
 <div id="krr-pull-indicator" role="status" aria-live="polite">Потягніть, щоб оновити</div>

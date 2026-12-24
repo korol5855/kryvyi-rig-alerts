@@ -6458,6 +6458,35 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 </style>
 
+
+<!-- KR SNOW: PURE WHITE BACKING FOR GRAPH CANVASES IN ALL SEVEN DAILY VIEWS -->
+<style id="kr-snow-seven-views-white-graph-canvases">
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-timeline-section,.dash-timeline-card,.dash-timeline-scroll,.dash-timeline,
+ .daily-heatmap,.daily-heat-grid-vertical,.daily-heatmap-grid,
+ .daily-groups-list,.daily-group-periods,
+ .dtek18-grid,.dtek18-rows,.dtek18-hours,
+ .dtek-grid-card,.dtek-grid-layout,.dtek-grid-status,
+ .dayweather-layout,.dayweather-card,.dayweather-grid,
+ .daily-forecast18-list,.daily-intervals-list,.daily-upcoming-list,
+ .daily-groups-panel,.daily-groups-block,.daily-section-card,.daily-summary-card
+){
+ background:#fff!important;
+ background-color:#fff!important;
+ background-image:linear-gradient(180deg,#fff 0%,#fff 100%)!important;
+ box-shadow:none!important;
+}
+/* Preserve every state tile, label, selected marker and colored graph element. */
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-cell,.daily-group-period,.dtek18-cell,.dayweather-hour,
+ .dash-segment,.dash-scale-segment,.dash-agenda-row,
+ .daily-group-number,.daily-heat-group,.dtek18-group,
+ .daily-upcoming-group,.daily-interval-group
+){
+ background-color:initial;
+}
+</style>
+
 </body>
 
 </html>

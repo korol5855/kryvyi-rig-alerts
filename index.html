@@ -12739,3 +12739,39 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   background:none!important;
 }
 </style>
+
+
+<style id="kr-aurora-daily-forecast-remove-all-transparent-frames">
+/* Aurora 18-group daily forecast: remove every container frame behind the group heading and hourly grid. Keep borders/fills on the individual hour tiles. */
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout.dayweather-no-weather,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card > .dayweather-grid{
+  border:0!important;
+  border-width:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-radius:0!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list::before,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list::after,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout::before,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout::after,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-card::before,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-card::after,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-grid::before,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-grid::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:none!important;
+  filter:none!important;
+}
+</style>

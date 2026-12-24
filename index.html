@@ -2426,7 +2426,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#47d69a'):p.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#ef8585'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
     const current=dayKey==='today'&&hour===Math.floor(minute/60),secondHalf=minute%60>=30;
     const title=partsInHour.map(p=>clockFormat(p.a)+'–'+clockFormat(p.b)+' '+(p.type==='on'?'Світло':p.type==='off'?'Відключення':'Немає даних')).join(' · ');
-    return '<div class="dtek-grid-hour '+(current?'current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:linear-gradient(90deg,'+smoothColorStops(stops).join(',')+')" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
+    return '<div class="dtek-grid-hour '+(current?'current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:linear-gradient(90deg,'+stops.join(',')+')" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
    }).join('');
    const active=dayKey==='today'?slots.find(x=>minute>=x.a&&minute<x.b):null,state=dayKey==='tomorrow'?'unknown':active?.type||'unknown',remaining=active?Math.max(0,Math.round(active.b*60-sec)):null,countdown=remaining===null?'—':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
    return '<div class="dtek-grid-layout"><div class="dtek-grid-heading"><h2>ГРУПА '+safeText(displayGroup(key))+'</h2></div><div class="dtek-grid-status '+state+'"><strong>'+statusBulbMarkup(dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':state==='on'?'СВІТЛО Є':state==='off'?'НЕМАЄ СВІТЛА':'НЕМАЄ ДАНИХ',dayKey==='today'?state:null)+'</strong><div class="dtek-grid-timer"><small>'+(active?(state==='off'?'ДО УВІМКНЕННЯ':'ДО ВИМКНЕННЯ'):'ПОТОЧНИЙ ЧАС')+'</small><b id="dtekGridCountdown">'+countdown+'</b></div></div><div class="dtek-grid-card"><div class="dtek-grid-title">24 ГОДИНИ <span>00:00 — 24:00</span></div><div class="dtek-grid-hours">'+tiles+'</div><div class="dtek-grid-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="unknown"></i>Немає даних</span></div></div></div>';
@@ -12591,5 +12591,16 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   border:0!important;
   outline:0!important;
   box-shadow:none!important;
+}
+
+/* Aurora hourly tiles: crisp, exact half-hour color segments; remove only the dark overlay. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour{
+  background:var(--hour-fill)!important;
+  background-image:var(--hour-fill)!important;
+  background-color:transparent!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour::before{
+  content:none!important;
+  display:none!important;
 }
 </style>

@@ -12148,3 +12148,26 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(5){background:#A9A39A!important}
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(6){background:#e4b5df!important}
 </style>
+
+<style id="kr-theme-picker-remove-outer-square">
+/* All themes: remove the large popup shell; retain only the three individual theme choices. */
+#krThemePicker.kr-theme-picker{
+  width:max-content!important;
+  max-width:calc(100vw - 24px)!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  outline:0!important;
+  gap:8px!important;
+}
+:root #krThemePicker.kr-theme-picker,
+:root #krThemePicker.kr-theme-picker[hidden]{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+</style>

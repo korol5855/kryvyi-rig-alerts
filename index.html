@@ -11111,3 +11111,24 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  }
 }
 </style>
+
+
+
+<!-- KR AURORA: MATCH EXISTING MAIN DASHBOARD OUTLINES TO BUTTON ROSE -->
+<style id="kr-aurora-main-dashboard-rose-outlines">
+/* Recolor existing dashboard panel borders only; preserve fills, geometry and state colors. */
+:root[data-krr-theme="kr-aurora"] #dashHero{
+  border-color:rgba(231,184,225,.86)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-state,.dash-alt-state,.dash-alt-countdown,.dash-alt-details,
+  .dash-agenda-countdown,.dash-agenda-row,.dash-minimal-event,
+  .dash-compare-card,.dash-compare-next,.dash-compare-countdown,
+  .twelve-current,.twelve-countdown,.twelve-totals>div,.twelve-intervals,
+  .dtek-grid-status,.dtek-grid-card,
+  .dayweather-layout,.dayweather-card,.dayweather-total,
+  .dash-events-heading,.dash-caption
+){
+  border-color:rgba(231,184,225,.86)!important;
+}
+</style>

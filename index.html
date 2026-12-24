@@ -2580,16 +2580,16 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const visibleSlots=slots.map(x=>({slot:x,start:Math.max(half,x.a),end:Math.min(halfEnd,x.b),color:auroraTheme?(x.type==='on'?'#B7C96A':x.type==='off'?'#D98268':'#A9A39A'):(x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd'),r:dayKey==='tomorrow'&&x.type==='off'?111:radius})).filter(x=>x.end>x.start);
   visibleSlots.forEach(({slot:x,start,end,color, r:ringRadius})=>{
    const ringCirc=2*Math.PI*ringRadius;
-   const drawPart=(a,b,opacity,strokeColor=color)=>{
+   const drawPart=(a,b,opacity,strokeColor=color,partClass='')=>{
     if(b<=a)return;
     const len=(b-a)/720*ringCirc;
-    arcs+='<circle class="twelve-arc twelve-arc-'+x.type+'" cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+strokeColor+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>';
+    arcs+='<circle class="twelve-arc twelve-arc-'+x.type+(partClass?' twelve-arc-'+partClass+'-'+x.type:'')+'" cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+strokeColor+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>';
    };
    const split=dayKey==='today'?Math.max(start,Math.min(end,minute)):start;
    const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):color;
-   if(split>start)drawPart(start,split,auroraTheme?'1':'.30',elapsedColor);
+   if(split>start)drawPart(start,split,auroraTheme?'1':'.30',elapsedColor,auroraTheme?'elapsed':'');
    if(end>split){
-    drawPart(split,end,'1');
+    drawPart(split,end,'1',color,auroraTheme?'remaining':'');
     if(dayKey==='today'&&x.a<=minute&&minute<x.b){
      const p1=point(split,radius+10),p2=point(end,radius+10),large=end-split>360?1:0;
      const sector='M 150 150 L '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+' A '+(radius+10)+' '+(radius+10)+' 0 '+large+' 1 '+p2.x.toFixed(2)+' '+p2.y.toFixed(2)+' Z';
@@ -11924,4 +11924,15 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;
  -webkit-text-stroke:.55px rgba(5,10,18,.82)!important;paint-order:stroke fill!important;
 }
+</style>
+
+<style id="kr-aurora-12h-remaining-arc-tone">
+/* The arc ahead of the live hand gets a gently muted tint, not a darker elapsed shade. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-remaining-on{stroke:#AAB85F!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-remaining-off{stroke:#CC806B!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-remaining-unknown{stroke:#9E9991!important}
+/* Preserve the established darker treatment for the elapsed part behind the hand. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-on{stroke:#65713A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-off{stroke:#804B3C!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-unknown{stroke:#625F59!important}
 </style>

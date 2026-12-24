@@ -14012,32 +14012,38 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <style id="kr-aurora-detailed-schedule-legend-capsule">
-/* KR Aurora only: make the complete outer legend capsule visibly filled and outlined. */
+/* KR Aurora only: the legend element itself is the three-colour capsule. */
 :root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
   display:block!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  padding:9px 12px!important;
-  margin:0 0 12px!important;
-  border:2px solid transparent!important;
-  border-radius:12px!important;
-  background:
-    linear-gradient(110deg,rgba(183,201,106,.42) 0%,rgba(169,163,154,.42) 50%,rgba(217,130,104,.42) 100%) padding-box,
-    linear-gradient(100deg,#B7C96A 0%,#A9A39A 50%,#D98268 100%) border-box!important;
-  box-shadow:0 0 10px rgba(169,163,154,.12)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-section-head:has(.dash-timeline-legend) .dash-timeline-legend{
   padding:0!important;
-  margin:0!important;
+  margin:0 0 12px!important;
   border:0!important;
   border-radius:0!important;
   background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
   box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-timeline-legend{
+  display:flex!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:38px!important;
+  align-items:center!important;
+  justify-content:space-around!important;
+  gap:10px!important;
+  padding:9px 12px!important;
+  border:2px solid transparent!important;
+  border-radius:12px!important;
+  background:
+    linear-gradient(100deg,rgba(183,201,106,.42) 0%,rgba(169,163,154,.42) 50%,rgba(217,130,104,.42) 100%) padding-box,
+    linear-gradient(100deg,#B7C96A 0%,#A9A39A 50%,#D98268 100%) border-box!important;
+  background-clip:padding-box,border-box!important;
+  box-shadow:0 0 10px rgba(169,163,154,.14)!important;
   color:#fffaff!important;
 }
 :root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-timeline-legend span{
+  display:inline-flex!important;
+  align-items:center!important;
+  white-space:nowrap!important;
   color:#fffaff!important;
   -webkit-text-fill-color:#fffaff!important;
 }

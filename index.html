@@ -1701,31 +1701,6 @@ body>.wrap{
 }
 </style>
 
-<style id="kr-aurora-freeze-color-flow">
-/* Freeze Aurora's existing nebula colors in place; remove only moving color drift. */
-:root[data-krr-theme="kr-aurora"] body{
-  animation:none!important;
-  background-position:center center!important;
-  background-attachment:scroll!important;
-}
-:root[data-krr-theme="kr-aurora"] body :is(
-  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],input[type="reset"],
-  .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,.header-schedule-button,
-  .kr-theme-choice,.secondary-action-button,.daily-back-button,.daily-share-button,
-  .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,.dash-group-tab,
-  .dash-group-switch,.secondary-action-icon,.support-link,.main-detail-schedule-button,
-  .daily-entry-button,.daily-view-tools a,.tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,
-  .info-page-link,.app-page-nav button,.app-page-nav a,.group-mode-switch button,
-  #changePrimaryGroup,#changeSecondaryGroup,#removeSecondaryGroup,#dashHero .dash-view-menu>button
-){
-  animation:none!important;
-  background-position:50% 50%!important;
-}
-:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
-  animation:none!important;
-  background-position:50% 50%!important;
-}
-</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -5085,7 +5060,6 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
   background:linear-gradient(110deg,#269fc2 0%,#557fca 32%,#a66fbd 62%,#df79ad 82%,#269fc2 100%);
   background-size:300% 100%;
   background-position:0% 50%;
-  animation:krrAuroraPullShimmer 4s linear infinite;
   border:1px solid rgba(255,150,214,.9);
   color:#fff;
   -webkit-text-fill-color:#fff;
@@ -5093,10 +5067,7 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
   -webkit-backdrop-filter:blur(14px) saturate(140%);
   backdrop-filter:blur(14px) saturate(140%);
 }
-@keyframes krrAuroraPullShimmer{
-  0%{background-position:0% 50%}
-  100%{background-position:100% 50%}
-}
+
 </style>
 <div id="krr-pull-indicator" role="status" aria-live="polite">Потягніть, щоб оновити</div>
 <script id="krr-pull-to-refresh">
@@ -6745,9 +6716,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  color:var(--a-text)!important;background-color:#3299a7!important;
  background-image:var(--a-nebula)!important;background-size:220vw 220vh!important;
  background-position:center center!important;background-attachment:fixed!important;
- animation:krrAuroraDrift 58s ease-in-out infinite alternate!important;
 }
-@keyframes krrAuroraDrift{0%{background-position:0% 0%}50%{background-position:55% 48%}100%{background-position:100% 100%}}
 /* The same viewport-anchored nebula is painted on every surface. Matching coordinates
    eliminate color seams where cards, graph panels and nested blocks meet. */
 :root[data-krr-theme="kr-aurora"] :is(
@@ -6881,7 +6850,6 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 :root[data-krr-theme="kr-aurora"] :is(.gnum,.daily-group-number){text-shadow:none!important;-webkit-text-stroke:0!important}
 :root[data-krr-theme="kr-aurora"] .group::after{display:none!important}
 @media(prefers-reduced-motion:no-preference){
- :root[data-krr-theme="kr-aurora"] body{animation:krrAuroraDrift 58s ease-in-out infinite alternate!important}
 }
 @media(prefers-reduced-motion:reduce){
  :root[data-krr-theme="kr-aurora"] body{animation:none!important}
@@ -7311,7 +7279,6 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  background-attachment:scroll!important;
  border-color:rgba(255,170,218,.72)!important;
  box-shadow:inset 0 0 0 1px rgba(255,220,245,.12)!important;
- animation:auroraButtonNebulaFlow 12s ease-in-out infinite alternate!important;
 }
 
 :root[data-krr-theme="kr-aurora"] body :is(
@@ -11531,7 +11498,6 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  background-attachment:scroll!important;
  border-color:rgba(231,184,225,.86)!important;
  box-shadow:inset 0 0 0 1px rgba(255,231,248,.09)!important;
- animation:auroraButtonNebulaFlow 36s ease-in-out infinite alternate!important;
 }
 /* Secondary-group removal: muted dusty rose, not a warning red. */
 
@@ -11638,7 +11604,6 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  color:#fffaff!important;
  -webkit-text-fill-color:#fffaff!important;
  box-shadow:0 0 0 2px rgba(210,125,190,.14)!important;
- animation:auroraButtonNebulaFlow 12s ease-in-out infinite alternate!important;
 }
 @media(prefers-reduced-motion:reduce){
  :root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{

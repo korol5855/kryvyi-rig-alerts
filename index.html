@@ -7946,6 +7946,26 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 </style>
 
+
+<style id="kr-aurora-no-outages-match-pending">
+/* Aurora only: the no-outages notice matches the unpublished-tomorrow capsule. */
+:root[data-krr-theme="kr-aurora"] #dashNoOutagesNotice{
+ background:linear-gradient(118deg,rgba(48,125,132,.64) 0%,rgba(54,113,151,.64) 20%,rgba(91,91,157,.64) 40%,rgba(127,78,142,.64) 60%,rgba(153,79,122,.64) 80%,rgba(46,121,115,.64) 100%)!important;
+ background-size:220vw 220vh!important;
+ background-position:center center!important;
+ background-attachment:fixed!important;
+ border:1px solid rgba(255,105,196,.94)!important;
+ color:#fffaff!important;
+ box-shadow:inset 0 0 0 1px rgba(255,153,218,.12)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashNoOutagesNotice strong{
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashNoOutagesNotice span{
+ color:#ffc4df!important;-webkit-text-fill-color:#ffc4df!important;
+}
+</style>
+
 </body>
 
 </html>

@@ -1744,6 +1744,118 @@ body>.wrap{
  :root[data-krr-theme="kr-aurora"] .header-schedule-button:hover,
  :root[data-krr-theme="kr-aurora"] .header-theme-button:hover{background-position:100% 50%!important}
 }
+
+/* KR Aurora: one continuous cosmic spectrum, with a distinct dominant hue per surface */
+:root[data-krr-theme="kr-aurora"] body{
+ background-color:#071326!important;
+ background-image:
+  radial-gradient(ellipse at 18% 22%,rgba(20,116,154,.58) 0%,rgba(20,116,154,.34) 24%,transparent 58%),
+  radial-gradient(ellipse at 82% 18%,rgba(19,139,130,.48) 0%,rgba(19,139,130,.28) 30%,transparent 64%),
+  radial-gradient(ellipse at 76% 82%,rgba(53,76,160,.48) 0%,rgba(53,76,160,.27) 30%,transparent 66%),
+  radial-gradient(ellipse at 18% 84%,rgba(22,103,126,.42) 0%,rgba(22,103,126,.24) 32%,transparent 66%),
+  linear-gradient(122deg,#08152b 0%,#102d49 19%,#104653 38%,#173b69 58%,#155c68 77%,#101d3b 100%)!important;
+ background-size:180% 180%,180% 180%,180% 180%,180% 180%,240% 240%!important;
+ animation:krrAuroraCosmicFlow 48s ease-in-out infinite alternate!important;
+}
+@keyframes krrAuroraCosmicFlow{
+ 0%{background-position:0% 15%,100% 0%,100% 100%,0% 100%,0% 50%}
+ 50%{background-position:35% 0%,65% 35%,75% 65%,20% 80%,55% 45%}
+ 100%{background-position:100% 30%,0% 100%,0% 65%,100% 0%,100% 50%}
+}
+/* Cards and chart canvases: teal/blue is dominant, but the complete spectrum remains connected */
+:root[data-krr-theme="kr-aurora"] .panel,
+:root[data-krr-theme="kr-aurora"] .card,
+:root[data-krr-theme="kr-aurora"] .settings-card,
+:root[data-krr-theme="kr-aurora"] .schedule-card,
+:root[data-krr-theme="kr-aurora"] .group,
+:root[data-krr-theme="kr-aurora"] .dash-hero,
+:root[data-krr-theme="kr-aurora"] .dash-status-card,
+:root[data-krr-theme="kr-aurora"] .dash-event,
+:root[data-krr-theme="kr-aurora"] .dash-status-grid,
+:root[data-krr-theme="kr-aurora"] .info-card,
+:root[data-krr-theme="kr-aurora"] .dayweather-card,
+:root[data-krr-theme="kr-aurora"] .dash-section,
+:root[data-krr-theme="kr-aurora"] .dash-info,
+:root[data-krr-theme="kr-aurora"] .dash-timeline-section,
+:root[data-krr-theme="kr-aurora"] .dash-view-tools,
+:root[data-krr-theme="kr-aurora"] .dash-view-menu,
+:root[data-krr-theme="kr-aurora"] .group-picker-section,
+:root[data-krr-theme="kr-aurora"] .push-settings-panel,
+:root[data-krr-theme="kr-aurora"] .animation-setting-panel,
+:root[data-krr-theme="kr-aurora"] .legal-dialog,
+:root[data-krr-theme="kr-aurora"] .kr-theme-picker{
+ background-color:#103747!important;
+ background-image:linear-gradient(118deg,rgba(18,112,127,.94) 0%,rgba(19,83,111,.97) 24%,rgba(30,64,119,.97) 49%,rgba(20,105,111,.97) 74%,rgba(18,55,78,.98) 100%)!important;
+ background-size:220% 220%!important;
+ border-color:#347d91!important;
+}
+/* Graphs, heatmaps and schedule cells keep their own state colors, with a subtle Aurora spectrum */
+:root[data-krr-theme="kr-aurora"] .dash-dial,
+:root[data-krr-theme="kr-aurora"] .dash-scale-track,
+:root[data-krr-theme="kr-aurora"] .dash-scale-segment,
+:root[data-krr-theme="kr-aurora"] .dash-segment,
+:root[data-krr-theme="kr-aurora"] .dayweather-grid,
+:root[data-krr-theme="kr-aurora"] .dayweather-hour,
+:root[data-krr-theme="kr-aurora"] .dash-twelve-view,
+:root[data-krr-theme="kr-aurora"] .dash-dtek-grid-view,
+:root[data-krr-theme="kr-aurora"] .dash-dayweather-view,
+:root[data-krr-theme="kr-aurora"] .dash-agenda-view,
+:root[data-krr-theme="kr-aurora"] .dash-compare-view{
+ background-image:linear-gradient(125deg,rgba(20,119,132,.22),rgba(42,78,145,.25) 34%,rgba(25,131,130,.22) 68%,rgba(28,75,120,.24))!important;
+ background-size:220% 220%!important;
+ border-color:rgba(93,190,202,.48)!important;
+}
+/* Buttons: a third dominant cyan/blue accent, still carrying all Aurora hues */
+:root[data-krr-theme="kr-aurora"] .tab,
+:root[data-krr-theme="kr-aurora"] .dash-view-button,
+:root[data-krr-theme="kr-aurora"] .header-settings-button,
+:root[data-krr-theme="kr-aurora"] .header-theme-button,
+:root[data-krr-theme="kr-aurora"] .header-schedule-button,
+:root[data-krr-theme="kr-aurora"] .btn,
+:root[data-krr-theme="kr-aurora"] .kr-theme-choice,
+:root[data-krr-theme="kr-aurora"] .secondary-action-button,
+:root[data-krr-theme="kr-aurora"] .daily-back-button,
+:root[data-krr-theme="kr-aurora"] .krr-pwa-install{
+ background-image:linear-gradient(112deg,#17647f 0%,#167b83 22%,#285c9a 48%,#287d91 73%,#17647f 100%)!important;
+ background-size:240% 240%!important;
+ border-color:#4a9eb0!important;
+}
+:root[data-krr-theme="kr-aurora"] .tab.active,
+:root[data-krr-theme="kr-aurora"] .dash-view-button[aria-pressed="true"],
+:root[data-krr-theme="kr-aurora"] button[aria-pressed="true"],
+:root[data-krr-theme="kr-aurora"] .header-schedule-button[aria-current="page"]{
+ background-image:linear-gradient(112deg,#238a91 0%,#2879aa 30%,#3a69b5 56%,#248d9b 82%,#238a91 100%)!important;
+ border-color:#79d9df!important;
+}
+:root[data-krr-theme="kr-aurora"] input,
+:root[data-krr-theme="kr-aurora"] select,
+:root[data-krr-theme="kr-aurora"] textarea,
+:root[data-krr-theme="kr-aurora"] .group-select{
+ background-image:linear-gradient(120deg,#102b43,#123d4b 35%,#182f54 68%,#103746)!important;
+ background-color:#102b43!important;
+}
+:root[data-krr-theme="kr-aurora"] .tg-link{
+ background-image:linear-gradient(110deg,#174d69,#176d79 36%,#28578b 72%,#174d69)!important;
+ border-color:#4a8da4!important;
+}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-krr-theme="kr-aurora"] .panel,
+ :root[data-krr-theme="kr-aurora"] .card,
+ :root[data-krr-theme="kr-aurora"] .info-card,
+ :root[data-krr-theme="kr-aurora"] .dayweather-card,
+ :root[data-krr-theme="kr-aurora"] .btn,
+ :root[data-krr-theme="kr-aurora"] .tab,
+ :root[data-krr-theme="kr-aurora"] .header-settings-button,
+ :root[data-krr-theme="kr-aurora"] .header-theme-button,
+ :root[data-krr-theme="kr-aurora"] .header-schedule-button,
+ :root[data-krr-theme="kr-aurora"] .kr-theme-choice{
+  animation:krrAuroraSurfaceFlow 34s ease-in-out infinite alternate;
+ }
+}
+@keyframes krrAuroraSurfaceFlow{
+ 0%{background-position:0% 50%}
+ 100%{background-position:100% 50%}
+}
 </style>
 </head>
 <body class="krr-intro-running">

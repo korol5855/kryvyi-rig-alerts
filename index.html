@@ -12078,36 +12078,50 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 <style id="kr-aurora-theme-picker-palette">
-
-/* Aurora picker uses the same nebula identity, with distinct translucent capsules. */
+/* Aurora-only picker: lighter palette capsules and explicit contrast for all three palettes. */
 :root[data-krr-theme="kr-aurora"] #krThemePicker.kr-theme-picker{
-  background-color:rgba(35,25,62,.76)!important;
-  background-image:var(--a-nebula)!important;
-  background-size:220vw 220vh!important;
-  background-position:center center!important;
+  background-color:rgba(74,48,103,.84)!important;
+  background-image:linear-gradient(145deg,rgba(113,78,151,.92),rgba(42,54,103,.94),rgba(117,62,112,.9))!important;
   border:1px solid #e4b5df!important;
   color:#fffaff!important;
   box-shadow:0 12px 34px rgba(10,5,25,.38)!important;
 }
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice{
-  background:rgba(28,20,49,.62)!important;
+  background:rgba(224,204,245,.17)!important;
   background-image:none!important;
-  border:1px solid rgba(228,181,223,.48)!important;
+  border:1px solid rgba(239,216,255,.7)!important;
   color:#fffaff!important;
 }
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[aria-pressed="true"]{
-  border-color:#e4b5df!important;
-  background:rgba(66,43,88,.72)!important;
-  box-shadow:inset 0 0 0 1px rgba(228,181,223,.62)!important;
+  border-color:#ffd4f5!important;
+  background:rgba(239,204,247,.28)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,212,245,.55)!important;
 }
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-swatches i{
-  border-color:rgba(255,255,255,.72)!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 0 0 1px rgba(25,15,45,.22)!important;
+  opacity:1!important;
+  visibility:visible!important;
 }
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(1){background-color:#3299a7!important}
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(2){background-color:#796eaf!important}
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(3){background-color:#B7C96A!important}
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(4){background-color:#D98268!important}
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(5){background-color:#A9A39A!important}
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(6){background-color:#e4b5df!important}
-
+/* KR Original palette remains visibly dark, with bright blue/green/red/yellow samples. */
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(1){background:#080d16!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(2){background:#101a29!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(3){background:#53d3ff!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(4){background:#34e3a4!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(5){background:#ff5a6a!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(6){background:#ffd166!important}
+/* KR Snow palette remains visibly light and pastel. */
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-snow"] .kr-theme-swatches i:nth-child(1){background:#eaf2f7!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-snow"] .kr-theme-swatches i:nth-child(2){background:#dcebf5!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-snow"] .kr-theme-swatches i:nth-child(3){background:#eee6f7!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-snow"] .kr-theme-swatches i:nth-child(4){background:#bfe5d0!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-snow"] .kr-theme-swatches i:nth-child(5){background:#f0c4cb!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-snow"] .kr-theme-swatches i:nth-child(6){background:#a98bcf!important}
+/* KR Aurora palette. */
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(1){background:#3299a7!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(2){background:#796eaf!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(3){background:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(4){background:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(5){background:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-aurora"] .kr-theme-swatches i:nth-child(6){background:#e4b5df!important}
 </style>

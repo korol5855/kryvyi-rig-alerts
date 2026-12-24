@@ -2354,7 +2354,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
    const currentColor=aurora24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
-   if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,1,p.type);
+   if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,aurora24?1:.48,p.type);
    if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
   }
   let ticks='',labels='';
@@ -13311,5 +13311,15 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 @media(prefers-reduced-motion:reduce){
  .support-link::after{animation:none!important;display:none!important}
  .header-action-buttons svg{transition:none!important}
+}
+</style>
+
+
+<style id="kr-original-snow-past-hours-dim">
+/* KR Original + KR Snow: keep elapsed schedule segments visibly dim in every main chart view. */
+:root:not([data-krr-theme="kr-aurora"]) #dashHero .dash-scale-segment.elapsed,
+:root:not([data-krr-theme="kr-aurora"]) #dashHero .dash-segment.elapsed{
+  opacity:.48!important;
+  filter:saturate(.82)!important;
 }
 </style>

@@ -12227,3 +12227,35 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   backdrop-filter:none!important;
 }
 </style>
+
+
+<style id="kr-aurora-timeline-final-no-wrapper-frame">
+/* Final override after Aurora's shared nebula surface rules: the timeline column itself
+   stays completely unframed; the scale track and individual event tiles remain untouched. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-style:none!important;
+  border-width:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-box-shadow:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-mask:none!important;
+  mask:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+</style>

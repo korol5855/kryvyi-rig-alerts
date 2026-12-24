@@ -2277,9 +2277,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    arcs+='<circle class="'+(current?'dash-arc-current':'dash-arc')+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+color+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
   }
   for(const p of schedule){
-   const current=active===p;
-   const baseColor=p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b';
-   const currentColor=p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8';
+   const current=active===p,aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';
+   const baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
+   const currentColor=aurora24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
    if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,.48);
    if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
@@ -2343,7 +2343,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    else if(valid){let cursor=0;slots.forEach(x=>{if(x.a>cursor){on+=x.a-cursor;segments.push({from:cursor,to:x.a,type:'on'})}const a=Math.max(cursor,x.a),b=Math.min(1440,x.b);if(b>a){if(x.type==='off')off+=b-a;else if(x.type==='on')on+=b-a;else unknown+=b-a;segments.push({from:a,to:b,type:x.type})}cursor=Math.max(cursor,b)});if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}}
    else unknown=1440;
    const total=(m)=>Math.floor(m/60)+' год '+(m%60)+' хв',summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
-   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(auroraTheme?'#62c5b0':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#d58eae':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#a59bc5':snowTheme?'#e5edf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#a59bc5':snowTheme?'#e5edf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;const states=[...new Set(inside.map(x=>x.type))],stateClass=states.length>1?' mixed':((snowTheme||auroraTheme)?(states.length===0?' unknown':states.length===1?' '+states[0]:''):'');return '<div class="dayweather-hour'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
+   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(auroraTheme?'#62c5b0':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#d58eae':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#a59bc5':snowTheme?'#e5edf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5edf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;const states=[...new Set(inside.map(x=>x.type))],stateClass=states.length>1?' mixed':((snowTheme||auroraTheme)?(states.length===0?' unknown':states.length===1?' '+states[0]:''):'');return '<div class="dayweather-hour'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
    return '<div class="dayweather-layout '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div>'+summary+'<div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div><p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
   }
 
@@ -2387,7 +2387,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const from=hour*60,to=from+60,partsInHour=[];let cursor=from;
     slots.forEach(x=>{const a=Math.max(from,x.a),b=Math.min(to,x.b);if(b<=a)return;if(a>cursor)partsInHour.push({a:cursor,b:a,type:'unknown'});partsInHour.push({a,b,type:x.type==='on'?'on':x.type==='off'?'off':'unknown'});cursor=Math.max(cursor,b)});
     if(cursor<to)partsInHour.push({a:cursor,b:to,type:'unknown'});
-    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(auroraTheme?'#62c5b0':snowTheme?'#8bc9a8':'#47d69a'):p.type==='off'?(auroraTheme?'#d58eae':snowTheme?'#e2a0aa':'#ef8585'):(auroraTheme?'#a59bc5':snowTheme?'#e5dcf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
+    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#47d69a'):p.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#ef8585'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
     const current=dayKey==='today'&&hour===Math.floor(minute/60),secondHalf=minute%60>=30;
     const title=partsInHour.map(p=>clockFormat(p.a)+'–'+clockFormat(p.b)+' '+(p.type==='on'?'Світло':p.type==='off'?'Відключення':'Немає даних')).join(' · ');
     return '<div class="dtek-grid-hour '+(current?'current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:linear-gradient(90deg,'+smoothColorStops(stops).join(',')+')" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
@@ -2569,12 +2569,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function durationLabel(minutes){const h=Math.floor(minutes/60),m=Math.round(minutes%60),n=h%10,word=n===1&&h%100!==11?'година':n>=2&&n<=4&&(h%100<12||h%100>14)?'години':'годин';return h+' '+word+(m?' '+m+' хв':'');}
  function twelveMarkup(e,sec,key){
-  const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60,half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
+  const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',minute=sec/60,half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
   const active=dayKey==='today'?slots.find(x=>minute>=x.a&&minute<x.b):null,state=active?.type||'unknown';
   const polar=(r,a)=>({x:150+r*Math.cos(a),y:150+r*Math.sin(a)}),radius=101,circ=2*Math.PI*radius;
   let arcs='';
   const point=(m,r)=>{const a=((m-half)/720)*Math.PI*2-Math.PI/2;return {x:150+r*Math.cos(a),y:150+r*Math.sin(a)}};
-  const visibleSlots=slots.map(x=>({slot:x,start:Math.max(half,x.a),end:Math.min(halfEnd,x.b),color:x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd',r:dayKey==='tomorrow'&&x.type==='off'?111:radius})).filter(x=>x.end>x.start);
+  const visibleSlots=slots.map(x=>({slot:x,start:Math.max(half,x.a),end:Math.min(halfEnd,x.b),color:auroraTheme?(x.type==='on'?'#B7C96A':x.type==='off'?'#D98268':'#A9A39A'):(x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd'),r:dayKey==='tomorrow'&&x.type==='off'?111:radius})).filter(x=>x.end>x.start);
   visibleSlots.forEach(({slot:x,start,end,color, r:ringRadius})=>{
    const ringCirc=2*Math.PI*ringRadius;
    const drawPart=(a,b,opacity)=>{
@@ -2606,8 +2606,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(dayKey!=='today')return;
   const e=activeGroup?entryFor(activeGroup):null;if(!e)return;
   const minute=sec/60,half=minute>=720?720:0,angle=((minute-half)/720)*Math.PI*2-Math.PI/2;
-  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle);hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1))}
-  const p=period(e,sec,activeGroup),state=p?.state||'unknown',hasFutureOff=parts(e).some(slot=>slot.type==='off'&&slot.a>=minute),showTimer=Boolean(p&&(p.state==='off'||hasFutureOff)),rem=showTimer?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
+  const p=period(e,sec,activeGroup),state=p?.state||'unknown';
+  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),aurora=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora)hand.setAttribute('stroke',state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A')}
+  const hasFutureOff=parts(e).some(slot=>slot.type==='off'&&slot.a>=minute),hasFutureOff=parts(e).some(slot=>slot.type==='off'&&slot.a>=minute),showTimer=Boolean(p&&(p.state==='off'||hasFutureOff)),rem=showTimer?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
   if(status){status.innerHTML=statusBulbMarkup(state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено',state);if(card)card.className='twelve-current '+state}
   if(timer)timer.textContent=rem===null?'--:--:--':[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
   if(label)label.textContent=state==='off'?'До увімкнення':state==='on'?'До вимкнення':'До наступної зміни';
@@ -2649,8 +2650,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     });
     if(cursor<60)ranges.push({a:cursor,b:60,type:'unknown'});
     if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
-    const color=snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
-    const edgeColor=snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'#61efbd',off:'#f17b8a',unknown:'#71869a'};
+    const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',color=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
+    const edgeColor=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'#61efbd',off:'#f17b8a',unknown:'#71869a'};
     const stops=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
     const edgeStops=ranges.flatMap(x=>[edgeColor[x.type]+' '+(x.a/60*100).toFixed(2)+'%',edgeColor[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
@@ -7227,6 +7228,45 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 
 
 
+
+<!-- KR AURORA: enforce approved status colors on rendered schedule elements only -->
+<style id="kr-aurora-hard-status-rules">
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-segment.on,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-segment.on,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-scale-segment.on,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-scale-segment.on{background:#B7C96A!important;background-image:none!important;border-color:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-segment.off,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-segment.off,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-scale-segment.off,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-scale-segment.off{background:#D98268!important;background-image:none!important;border-color:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-segment.unknown,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-segment.unknown,
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-scale-segment.unknown,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-scale-segment.unknown{background:#A9A39A!important;background-image:none!important;border-color:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-hour:before{display:none!important;content:none!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-hour{background:var(--hour-fill)!important;background-image:var(--hour-fill)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-hour :is(span,b){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px #0008!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dayweather-hour:after{display:none!important;content:none!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dayweather-hour :is(b,span,em){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px #0008!important;opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-cell{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 2px #0008!important;opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .twelve-info :is(span,strong,small,em),
+:root[data-krr-theme="kr-aurora"] #dashHero .twelve-totals :is(span,b),
+:root[data-krr-theme="kr-aurora"] #dashHero .twelve-intervals :is(small,em){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .twelve-interval-list span{background:#D98268!important;border-color:#D98268!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-center-countdown.on{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-center-countdown.off{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-center-countdown.unknown{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dash-now,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dash-now,
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-now{background:#A9A39A!important;box-shadow:0 0 7px #A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .dtek18-now-label{background:#A9A39A!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-legend i.on,
+:root[data-krr-theme="kr-aurora"] #dashHero .dayweather-legend i.on{background:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-legend i.off,
+:root[data-krr-theme="kr-aurora"] #dashHero .dayweather-legend i.off{background:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero .dtek-grid-legend i.unknown,
+:root[data-krr-theme="kr-aurora"] #dashHero .dayweather-legend i.unknown{background:#A9A39A!important}
+</style>
 </body>
 
 </html>

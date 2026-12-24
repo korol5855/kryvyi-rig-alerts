@@ -2278,8 +2278,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
   for(const p of schedule){
    const current=active===p;
-   const baseColor=p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b';
-   const currentColor=p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8';
+   const aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
+   const currentColor=aurora24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
    if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,.48);
    if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
@@ -2374,7 +2374,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
      });
      const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2'):'#344456');
      const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed';
-     return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
+     return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+(auroraTheme?'!important':'')+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
     return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
    }).join('');
@@ -2544,7 +2544,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       cursor=b;
      });
      if(cursor<end){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' 100%')}
-     if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')"';
+     if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')'+(document.documentElement.getAttribute('data-krr-theme')==='kr-aurora'?'!important':'')+'"';
     }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');
@@ -11487,8 +11487,7 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-hour.unknown{background:#A9A39A!important}
 :root[data-krr-theme="kr-aurora"] #dailySchedulePage .dayweather-hour :is(b,span){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;opacity:1!important}
 /* 24-hour and 12-hour dial hands follow the current schedule state. */
-:root[data-krr-theme="kr-aurora"] #dashHero #dashDial svg .dash-hand,
-:root[data-krr-theme="kr-aurora"] #dashHero #dashTwelveView svg #twelveHand{stroke:#A9A39A!important}
+
 :root[data-krr-theme="kr-aurora"] #dashHero .dash-center-countdown.on{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
 :root[data-krr-theme="kr-aurora"] #dashHero .dash-center-countdown.off{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
 :root[data-krr-theme="kr-aurora"] #dashHero .dash-center-countdown.unknown{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}

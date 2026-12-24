@@ -7682,6 +7682,35 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 </style>
 
+
+<style id="kr-aurora-static-background-final">
+/* Keep Aurora's existing nebula colors, but remove every moving background layer. */
+:root[data-krr-theme="kr-aurora"] body{
+  animation:none!important;
+  background-attachment:scroll!important;
+  background-position:50% 50%!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+}
+/* Freeze animated nebula gradients on Aurora controls without changing their colors. */
+:root[data-krr-theme="kr-aurora"] body :is(
+  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],input[type="reset"],
+  .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,.header-schedule-button,
+  .kr-theme-choice,.secondary-action-button,.daily-back-button,.daily-share-button,
+  .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,.dash-group-tab,
+  .dash-group-switch,.secondary-action-icon,.support-link,.main-detail-schedule-button,
+  .daily-entry-button,.daily-view-tools a,.tg-link,.view-toggle,.show-all-btn,
+  .info-page-link,.app-page-nav a,.group-mode-switch button
+){
+  animation:none!important;
+  background-attachment:scroll!important;
+  background-position:50% 50%!important;
+}
+:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
+  animation:none!important;
+  background-position:50% 50%!important;
+}
+</style>
 </body>
 
 </html>

@@ -6488,6 +6488,27 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 </style>
 
 
+
+<!-- KR SNOW PAGE TWO: WHITE ONLY THE GRAPH BACKING SURFACES -->
+<style id="kr-snow-page-two-graph-backing-white">
+/* The page shell is untouched. These are the backing surfaces inside the seven graph views.
+   Hour/status cells and their individual colors are deliberately excluded. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-timeline-section,.dash-timeline-scroll,
+ .daily-heatmap,.daily-heat-grid-vertical,.daily-heatmap-grid,
+ .daily-groups-list,.daily-group-periods,
+ .dtek18-grid,.dtek18-rows,.dtek18-hours,
+ .dtek-grid-card,.dtek-grid-layout,
+ .dayweather-layout,.dayweather-card,.dayweather-grid,
+ .daily-forecast18-list,.daily-intervals-list,.daily-upcoming-list,
+ .twelve-intervals
+){
+ background:#fff!important;
+ background-color:#fff!important;
+ background-image:none!important;
+}
+</style>
+
 </body>
 
 </html>

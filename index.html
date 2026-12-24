@@ -7997,31 +7997,36 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 
 
 <style id="kr-aurora-no-outages-day-visibility-final">
-/* Aurora: the no-outages notice belongs to TODAY only. Tomorrow has its own pending notice. */
+/* Aurora: TODAY-only notice. Match the pending notice and outrank the generic main-surface rule. */
 html[data-krr-theme="kr-aurora"] body.tomorrow-static #dashNoOutagesNotice{
   display:none!important;
   visibility:hidden!important;
 }
-html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static) #dashNoOutagesNotice:not([hidden]){
+html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashNoOutagesNotice:not([hidden]){
   display:flex!important;
   flex-direction:column!important;
   gap:4px!important;
   padding:12px 15px!important;
   border:1px solid #ff69c4!important;
+  border-color:#ff69c4!important;
   border-radius:13px!important;
   background:linear-gradient(112deg,#278f91 0%,#6574b8 48%,#bd659f 100%)!important;
   background-color:#6574b8!important;
+  background-image:linear-gradient(112deg,#278f91 0%,#6574b8 48%,#bd659f 100%)!important;
+  background-size:220vw 220vh!important;
+  background-position:center center!important;
+  background-attachment:fixed!important;
   box-shadow:inset 0 0 0 1px rgba(255,220,246,.30),0 4px 16px rgba(35,12,48,.22)!important;
   color:#fffaff!important;
   -webkit-text-fill-color:#fffaff!important;
   font-family:Manrope,system-ui,sans-serif!important;
 }
-html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static) #dashNoOutagesNotice:not([hidden]) strong{
+html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashNoOutagesNotice:not([hidden]) strong{
   display:block!important;margin:0!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
   font:800 12px/1.35 Manrope,system-ui,sans-serif!important;
   text-shadow:0 1px 2px rgba(35,12,48,.72)!important;
 }
-html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static) #dashNoOutagesNotice:not([hidden]) span{
+html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashNoOutagesNotice:not([hidden]) span{
   display:block!important;margin:0!important;color:#ffe0f2!important;-webkit-text-fill-color:#ffe0f2!important;
   font:700 11px/1.4 Manrope,system-ui,sans-serif!important;
   text-shadow:0 1px 2px rgba(35,12,48,.82)!important;opacity:1!important;

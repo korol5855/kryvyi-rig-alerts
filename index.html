@@ -11361,27 +11361,21 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 <style id="kr-aurora-main-view-menu-match-daily">
-/* One shared Aurora skin for both View popups. Only their own option labels/content remain different. */
-:root[data-krr-theme="kr-aurora"] :is(
- #dashViewMenu,
- #dailySchedulePage .daily-view-tools .dash-view-menu
-){
+/* Main-screen Aurora View popup only. The detailed-schedule popup keeps its original styling untouched. */
+:root[data-krr-theme="kr-aurora"] #dashViewMenu{
  position:absolute!important;
  min-width:150px!important;
  padding:5px!important;
- background:linear-gradient(145deg,rgba(38,45,75,.96),rgba(64,43,77,.96),rgba(43,67,84,.96))!important;
- background-color:rgba(38,45,75,.96)!important;
- background-image:linear-gradient(145deg,rgba(38,45,75,.96),rgba(64,43,77,.96),rgba(43,67,84,.96))!important;
+ background:linear-gradient(145deg,rgba(38,45,75,.78),rgba(64,43,77,.78),rgba(43,67,84,.78))!important;
+ background-color:rgba(38,45,75,.78)!important;
+ background-image:linear-gradient(145deg,rgba(38,45,75,.78),rgba(64,43,77,.78),rgba(43,67,84,.78))!important;
  border:1px solid rgba(255,125,204,.72)!important;
  border-radius:14px!important;
  box-shadow:0 12px 28px rgba(15,9,30,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;
- backdrop-filter:blur(16px)!important;
- -webkit-backdrop-filter:blur(16px)!important;
+ backdrop-filter:blur(22px) saturate(1.45)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(1.45)!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(
- #dashViewMenu,
- #dailySchedulePage .daily-view-tools .dash-view-menu
-)>button{
+:root[data-krr-theme="kr-aurora"] #dashViewMenu>button{
  display:block!important;
  width:100%!important;
  min-height:36px!important;
@@ -11401,20 +11395,14 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  font:600 12px Manrope,sans-serif!important;
  text-shadow:none!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(
- #dashViewMenu,
- #dailySchedulePage .daily-view-tools .dash-view-menu
-)>button[aria-checked="true"]{
+:root[data-krr-theme="kr-aurora"] #dashViewMenu>button[aria-checked="true"]{
  background:linear-gradient(110deg,rgba(83,190,174,.28),rgba(139,111,190,.34),rgba(220,113,174,.30))!important;
  background-color:rgba(139,111,190,.28)!important;
  border:1px solid rgba(255,145,211,.52)!important;
  color:#fffaff!important;
  -webkit-text-fill-color:#fffaff!important;
 }
-:root[data-krr-theme="kr-aurora"] :is(
- #dashViewMenu,
- #dailySchedulePage .daily-view-tools .dash-view-menu
-)>button[aria-checked="true"]::after{
+:root[data-krr-theme="kr-aurora"] #dashViewMenu>button[aria-checked="true"]::after{
  content:none!important;
 }
 </style>

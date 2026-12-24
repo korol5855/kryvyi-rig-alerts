@@ -7874,9 +7874,12 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
    if(flake.x>width+8)flake.x=-8;
    else if(flake.x<-8)flake.x=width+8;
    ctx.beginPath();
-   ctx.fillStyle='rgba(255,255,255,'+flake.opacity+')';
-   ctx.shadowColor='rgba(210,235,255,.65)';
-   ctx.shadowBlur=flake.radius>2?5:2;
+   const lightTheme=document.documentElement.dataset.krrTheme==='kr-snow';
+   ctx.fillStyle=lightTheme
+    ?'rgba(54,91,117,'+Math.min(.98,flake.opacity*.95)+')'
+    :'rgba(255,255,255,'+flake.opacity+')';
+   ctx.shadowColor=lightTheme?'rgba(72,126,160,.72)':'rgba(210,235,255,.65)';
+   ctx.shadowBlur=lightTheme?(flake.radius>2?7:4):(flake.radius>2?5:2);
    ctx.arc(flake.x,flake.y,flake.radius,0,Math.PI*2);
    ctx.fill();
   }

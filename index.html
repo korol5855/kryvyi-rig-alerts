@@ -6828,41 +6828,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 
 </style>
 
-<style id="main-page-all-view-options-visible">
-/* Main page: keep all six dashboard view choices visible for direct comparison. */
-#dashHero.dash-hero{padding-top:112px!important}
-#dashHero .main-view-tools{
- position:absolute!important;top:10px!important;left:10px!important;right:10px!important;
- width:auto!important;display:block!important;z-index:30!important;
-}
-#dashHero .main-view-tools>#dashViewButton{display:none!important}
-#dashHero .main-view-tools>#dashViewMenu,
-#dashHero .main-view-tools>#dashViewMenu[hidden]{
- position:static!important;inset:auto!important;display:grid!important;
- grid-template-columns:repeat(3,minmax(0,1fr))!important;
- gap:5px!important;width:100%!important;min-width:0!important;
- margin:0!important;padding:0!important;
- border:0!important;border-radius:0!important;background:transparent!important;
- box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-#dashHero .main-view-tools>#dashViewMenu button{
- display:flex!important;align-items:center!important;justify-content:center!important;
- min-width:0!important;min-height:36px!important;padding:6px 4px!important;
- border:1px solid rgba(160,195,225,.28)!important;border-radius:9px!important;
- background:rgba(20,43,65,.72)!important;color:#d9e9f8!important;
- font:700 10px/1.15 Manrope,system-ui,sans-serif!important;text-align:center!important;
- white-space:normal!important;
-}
-#dashHero .main-view-tools>#dashViewMenu button[aria-checked="true"]{
- border-color:#8ef0d4!important;background:rgba(72,130,145,.72)!important;
- color:#fff!important;box-shadow:inset 0 0 0 1px rgba(142,240,212,.18)!important;
-}
-@media(max-width:420px){
- #dashHero.dash-hero{padding-top:116px!important}
- #dashHero .main-view-tools>#dashViewMenu{gap:4px!important}
- #dashHero .main-view-tools>#dashViewMenu button{min-height:38px!important;font-size:9px!important}
-}
-</style>
+
 </body>
 
 </html>
@@ -10539,76 +10505,13 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 
-<style id="aurora-main-view-single-surface">
-/* KR Aurora: the hero outline is the only panel; view choices sit directly on it. */
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools,
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu,
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu[hidden]{
- background:transparent!important;background-image:none!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;
- outline:0!important;padding:0!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu button{
- background:transparent!important;background-image:none!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;
- color:#e8e1ff!important;-webkit-text-fill-color:#e8e1ff!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu button[aria-checked="true"]{
- background:transparent!important;background-image:none!important;
- border:0!important;border-bottom:2px solid #8ef0d4!important;border-radius:0!important;
- box-shadow:none!important;color:#a8fff0!important;-webkit-text-fill-color:#a8fff0!important;
-}
-</style>
 
 
-<style id="aurora-dashboard-view-regression-fix">
-/* KR Aurora only: restore the View button and keep its choices in a popup. */
-:root[data-krr-theme="kr-aurora"] #dashHero.dash-hero{padding-top:56px!important}
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools{
- position:absolute!important;top:10px!important;left:auto!important;right:12px!important;
- width:auto!important;display:flex!important;align-items:center!important;
- justify-content:flex-end!important;z-index:1000!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewButton{
- display:inline-flex!important;position:relative!important;z-index:1002!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu,
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu[hidden]{
- position:absolute!important;top:calc(100% + 6px)!important;right:0!important;left:auto!important;
- display:none!important;grid-template-columns:1fr!important;
- width:min(220px,calc(100vw - 48px))!important;min-width:0!important;
- margin:0!important;padding:5px!important;
- border:0!important;border-radius:0!important;background:transparent!important;
- box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu:not([hidden]){
- display:grid!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu button{
- display:block!important;width:100%!important;min-height:0!important;
- margin:0!important;padding:10px 12px!important;
- border:0!important;border-radius:0!important;background:transparent!important;
- color:#f7efff!important;-webkit-text-fill-color:#f7efff!important;
- box-shadow:none!important;text-align:left!important;
- font:600 12px/1.35 Manrope,system-ui,sans-serif!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu button+button{
- border-top:1px solid rgba(255,244,255,.18)!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero .main-view-tools>#dashViewMenu button[aria-checked="true"]{
- color:#a8fff0!important;-webkit-text-fill-color:#a8fff0!important;
- background:rgba(255,255,255,.08)!important;
- border-left:2px solid #8ef0d4!important;
-}
-/* Keep the 24-hour clock face above its transparent dial holder. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial{
- position:relative!important;z-index:2!important;
- background:transparent!important;background-image:none!important;
- border:0!important;box-shadow:none!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg{
- position:relative!important;z-index:3!important;display:block!important;
-}
+
+
+
+
+<style id="aurora-dashboard-state-colors">
 /* Reassert distinct electricity states in every dashboard mode. */
 :root[data-krr-theme="kr-aurora"] #dashHero :is(
  .line.on,.group.on,.daily-group-period.on,.daily-interval.on,.daily-upcoming-event.on,
@@ -10635,8 +10538,5 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  background:linear-gradient(120deg,#948ab5 0%,#a69bc8 52%,#8eabc4 100%)!important;
  background-color:#9d97bf!important;color:#fffaff!important;
  -webkit-text-fill-color:#fffaff!important;border-color:rgba(240,231,255,.45)!important;
-}
-@media(max-width:600px){
- :root[data-krr-theme="kr-aurora"] #dashHero.dash-hero{padding-top:56px!important}
 }
 </style>

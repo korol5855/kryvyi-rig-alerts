@@ -11936,3 +11936,24 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-off{stroke:#804B3C!important}
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-unknown{stroke:#625F59!important}
 </style>
+
+<style id="kr-aurora-12h-remove-dial-square">
+/* Remove the decorative surface behind the 12-hour dial only; keep the dial artwork intact. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial-wrap,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial-wrap::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial-wrap::after,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial::after{
+ content:none!important;display:none!important;background:none!important;box-shadow:none!important;
+}
+</style>

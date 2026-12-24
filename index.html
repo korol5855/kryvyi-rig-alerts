@@ -1657,6 +1657,22 @@ body>.wrap{
 
 
 
+
+<style id="kr-aurora-timeline-remove-side-rails">
+/* Remove only the faint side rails around the complete timeline content column. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] #dashAltView::after{
+  border-left:0!important;
+  border-right:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background-image:none!important;
+  -webkit-filter:none!important;
+  filter:none!important;
+}
+</style>
+
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">

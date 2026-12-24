@@ -14012,32 +14012,39 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <style id="kr-aurora-detailed-schedule-legend-capsule">
-/* KR Aurora only: mirror the single blended legend capsule used by Original/Snow. */
+/* KR Aurora only: three visible, adjoining color panels inside the existing capsule. */
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
   display:block!important;box-sizing:border-box!important;width:100%!important;
-  padding:9px 12px!important;margin:0 0 12px!important;
-  border:1px solid transparent!important;border-radius:12px!important;
-  background:linear-gradient(110deg,#B7C96A 0%,#A9A39A 50%,#D98268 100%) padding-box,linear-gradient(100deg,#A98AD8 0%,#A98AD8 100%) border-box!important;
-  box-shadow:none!important;
+  padding:3px!important;margin:0 0 12px!important;
+  border:1px solid #A98AD8!important;border-radius:12px!important;
+  background:#A98AD8!important;box-shadow:none!important;
 }
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend{
-  display:flex!important;flex-wrap:wrap!important;box-sizing:border-box!important;
-  width:100%!important;align-items:center!important;justify-content:space-around!important;
-  gap:11px!important;padding:0!important;margin:0!important;
-  border:0!important;border-radius:0!important;background:transparent!important;
-  box-shadow:none!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+  display:flex!important;flex-wrap:nowrap!important;box-sizing:border-box!important;
+  width:100%!important;align-items:stretch!important;justify-content:stretch!important;
+  gap:2px!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:8px!important;background:transparent!important;
+  box-shadow:none!important;color:#28251f!important;-webkit-text-fill-color:#28251f!important;
 }
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span{
-  display:inline-flex!important;align-items:center!important;white-space:nowrap!important;
-  color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+  display:inline-flex!important;flex:1 1 0!important;min-width:0!important;
+  align-items:center!important;justify-content:center!important;gap:6px!important;
+  padding:9px 5px!important;white-space:nowrap!important;border-radius:0!important;
+  color:#28251f!important;-webkit-text-fill-color:#28251f!important;
+  font-size:inherit!important;
 }
-:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-on{
-  background:#B7C96A!important;background-color:#B7C96A!important;color:#B7C96A!important;
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-on){
+  order:1!important;background:#B7C96A!important;border-radius:7px 0 0 7px!important;
 }
-:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-unknown{
-  background:#A9A39A!important;background-color:#A9A39A!important;color:#A9A39A!important;
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-unknown){
+  order:2!important;background:#A9A39A!important;
 }
-:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-off{
-  background:#D98268!important;background-color:#D98268!important;color:#D98268!important;
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-off){
+  order:3!important;background:#D98268!important;border-radius:0 7px 7px 0!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i{
+  display:inline-block!important;flex:0 0 9px!important;width:9px!important;height:9px!important;
+  margin:0!important;border-radius:50%!important;background:#fff!important;
+  color:#fff!important;box-shadow:0 0 0 1px rgba(40,37,31,.48)!important;
 }
 </style>

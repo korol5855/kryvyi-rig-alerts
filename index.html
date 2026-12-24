@@ -8308,36 +8308,57 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 
 
 <style id="kr-aurora-settings-match-back-button-fill">
-/* Aurora: one clear outline on each actual settings card, not on nested wrappers/icons. */
-:root[data-krr-theme="kr-aurora"] body :is(
-  #secondaryInfoPage .push-settings-panel,
-  #secondaryInfoPage .settings-community-link,
-  #secondaryInfoPage .secondary-action-button,
-  #secondaryInfoPage .info-card,
-  #secondaryInfoPage .unique-visitor-counter,
-  #krSettingsBackButton,
-  .support-link
-){
-  background-color:rgba(119,91,151,.28)!important;
-  background-image:linear-gradient(118deg,
-    rgba(153,165,220,.58) 0%,
-    rgba(190,145,205,.60) 27%,
-    rgba(222,151,194,.62) 50%,
-    rgba(184,157,218,.60) 73%,
-    rgba(139,177,218,.56) 100%)!important;
-  background-size:220% 220%!important;
-  background-position:0% 50%!important;
-  background-attachment:scroll!important;
-  border:2px solid rgba(255,190,228,.96)!important;
+/* Aurora settings: a single fine pink outline on each card. Keep Back/support controls untouched. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .push-settings-panel,
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .settings-community-link,
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .secondary-action-button,
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .info-card,
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .unique-visitor-counter{
+  border:1px solid rgba(255,112,198,.78)!important;
+  box-shadow:none!important;
+}
+/* Notification and switch rows keep their original size; animation/snow rows are slightly more compact. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .animation-setting-panel,
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .snow-setting-panel{
+  padding:7px 10px!important;
+  margin-bottom:8px!important;
+}
+/* Telegram links: separate neat cards, no parent outline underneath them. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .settings-community{
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .settings-community-links{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:7px!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .settings-community-link{
+  border:1px solid rgba(255,112,198,.78)!important;
+  border-radius:11px!important;
+  box-shadow:none!important;
+}
+/* Information and Administration: outline each row, not the shared wrapper. */
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .secondary-actions{
+  gap:7px!important;
+  border:0!important;
+  border-radius:0!important;
+  overflow:visible!important;
+  background:transparent!important;
   box-shadow:none!important;
 }
 :root[data-krr-theme="kr-aurora"] #secondaryInfoPage .secondary-action-button{
-  border:2px solid rgba(255,190,228,.96)!important;
+  min-height:42px!important;
+  border:1px solid rgba(255,112,198,.78)!important;
+  border-radius:11px!important;
+  background:var(--aurora-settings-surface)!important;
   box-shadow:none!important;
 }
 :root[data-krr-theme="kr-aurora"] #secondaryInfoPage .secondary-action-button+.secondary-action-button,
 :root[data-krr-theme="kr-aurora"] #secondaryInfoPage .settings-community-link+.settings-community-link{
-  border-top:2px solid rgba(255,190,228,.96)!important;
+  border-top:1px solid rgba(255,112,198,.78)!important;
 }
 :root[data-krr-theme="kr-aurora"] #secondaryInfoPage :is(
   .push-settings-copy h2,.push-settings-copy p,.push-settings-status,
@@ -8347,6 +8368,17 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 ){
   color:#fffaff!important;
   -webkit-text-fill-color:#fffaff!important;
+}
+/* Restore the Back button's original styling; it is not part of the settings-card repaint. */
+:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #krSettingsBackButton{
+  border:1px solid #2c506a!important;
+  border-radius:10px!important;
+  background:#102638!important;
+  background-image:none!important;
+  background-color:#102638!important;
+  color:#aeeaff!important;
+  -webkit-text-fill-color:#aeeaff!important;
+  box-shadow:none!important;
 }
 </style>
 

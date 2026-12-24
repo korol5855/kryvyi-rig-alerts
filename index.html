@@ -6416,6 +6416,24 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 </style>
 
+
+
+<!-- KR SNOW: WHITE GRAPH CANVAS FOR ALL SEVEN DETAILED-SCHEDULE VIEWS -->
+<style id="kr-snow-seven-views-white-graph-canvas">
+/* Change only the backing surface beneath each graph; keep all state fills,
+   graph lines, labels, borders, and layout rules untouched. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-timeline-scroll,
+ .daily-heatmap,.daily-heat-grid-vertical,.daily-heatmap-grid,
+ .dtek18-grid,.dtek18-rows,.dtek-grid-card,.dtek-grid-layout,
+ .dayweather-card,.dayweather-grid,
+ .twelve-intervals,.daily-groups-list,.daily-intervals-list,.daily-upcoming-list
+){
+ background:linear-gradient(145deg,#ffffff 0%,#fbfdff 55%,#f5f9fc 100%)!important;
+ background-color:#ffffff!important;
+}
+</style>
+
 </body>
 
 </html>

@@ -14653,10 +14653,12 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <style id="tomorrow-outage-intervals-no-blue-outline">
-/* Tomorrow outage-interval view: remove only the blue perimeter from interval cards. */
+/* Tomorrow outage-interval view: remove the blue perimeter/glow from interval cards only. */
 :root[data-krr-theme] body.tomorrow-static.krr-daily-intervals-view #dailySchedulePage .daily-interval{
  border-color:transparent!important;
  outline:none!important;
+ box-shadow:none!important;
+ filter:none!important;
 }
 </style>
 

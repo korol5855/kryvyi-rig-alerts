@@ -2489,7 +2489,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       borderColors.push(borderColor+' '+left+'%',borderColor+' '+right+'%');
      });
      const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#344456');
-     const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed',mixedSnow=snowTheme&&states.length>1,tileStyle=mixedSnow?'background:linear-gradient(90deg,'+colors.join(',')+') padding-box,linear-gradient(90deg,'+borderColors.join(',')+') border-box!important;border:1px solid transparent!important;background-clip:padding-box,border-box!important;background-origin:padding-box,border-box!important':'background:'+bg+((auroraTheme||(snowTheme&&states.length>1))?'!important':'');
+     const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed',mixedSnow=snowTheme&&states.length>1,tileStyle=mixedSnow?'background:transparent!important;background-image:none!important;border:1px solid #bdcbd5!important;':'background:'+bg+((auroraTheme||(snowTheme&&states.length>1))?'!important':'');
      return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="'+tileStyle+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
     return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
@@ -2652,7 +2652,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const currentClass=h===currentHour&&(key===selectedGroup||key===selectedGroup2)?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
-     const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'transparent',off:'transparent',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
      const stops=[];let cursor=start;
      segments.forEach(segment=>{
       const a=Math.max(cursor,segment.a),b=segment.b;
@@ -2663,7 +2663,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       cursor=b;
      });
      if(cursor<end){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' 100%')}
-     if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')'+(snowTheme?'!important':'')+'"';
+     if(stops.length)mixedStyle=snowTheme?' style="background:transparent!important;background-image:none!important"':' style="background:linear-gradient(180deg,'+stops.join(',')+')" ';
     }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');
@@ -2777,7 +2777,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
     const label=String(hour).padStart(2,'0');
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
-    const paint=cls==='mixed'&&!snowTheme?'background:linear-gradient(90deg,'+stops+') padding-box,linear-gradient(90deg,'+edgeStops+') border-box!important;border:1px solid transparent!important;background-origin:padding-box,border-box!important;background-clip:padding-box,border-box!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;':'background:linear-gradient(90deg,'+stops+')!important';
+    const paint=cls==='mixed'&&snowTheme?'background:transparent!important;background-image:none!important;border:1px solid #bdcbd5!important;box-shadow:none!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;':cls==='mixed'&&!snowTheme?'background:linear-gradient(90deg,'+stops+') padding-box,linear-gradient(90deg,'+edgeStops+') border-box!important;border:1px solid transparent!important;background-origin:padding-box,border-box!important;background-clip:padding-box,border-box!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;':'background:linear-gradient(90deg,'+stops+')!important';
     return '<span class="dtek18-cell '+cls+'" style="'+paint+'" title="'+label+':00 · '+detail+'">'+label+'</span>';
    }).join('');
    const exportRanges=[];let exportCursor=0;
@@ -9406,13 +9406,13 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-row{background:#fff!important;border:1px solid #c6d9e5!important;border-radius:11px!important;box-shadow:0 3px 9px rgba(42,83,111,.05)!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-number{background:#e3eff6!important;color:#245b7b!important;-webkit-text-fill-color:#245b7b!important;border:1px solid #bfd4e2!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-period{border:1px solid transparent!important}
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-period.on{background:#d8f0e3!important;border-color:#9bcfb5!important;color:#176a4c!important}
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-period.off{background:#f7dfe3!important;border-color:#e5aeb7!important;color:#a63849!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-period.on{background:transparent!important;background-image:none!important;border-color:#9bcfb5!important;color:#176a4c!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-period.off{background:transparent!important;background-image:none!important;border-color:#e5aeb7!important;color:#a63849!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-period.unknown{background:#e8eef2!important;border-color:#cbd7df!important;color:#586d7c!important}
 
 /* Interval cards: less washed out, with clear outage emphasis. */
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-interval{background:linear-gradient(145deg,#e6f1f7,#dcebf4)!important;border:1px solid #b6cedd!important;box-shadow:0 4px 12px rgba(42,83,111,.08)!important;color:#29485e!important}
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-interval.is-current{background:#f8e5e8!important;border-color:#d98794!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-interval.is-current{background:transparent!important;background-image:none!important;border-color:#d98794!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-interval-top strong{color:#244c65!important;-webkit-text-fill-color:#244c65!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-interval-top small,:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-interval-top em{color:#a63849!important;-webkit-text-fill-color:#a63849!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-interval-group{background:#fff!important;border:1px solid #b9d0df!important;color:#245b7b!important;-webkit-text-fill-color:#245b7b!important}
@@ -11025,11 +11025,11 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  color:#29485e!important;-webkit-text-fill-color:#29485e!important;text-shadow:none!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-period.on{
- background:linear-gradient(145deg,#e1f4eb 0%,#ccebdc 100%)!important;
+ background:transparent!important;background-image:none!important;
  border-color:#91ceb2!important;color:#145c43!important;-webkit-text-fill-color:#145c43!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-period.off{
- background:linear-gradient(145deg,#fbeaec 0%,#f3d5da 100%)!important;
+ background:transparent!important;background-image:none!important;
  border-color:#e2aab4!important;color:#922d3d!important;-webkit-text-fill-color:#922d3d!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-period :is(b,small){
@@ -12063,8 +12063,8 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 /* Typical map: solid tiles use the same flat state colors as each half of a mixed tile. */
 body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#38c998!important}
 body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e66b79!important}
-:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#bfe5d0!important;border-color:#82c5a2!important}
-:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#f0c4cb!important;border-color:#dc929e!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#82c5a2!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#dc929e!important}
 /* DTEK: every hourly tile has one consistent perimeter; only its fill can be split. */
 body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff20!important}
 :root[data-krr-theme="kr-snow"] body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#bdcbd5!important}
@@ -12084,10 +12084,10 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  background:#52677e!important;border-color:#91a5b8!important;color:#fff!important;
 }
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.on{
- background:#bfe5d0!important;border-color:#65b98c!important;color:#174d36!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#65b98c!important;color:#174d36!important;
 }
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.off{
- background:#f0c4cb!important;border-color:#d87988!important;color:#702b36!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#d87988!important;color:#702b36!important;
 }
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.unknown{
  background:#e5edf2!important;border-color:#a8bac7!important;color:#40586a!important;

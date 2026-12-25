@@ -8120,25 +8120,6 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
   background-color:rgba(181,96,146,.88)!important;
   border:1px solid rgba(255,112,198,.96)!important;
 }
-:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
-  background:linear-gradient(112deg,rgba(193,123,159,.96) 0%,rgba(210,138,169,.96) 52%,rgba(189,101,159,.96) 100%)!important;
-  background-color:rgba(200,126,164,.96)!important;
-  border:1px solid rgba(255,125,204,.88)!important;
-  box-shadow:inset 0 0 0 1px rgba(255,220,246,.18),0 0 0 1px rgba(210,125,190,.12)!important;
-}
-</style>
-
-
-
-<style id="kr-aurora-group-switch-button-flat-rose">
-/* Aurora: remove the metallic multi-tone effect from the selected group button; keep its rose fill and outline. */
-:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
-  background:#c87ea4!important;
-  background-color:#c87ea4!important;
-  background-image:none!important;
-  border:1px solid rgba(255,125,204,.88)!important;
-  box-shadow:inset 0 0 0 1px rgba(255,220,246,.18),0 0 0 1px rgba(210,125,190,.12)!important;
-}
 </style>
 
 
@@ -8347,21 +8328,6 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
   border:1px solid rgba(218,207,239,.42)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important;
 }
-:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="false"]{
-  background:rgba(255,255,255,.075)!important;
-  background-image:none!important;
-  border:1px solid rgba(224,215,243,.26)!important;
-  color:#eee8f8!important;-webkit-text-fill-color:#eee8f8!important;
-  box-shadow:none!important;filter:none!important;
-}
-:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
-  background:linear-gradient(120deg,#4cae9f 0%,#70bdb8 48%,#9b91b8 100%)!important;
-  background-color:#70bdb8!important;background-image:linear-gradient(120deg,#4cae9f 0%,#70bdb8 48%,#9b91b8 100%)!important;
-  border:1px solid rgba(207,255,239,.62)!important;
-  color:#173b3b!important;-webkit-text-fill-color:#173b3b!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 0 2px rgba(113,203,184,.14)!important;
-  filter:none!important;animation:none!important;
-}
 </style>
 
 <!-- KR AURORA: GROUP PICKER UNSELECTED TILE TRANSPARENCY -->
@@ -8377,30 +8343,24 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 </style>
 
 
-<style id="kr-aurora-dashboard-group-button-match">
-/* Aurora: keep one real selected button inside the existing shared capsule; the other group stays plain text. */
-:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="false"]{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:1px solid transparent!important;
-  color:rgba(244,226,248,.88)!important;
-  -webkit-text-fill-color:rgba(244,226,248,.88)!important;
-  box-shadow:none!important;
-  filter:none!important;
-  animation:none!important;
+
+<style id="kr-aurora-group-switch-single-source">
+/* One source of truth: the active group is the only button; the other is plain text. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch .dash-group-tab{
+  min-width:34px!important;width:34px!important;height:30px!important;min-height:30px!important;
+  padding:0 3px!important;border-radius:7px!important;
+  font-size:11px!important;line-height:1!important;
+  transition:background .18s,border-color .18s,color .18s,box-shadow .18s!important;
 }
-:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
-  background:#c87ea4!important;
-  background-color:#c87ea4!important;
-  background-image:none!important;
-  border:1px solid rgba(255,125,204,.88)!important;
-  border-radius:7px!important;
-  color:#fffaff!important;
-  -webkit-text-fill-color:#fffaff!important;
-  box-shadow:inset 0 1px 0 rgba(255,220,246,.22),0 1px 3px rgba(35,12,48,.18)!important;
-  filter:none!important;
-  animation:none!important;
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="false"]{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:1px solid transparent!important;box-shadow:none!important;filter:none!important;animation:none!important;
+  color:rgba(244,226,248,.88)!important;-webkit-text-fill-color:rgba(244,226,248,.88)!important;
+}
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
+  background:#c87ea4!important;background-color:#c87ea4!important;background-image:none!important;
+  border:1px solid rgba(255,125,204,.88)!important;box-shadow:inset 0 1px 0 rgba(255,220,246,.22),0 1px 3px rgba(35,12,48,.18)!important;
+  color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;filter:none!important;animation:none!important;
 }
 </style>
 
@@ -12589,44 +12549,6 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <!-- KR AURORA: SINGLE ACTIVE GROUP IN DASHBOARD CAPSULE -->
-<style id="kr-aurora-group-switch-single-active-final">
-/* Aurora active tab: continuous animated blue-to-violet-to-rose nebula gradient. */
-:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="false"]{
- background:transparent!important;
- background-color:transparent!important;
- background-image:none!important;
- border-color:transparent!important;
- color:rgba(244,226,248,.82)!important;
- -webkit-text-fill-color:rgba(244,226,248,.82)!important;
- box-shadow:none!important;
- animation:none!important;
-}
-:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
- background-color:rgba(111,112,171,.92)!important;
- background-image:linear-gradient(112deg,
-  #438fbd 0%,
-  #5e83bd 18%,
-  #8177b9 38%,
-  #a875b0 58%,
-  #c17b9f 76%,
-  #d28aa9 88%,
-  #438fbd 100%)!important;
- background-size:260% 260%!important;
- background-position:0% 50%!important;
- border-color:rgba(226,151,204,.78)!important;
- color:#fffaff!important;
- -webkit-text-fill-color:#fffaff!important;
- box-shadow:0 0 0 2px rgba(210,125,190,.14)!important;
-}
-@media(prefers-reduced-motion:reduce){
- :root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
-  animation:none!important;background-position:50% 50%!important;
- }
-}
-</style>
-
-
-
 <!-- KR AURORA: MATCH EXISTING MAIN DASHBOARD OUTLINES TO BUTTON ROSE -->
 <style id="kr-aurora-main-dashboard-rose-outlines">
 /* Recolor existing dashboard panel borders only; preserve fills, geometry and state colors. */
@@ -12686,9 +12608,6 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 /* The group selector's existing outer capsule and the active tab's existing inset frame. */
 :root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch{
   border-color:rgba(255,112,198,.96)!important;
-}
-:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
-  box-shadow:inset 0 0 0 1px rgba(255,112,198,.88),0 0 0 2px rgba(210,125,190,.14)!important;
 }
 /* Existing framed cards, graph canvases and outlined hourly/schedule tiles across main-page views. */
 :root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero :is(
@@ -13984,14 +13903,6 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) .main-daytabs .tab:nth-child(2){
  background:linear-gradient(120deg,rgba(83,157,202,.78),rgba(139,132,194,.78))!important;
  background-color:rgba(83,157,202,.78)!important;
-}
-:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashGroupSwitch .dash-group-tab{
- background:linear-gradient(120deg,rgba(69,178,174,.78),rgba(104,157,202,.78))!important;
- background-color:rgba(69,178,174,.78)!important;
-}
-:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
- background:linear-gradient(120deg,rgba(76,190,174,.92),rgba(125,151,204,.92))!important;
- background-color:rgba(76,190,174,.92)!important;
 }
 :root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashViewButton{
  background:linear-gradient(120deg,rgba(92,160,199,.82),rgba(143,133,195,.82))!important;

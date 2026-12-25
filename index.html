@@ -11838,14 +11838,6 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  color:#392451!important;
  -webkit-text-fill-color:#392451!important;
 }
-/* Scale view: preserve the approved violet capsule; selected group is only subtly darker. */
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
- background:linear-gradient(145deg,#dfd0ed 0%,#d2bee5 100%)!important;
- background-color:#d2bee5!important;
- border-color:#9872bd!important;
- color:#392451!important;
- -webkit-text-fill-color:#392451!important;
-}
 /* State cells retain their existing green, red, gray and mixed fills. */
 </style>
 
@@ -11879,12 +11871,1343 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  text-shadow:none!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-group.selected{
-  background:linear-gradient(180deg,#d0b9e8,#bfa0dc)!important;
-  background-color:#bfa0dc!important;
-  color:#38234e!important;
-  -webkit-text-fill-color:#38234e!important;
-  border-color:#9872bd!important;
+ color:#38234e!important;
+ -webkit-text-fill-color:#38234e!important;
+ border-color:#9872bd!important;
 }
+</style>
+
+
+<!-- KR SNOW FORECAST: REMOVE NESTED WHITE LAYERS -->
+<style id="kr-snow-forecast-remove-nested-white-layers">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list{
+ background:transparent!important;
+ background-color:transparent!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout{
+ background:transparent!important;
+ background-color:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ padding:0!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-card,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-grid{
+ background:transparent!important;
+ background-color:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+</style>
+
+<style id="kr-snow-detailed-tomorrow-pending-match-main">
+/* KR Snow detailed schedule: tomorrow-not-published notice must match the main page's light palette. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dailyTomorrowPending{
+ background:linear-gradient(135deg,#f5f0fb,#eee7f7)!important;
+ border:1px solid #d5c5e8!important;
+ border-left:3px solid #a98bcf!important;
+ color:#55436d!important;
+ box-shadow:0 3px 10px rgba(91,66,125,.07)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dailyTomorrowPending strong{
+ color:#49365f!important;
+ -webkit-text-fill-color:#49365f!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dailyTomorrowPending span{
+ color:#6d5a82!important;
+ -webkit-text-fill-color:#6d5a82!important;
+}
+</style>
+
+<style id="kr-snow-detailed-header-weather-contrast">
+/* KR Snow detailed schedule: improve contrast of the compact weather readout in the top header. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .header-weather{
+ color:#294b62!important;
+ font-weight:700!important;
+ opacity:1!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .header-weather-icon{
+ color:#42647a!important;
+ opacity:1!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .header-weather-temp{
+ color:#17384e!important;
+ -webkit-text-fill-color:#17384e!important;
+ font-weight:900!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .header-weather-desc{
+ color:#294b62!important;
+ -webkit-text-fill-color:#294b62!important;
+ font-weight:750!important;
+ opacity:1!important;
+}
+</style>
+
+
+<style id="kr-snow-main-header-weather-contrast">
+/* KR Snow main screen: make the compact weather readout as legible as on the detailed schedule. */
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-weather{
+ color:#294b62!important;
+ font-weight:700!important;
+ opacity:1!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-weather-icon{
+ color:#42647a!important;
+ opacity:1!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-weather-temp{
+ color:#17384e!important;
+ -webkit-text-fill-color:#17384e!important;
+ font-weight:900!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-weather-desc{
+ color:#294b62!important;
+ -webkit-text-fill-color:#294b62!important;
+ font-weight:750!important;
+ opacity:1!important;
+}
+</style>
+
+
+<style id="kr-snow-current-outage-interval-purple-outline">
+/* KR Snow detailed schedule: vivid violet outline only on active outage interval cards marked ЗАРАЗ. */
+:root[data-krr-daily-shell="snow"] body.krr-daily-intervals-view #dailySchedulePage .daily-interval.is-current{
+ border:2px solid #6d28d9!important;
+ border-color:#6d28d9!important;
+ outline:2px solid #6d28d9!important;
+ outline-offset:-2px!important;
+ box-shadow:0 0 0 1px rgba(109,40,217,.42),0 0 12px rgba(109,40,217,.28)!important;
+}
+</style>
+
+
+
+
+<!-- KR SNOW TIMELINE GROUP RAILS: FORCE THE APPROVED LAVENDER PALETTE -->
+<style id="kr-snow-timeline-group-rails-final">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label{
+ border-radius:999px!important;clip-path:none!important;
+ background:linear-gradient(145deg,#f1ebf8 0%,#e8def2 100%)!important;
+ background-color:#eee6f7!important;
+ border:1px solid #b99bdc!important;
+ color:#493264!important;
+ -webkit-text-fill-color:#493264!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
+ background:linear-gradient(145deg,#e5d9f1 0%,#d9c8e9 100%)!important;
+ background-color:#d9c8e9!important;
+ border-color:#9872bd!important;
+ color:#392451!important;
+ -webkit-text-fill-color:#392451!important;
+ box-shadow:0 0 9px rgba(169,139,207,.28)!important;
+}
+</style>
+
+<!-- KR SNOW MAIN AND DAILY TIMELINE LABELS: HIGH-SPECIFICITY LAVENDER OVERRIDE -->
+
+<!-- KR SNOW DETAILED GRAPH ONLY: FORCE LAVENDER GROUP LABELS -->
+
+
+
+<!-- KR ORIGINAL SCALE: TIME MARKER WITHOUT GLOW -->
+<style id="kr-original-scale-time-marker-no-glow">
+/* Keep the current-time marker and its time label exactly as styled; remove all glow only. */
+body.krr-schedule-tab-view #dashTimeline .dash-now,
+body.krr-schedule-tab-view #dashTimeline .dash-now span,
+body.krr-schedule-tab-view #dashTimeline .dash-now::before,
+body.krr-schedule-tab-view #dashTimeline .dash-now::after{
+ box-shadow:none!important;
+ filter:none!important;
+ text-shadow:none!important;
+}
+</style>
+
+<!-- KR SNOW THEME PICKER: LIGHT MENU ON DETAILED SCHEDULE -->
+<style id="kr-snow-theme-picker-daily-shell">
+/* The detailed 18-group page keeps its own Snow marker while the schedule renderer
+   uses the Original rendering mode internally. The theme menu must follow Snow. */
+:root[data-krr-daily-shell="snow"] .kr-theme-picker{
+ background:linear-gradient(145deg,#fff,#f1f6fa)!important;
+ color:#1b3044!important;
+ border:1px solid #c8d8e4!important;
+ box-shadow:0 12px 32px rgba(35,74,103,.16)!important;
+}
+:root[data-krr-daily-shell="snow"] .kr-theme-picker-title,
+:root[data-krr-daily-shell="snow"] .kr-theme-choice-copy{color:#1b3044!important}
+:root[data-krr-daily-shell="snow"] .kr-theme-choice{
+ background:#f4f8fb!important;
+ background-color:#f4f8fb!important;
+ color:#1b3044!important;
+ border:1px solid #c8d8e4!important;
+ box-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] .kr-theme-choice[aria-pressed="true"]{
+ background:#dceef8!important;
+ border-color:#75a9c7!important;
+ color:#104f70!important;
+}
+:root[data-krr-daily-shell="snow"] .kr-theme-choice-copy small,
+:root[data-krr-daily-shell="snow"] .kr-theme-picker-note{color:#60788d!important}
+:root[data-krr-daily-shell="snow"] .kr-theme-check{color:#16845f!important}
+</style>
+
+
+<!-- KR SNOW SCALE: PURPLE OUTLINE FOR ALL 18 GROUP LABELS -->
+<style id="kr-snow-scale-purple-group-outlines">
+/* Scale view only: separate lavender group tiles from the pink page background. */
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row .dash-row-label,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row .dash-row-label::before{
+ border:2px solid #9872c4!important;
+ border-color:#9872c4!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 0 0 1px rgba(128,84,181,.14)!important;
+}
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label,
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label::before{
+ border-color:#70469f!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 0 0 2px rgba(128,84,181,.20)!important;
+}
+</style>
+
+
+<!-- KR SNOW: MATCH STATUS DOTS AND COUNT TEXT TO SITE PALETTE ONLY -->
+<style id="kr-snow-status-colors-only">
+/* Match the dark-theme status treatment, translated into the softer KR Snow palette. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-on){color:#287b59!important;-webkit-text-fill-color:#287b59!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-unknown){color:#718391!important;-webkit-text-fill-color:#718391!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-off){color:#b94d5d!important;-webkit-text-fill-color:#b94d5d!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend .tl-on{
+ background:linear-gradient(180deg,#e9fff3 0%,#a9e8c8 42%,#3b9b72 100%)!important;
+ color:#3b9b72!important;box-shadow:0 0 7px rgba(59,155,114,.30),inset 0 0 0 1px rgba(255,255,255,.85)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend .tl-unknown{
+ background:linear-gradient(180deg,#f4f7f9 0%,#cbd5dc 48%,#8799a6 100%)!important;
+ color:#8799a6!important;box-shadow:0 0 6px rgba(113,131,145,.22),inset 0 0 0 1px rgba(255,255,255,.8)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend .tl-off{
+ background:linear-gradient(180deg,#fff0f1 0%,#efb5bd 45%,#d66a78 100%)!important;
+ color:#d66a78!important;box-shadow:0 0 7px rgba(214,106,120,.28),inset 0 0 0 1px rgba(255,255,255,.82)!important;
+}
+/* Keep the existing live-count strip and layout; restore its visible green-neutral-red blend. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
+ background:linear-gradient(105deg,#d9eee3 0%,#edf3f7 49%,#f4e0e4 100%)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on *{
+ color:#287b59!important;-webkit-text-fill-color:#287b59!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off *{
+ color:#b94d5d!important;-webkit-text-fill-color:#b94d5d!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on .daily-count-dot{
+ background:linear-gradient(135deg,#a9e8c8 0%,#3b9b72 100%)!important;border:0!important;
+ box-shadow:0 0 5px rgba(59,155,114,.24)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off .daily-count-dot{
+ background:linear-gradient(135deg,#efb5bd 0%,#d66a78 100%)!important;border:0!important;
+ box-shadow:0 0 5px rgba(214,106,120,.22)!important;
+}
+</style>
+
+
+
+
+<!-- KR SNOW TYPICAL MAP: KEEP THE APPROVED TILE PALETTE AND VIOLET CURRENT-HOUR FRAME -->
+<style id="kr-snow-typical-map-final-colors">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{
+ background:#79c99a!important;background-color:#79c99a!important;background-image:none!important;border-color:#65b98c!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{
+ background:#e88f9c!important;background-color:#e88f9c!important;background-image:none!important;border-color:#d87988!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.mixed{border-color:#b99bdc!important}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.unknown{
+ background:#e5dcf2!important;background-color:#e5dcf2!important;background-image:none!important;border-color:#c7b1e2!important;color:#604b7c!important;-webkit-text-fill-color:#604b7c!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:2px solid #9874c7!important;outline-offset:-2px!important;box-shadow:inset 0 0 0 2px #9874c7,0 0 7px rgba(152,116,199,.25)!important;
+}
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:2px solid #9874c7!important;outline-color:#9874c7!important;box-shadow:inset 0 0 0 2px #9874c7,0 0 7px rgba(152,116,199,.25)!important;
+}
+</style>
+
+<!-- The selected Typical map group is subtly darker than the idle lavender capsules. -->
+<style id="kr-snow-typical-map-selected-group-final">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-group.selected{
+ background:linear-gradient(180deg,#d0b9e8,#bfa0dc)!important;background-color:#bfa0dc!important;color:#38234e!important;-webkit-text-fill-color:#38234e!important;border-color:#9872bd!important;
+}
+</style>
+
+<!-- KR SNOW: RESTORE PURPLE SCALE SELECTION AND FORECAST CARD OUTLINE -->
+<style id="kr-snow-purple-selection-restoration">
+/* KR Snow scale: restore the purple group-label outline and selected track. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row .dash-row-label{
+ border:2px solid #9872c4!important;
+ border-color:#9872c4!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
+ border-color:#70469f!important;color:#70469f!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px rgba(128,84,181,.2)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-track{
+ border:3px solid #9872c4!important;
+ box-sizing:border-box!important;
+ border-radius:6px!important;
+ outline:none!important;outline-offset:0!important;
+ box-shadow:none!important;
+}
+/* Forecast 18 groups: moderate corner rounding for every group card; selected card gets a complete purple frame. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout{
+ border-radius:8px!important;overflow:visible!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout.selected-group-card{
+ border:2px solid #9872c4!important;border-radius:8px!important;
+ box-shadow:0 0 0 1px rgba(128,84,181,.18),0 2px 8px rgba(112,70,159,.10)!important;
+}
+</style>
+
+
+<!-- FINAL: hidden group selection must return the primary timeline to its exact base appearance -->
+
+<!-- Mixed-hour colors and orientation are generated from chronological schedule segments. -->
+
+
+<!-- Mixed cells: use exactly the same state fills and neutral cell borders as ordinary tiles. -->
+<style id="kr-mixed-cells-match-solid-state-colors">
+/* Typical map legend: mirror the exact Snow tile colors; unknown stays violet. */
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend i.on{background:#79c99a!important}
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend i.off{background:#e88f9c!important}
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend i.mixed{background:linear-gradient(180deg,#79c99a 0 50%,#e88f9c 50% 100%)!important}
+/* Typical map: solid tiles use the same flat state colors as each half of a mixed tile. */
+body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#38c998!important}
+body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e66b79!important}
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on,
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#79c99a!important;background-color:#79c99a!important;background-image:none!important;border-color:#65b98c!important}
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off,
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e88f9c!important;background-color:#e88f9c!important;background-image:none!important;border-color:#d87988!important}
+/* DTEK: every hourly tile has one consistent perimeter; only its fill can be split. */
+body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff20!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#bdcbd5!important}
+</style>
+
+
+<!-- KR FIX: DTEK split-cell palette, neutral edges, and no blue graph frames -->
+<style id="kr-dtek18-split-colors-and-neutral-edges">
+/* Use one palette decision for both the inline mixed segments and solid cells. */
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.on{
+ background:#176c4c!important;border-color:#43d69a!important;color:#fff!important;
+}
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.off{
+ background:#922f3b!important;border-color:#f17b8a!important;color:#fff!important;
+}
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.unknown{
+ background:#52677e!important;border-color:#91a5b8!important;color:#fff!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.on{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#65b98c!important;color:#174d36!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.off{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#d87988!important;color:#702b36!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.unknown{
+ background:#e5edf2!important;border-color:#a8bac7!important;color:#40586a!important;
+}
+/* Mixed tiles use the same background painting box as ordinary solid tiles. */
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.mixed{
+ border-color:#b9cbd7!important;
+}
+/* Current hour cell outline: yellow in KR Original, violet in KR Snow. */
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:2px solid #ffd166!important;outline-offset:-2px!important;
+ box-shadow:inset 0 0 0 2px #ffd166,0 0 8px rgba(255,209,102,.58)!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:2px solid #9872c4!important;outline-offset:-2px!important;
+ box-shadow:inset 0 0 0 2px #9872c4,0 0 7px rgba(152,114,196,.28)!important;
+}
+/* Snow page-two graph surfaces: retain their fills, remove the unwanted blue frames. */
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heatmap,.daily-heat-grid-vertical,.daily-heatmap-grid,
+ .dtek18-grid,.dtek18-rows,.dtek-grid-card,.dtek-grid-layout,
+ .dtek-grid-status,.dayweather-layout,.dayweather-card,.dayweather-grid,
+ .twelve-intervals,.daily-groups-list
+){
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+</style>
+
+
+<!-- KR DTEK 18 DARK: RESTORE THE PREVIOUS MIXED-CELL PAINTING -->
+<style id="kr-dtek18-dark-uniform-edges">
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{
+ border:1px solid rgba(255,255,255,.16)!important;
+ box-shadow:none!important;
+ outline:0!important;
+}
+/* No special clipping for mixed cells: use the same native paint box as solid DTEK tiles. */
+</style>
+
+<!-- KR HEATMAP: RESTORE CURRENT-TIME CELL OUTLINE IN BOTH THEMES -->
+<style id="kr-heatmap-current-time-cell-outline">
+/* Highlight only the cell at the current time; preserve all cell fills and dimensions. */
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+  outline:0!important;
+  box-shadow:inset 0 0 0 2px #ffd166!important;
+  position:relative!important;
+  z-index:2!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col,
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+  outline:2px solid #9872c4!important;
+  outline-offset:-2px!important;
+  box-shadow:inset 0 0 0 2px #9872c4,0 0 7px rgba(152,114,196,.28)!important;
+  position:relative!important;
+  z-index:2!important;
+}
+</style>
+
+<style id="kr-snow-dtekgrid-one-blue-surface">
+/* KR Snow main-page "Погодинний": one uninterrupted blue surface.
+   Remove the pale/white gradient from both nested backing layers only. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"],
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card{
+  background:#eaf3f8!important;
+  background-color:#eaf3f8!important;
+  background-image:none!important;
+}
+</style>
+
+
+<style id="kr-snow-dtekgrid-header-and-countdown-same-blue">
+/* KR Snow main-page hourly DTEK:
+   remove the unwanted pale intermediate panel behind the group/countdown.
+   Keep the outer card's blue surface and the graph card's own blue surface. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"]{
+  background:#eaf3f8!important;background-color:#eaf3f8!important;background-image:none!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dash-dtek-grid-view,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;box-shadow:none!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading h2,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status *,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card{
+  background:#eaf3f8!important;background-color:#eaf3f8!important;background-image:none!important;
+}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading::before,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-heading::after,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status::before,
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status::after{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+}
+</style>
+
+
+<!-- KR SNOW TOMORROW HEATMAP: REMOVE INNER BLUE LAYER -->
+<style id="kr-snow-tomorrow-heatmap-remove-inner-blue">
+/* Keep the white heatmap panel; remove only the extra pale-blue surface behind the grid on tomorrow's empty preview. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-grid-vertical{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+</style>
+
+
+<!-- KR SNOW FORECAST 18: REMOVE THE LAST BLUE BLEED UNDER HOURLY CELLS -->
+<style id="kr-snow-forecast18-solid-white-grid-canvas">
+/* The forecast grid itself must paint white beneath and between every hourly tile.
+   Hour tiles keep their own inline schedule/weather fills; the outer blue frame is untouched. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-card,
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-grid{
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+</style>
+
+
+<!-- KR SNOW FORECAST 18: REMOVE BLUE SHADOW/UNDERLAY FROM EACH HOUR TILE -->
+<style id="kr-snow-forecast18-no-tile-underlay">
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour{
+  box-shadow:none!important;
+  filter:none!important;
+  background-blend-mode:normal!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour::before,
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+</style>
+
+
+<!-- KR SNOW FORECAST 18: EXACT TWO-SURFACE STRUCTURE -->
+<style id="kr-snow-forecast18-two-surfaces">
+/* One blue outer group block; one white inner graph block. No extra blue layer inside the graph. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:1px solid #78aeca!important;
+  box-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-grid{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+</style>
+
+
+<!-- KR SNOW FORECAST 18: FORCE SOLID OUTER BLUE AND INNER WHITE, NO BLEED-THROUGH -->
+<style id="kr-snow-forecast18-no-blue-bleed-final">
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout{
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-card{
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-grid{
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+</style>
+
+
+<!-- KR SNOW FORECAST 18: PURE WHITE GRAPH BACKGROUND -->
+<style id="kr-snow-forecast18-pure-white-graph">
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card,
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card > .dayweather-grid{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card:before,
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card:after,
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card > .dayweather-grid:before,
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card > .dayweather-grid:after{
+  content:none!important;
+  background:none!important;
+  box-shadow:none!important;
+}
+</style>
+
+
+<!-- KR SNOW TOMORROW: PURPLE PLACEHOLDER CELLS UNTIL SCHEDULE DATA ARRIVES -->
+<style id="kr-snow-tomorrow-purple-no-data-cells">
+/* Only empty/unknown hourly cells on tomorrow's DTEK 18 and daily forecast 18 views.
+   Typical map and group schedule, plus all published on/off/mixed cells, remain unchanged. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.tomorrow-static.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.unknown{
+  background:#e5dcf2!important;
+  background-image:none!important;
+  border-color:#b99bdc!important;
+  color:#493264!important;
+  -webkit-text-fill-color:#493264!important;
+  text-shadow:none!important;
+}
+</style>
+
+<style id="aurora-daily-controls-refinement">
+/* Aurora only: daily schedule day tabs and view picker, soft liquid surfaces. */
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .daytabs>.tab{
+ background:linear-gradient(125deg,rgba(47,128,137,.55),rgba(76,93,151,.55),rgba(139,83,133,.55))!important;
+ border:1px solid rgba(255,105,196,.88)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .daytabs>.tab.active{
+ background:linear-gradient(125deg,rgba(83,190,174,.76),rgba(112,128,190,.76),rgba(185,111,157,.76))!important;
+ border-color:#ff69c4!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 10px rgba(255,105,196,.12)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools>.dash-view-button{
+ background:linear-gradient(125deg,rgba(47,128,137,.55),rgba(76,93,151,.55),rgba(139,83,133,.55))!important;
+ border:1px solid rgba(255,105,196,.88)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .dash-view-menu{
+ background:linear-gradient(145deg,rgba(38,45,75,.96),rgba(64,43,77,.96),rgba(43,67,84,.96))!important;
+ border:1px solid rgba(255,125,204,.72)!important;
+ border-radius:14px!important;
+ box-shadow:0 12px 28px rgba(15,9,30,.34),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .dash-view-menu button{
+ display:block!important;width:100%!important;
+ background:transparent!important;background-image:none!important;
+ border:0!important;border-radius:9px!important;
+ box-shadow:none!important;filter:none!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-align:left!important;
+}
+:root[data-krr-theme="kr-aurora"] #dailySchedulePage .daily-view-tools .dash-view-menu button[aria-checked="true"]{
+ background:linear-gradient(110deg,rgba(83,190,174,.28),rgba(139,111,190,.34),rgba(220,113,174,.30))!important;
+ border:1px solid rgba(255,145,211,.52)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+</style>
+
+
+<!-- KR AURORA FINAL: REMOVE SECONDARY SURFACES, KEEP THE MAIN CARD -->
+<style id="kr-aurora-final-remove-main-underlays">
+/* Remove only wrapper/backing layers that were still receiving the Aurora nebula.
+   Keep #dashHero, individual event tiles, schedule segments and action buttons intact. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) :is(
+  #dashHeroPair,
+  .dash-info,
+  .dash-events,
+  .dash-events-heading,
+  .dash-timeline-section,
+  .dash-timeline-scroll,
+  .dash-agenda-view,
+  .dash-minimal-events,
+  .group-picker-section,
+  .group-picker-grid,
+  .group-picker-summary,
+  .group-choice-actions
+){
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) :is(
+  .dash-info,
+  .dash-events,
+  .dash-timeline-section,
+  .dash-agenda-view,
+  .dash-minimal-events,
+  .group-picker-section,
+  .group-picker-grid,
+  .group-picker-summary
+)::before,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) :is(
+  .dash-info,
+  .dash-events,
+  .dash-timeline-section,
+  .dash-agenda-view,
+  .dash-minimal-events,
+  .group-picker-section,
+  .group-picker-grid,
+  .group-picker-summary
+)::after{
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+</style>
+
+
+<!-- KR AURORA: SUBTLE BUTTON FILL, BORDER-LED EMPHASIS -->
+<style id="kr-aurora-subtle-button-finish">
+/* Keep the nebula identity, but lower button fill contrast and motion.
+   The outline carries the emphasis; no geometry or interaction changes. */
+:root[data-krr-theme="kr-aurora"] body :is(
+ button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
+ input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
+ .header-theme-button,.header-schedule-button,.kr-theme-choice,
+ .secondary-action-button,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+ .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+ .main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
+ .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,.info-page-link,
+ .app-page-nav button,.app-page-nav a,.group-mode-switch button,
+ #changePrimaryGroup,#changeSecondaryGroup,#removeSecondaryGroup,
+ .group-choice-actions>.btn,.group-remove-btn,#dailySchedulePage button,
+ #dailySchedulePage a[role="button"],.daily-view-tools button,
+ .daily-view-tools .tab,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.daily-entry-button,#dashHero .dash-view-menu>button
+){
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ background-color:rgba(119,91,151,.28)!important;
+ background-image:linear-gradient(118deg,
+  rgba(153,165,220,.58) 0%,
+  rgba(190,145,205,.60) 27%,
+  rgba(222,151,194,.62) 50%,
+  rgba(184,157,218,.60) 73%,
+  rgba(139,177,218,.56) 100%)!important;
+ background-size:220% 220%!important;
+ background-position:0% 50%!important;
+ background-attachment:scroll!important;
+ border-color:rgba(231,184,225,.86)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,231,248,.09)!important;
+}
+/* Secondary-group removal: muted dusty rose, not a warning red. */
+
+:root[data-krr-theme="kr-aurora"] body :is(
+ button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
+ input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
+ .header-theme-button,.header-schedule-button,.kr-theme-choice,
+ .secondary-action-button,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+ .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+ .main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
+ .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,.info-page-link,
+ .app-page-nav button,.app-page-nav a,.group-mode-switch button,
+ #changePrimaryGroup,#changeSecondaryGroup,#removeSecondaryGroup,
+ .group-choice-actions>.btn,#dailySchedulePage button,
+ #dailySchedulePage a[role="button"],.daily-view-tools button,
+ .daily-view-tools .tab,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.daily-entry-button,#dashHero .dash-view-menu>button
+):is(:hover,:focus-visible,:active){
+ border-color:rgba(255,207,237,.96)!important;
+ filter:none!important;
+}
+</style>
+
+
+<!-- KR AURORA: INSTALL PROMPT PANEL SURFACE -->
+<style id="kr-aurora-install-banner-panel">
+/* Recolor only the install prompt's outer panel; preserve its content and layout. */
+:root[data-krr-theme="kr-aurora"] #krr-pwa-install-banner{
+ border-color:rgba(220,174,222,.78)!important;
+ background-color:rgba(93,105,151,.34)!important;
+ background-image:linear-gradient(122deg,
+  rgba(112,145,190,.46) 0%,
+  rgba(151,132,190,.48) 30%,
+  rgba(190,135,183,.50) 55%,
+  rgba(151,143,199,.48) 78%,
+  rgba(111,157,194,.45) 100%)!important;
+ box-shadow:0 6px 18px rgba(40,30,68,.22),inset 0 0 0 1px rgba(255,231,248,.08)!important;
+}
+</style>
+
+
+<!-- KR AURORA: INSTALL PROMPT DESCRIPTION CONTRAST -->
+<style id="kr-aurora-install-banner-description-contrast">
+:root[data-krr-theme="kr-aurora"] #krr-pwa-install-banner .krr-pwa-copy>small:not(.krr-pwa-help){
+ color:#17131d!important;
+ -webkit-text-fill-color:#17131d!important;
+}
+</style>
+
+
+<!-- KR AURORA: MATCH MAIN HEADING TYPOGRAPHY TO ORIGINAL AND SNOW -->
+<style id="kr-aurora-main-heading-typography-parity">
+/* Use the same responsive heading scale as Original/Snow; keep Aurora colors and spacing. */
+:root[data-krr-theme="kr-aurora"] body .main-heading-copy h1{
+  font-size:clamp(25px,5vw,38px)!important;
+  line-height:1.12!important;
+  letter-spacing:-.045em!important;
+}
+:root[data-krr-theme="kr-aurora"] body .main-heading-copy .sub{
+  font-size:15px!important;
+}
+@media(max-width:600px){
+  :root[data-krr-theme="kr-aurora"] body .main-heading-copy h1{
+    font-size:clamp(21px,6vw,30px)!important;
+  }
+}
+</style>
+
+
+<!-- KR ORIGINAL + SNOW: MATCH CURRENT AURORA MAIN HEADING TYPOGRAPHY -->
+<style id="kr-original-snow-match-aurora-heading">
+/* Match the heading and subtitle appearance currently used by KR Aurora. */
+:root:not([data-krr-theme="kr-aurora"]) body .main-heading-copy h1{
+  font-size:clamp(25px,5vw,38px)!important;
+  line-height:1.12!important;
+  letter-spacing:-.045em!important;
+}
+:root:not([data-krr-theme="kr-aurora"]) body .main-heading-copy .sub{
+  font-size:15px!important;
+}
+@media(max-width:600px){
+  :root:not([data-krr-theme="kr-aurora"]) body .main-heading-copy h1{
+    font-size:clamp(21px,6vw,30px)!important;
+  }
+}
+</style>
+
+<!-- KR AURORA: MATCH GROUP TILE SHAPE AND SELECTION BEHAVIOR TO ORIGINAL/SNOW -->
+<style id="kr-aurora-group-picker-shape-parity">
+/* Same rounded tile geometry as Original/Snow; only the selected tile gets an outer frame. */
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice{
+  border-radius:13px!important;
+  outline:none!important;
+  outline-offset:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 2px 7px rgba(12,10,28,.18)!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice:not([aria-pressed="true"]){
+  outline:none!important;
+  outline-offset:0!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+  border-radius:13px!important;
+  outline:2px solid rgba(255,191,229,.94)!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 0 4px rgba(255,126,201,.16)!important;
+}
+@media(max-width:760px){
+  :root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice,
+  :root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+    border-radius:11px!important;
+  }
+}
+</style>
+
+<!-- KR AURORA: GROUP PICKER SELECTED TILE FRAME -->
+<style id="kr-aurora-group-picker-selected-tile-frame">
+/* Match Original/Snow selection framing: one clear outer frame, retaining Aurora's palette. */
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+ outline:2px solid rgba(255,112,198,.96)!important;
+ outline-offset:2px!important;
+ box-shadow:0 0 0 4px rgba(255,112,198,.16)!important;
+}
+</style>
+
+
+<!-- KR AURORA: SINGLE ACTIVE GROUP IN DASHBOARD CAPSULE -->
+<!-- KR AURORA: MATCH EXISTING MAIN DASHBOARD OUTLINES TO BUTTON ROSE -->
+<style id="kr-aurora-main-dashboard-rose-outlines">
+/* Recolor existing dashboard panel borders only; preserve fills, geometry and state colors. */
+:root[data-krr-theme="kr-aurora"] #dashHero{
+  border-color:rgba(231,184,225,.86)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-state,.dash-alt-state,.dash-alt-countdown,.dash-alt-details,
+  .dash-agenda-countdown,.dash-agenda-row,.dash-minimal-event,
+  .dash-compare-card,.dash-compare-next,.dash-compare-countdown,
+  .twelve-current,.twelve-countdown,.twelve-totals>div,.twelve-intervals,
+  .dtek-grid-status,.dtek-grid-card,
+  .dayweather-layout,.dayweather-card,.dayweather-total,
+  .dash-events-heading,.dash-caption
+){
+  border-color:rgba(231,184,225,.86)!important;
+}
+</style>
+
+
+
+<!-- KR AURORA: COMPLETE ROSE OUTLINES FOR EXISTING MAIN DASHBOARD CARDS -->
+<style id="kr-aurora-main-dashboard-rose-outlines-complete">
+/* Recolor existing framed dashboard surfaces only; do not touch schedule/state cell borders. */
+:root[data-krr-theme="kr-aurora"] #dashHero :is(
+  .dash-hero>.dash-state,
+  .dash-status-card,
+  .dash-chip,
+  .dash-event,
+  .dash-agenda-row,
+  .dash-alt-state,
+  .dash-dial-center small,
+  .twelve-intervals,
+  .twelve-current,
+  .twelve-countdown,
+  .twelve-totals>div,
+  .dtek-grid-card,
+  .dtek-grid-status,
+  .dayweather-card,
+  .dash-compare-card,
+  .dash-compare-next,
+  .dash-compare-countdown,
+  .dash-minimal-event,
+  .dash-caption
+){
+  border-color:rgba(231,184,225,.86)!important;
+}
+</style>
+
+
+<!-- KR AURORA: FINAL ROSE OUTLINE COVERAGE FOR MAIN CARD, GROUP SWITCH AND VIEW TILES -->
+<style id="kr-aurora-final-main-outline-coverage">
+/* Color only existing frames on the main page. Keep dimensions, fills, state colors and behavior unchanged. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero{
+  border-color:rgba(255,112,198,.96)!important;
+}
+/* The group selector's existing outer capsule and the active tab's existing inset frame. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) .main-daytabs #dashGroupSwitch{
+  border-color:rgba(255,112,198,.96)!important;
+}
+/* Existing framed cards, graph canvases and outlined hourly/schedule tiles across main-page views. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero :is(
+  .dash-status-card,.dash-chip,.dash-event,.dash-agenda-row,.dash-alt-state:not(#dashAltState),
+  .dash-agenda-countdown,
+  .dash-compare-card,.dash-compare-next,.dash-compare-countdown,
+  .dash-minimal-event,.dash-caption,
+  .twelve-intervals,.twelve-current,.twelve-countdown,.twelve-totals>div,
+  .dtek-grid-layout,.dtek-grid-card,.dtek-grid-hours,.dtek-grid-hour,.dtek-grid-status,
+  .dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-hour,
+  .dash-segment,.dash-scale-segment
+){
+  border-color:rgba(255,112,198,.88)!important;
+}
+/* KR Aurora: the seven-view host is part of the page surface; its outline alone defines the edge. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+</style>
+
+
+<!-- KR AURORA: MATCH ALL BUTTON OUTLINES TO THE BRIGHT MAIN-PANEL ROSE -->
+<style id="kr-aurora-button-outline-match-main-rose">
+/* Button borders use the same vivid rose as the newly framed dashboard panels.
+   Border color only: preserve button fills, dimensions, shape and behavior. */
+:root[data-krr-theme="kr-aurora"] body :is(
+  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
+  input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
+  .header-theme-button,.header-schedule-button,.kr-theme-choice,
+  .secondary-action-button,.daily-back-button,.daily-share-button,
+  .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+  .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+  .main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
+  .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,.info-page-link,
+  .app-page-nav button,.app-page-nav a,.group-mode-switch button,
+  #changePrimaryGroup,#changeSecondaryGroup,#removeSecondaryGroup,
+  .group-choice-actions>.btn,#dailySchedulePage button,
+  #dailySchedulePage a[role="button"],.daily-view-tools button,
+  .daily-view-tools .tab,#dashHero .dash-view-menu>button
+){
+  border-color:rgba(255,112,198,.96)!important;
+}
+</style>
+
+
+<!-- KR AURORA: EXPLICIT ROSE OUTLINES FOR GROUP ACTION BUTTONS -->
+<style id="kr-aurora-group-action-button-rose-outline">
+/* These four group-management actions need the same vivid rose border as the main panel. */
+:root[data-krr-theme="kr-aurora"] body :is(
+  #changePrimaryGroup,
+  #removeSecondaryGroup,
+  #changeSecondaryGroup,
+  #groupChoiceActions button,
+  #groupChoiceActions .btn
+){
+  border:1px solid rgba(255,112,198,.96)!important;
+  border-color:rgba(255,112,198,.96)!important;
+  box-shadow:inset 0 0 0 1px rgba(255,112,198,.18)!important;
+}
+</style>
+
+
+<!-- KR AURORA: OVERRIDE THE HIGH-SPECIFICITY GROUP BUTTON BORDER RULE -->
+<style id="kr-aurora-group-actions-border-specificity-fix">
+/* The compact control rule uses two IDs and !important; match its specificity explicitly. */
+:root[data-krr-theme="kr-aurora"] body #groupChoiceActions button#changePrimaryGroup,
+:root[data-krr-theme="kr-aurora"] body #groupChoiceActions button#changeSecondaryGroup,
+:root[data-krr-theme="kr-aurora"] body #groupChoiceActions button#removeSecondaryGroup{
+  border:1px solid #ff70c6!important;
+  border-color:#ff70c6!important;
+  border-style:solid!important;
+}
+</style>
+
+<!-- KR AURORA: remove scroll repaint artifacts without changing its color palette -->
+<style id="kr-aurora-scroll-rendering-fix">
+:root[data-krr-theme="kr-aurora"] body{
+  animation:none!important;
+  background-attachment:fixed!important;
+  background-position:center center!important;
+}
+:root[data-krr-theme="kr-aurora"] body :is(
+  .wrap,#dashHero,#dailySchedulePage,#secondaryInfoPage,.info-page,
+  .panel,.card,.settings-card,.schedule-card,.group,.dash-hero,.dash-status-card,
+  .dash-event,.dash-status-grid,.info-card,.dash-section,.dash-info,.dash-timeline-section,
+  .dash-view-tools,.dash-view-menu,.group-picker-section,.push-settings-panel,
+  .animation-setting-panel,.legal-dialog,.kr-theme-picker,.daily-group-row,.dtek18-row,
+  .dtek-grid-card,.dayweather-card,.dayweather-layout,.daily-current-count,
+  .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
+  .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
+  .dash-timeline-card,.daily-summary-card,.daily-heatmap,.daily-heatmap-grid,
+  .dash-dial,.twelve-dial-wrap,.twelve-intervals,.dash-alt-view,.dash-scale,
+  .dash-alt-details,.dash-agenda-row,.dash-agenda-countdown,.dtek-grid-hours,
+  .dayweather-total,.dash-compare-card,.dash-compare-grid,.dash-timeline,
+  .dash-timeline-scroll,.daily-heat-grid-vertical,.daily-group-periods,
+  .daily-interval,.daily-upcoming-event,.dtek18-grid,.dtek18-rows,.dayweather-grid,
+  .daily-view-tools,.daily-interval-group,.daily-upcoming-group,.daily-groups-list,
+  .daily-forecast18-list,.daily-interval-groups,.daily-upcoming-groups,
+  .dash-hero-pair,.dash-events,.dash-events-heading,.group-picker-grid,
+  .group-picker-summary,.secondary-actions,.settings-community,
+  .settings-community-links,.info-toolbar,.timeline-toolbar,.main-view-tools,
+  .header-action-buttons,.main-heading-row,.main-heading-copy,.main-detail-schedule-button,
+  .schedule-panel,.utility-bar,.top,.dash-events,.dash-compare-view,
+  .dash-minimal-view,.dash-minimal-event,.dash-minimal-events,.dash-agenda-view,
+  .dash-dayweather-view,.dash-dtek-grid-view,.dash-twelve-view,.dash-scale-hours,
+  .dash-track,.dash-progress,.dash-row,.dash-row-label,.daily-heat-head,
+  .daily-heat-hour-row,.daily-heat-group,.daily-intervals,.daily-interval-group,
+  .daily-upcoming-groups,.daily-forecast18-list,.dtek18-cell,.dtek-grid-layout,
+  .dtek-grid-hour,.daily-heat-cell,.group-choice,.group-picker-section
+){
+  background-image:none!important;
+  background-attachment:scroll!important;
+}
+:root[data-krr-theme="kr-aurora"] body [style*="background"]:not(.on):not(.off):not(.unknown):not(.na):not(.mixed):not(svg):not(path),
+:root[data-krr-theme="kr-aurora"] body [style*="background-color"]:not(.on):not(.off):not(.unknown):not(.na):not(.mixed){
+  background-image:none!important;
+  background-attachment:scroll!important;
+}
+:root[data-krr-theme="kr-aurora"] body :is(
+  button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
+  input[type="reset"],.btn,.tab,.dash-view-button,.header-settings-button,
+  .header-theme-button,.header-schedule-button,.kr-theme-choice,
+  .secondary-action-button,.daily-back-button,.daily-share-button,
+  .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,
+  .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+  .main-detail-schedule-button,.daily-entry-button,.daily-view-tools a,
+  .tg-link,.view-toggle,.show-all-btn,.group-choice-actions a,.info-page-link,
+  .app-page-nav a,.group-mode-switch button
+){
+  animation:none!important;
+  background-attachment:scroll!important;
+  background-position:50% 50%!important;
+}
+</style>
+
+
+
+<!-- KR AURORA: single static page nebula; no nested fixed repaint or animated controls -->
+<style id="kr-aurora-single-layer-scroll-final">
+:root[data-krr-theme="kr-aurora"] body{
+  animation:none!important;
+  background-attachment:fixed!important;
+  background-position:center center!important;
+  background-size:220vw 220vh!important;
+  background-repeat:no-repeat!important;
+}
+/* The page owns the nebula. Surfaces reveal it through their existing translucent fills. */
+:root[data-krr-theme="kr-aurora"] body *:not(.on):not(.off):not(.unknown):not(.na):not(.mixed):not(button):not([role="button"]):not(a[role="button"]):not(input):not(select):not(textarea):not(a):not(.btn):not(.tab):not(.dash-view-button):not(.header-settings-button):not(.header-theme-button):not(.header-schedule-button):not(.kr-theme-choice):not(.secondary-action-button):not(.daily-back-button):not(.daily-share-button):not(.daily-hide-groups-button):not(.krr-pwa-install):not(.group-choice):not(.group-remove-btn):not(.dash-group-tab):not(.dash-group-switch):not(.secondary-action-icon):not(.support-link):not(.main-detail-schedule-button):not(.daily-entry-button):not(.daily-view-tools):not(.view-toggle):not(.show-all-btn):not(.info-page-link):not(.app-page-nav):not(.group-mode-switch):not(#krrIntro):not(.dash-now):not(.dtek18-now):not(.notice):not(.warning):not(.error):not(.alert-error):not(.dash-progress):not(.dash-progress i):not(.dtek-grid-hour){
+  background-image:none!important;
+  background-attachment:scroll!important;
+}
+/* Keep all Aurora controls' existing gradients and palette, but stop their continuous animation. */
+:root[data-krr-theme="kr-aurora"] body :is(
+ button,[role="button"],a[role="button"],input[type="button"],input[type="submit"],input[type="reset"],
+ .btn,.tab,.dash-view-button,.header-settings-button,.header-theme-button,.header-schedule-button,
+ .kr-theme-choice,.secondary-action-button,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.krr-pwa-install,.group-choice,.group-remove-btn,.dash-group-tab,
+ .dash-group-switch,.secondary-action-icon,.support-link,.main-detail-schedule-button,
+ .daily-entry-button,.daily-view-tools a,.tg-link,.view-toggle,.show-all-btn,.info-page-link,
+ .app-page-nav a,.group-mode-switch button
+){
+  animation:none!important;
+  background-attachment:scroll!important;
+}
+</style>
+
+<style id="main-view-button-match-daily">
+/* Match the main-screen View trigger to the refined button used on the detailed schedule.
+   Keep the main screen's existing placement and its own view menu untouched. */
+#dashViewButton{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;min-width:0!important;
+  min-height:38px!important;height:38px!important;margin:0!important;padding:6px 12px!important;
+  border:1px solid rgba(160,195,225,.28)!important;border-radius:10px!important;
+  background:rgba(12,27,43,.82)!important;color:#ccecff!important;
+  font:700 11px/1 Manrope,system-ui,sans-serif!important;white-space:nowrap!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+  cursor:pointer!important;
+}
+#dashViewButton:after{margin-left:4px!important}
+@media(max-width:380px){
+  #dashViewButton{font-size:10px!important;padding-left:8px!important;padding-right:8px!important;border-radius:8px!important}
+  #dashViewButton:after{margin-left:2px!important}
+}
+</style>
+
+<style id="kr-aurora-main-view-menu-match-daily">
+/* Main Aurora popup: counter the global Aurora button fills so only the checked option is highlighted, exactly like Page 2. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashHero .dash-view-menu{
+ /* Restore the original opaque view-menu surface and blur. */
+ background:linear-gradient(125deg,rgba(104,151,194,.96),rgba(190,132,180,.96),rgba(224,157,190,.96))!important;
+ background-color:rgba(150,132,174,.96)!important;
+ background-image:linear-gradient(125deg,rgba(104,151,194,.96),rgba(190,132,180,.96),rgba(224,157,190,.96))!important;
+ border:1px solid rgba(255,125,204,.72)!important;
+ border-radius:14px!important;
+ box-shadow:0 12px 28px rgba(15,9,30,.28),inset 0 1px 0 rgba(255,255,255,.16)!important;
+ backdrop-filter:blur(16px)!important;
+ -webkit-backdrop-filter:blur(16px)!important;
+}
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashHero .dash-view-menu>button{
+ display:block!important;width:100%!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;border-radius:9px!important;
+ box-shadow:none!important;filter:none!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-align:left!important;
+}
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashHero .dash-view-menu>button+button{
+ border-top:0!important;
+}
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashHero .dash-view-menu>button[aria-checked="true"]{
+ background:linear-gradient(110deg,rgba(83,190,174,.28),rgba(139,111,190,.34),rgba(220,113,174,.30))!important;
+ background-color:rgba(139,111,190,.28)!important;
+ background-image:linear-gradient(110deg,rgba(83,190,174,.28),rgba(139,111,190,.34),rgba(220,113,174,.30))!important;
+ border:1px solid rgba(255,145,211,.52)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view) #dashHero .dash-view-menu>button[aria-checked="true"]::after{
+ content:none!important;
+}
+</style>
+
+
+<!-- KR AURORA: 24-HOUR DIAL STATUS COLORS — graph 1 only -->
+<style id="kr-aurora-24h-status-palette">
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#287e68"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#48cba2"]{
+  stroke:#B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#8f4652"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#d96a77"]{
+  stroke:#D98268!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#64748b"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#aab8c8"]{
+  stroke:#A9A39A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-countdown.on{
+  color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-countdown.off{
+  color:#D98268!important;-webkit-text-fill-color:#D98268!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-countdown.unknown{
+  color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important;
+}
+/* The 24-hour dial uses a plain countdown (not a filled capsule), matching Original/Snow. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.on) .dash-center-label{
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.off) .dash-center-label{
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center:has(.dash-center-countdown.unknown) .dash-center-label{
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+
+/* Match the current Aurora SVG stroke values emitted by dial(); keep all three states visible. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#B7C96A"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#B7C96A"]{stroke:#B7C96A!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#D98268"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#D98268"]{stroke:#D98268!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#A9A39A"],
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#A9A39A"]{stroke:#A9A39A!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-label{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+
+/* Elapsed part of each 24-hour segment: deliberately darker, not translucent. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed-on{stroke:#65713A!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed-off{stroke:#804B3C!important;stroke-opacity:1!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed-unknown{stroke:#625F59!important;stroke-opacity:1!important}
+/* Center label stays white in every schedule state. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-label{
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+/* Fine dark outline keeps every timer glyph legible over the dial. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial .dash-center-countdown{
+ -webkit-text-stroke:.7px rgba(5,10,18,.92)!important;
+ paint-order:stroke fill;
+ text-shadow:0 1px 2px rgba(0,0,0,.72)!important;
+}
+</style>
+
+
+
+
+<!-- KR AURORA: apply the approved 24-hour status treatment to the other five dashboard views. -->
+<style id="kr-aurora-matching-status-treatment-other-views">
+/* 12-hour dial only: status-colored hour markers; no panel or page backgrounds are changed. */
+
+/* Timeline scale: future segments use the exact palette; elapsed portions are darker, not faded. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.on{background:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.off{background:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.unknown{background:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed{opacity:1!important;filter:none!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed.on{background:#65713A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed.off{background:#804B3C!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed.unknown{background:#625F59!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-on .dash-alt-state{background:#B7C96A!important;border-color:#E2E9B8!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-state{background:#D98268!important;border-color:#F0B5A2!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-unknown .dash-alt-state{background:#A9A39A!important;border-color:#D8D2C9!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-countdown b{-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-on .dash-alt-countdown b{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-off .dash-alt-countdown b{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"].clock-state-unknown .dash-alt-countdown b{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
+
+/* The full timeline content wrapper must remain visually unframed from group label through upcoming changes. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-view,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-view::before,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-view::after{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+/* Remove the remaining perimeter on the upcoming-changes container only; keep each event card framed. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details{
+ border:0!important;
+ border-color:transparent!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+/* Timeline-only finish: keep the scale itself neutral, remove the stray tinted wrapper,
+   and give upcoming change tiles their approved Aurora state colors. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track{
+ background:#282A2D!important;background-image:none!important;
+ border:1px solid rgba(167,198,225,.28)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ border:1px solid rgba(255,255,255,.55)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.on{
+ background:#B7C96A!important;background-image:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.off{
+ background:#D98268!important;background-image:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event :is(b,span){
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.empty{
+ background:#A9A39A!important;background-image:none!important;
+}
+
+/* Vertical schedule: status-colored rows; completed intervals become darker while staying legible. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.on{background:rgba(183,201,106,.22)!important;border-color:rgba(183,201,106,.78)!important;border-left-color:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.off{background:rgba(217,130,104,.23)!important;border-color:rgba(217,130,104,.80)!important;border-left-color:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown{background:rgba(169,163,154,.18)!important;border-color:rgba(169,163,154,.68)!important;border-left-color:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.past{opacity:1!important;box-shadow:inset 0 0 0 999px rgba(5,10,18,.24)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.on span,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.on em{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.off span,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.off em{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown span{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-row :is(span,em),
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-countdown b,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"] .dash-agenda-progress i{-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-on .dash-agenda-countdown b,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-on .dash-agenda-progress i{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;background-color:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-off .dash-agenda-countdown b,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-off .dash-agenda-progress i{color:#D98268!important;-webkit-text-fill-color:#D98268!important;background-color:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="agenda"].clock-state-unknown .dash-agenda-countdown b{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
+
+/* Hourly DTEK view: keep each existing split-hour gradient and give all time labels a dark outline. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.on{background:rgba(183,201,106,.22)!important;border-color:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.off{background:rgba(217,130,104,.23)!important;border-color:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.unknown{background:rgba(169,163,154,.18)!important;border-color:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.on strong .status-bulb-wrap>span{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.off strong .status-bulb-wrap>span{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.unknown strong{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status :is(strong,b),
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour :is(span,b){-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-timer b{-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"].clock-state-on .dtek-grid-timer b{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"].clock-state-off .dtek-grid-timer b{color:#D98268!important;-webkit-text-fill-color:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"].clock-state-unknown .dtek-grid-timer b{color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-legend i.on{background:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-legend i.off{background:#D98268!important}
+
+/* Daily forecast: status fills stay on the whole hour tile; white labels get the same dark glyph edge. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-hour.on{border:1px solid rgba(183,201,106,.88)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-hour.off{border:1px solid rgba(217,130,104,.90)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-hour.unknown{border:1px solid rgba(169,163,154,.82)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-hour :is(b,span,em){color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;-webkit-text-stroke:.65px rgba(5,10,18,.94)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-total.on strong{color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-total.off strong{color:#D98268!important;-webkit-text-fill-color:#D98268!important;-webkit-text-stroke:.7px rgba(5,10,18,.92)!important;paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-legend i.on{background:#B7C96A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-legend i.off{background:#D98268!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="dayweather"] .dayweather-legend i.unknown{background:#A9A39A!important}
+</style>
+
+<style id="kr-aurora-single-surface-final">
+/* Aurora main dashboard: remove the raised/glass fill from the shared seven-view host. */
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero .dash-info{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero::before,
+:root[data-krr-theme="kr-aurora"] body:not(.krr-schedule-tab-view):not(.krr-secondary-view) #dashHero::after{
+ content:none!important;display:none!important;background:none!important;box-shadow:none!important;
+}
+</style>
+<style id="kr-aurora-12h-dial-finish">
+/* Aurora 12-hour dial only: match the approved 24-hour dial treatment. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg text{
+ -webkit-text-stroke:.55px rgba(5,10,18,.92)!important;
+ paint-order:stroke fill!important;
+ filter:drop-shadow(0 1px 1px rgba(0,0,0,.58));
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-countdown small{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-countdown b{
+ display:inline-block;
+ -webkit-text-stroke:.7px rgba(5,10,18,.92)!important;
+ paint-order:stroke fill!important;
+ text-shadow:0 1px 2px rgba(0,0,0,.72)!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.on strong,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-info:has(.twelve-current.on) .twelve-countdown b{
+ color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.off strong,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-info:has(.twelve-current.off) .twelve-countdown b{
+ color:#D98268!important;-webkit-text-fill-color:#D98268!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.unknown strong,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-info:has(.twelve-current.unknown) .twelve-countdown b{
+ color:#A9A39A!important;-webkit-text-fill-color:#A9A39A!important;
+}
+</style>
+<style id="kr-aurora-12h-layout-and-state-final">
+/* Match the 12-hour dial placement to the established Original/Snow geometry. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-layout{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ align-items:center!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial-wrap{
+ justify-self:center!important;margin-left:auto!important;margin-right:auto!important;
+ transform:none!important;
+}
+@media(max-width:600px){
+ :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-layout{
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)!important;
+ }
  :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial-wrap{
   width:100%!important;max-width:275px!important;
  }
@@ -13272,33 +14595,6 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 </style>
 
-<!-- KR SNOW TYPICAL MAP: RESTORE APPROVED TILE COLORS AND VIOLET CURRENT-HOUR FRAME -->
-<style id="kr-snow-typical-map-final-colors">
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{
- background:#79c99a!important;background-color:#79c99a!important;background-image:none!important;
- border-color:#65b98c!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{
- background:#e88f9c!important;background-color:#e88f9c!important;background-image:none!important;
- border-color:#d87988!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.mixed{
- border-color:#b99bdc!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.unknown{
- background:#e5dcf2!important;background-color:#e5dcf2!important;background-image:none!important;
- border-color:#c7b1e2!important;color:#604b7c!important;-webkit-text-fill-color:#604b7c!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
- outline:2px solid #9874c7!important;outline-offset:-2px!important;
- box-shadow:inset 0 0 0 2px #9874c7,0 0 7px rgba(152,116,199,.25)!important;
-}
-:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
- outline:2px solid #9874c7!important;outline-color:#9874c7!important;
- box-shadow:inset 0 0 0 2px #9874c7,0 0 7px rgba(152,116,199,.25)!important;
-}
-</style>
-
 
 <style id="kr-original-12h-dial-numerals-white">
 /* KR Original only: improve 12-hour dial numeral contrast without changing size or geometry. */
@@ -13308,5 +14604,13 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
   opacity:1!important;
   stroke:none!important;
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.72))!important;
+}
+</style>
+
+
+<!-- KR SNOW SCALE: KEEP APPROVED LAVENDER GROUPS; ONLY SELECTED CAPSULE IS SUBTLY DARKER -->
+<style id="kr-snow-scale-selected-capsule-final">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
+ background:linear-gradient(145deg,#dfd0ed 0%,#d2bee5 100%)!important;background-color:#d2bee5!important;border-color:#9872bd!important;color:#392451!important;-webkit-text-fill-color:#392451!important;
 }
 </style>

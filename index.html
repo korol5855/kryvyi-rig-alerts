@@ -1697,7 +1697,7 @@ body>.wrap{
 <link rel="preload" as="image" href="/assets/kr-aurora-bg.svg" media="(min-width: 701px)">
 <link rel="preload" as="image" href="/assets/kr-aurora-bg-mobile.svg" media="(max-width: 700px)">
 <style id="krr-snowfall-style">
-#krrSnowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:30;display:none;pointer-events:none;opacity:.9}
+#krrSnowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;display:none;pointer-events:none;opacity:.9}
 html.krr-snow-enabled #krrSnowCanvas{display:block}
 .snow-setting-panel .push-settings-main{grid-template-columns:42px minmax(0,1fr) 52px}
 .snow-setting-panel .push-settings-symbol{display:grid;place-items:center;font-size:22px;color:#a9dcf4}
@@ -7900,7 +7900,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  const canvas=document.createElement('canvas');
  canvas.id='krrSnowCanvas';
  canvas.setAttribute('aria-hidden','true');
- document.body.appendChild(canvas);
+ document.documentElement.appendChild(canvas);
  const ctx=canvas.getContext('2d',{alpha:true});
  if(!ctx){canvas.remove();return;}
 

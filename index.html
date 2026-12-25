@@ -7996,7 +7996,9 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   const delta=lastTime?Math.min((time-lastTime)/1000,.05):0;
   lastTime=time;lastPaint=time;
   ctx.clearRect(0,0,width,height);
-  const lightTheme=document.documentElement.dataset.krrSelectedTheme==='kr-snow';
+  const selectedTheme=document.documentElement.dataset.krrSelectedTheme||document.documentElement.dataset.krrTheme||'kr-original';
+  const lightTheme=selectedTheme==='kr-snow';
+  const auroraTheme=selectedTheme==='kr-aurora';
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
    flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*5)*delta;
@@ -8008,7 +8010,9 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
    const alpha=flake.opacity*depthAlpha;
    const color=lightTheme
     ?'rgba(48,137,195,'+Math.min(.95,alpha*1.25)+')'
-    :'rgba(255,255,255,'+alpha+')';
+    :auroraTheme
+     ?'rgba(232,218,255,'+Math.min(.62,alpha*.62)+')'
+     :'rgba(255,255,255,'+Math.min(.98,alpha*1.10)+')';
    drawSnowflake(flake,color);
   }
   frameId=window.requestAnimationFrame(draw);

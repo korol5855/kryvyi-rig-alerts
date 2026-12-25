@@ -12474,15 +12474,19 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 <!-- KR AURORA: MATCH MAIN HEADING TYPOGRAPHY TO ORIGINAL AND SNOW -->
 <style id="kr-aurora-main-heading-typography-parity">
-/* Match the main heading and subtitle typography used by KR Original and KR Snow.
-   Typography only: no layout, spacing, color, or component changes. */
+/* Use the same responsive heading scale as Original/Snow; keep Aurora colors and spacing. */
 :root[data-krr-theme="kr-aurora"] body .main-heading-copy h1{
-  font-size:var(--krr-editor-heading-size,38px)!important;
+  font-size:clamp(25px,5vw,38px)!important;
   line-height:1.12!important;
   letter-spacing:-.045em!important;
 }
 :root[data-krr-theme="kr-aurora"] body .main-heading-copy .sub{
-  font-size:var(--krr-editor-font-size,15px)!important;
+  font-size:15px!important;
+}
+@media(max-width:600px){
+  :root[data-krr-theme="kr-aurora"] body .main-heading-copy h1{
+    font-size:clamp(21px,6vw,30px)!important;
+  }
 }
 </style>
 

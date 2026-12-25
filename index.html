@@ -12148,6 +12148,10 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 
 <!-- Mixed cells: use exactly the same state fills and neutral cell borders as ordinary tiles. -->
 <style id="kr-mixed-cells-match-solid-state-colors">
+/* Typical map legend: mirror the exact Snow tile colors; unknown stays violet. */
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend i.on{background:#79c99a!important}
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend i.off{background:#e88f9c!important}
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-legend i.mixed{background:linear-gradient(180deg,#79c99a 0 50%,#e88f9c 50% 100%)!important}
 /* Typical map: solid tiles use the same flat state colors as each half of a mixed tile. */
 body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#38c998!important}
 body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e66b79!important}

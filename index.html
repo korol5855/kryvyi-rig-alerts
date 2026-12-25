@@ -8587,33 +8587,7 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
 }
 </style>
 
-<style id="krr-support-link-global-shimmer-final">
-/* Keep the existing soft shimmer active on every theme and page with the support button. */
-.support-link{
- position:relative!important;
- isolation:isolate!important;
- overflow:hidden!important;
-}
-.support-link::after{
- content:""!important;
- display:block!important;
- position:absolute!important;
- inset:0!important;
- z-index:1!important;
- pointer-events:none!important;
- border-radius:inherit!important;
- background:linear-gradient(110deg,
-  transparent 0%,
-  rgba(76,190,226,.06) 38%,
-  rgba(91,198,231,.24) 49%,
-  rgba(132,166,226,.12) 56%,
-  transparent 72%)!important;
- background-size:230% 100%!important;
- background-position:150% 0!important;
- opacity:0!important;
- animation:krrSupportLinkSoftShimmer 3.2s ease-in-out 1.4s infinite!important;
-}
-</style>
+
 
 </body>
 
@@ -14357,46 +14331,20 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  color:#a8eaff!important;
 }
 
-/* Restore a restrained support-button shimmer without a white flash on first paint.
-   The highlight uses cool theme-safe colors, starts after the page has settled,
-   and remains clipped to the button's rounded shape. */
+/* A restrained light sweep on the support link: one pass every two seconds. */
 .support-link{
- position:relative!important;
- isolation:isolate!important;
- overflow:hidden!important;
+ position:relative!important;isolation:isolate;overflow:hidden;
 }
 .support-link::after{
- content:""!important;
- display:block!important;
- position:absolute!important;
- inset:0!important;
- z-index:0!important;
- pointer-events:none!important;
- border-radius:inherit!important;
- background:linear-gradient(110deg,
-   transparent 0%,
-   rgba(76,190,226,.06) 38%,
-   rgba(91,198,231,.24) 49%,
-   rgba(132,166,226,.12) 56%,
-   transparent 72%)!important;
- background-size:230% 100%!important;
- background-position:150% 0!important;
- opacity:0!important;
- animation:krrSupportLinkSoftShimmer 3.2s ease-in-out 1.4s infinite!important;
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ border-radius:inherit;
+ background:linear-gradient(110deg,transparent 34%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.08) 54%,transparent 68%);
+ background-size:230% 100%;background-position:150% 0;
+ animation:krrSupportLinkShimmer 2s ease-in-out infinite!important;
 }
-@keyframes krrSupportLinkSoftShimmer{
- 0%,14%{background-position:150% 0;opacity:0}
- 24%{opacity:.72}
- 64%{background-position:-55% 0;opacity:.72}
- 78%,100%{background-position:-55% 0;opacity:0}
-}
-/* Aurora globally disables button animations; explicitly allow this isolated pseudo-element effect. */
-:root[data-krr-theme="kr-aurora"] body .support-link::after{
- animation:krrSupportLinkSoftShimmer 3.2s ease-in-out 1.4s infinite!important;
-}
-@media(prefers-reduced-motion:reduce){
- .support-link::after{animation:none!important;display:none!important}
- .header-action-buttons svg{transition:none!important}
+@keyframes krrSupportLinkShimmer{
+ 0%,12%{background-position:150% 0}
+ 62%,100%{background-position:-55% 0}
 }
 </style>
 

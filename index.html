@@ -14346,6 +14346,16 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  0%,12%{background-position:150% 0}
  62%,100%{background-position:-55% 0}
 }
+
+/* KR Snow only: purple shimmer for visibility on the light theme. */
+:root[data-krr-theme="kr-snow"] .support-link::after{
+ background:linear-gradient(110deg,
+  transparent 34%,
+  rgba(153,105,211,.08) 42%,
+  rgba(151,91,215,.42) 49%,
+  rgba(187,145,232,.26) 55%,
+  transparent 68%)!important;
+}
 </style>
 
 

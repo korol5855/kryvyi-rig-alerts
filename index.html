@@ -14148,10 +14148,14 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-unknown{stroke:#9180AA!important;opacity:1!important}
 </style>
 
-<style id="kr-aurora-12h-current-status-fill">
-/* KR Aurora 12-hour current-state card: its fill follows the live state palette. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current{background:#A9A39A!important;background-color:#A9A39A!important;background-image:none!important;border-color:#817C74!important;border-left-color:#625F59!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.on{background:#B7C96A!important;background-color:#B7C96A!important;border-color:#89994B!important;border-left-color:#65713A!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.off{background:#D98268!important;background-color:#D98268!important;border-color:#A95E4B!important;border-left-color:#804B3C!important}
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current :is(span,strong){color:#171512!important;-webkit-text-fill-color:#171512!important;text-shadow:0 1px 0 rgba(255,255,255,.24)!important}
+
+<style id="kr-snow-12h-current-status-final">
+/* KR Snow only: restore the approved pale state fills in the 12-hour status card.
+   This selector intentionally outranks the older Snow dial overrides. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current{background:#eaf5fa!important;background-color:#eaf5fa!important;background-image:none!important;border:1px solid #b9d9e8!important;border-left:3px solid #8eb8ca!important;box-shadow:none!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.on{background:#d8f1e7!important;background-color:#d8f1e7!important;border-color:#9ed8c1!important;border-left-color:#55b98d!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.off{background:#fbe4e7!important;background-color:#fbe4e7!important;border-color:#e8aeb7!important;border-left-color:#dc7787!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current span{color:#526779!important;-webkit-text-fill-color:#526779!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.on strong{color:#08734f!important;-webkit-text-fill-color:#08734f!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.off strong{color:#b83245!important;-webkit-text-fill-color:#b83245!important}
 </style>

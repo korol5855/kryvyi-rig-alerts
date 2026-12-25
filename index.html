@@ -15946,12 +15946,15 @@ html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-
   color:#51283F!important;-webkit-text-fill-color:#51283F!important;
 }
 html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .daily-group-period.unknown,.daily-upcoming-event.unknown,.daily-heat-cell.unknown
+  #dashTimeline .dash-segment.unknown,.daily-group-period.unknown,.daily-upcoming-event.unknown,.daily-heat-cell.unknown
 ){
   background:linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)!important;
   background-image:linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)!important;
   border-color:rgba(111,102,162,.68)!important;
   color:#332D50!important;-webkit-text-fill-color:#332D50!important;
+}
+html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-no-data{
+  color:#6F66A2!important;-webkit-text-fill-color:#6F66A2!important;
 }
 
 /* DTEK 18 and forecast tiles keep their generated mixed-hour gradients. */

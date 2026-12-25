@@ -2651,8 +2651,14 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const label=klass==='on'?'Світло є':klass==='off'?'Без світла':klass==='mixed'?'Змішаний період':'Немає даних';
     const currentClass=h===currentHour&&(key===selectedGroup||key===selectedGroup2)?' selected-col':'';
     let mixedStyle='';
+    const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
+    if(klass==='on'||klass==='off'){
+     const fill=auroraTheme?(klass==='on'?'#B7C96A':'#D98268'):snowTheme?(klass==='on'?'#79c99a':'#e88f9c'):(klass==='on'?'#176c4c':'#922f3b');
+     const edge=auroraTheme?fill:snowTheme?(klass==='on'?'#65b98c':'#d87988'):fill;
+     mixedStyle=' style="background:'+fill+'!important;background-color:'+fill+'!important;background-image:none!important;border-color:'+edge+'!important" ';
+    }
     if(klass==='mixed'){
-     const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#a9d9bd',off:'#e8adb6',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#a9d9bd',off:'#e8adb6',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
      const stops=[];let cursor=start;
      segments.forEach(segment=>{
       const a=Math.max(cursor,segment.a),b=segment.b;

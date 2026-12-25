@@ -15117,15 +15117,12 @@ body:not(.krr-schedule-tab-view)
 
 
 
-<!-- KR SNOW SETTINGS BUTTON BORDER FINAL -->
-<style id="kr-snow-settings-button-border-final">
-/* KR Snow only: force the thin violet border on the actual header Settings button. */
-html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > button.header-settings-button.header-settings-button,
-html[data-krr-theme="kr-snow"] body .header-action-buttons > button.header-settings-button.header-settings-button{
-  border-style:solid!important;
-  border-width:1px!important;
-  border-color:#b99bdc!important;
-  outline:0!important;
-  box-shadow:none!important;
+
+
+<style id="kr-snow-settings-original-selector-restored">
+/* Restore the original working KR Snow selector for the header Settings button. */
+:root[data-krr-theme="kr-snow"] .header-settings-button{
+  border:1px solid #b79adf!important;
+  border-color:#b79adf!important;
 }
 </style>

@@ -7972,6 +7972,12 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   ctx.translate(flake.x,flake.y);
   ctx.rotate(flake.rotation);
   ctx.lineCap='round';
+  if(auroraTheme){
+   ctx.shadowColor='rgba(30,20,48,.58)';
+   ctx.shadowBlur=Math.max(1.1,r*1.05);
+   ctx.shadowOffsetX=0;
+   ctx.shadowOffsetY=0;
+  }
   ctx.beginPath();
   for(let arm=0;arm<6;arm++){
    const angle=arm*Math.PI/3;
@@ -8011,7 +8017,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
    const color=lightTheme
     ?'rgba(48,137,195,'+Math.min(.95,alpha*1.25)+')'
     :auroraTheme
-     ?'rgba(255,255,255,'+Math.min(.78,alpha*.88)+')'
+     ?'rgba(255,255,255,'+Math.min(.96,alpha*1.25)+')'
      :'rgba(255,255,255,'+Math.min(.98,alpha*1.10)+')';
    drawSnowflake(flake,color,auroraTheme);
   }

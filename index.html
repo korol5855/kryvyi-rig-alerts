@@ -14807,3 +14807,22 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="kr-snow-main-hourly-remove-pale-panel-behind-legend">
+/* KR Snow main hourly view: remove the pale panel fill behind the legend text.
+   Hour tiles keep their own individual green/red/gray fills. */
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+</style>

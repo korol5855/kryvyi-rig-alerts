@@ -426,7 +426,7 @@ body.krr-info-view #infoPage{display:block!important}
 
 </style>
 <style id="mobile-first-redesign">
-.daily-current-count{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin:5px 0 11px;padding:8px 12px;border:1px solid #263b50;border-radius:11px;background:linear-gradient(110deg,#10251f,#111b29 52%,#281820);color:#dce8f4;font:700 12px/1.3 'IBM Plex Mono',monospace}
+.daily-current-count{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin:5px 0 11px;padding:8px 12px;border:1px solid #a98bcf;border-radius:11px;background:linear-gradient(110deg,#10251f,#111b29 52%,#281820);color:#dce8f4;font:700 12px/1.3 'IBM Plex Mono',monospace}
 .daily-count-on{color:#65e2ad;white-space:nowrap}
 .daily-count-off{color:#ff7b86;white-space:nowrap}
 .dash-hero{border-color:color-mix(in srgb,var(--dash-state,var(--cyan)) 38%,var(--line));box-shadow:0 16px 42px color-mix(in srgb,var(--dash-state,var(--cyan)) 12%,transparent);transition:border-color .28s ease,box-shadow .28s ease,background .28s ease}
@@ -10865,7 +10865,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 /* Live group totals: green and red values on a softly blended three-stop surface. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
  background:linear-gradient(105deg,#e2f3eb 0%,#f4f8fb 50%,#fae8eb 100%)!important;
- border:1px solid #c8d8e4!important;box-shadow:0 3px 12px rgba(42,76,103,.06)!important;
+ border:1px solid #a98bcf!important;box-shadow:0 3px 12px rgba(42,76,103,.06)!important;
  color:#29485e!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on,
@@ -11625,7 +11625,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 /* Keep the detailed schedule as one calm surface; remove nested gradient-on-gradient cards. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
- .daily-current-count,.daily-group-row,.daily-interval,.daily-upcoming-event,
+ .daily-group-row,.daily-interval,.daily-upcoming-event,
  .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
  .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
  .dash-timeline-card,.daily-summary-card
@@ -11637,13 +11637,13 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 /* Do not add decorative separators between every item under the graphs. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
- .daily-current-count,.daily-group-row,.daily-interval,.daily-upcoming-event,
+ .daily-group-row,.daily-interval,.daily-upcoming-event,
  .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
  .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
  .dash-timeline-card,.daily-summary-card
 )::before,
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
- .daily-current-count,.daily-group-row,.daily-interval,.daily-upcoming-event,
+ .daily-group-row,.daily-interval,.daily-upcoming-event,
  .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
  .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
  .dash-timeline-card,.daily-summary-card
@@ -11764,7 +11764,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 <style id="kr-snow-page-two-blue-panels-clear-edges">
 /* Keep all schedule panels in the same blue family as the main page; separate them with a clear sky-blue edge. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
- .daily-current-count,.daily-group-row,.daily-interval,.daily-upcoming-event,
+ .daily-group-row,.daily-interval,.daily-upcoming-event,
  .daily-intervals-empty,.daily-upcoming-empty,.daily-group-card,.daily-group-item,
  .daily-section-card,.daily-count-card,.daily-groups-panel,.daily-groups-block,
  .dash-timeline-section,.dash-timeline-scroll,.dash-timeline-card,.daily-summary-card,
@@ -14353,7 +14353,7 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 }
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
   background:linear-gradient(105deg,rgba(74,201,176,.20) 0%,rgba(157,145,184,.18) 50%,rgba(215,124,167,.20) 100%)!important;
-  border:1px solid rgba(231,184,225,.34)!important;
+  border:1px solid #a98bcf!important;
   box-shadow:0 3px 12px rgba(20,12,35,.10)!important;
   color:#fffaff!important;
 }

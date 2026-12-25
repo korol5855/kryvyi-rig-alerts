@@ -7916,7 +7916,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   speed:isAurora()?random(17,56):random(22,76),
   drift:isAurora()?random(-8,8):random(-13,13),
   phase:random(0,Math.PI*2),
-  opacity:random(.30,.82),
+  opacity:isAurora()?random(.30,.82):random(.28,.88),
   depth:random(0,1),
   rotation:random(0,Math.PI*2),
   spin:random(-.22,.22)
@@ -7968,7 +7968,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   const aurora=isAurora();
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
-   flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*(aurora?5:8))*delta;
+   flake.x+=(flake.drift+Math.sin(time*(aurora?.00038:.00045)+flake.phase)*(aurora?5:8))*delta;
    if(aurora)flake.rotation+=flake.spin*delta;
    if(flake.y>height+8){Object.assign(flake,createFlake(true));flake.y=-8}
    if(flake.x>width+8)flake.x=-8;

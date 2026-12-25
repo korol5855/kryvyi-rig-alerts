@@ -2658,7 +2658,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
      mixedStyle=' style="background:'+fill+'!important;background-color:'+fill+'!important;background-image:none!important;border-color:'+edge+'!important" ';
     }
     if(klass==='mixed'){
-     const colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#a9d9bd',off:'#e8adb6',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#79c99a',off:'#e88f9c',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
      const stops=[];let cursor=start;
      segments.forEach(segment=>{
       const a=Math.max(cursor,segment.a),b=segment.b;

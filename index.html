@@ -5849,7 +5849,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 /* KR Snow: unknown / no-data indicators use the same pale violet in every view. */
 :root[data-krr-theme="kr-snow"] :is(
  .dash-segment.unknown,.dash-scale-segment.unknown,.daily-heat-cell.unknown,
- .dtek18-cell.unknown,.dtek-grid-hour.unknown,.dayweather-hour.unknown,
+ .dtek18-cell.unknown,.dtek-grid-hour.unknown,
  .dash-agenda-row.unknown,.daily-group-period.unknown,.daily-upcoming-event.unknown,
  .line.na,.group-choice[data-state="unknown"]
 ){
@@ -6001,10 +6001,6 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.off{
   background:#f0c4cb!important;
   border-color:#dc929e!important;
-}
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.unknown{
-  background:#dce5eb!important;
-  border-color:#bdcbd5!important;
 }
 </style>
 
@@ -9675,7 +9671,7 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 /* KR Snow only: classify each hourly tile so inline dark/original fills cannot leak through. Mixed-hour gradients remain intact. */
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.on{background:#bfe5d0!important;background-color:#bfe5d0!important;border-color:#82c5a2!important;color:#176a4c!important;-webkit-text-fill-color:#176a4c!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.off{background:#f0c4cb!important;background-color:#f0c4cb!important;border-color:#dc929e!important;color:#922d3d!important;-webkit-text-fill-color:#922d3d!important}
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.unknown{background:#dce5eb!important;background-color:#dce5eb!important;border-color:#bdcbd5!important;color:#40596a!important;-webkit-text-fill-color:#40596a!important}
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) #dailySchedulePage .dayweather-hour.unknown{background:#e5dcf2!important;background-color:#e5dcf2!important;background-image:none!important;border-color:#c7b1e2!important;color:#604b7c!important;-webkit-text-fill-color:#604b7c!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour.mixed{color:#29485e!important;-webkit-text-fill-color:#29485e!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dayweather-hour :is(b,span,em){color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important}
 /* Match KR Original's 18-card forecast geometry exactly. */
@@ -11254,11 +11250,11 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 :root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.daily-heat-cell,.daily-group-period,.dtek18-cell,.dayweather-hour).off{
  background:linear-gradient(180deg,#f8dce0,var(--kr-off))!important;color:#702b36!important;
 }
-#dailySchedulePage :is(.daily-group-period,.daily-heat-cell,.dtek18-cell,.dayweather-hour).unknown,
+#dailySchedulePage :is(.daily-group-period,.daily-heat-cell,.dtek18-cell).unknown,
 #dailySchedulePage .daily-group-period:not(.on):not(.off){
  background:linear-gradient(180deg,#71869a,var(--kr-unknown))!important;border-color:var(--kr-unknown-edge)!important;color:#fff!important;
 }
-:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.daily-group-period,.daily-heat-cell,.dtek18-cell,.dayweather-hour).unknown,
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.daily-group-period,.daily-heat-cell,.dtek18-cell).unknown,
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-group-period:not(.on):not(.off){
  background:linear-gradient(180deg,#f4f8fa,var(--kr-unknown))!important;border-color:var(--kr-unknown-edge)!important;color:#40586a!important;
 }
@@ -11311,7 +11307,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 :root:not([data-krr-daily-shell="snow"]) #dailySchedulePage :is(
  #dashTimeline .dash-scale-segment.unknown,
  .daily-heat-cell.unknown,.daily-group-period.unknown,.dtek18-cell.unknown,
- .dayweather-hour.unknown,.dash-segment.unknown
+ .dash-segment.unknown
 ){
  background:#52677e!important;border-color:#91a5b8!important;color:#fff!important;
 }
@@ -11335,7 +11331,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 :root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
  #dashTimeline .dash-scale-segment.unknown,
  .daily-group-period.unknown,.dtek18-cell.unknown,
- .dayweather-hour.unknown,.dash-segment.unknown
+ .dash-segment.unknown
 ){
  background:#e5edf2!important;border-color:#a8bac7!important;color:#40586a!important;
 }
@@ -11352,7 +11348,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 <style id="kr-snow-detailed-unknown-violet-final">
 :root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
  .daily-heat-cell.unknown,.daily-group-period.unknown,.dtek18-cell.unknown,
- .dayweather-hour.unknown,.dash-segment.unknown,.dash-scale-segment.unknown
+ .dash-segment.unknown,.dash-scale-segment.unknown
 ){
  background:#e5dcf2!important;
  background-image:none!important;
@@ -12301,14 +12297,6 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 /* Only empty/unknown hourly cells on tomorrow's DTEK 18 and daily forecast 18 views.
    Typical map and group schedule, plus all published on/off/mixed cells, remain unchanged. */
 :root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.tomorrow-static.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.unknown{
-  background:#e5dcf2!important;
-  background-image:none!important;
-  border-color:#b99bdc!important;
-  color:#493264!important;
-  -webkit-text-fill-color:#493264!important;
-  text-shadow:none!important;
-}
-:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.tomorrow-static.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.unknown{
   background:#e5dcf2!important;
   background-image:none!important;
   border-color:#b99bdc!important;

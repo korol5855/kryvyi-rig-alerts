@@ -12509,6 +12509,33 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 }
 </style>
 
+<!-- KR AURORA: MATCH GROUP TILE SHAPE AND SELECTION BEHAVIOR TO ORIGINAL/SNOW -->
+<style id="kr-aurora-group-picker-shape-parity">
+/* Same rounded tile geometry as Original/Snow; only the selected tile gets an outer frame. */
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice{
+  border-radius:13px!important;
+  outline:none!important;
+  outline-offset:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 2px 7px rgba(12,10,28,.18)!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice:not([aria-pressed="true"]){
+  outline:none!important;
+  outline-offset:0!important;
+}
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+  border-radius:13px!important;
+  outline:2px solid rgba(255,191,229,.94)!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 0 4px rgba(255,126,201,.16)!important;
+}
+@media(max-width:760px){
+  :root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice,
+  :root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+    border-radius:11px!important;
+  }
+}
+</style>
+
 <!-- KR AURORA: GROUP PICKER SELECTED TILE FRAME -->
 <style id="kr-aurora-group-picker-selected-tile-frame">
 /* Match Original/Snow selection framing: one clear outer frame, retaining Aurora's palette. */

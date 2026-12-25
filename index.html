@@ -7986,11 +7986,11 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
    }
   }
   if(auroraTheme){
-   ctx.lineWidth=Math.max(1.35,r*.82);
-   ctx.strokeStyle='rgba(43,24,68,.82)';
+   ctx.lineWidth=Math.max(.8,r*.42);
+   ctx.strokeStyle='rgba(255,64,166,.98)';
    ctx.stroke();
   }
-  ctx.lineWidth=Math.max(.8,r*.38);
+  ctx.lineWidth=Math.max(.65,r*.30);
   ctx.strokeStyle=color;
   ctx.stroke();
   ctx.restore();
@@ -8016,7 +8016,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
    const color=lightTheme
     ?'rgba(48,137,195,'+Math.min(.95,alpha*1.25)+')'
     :auroraTheme
-     ?'rgba(255,255,255,'+Math.min(.99,alpha*1.35)+')'
+     ?'rgba(255,255,255,'+Math.min(1,alpha*1.65)+')'
      :'rgba(255,255,255,'+Math.min(.98,alpha*1.10)+')';
    drawSnowflake(flake,color,auroraTheme);
   }

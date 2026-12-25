@@ -15509,3 +15509,32 @@ html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .su
   background-color:#53d3ff!important;
 }
 </style>
+
+
+<style id="kr-snow-both-toggles-permanent-violet-outline-final">
+/* KR Snow: both switches keep a violet outline in either state.
+   Off = pale lavender track/thumb; on = cool blue track with violet thumb. */
+html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle){
+  border:1px solid #7650a8!important;
+  border-color:#7650a8!important;
+  outline:none!important;
+}
+html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="false"]{
+  background:#eadff5!important;
+  background-color:#eadff5!important;
+  border-color:#7650a8!important;
+}
+html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="false"] .animation-toggle-knob{
+  background:#d9c8ed!important;
+  background-color:#d9c8ed!important;
+}
+html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="true"]{
+  background:#d8ebf7!important;
+  background-color:#d8ebf7!important;
+  border-color:#7650a8!important;
+}
+html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="true"] .animation-toggle-knob{
+  background:#7650a8!important;
+  background-color:#7650a8!important;
+}
+</style>

@@ -5265,15 +5265,14 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 #krr-pull-indicator{position:fixed;z-index:99999;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-54px);opacity:0;pointer-events:none;padding:8px 14px;border:1px solid rgba(130,170,205,.22);border-radius:999px;background:rgba(10,19,30,.96);color:#d9e8f7;font:600 12px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);transition:transform .16s ease,opacity .16s ease}
 #krr-pull-indicator.visible{opacity:1}
 #krr-pull-indicator.refreshing{transform:translate(-50%,8px)}
-/* Aurora pull-to-refresh: use the same warm gradient and border as Aurora warning notices. */
+/* Aurora pull-to-refresh: pale pink capsule with the theme's violet outline. */
 :root[data-krr-theme="kr-aurora"] #krr-pull-indicator{
-  background:var(--a-warn)!important;
-  background-size:cover;
-  background-position:center;
-  border:1px solid rgba(255,237,213,.46)!important;
-  color:#fff6e9!important;
-  -webkit-text-fill-color:#fff6e9!important;
-  box-shadow:0 6px 20px rgba(91,66,80,.2)!important;
+  background:#f3dce9!important;
+  background-image:linear-gradient(135deg,#f8e8f0 0%,#efd5e5 55%,#f5e1ed 100%)!important;
+  border:1px solid #b98dc8!important;
+  color:#654b72!important;
+  -webkit-text-fill-color:#654b72!important;
+  box-shadow:0 0 0 1px rgba(185,141,200,.16),0 6px 18px rgba(91,66,120,.16)!important;
   -webkit-backdrop-filter:blur(10px) saturate(120%);
   backdrop-filter:blur(10px) saturate(120%);
 }

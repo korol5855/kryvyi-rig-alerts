@@ -6761,9 +6761,10 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  background-image:linear-gradient(180deg,#fff 0%,#fff 100%)!important;
  box-shadow:none!important;
 }
-/* Preserve every state tile, label, selected marker and colored graph element. */
+/* Preserve graph geometry without resetting hourly forecast tile fills.
+   The dayweather-hour reset made KR Snow no-data cells transparent. */
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
- .daily-heat-cell,.daily-group-period,.dtek18-cell,.dayweather-hour,
+ .daily-heat-cell,.daily-group-period,.dtek18-cell,
  .dash-segment,.dash-scale-segment,.dash-agenda-row,
  .daily-group-number,.daily-heat-group,.dtek18-group,
  .daily-upcoming-group,.daily-interval-group

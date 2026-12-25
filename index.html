@@ -12145,8 +12145,10 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 /* Typical map: solid tiles use the same flat state colors as each half of a mixed tile. */
 body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#38c998!important}
 body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e66b79!important}
-:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#a9d9bd!important;background-color:#a9d9bd!important;background-image:none!important;border-color:#82c5a2!important}
-:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e8adb6!important;background-color:#e8adb6!important;background-image:none!important;border-color:#dc929e!important}
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on,
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#79c99a!important;background-color:#79c99a!important;background-image:none!important;border-color:#65b98c!important}
+:root[data-krr-daily-shell="snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off,
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e88f9c!important;background-color:#e88f9c!important;background-image:none!important;border-color:#d87988!important}
 /* DTEK: every hourly tile has one consistent perimeter; only its fill can be split. */
 body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff20!important}
 :root[data-krr-theme="kr-snow"] body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#bdcbd5!important}

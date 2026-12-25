@@ -8726,7 +8726,7 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 :root[data-krr-theme="kr-snow"] :is(.dash-row.selected .dash-row-label,.daily-group-row.selected .daily-group-number,.daily-heat-group.selected){background:#eee6f7!important;color:#493264!important;-webkit-text-fill-color:#493264!important;border-color:#b99bdc!important}
 :root[data-krr-theme="kr-snow"] :is(.dash-segment.on,.daily-heat-cell.on,.dtek18-cell.on,.dtek-grid-hour.on,.dayweather-hour.on,.daily-group-period.on,.daily-upcoming-event.on){background:#d8f1e7!important;color:#075d43!important;-webkit-text-fill-color:#075d43!important;border-color:#9ed8c1!important;text-shadow:none!important}
 :root[data-krr-theme="kr-snow"] :is(.dash-segment.off,.daily-heat-cell.off,.dtek18-cell.off,.dtek-grid-hour.off,.dayweather-hour.off,.daily-group-period.off,.daily-upcoming-event.off){background:#fbe4e7!important;color:#922d3d!important;-webkit-text-fill-color:#922d3d!important;border-color:#e8aeb7!important;text-shadow:none!important}
-:root[data-krr-theme="kr-snow"] :is(.dash-segment.unknown,.daily-heat-cell.unknown,.dtek18-cell.unknown,.dash-scale-segment.unknown){background:#e9eff4!important;color:#526779!important;-webkit-text-fill-color:#526779!important;border-color:#d2dee7!important}
+:root[data-krr-theme="kr-snow"] :is(.dash-segment.unknown,.dtek18-cell.unknown,.dash-scale-segment.unknown){background:#e9eff4!important;color:#526779!important;-webkit-text-fill-color:#526779!important;border-color:#d2dee7!important}
 :root[data-krr-theme="kr-snow"] :is(.daily-heat-hour-label.current-time-hour,.dash-now span,.dtek18-now-label,.dayweather-hour i){background:#eee6f7!important;color:#493264!important;-webkit-text-fill-color:#493264!important;border-color:#b99bdc!important}
 :root[data-krr-theme="kr-snow"] :is(.dash-now,.dash-scale-now,.dtek18-now){background:#7650a8!important;box-shadow:0 0 8px rgba(118,80,168,.25)!important}
 :root[data-krr-theme="kr-snow"] :is(.dash-state,.dash-alt-state){background:#e5f0f6!important;border-color:#b9d0e0!important;color:var(--dash-state,#176f98)!important;-webkit-text-fill-color:var(--dash-state,#176f98)!important}
@@ -9269,7 +9269,7 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 :root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.dash-track,.dash-hour-track){
  background-color:#e5edf3!important;
 }
-:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.dash-segment.unknown,.daily-heat-cell.unknown,.dtek18-cell.unknown,.dtek-grid-hour.unknown){
+:root[data-krr-theme="kr-snow"] #dailySchedulePage :is(.dash-segment.unknown,.dtek18-cell.unknown,.dtek-grid-hour.unknown){
  background:#e1e9ef!important;
  color:#526779!important;
  -webkit-text-fill-color:#526779!important;
@@ -9417,7 +9417,7 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 /* Heatmap: green/red/gray and a true two-color mixed cell. */
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.on{background:#bfe5d0!important;border:1px solid #82c5a2!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.off{background:#f0c4cb!important;border:1px solid #dc929e!important}
-:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.unknown{background:#dce5eb!important;border:1px solid #bdcbd5!important}
+:root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-heat-cell.unknown{background:#e5dcf2!important;background-image:none!important;border:1px solid #c7b1e2!important;color:#604b7c!important;-webkit-text-fill-color:#604b7c!important}
 
 /* DTEK 18 groups: preserve each hour's inline split gradient. */
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .dtek18-cell{background-color:#e2eaf0!important;border:1px solid #bdcbd5!important;color:#40596a!important;-webkit-text-fill-color:#40596a!important;text-shadow:none!important}
@@ -11334,7 +11334,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 :root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
  #dashTimeline .dash-scale-segment.unknown,
- .daily-heat-cell.unknown,.daily-group-period.unknown,.dtek18-cell.unknown,
+ .daily-group-period.unknown,.dtek18-cell.unknown,
  .dayweather-hour.unknown,.dash-segment.unknown
 ){
  background:#e5edf2!important;border-color:#a8bac7!important;color:#40586a!important;
@@ -12183,52 +12183,6 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 }
 </style>
 
-
-<!-- KR SNOW TOMORROW HEATMAP: KEEP NO-DATA TILES VIOLET -->
-<style id="kr-snow-tomorrow-heatmap-unknown-violet">
-/* The earlier gray override made the unknown tile fill blue/transparent. Match the
-   established Snow no-data violet; leave labels, live-day cells and other views intact. */
-:root[data-krr-theme="kr-snow"] body.tomorrow-static.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.unknown,
-:root[data-krr-daily-shell="snow"] body.tomorrow-static.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.unknown{
-  background:#e5dcf2!important;
-  background-image:none!important;
-  background-color:#e5dcf2!important;
-  border:1px solid #c7b1e2!important;
-  box-shadow:none!important;
-}
-
-
-
-<!-- KR SNOW: REMOVE INNER BLUE GRAPH LAYERS IN THE THREE 18-GROUP VIEWS -->
-<style id="kr-snow-three-18-group-views-white-graph-surface">
-/* Keep the outer blue frame and the white timeline canvas. Remove only nested blue fills
-   beneath the graph; retain white group cards and all colored schedule cells. */
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-groups-view #dailySchedulePage .daily-groups-list,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-groups-view #dailySchedulePage .daily-group-periods,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-grid,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-rows,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-hours,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-grid{
- background:transparent!important;
- background-color:transparent!important;
- background-image:none!important;
- box-shadow:none!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-groups-view #dailySchedulePage .daily-group-row,
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-row{
- background:#fff!important;
- background-color:#fff!important;
- background-image:none!important;
- box-shadow:none!important;
-}
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{
- background:#fff!important;
- background-color:#fff!important;
- background-image:none!important;
- box-shadow:none!important;
-}
-</style>
 
 <!-- KR SNOW TOMORROW HEATMAP: REMOVE INNER BLUE LAYER -->
 <style id="kr-snow-tomorrow-heatmap-remove-inner-blue">

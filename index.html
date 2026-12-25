@@ -1275,6 +1275,12 @@ body.krr-daily-heatmap-view .daily-heat-cell.selected-col{
  box-shadow:0 3px 9px #0003!important;
 }
 .dayweather-hour:after{display:none!important}
+/* KR Snow 18-group split tiles: restore a two-color perimeter above the legacy border reset. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-daily-shell="snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.mixed:after{
+ content:"";display:block!important;position:absolute;inset:0;border:1px solid transparent;border-radius:9px;
+ background:linear-gradient(transparent,transparent) padding-box,linear-gradient(90deg,#82c5a2 50%,#dc929e 50%) border-box;
+ pointer-events:none;z-index:2;
+}
 </style>
 <style id="settings-page-refresh">
 /* Third page: compact, grouped settings and community links */

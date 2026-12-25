@@ -2695,8 +2695,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     arcs+='<circle class="twelve-arc twelve-arc-'+x.type+(partClass?' twelve-arc-'+partClass+'-'+x.type:'')+'" cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+strokeColor+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>';
    };
    const split=dayKey==='today'?Math.max(start,Math.min(end,minute)):start;
-   const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):color;
-   if(split>start)drawPart(start,split,auroraTheme?'1':snowTheme?'.82':'.30',elapsedColor,auroraTheme?'elapsed':'');
+   const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):snowTheme?(x.type==='on'?'#5F987A':x.type==='off'?'#A86F79':'#9180AA'):color;
+   if(split>start)drawPart(start,split,'1',elapsedColor,(auroraTheme||snowTheme)?'elapsed':'');
    if(end>split){
     drawPart(split,end,'1',color,auroraTheme?'remaining':'');
     if(dayKey==='today'&&x.a<=minute&&minute<x.b){
@@ -14139,3 +14139,19 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 
+
+
+<style id="kr-snow-12h-elapsed-segments-darken">
+/* KR Snow 12-hour dial: elapsed arcs stay visible in their original state hue, but darker. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-on{stroke:#5F987A!important;opacity:1!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-off{stroke:#A86F79!important;opacity:1!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-unknown{stroke:#9180AA!important;opacity:1!important}
+</style>
+
+<style id="kr-aurora-12h-current-status-fill">
+/* KR Aurora 12-hour current-state card: its fill follows the live state palette. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current{background:#A9A39A!important;background-color:#A9A39A!important;background-image:none!important;border-color:#817C74!important;border-left-color:#625F59!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.on{background:#B7C96A!important;background-color:#B7C96A!important;border-color:#89994B!important;border-left-color:#65713A!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current.off{background:#D98268!important;background-color:#D98268!important;border-color:#A95E4B!important;border-left-color:#804B3C!important}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-current :is(span,strong){color:#171512!important;-webkit-text-fill-color:#171512!important;text-shadow:0 1px 0 rgba(255,255,255,.24)!important}
+</style>

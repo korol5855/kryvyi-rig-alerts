@@ -12272,14 +12272,17 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) #dailySchedulePage .dtek18-cell.mixed{
  border-color:#b9cbd7!important;
 }
-/* Current hour cell outline: yellow in KR Original, violet in KR Snow. */
-:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
- outline:2px solid #ffd166!important;outline-offset:-2px!important;
- box-shadow:inset 0 0 0 2px #ffd166,0 0 8px rgba(255,209,102,.58)!important;
-}
+/* Current-hour cell: one shared geometry in both themes; only the accent color changes. */
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]){--krr-current-cell-outline:#ffd166;--krr-current-cell-glow:rgba(255,209,102,.28)}
+:root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]){--krr-current-cell-outline:#9872c4;--krr-current-cell-glow:rgba(152,114,196,.28)}
+:root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col,
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
- outline:2px solid #9872c4!important;outline-offset:-2px!important;
- box-shadow:inset 0 0 0 2px #9872c4,0 0 7px rgba(152,114,196,.28)!important;
+ outline:2px solid var(--krr-current-cell-outline)!important;
+ outline-offset:-2px!important;
+ border-radius:3px!important;
+ box-shadow:inset 0 0 0 2px var(--krr-current-cell-outline),0 0 7px var(--krr-current-cell-glow)!important;
+ position:relative!important;
+ z-index:2!important;
 }
 /* Snow page-two graph surfaces: retain their fills, remove the unwanted blue frames. */
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(

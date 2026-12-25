@@ -6275,8 +6275,11 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
  border:1px solid #b7cfdf!important;
  box-shadow:none!important;
 }
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.timeline-toolbar,.dash-section-head){
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .timeline-toolbar{
  background:transparent!important;border-color:#d2e0e9!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
+ background:transparent!important;border-color:#a98bcf!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-page-title h2,.daily-page-title p,.dash-section-head h2,.dash-section-head p,.dash-timeline-legend,.daily-current-count,.daily-count-on,.daily-count-off){
  text-shadow:none!important;

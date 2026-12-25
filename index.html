@@ -15574,10 +15574,20 @@ html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowTogg
   height:20px!important;
   flex:0 0 20px!important;
   border-radius:50%!important;
-  border:1px solid rgba(255,244,255,.9)!important;
-  background:linear-gradient(145deg,#fffaff,#e7d8f1)!important;
+  border:1px solid rgba(255,220,246,.95)!important;
+  background:#f2c9df!important;
   box-shadow:0 1px 3px rgba(37,19,48,.32)!important;
   transform:none!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="false"] .animation-toggle-knob{
+  background:#f2c9df!important;
+  background-color:#f2c9df!important;
+  border-color:rgba(255,230,245,.98)!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="true"] .animation-toggle-knob{
+  background:#df82b5!important;
+  background-color:#df82b5!important;
+  border-color:#f8c6e2!important;
 }
 :root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle):focus,
 :root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle):focus-visible,

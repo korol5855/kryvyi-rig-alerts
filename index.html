@@ -14971,3 +14971,25 @@ body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweat
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="kr-snow-main-hourly-legend-strip-remove">
+/* KR Snow / main page / hourly forecast only:
+   remove the pale backing strip behind the three legend items.
+   Keep the legend dots explicitly colored. */
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend,
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend * {
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend i.on{background:#8bc9a8!important}
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend i.off{background:#e2a0aa!important}
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend i.unknown{background:#c7b1e2!important}
+</style>

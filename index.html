@@ -36,10 +36,10 @@
   var theme="kr-original";
   try { theme=localStorage.getItem("krr_alerts_theme_v1")||theme; } catch(e) {}
   var savedPage="";try{savedPage=localStorage.getItem("krr_alerts_last_page_v1")||""}catch(e){}
-  var scheduleSnow=theme==="kr-snow"&&savedPage==="schedule";
-  document.documentElement.setAttribute("data-krr-theme",scheduleSnow?"kr-original":theme);
+  var scheduleLightBase=(theme==="kr-snow"||theme==="kr-aurora")&&savedPage==="schedule";
+  document.documentElement.setAttribute("data-krr-theme",scheduleLightBase?"kr-original":theme);
   document.documentElement.setAttribute("data-krr-selected-theme",theme);
-  if(scheduleSnow) document.documentElement.setAttribute("data-krr-daily-shell","snow");
+  if(scheduleLightBase) document.documentElement.setAttribute("data-krr-daily-shell","snow");
 })();
 </script>
 <style id="krr-theme-tokens">
@@ -2916,7 +2916,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
 
 
 <script id="app-page-navigation">
-(function(){const nav=document.getElementById("appPageNav");if(!nav)return;let saved="main";try{const v=localStorage.getItem("krr_alerts_last_page_v1");if(["main","schedule","settings"].includes(v))saved=v}catch(e){}function syncPageTheme(page){let chosen="kr-original";try{const v=localStorage.getItem("krr_alerts_theme_v1");if(["kr-original","kr-snow","kr-aurora"].includes(v))chosen=v}catch(e){}const active=page==="schedule"&&chosen!=="kr-aurora"?"kr-original":chosen;const root=document.documentElement;root.setAttribute("data-krr-theme",active);root.setAttribute("data-krr-selected-theme",chosen);if(page==="schedule"&&chosen==="kr-snow")root.setAttribute("data-krr-daily-shell","snow");else root.removeAttribute("data-krr-daily-shell");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",active==="kr-snow"?"#edf4fa":active==="kr-aurora"?"#100d1b":"#080d16")}function setPage(page){document.documentElement.classList.add("krr-reload-ready");try{localStorage.setItem("krr_alerts_last_page_v1",page)}catch(e){}document.body.classList.remove("krr-daily-view","krr-info-view");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");syncPageTheme(page);document.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.scrollTo({top:0,behavior:"instant"});}document.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage(saved);})();
+(function(){const nav=document.getElementById("appPageNav");if(!nav)return;let saved="main";try{const v=localStorage.getItem("krr_alerts_last_page_v1");if(["main","schedule","settings"].includes(v))saved=v}catch(e){}function syncPageTheme(page){let chosen="kr-original";try{const v=localStorage.getItem("krr_alerts_theme_v1");if(["kr-original","kr-snow","kr-aurora"].includes(v))chosen=v}catch(e){}const scheduleLightBase=page==="schedule"&&(chosen==="kr-snow"||chosen==="kr-aurora");const active=scheduleLightBase?"kr-original":chosen;const root=document.documentElement;root.setAttribute("data-krr-theme",active);root.setAttribute("data-krr-selected-theme",chosen);if(scheduleLightBase)root.setAttribute("data-krr-daily-shell","snow");else root.removeAttribute("data-krr-daily-shell");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",scheduleLightBase?"#edf4fa":active==="kr-snow"?"#edf4fa":active==="kr-aurora"?"#100d1b":"#080d16")}function setPage(page){document.documentElement.classList.add("krr-reload-ready");try{localStorage.setItem("krr_alerts_last_page_v1",page)}catch(e){}document.body.classList.remove("krr-daily-view","krr-info-view");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");syncPageTheme(page);document.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.scrollTo({top:0,behavior:"instant"});}document.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage(saved);})();
 </script>
 <script id="group-picker-controller">
 (function(){
@@ -5404,15 +5404,14 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   function applyTheme(name,persist){
     if(!palettes[name])name="kr-original";
     var schedulePage=document.body.classList.contains("krr-schedule-tab-view");
-    var is18GroupView=document.body.classList.contains("krr-daily-dtek18-view")||document.body.classList.contains("krr-daily-forecast18-view");
-    var effective=schedulePage&&is18GroupView&&name!=="kr-aurora"?"kr-original":name;
+    var effective=schedulePage&&name!=="kr-original"?"kr-original":name;
     root.setAttribute("data-krr-theme",effective);
     root.setAttribute("data-krr-selected-theme",name);
     /* Keep the Page 2 Snow marker synchronized with the actually selected theme. */
-    if(schedulePage){if(name==="kr-snow")root.setAttribute("data-krr-daily-shell","snow");else root.removeAttribute("data-krr-daily-shell");}
+    if(schedulePage){if(name==="kr-snow"||name==="kr-aurora")root.setAttribute("data-krr-daily-shell","snow");else root.removeAttribute("data-krr-daily-shell");}
     if(persist!==false){try{localStorage.setItem("krr_alerts_theme_v1",name)}catch(e){}}
     var p=palettes[name],meta=document.querySelector('meta[name="theme-color"]');
-    if(meta)meta.setAttribute("content",palettes[effective].color);
+    if(meta)meta.setAttribute("content",schedulePage&&name!=="kr-original"?"#edf4fa":palettes[effective].color);
     var intro=document.getElementById("krrIntro");
     if(intro){
       intro.style.setProperty("--kr-intro-bg",p.intro[0]);
@@ -6302,10 +6301,11 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
   try{chosen=localStorage.getItem(storageKey)||chosen}catch(e){}
   const onSchedule=body.classList.contains('krr-schedule-tab-view');
   const lockGraphTheme=onSchedule;
-  const effective=chosen==='kr-snow'&&lockGraphTheme?'kr-original':chosen;
+  const scheduleLightBase=lockGraphTheme&&(chosen==='kr-snow'||chosen==='kr-aurora');
+  const effective=scheduleLightBase?'kr-original':chosen;
   root.setAttribute('data-krr-selected-theme',chosen);
   if(root.getAttribute('data-krr-theme')!==effective)root.setAttribute('data-krr-theme',effective);
-  if(chosen==='kr-snow'&&lockGraphTheme)root.setAttribute('data-krr-daily-shell','snow');
+  if(scheduleLightBase)root.setAttribute('data-krr-daily-shell','snow');
   else root.removeAttribute('data-krr-daily-shell');
  }
  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class','data-krr-theme']});

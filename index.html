@@ -7974,7 +7974,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
    const depthAlpha=flake.depth<.33?.46:flake.depth<.66?.68:1;
    const alpha=flake.opacity*depthAlpha;
    const color=lightTheme
-    ?'rgba(116,190,231,'+alpha+')'
+    ?'rgba(48,137,195,'+Math.min(.95,alpha*1.25)+')'
     :'rgba(255,255,255,'+alpha+')';
    drawSnowflake(flake,color);
   }

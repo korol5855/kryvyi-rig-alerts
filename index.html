@@ -15021,3 +15021,19 @@ body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweat
 html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
 body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend i.unknown{background:#c7b1e2!important}
 </style>
+
+<!-- KR SNOW MAIN HOURLY: MATCH LEGEND STRIP TO THE BLOCK BACKGROUND -->
+<style id="kr-snow-main-hourly-paint-strip-to-surface">
+/* Paint the real hourly wrapper and legend with the exact same fill as the outer block.
+   Scope: KR Snow, main page hourly view only. */
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] .dayweather-card,
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] .dayweather-legend{
+  background:#eaf6fb!important;
+  background-color:#eaf6fb!important;
+  background-image:none!important;
+}
+</style>

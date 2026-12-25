@@ -11184,16 +11184,26 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 /* No colored strip behind/under the group buttons; keep each button and the timeline track. */
 #dailySchedulePage #dashTimeline .dash-row,
 #dailySchedulePage #dashTimeline .dash-row:hover,
-#dailySchedulePage #dashTimeline .dash-row.selected{
+#dailySchedulePage #dashTimeline .dash-row.selected,
+#dailySchedulePage #dashTimeline .dash-row::before,
+#dailySchedulePage #dashTimeline .dash-row::after,
+#dailySchedulePage #dashTimeline .dash-row.selected::before,
+#dailySchedulePage #dashTimeline .dash-row.selected::after{
  background:transparent!important;
+ background-color:transparent!important;
  background-image:none!important;
  box-shadow:none!important;
+ filter:none!important;
 }
 /* Remove the extra fixed decorative layer behind each group-number button. */
 #dailySchedulePage #dashTimeline .dash-row-label::before{
  content:none!important;
  display:none!important;
  background:none!important;
+ box-shadow:none!important;
+}
+/* The selected row keeps its colored group-number tile, but no glow behind the timeline track. */
+#dailySchedulePage #dashTimeline .dash-row.selected .dash-track{
  box-shadow:none!important;
 }
 </style>

@@ -1906,12 +1906,12 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
  
  <div class="settings-community-links">
   <a class="settings-community-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">
-   <span class="community-link-icon" aria-hidden="true">➤</span>
+   <span class="community-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21 3-7.2 18-3.9-7.1L3 10l18-7Z"/><path d="m9.9 13.9 5.2-5.2"/></svg></span>
    <span><strong>Telegram-канал</strong><small>Актуальні новини</small></span>
    <span class="community-link-arrow" aria-hidden="true">↗</span>
   </a>
   <a class="settings-community-link" href="https://t.me/chatik_krrig_alerts" target="_blank" rel="noopener">
-   <span class="community-link-icon community-chat-icon" aria-hidden="true">•••</span>
+   <span class="community-link-icon community-chat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" stroke-width="2.6"/></svg></span>
    <span><strong>Чат спільноти</strong><small>Обговорення та підтримка</small></span>
    <span class="community-link-arrow" aria-hidden="true">↗</span>
   </a>
@@ -1920,12 +1920,12 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
 
 <div class="secondary-actions" aria-label="Додаткові розділи">
  <button class="secondary-action-button" id="openInfoPage" type="button">
-  <span class="secondary-action-icon" aria-hidden="true">ⓘ</span>
+  <span class="secondary-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01" stroke-width="2.2"/></svg></span>
   <span class="secondary-action-copy"><strong>Інформація</strong><small>Про сервіс та його роботу</small></span>
   <span class="secondary-action-arrow" aria-hidden="true">›</span>
  </button>
  <a class="secondary-action-button" href="/admin/">
-  <span class="secondary-action-icon" aria-hidden="true">⚙</span>
+  <span class="secondary-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 14 5l2.5-.2 1.1 2.2 2.2 1.1-.2 2.5 1.4 2-1.4 2 .2 2.5-2.2 1.1-1.1 2.2-2.5-.2-2 1.4-2-1.4-2.5.2-1.1-2.2-2.2-1.1.2-2.5-1.4-2 1.4-2-.2-2.5 2.2-1.1 1.1-2.2 2.5.2L12 3.5Z"/><circle cx="12" cy="12" r="3"/></svg></span>
   <span class="secondary-action-copy"><strong>Адміністрація</strong><small>Керування та налаштування</small></span>
   <span class="secondary-action-arrow" aria-hidden="true">›</span>
  </a>
@@ -14292,5 +14292,32 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   background:#c87ea4!important;background-color:#c87ea4!important;background-image:none!important;
   border:1px solid rgba(255,125,204,.88)!important;box-shadow:inset 0 1px 0 rgba(255,220,246,.22),0 1px 3px rgba(35,12,48,.18)!important;
   color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;filter:none!important;animation:none!important;
+}
+</style>
+
+
+<style id="krr-secondary-svg-icons">
+/* Consistent crisp outline icons for community and information links. */
+#secondaryInfoPage :is(.community-link-icon,.secondary-action-icon){
+ display:grid;place-items:center;
+}
+#secondaryInfoPage :is(.community-link-icon,.secondary-action-icon) svg{
+ display:block;width:17px;height:17px;max-width:100%;max-height:100%;
+ fill:none;stroke:currentColor;stroke-width:1.8;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+#secondaryInfoPage .community-link-icon svg{width:18px;height:18px}
+#secondaryInfoPage .community-chat-icon svg{width:18px;height:18px}
+#secondaryInfoPage .secondary-action-icon svg{width:17px;height:17px}
+@media(max-width:600px){
+ #secondaryInfoPage :is(.community-link-icon,.secondary-action-icon) svg{width:15px;height:15px}
+ #secondaryInfoPage .community-chat-icon svg{width:16px;height:16px}
+}
+:root[data-krr-theme="kr-snow"] #secondaryInfoPage :is(.community-link-icon,.secondary-action-icon){
+ color:#247da8!important;
+ background:#e4f1f8!important;border-color:#9fc5dc!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage :is(.community-link-icon,.secondary-action-icon){
+ color:#fffaff!important;
 }
 </style>

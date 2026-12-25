@@ -2481,7 +2481,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#176c4c'):x.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');
       colors.push(color+' '+left+'%',color+' '+right+'%');
      });
-     const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2'):'#344456');
+     const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#344456');
      const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed';
      return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+(auroraTheme?'!important':'')+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
@@ -2645,7 +2645,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const currentClass=h===currentHour&&(key===selectedGroup||key===selectedGroup2)?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
-     const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#e5edf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
      const stops=[];let cursor=start;
      segments.forEach(segment=>{
       const a=Math.max(cursor,segment.a),b=segment.b;
@@ -11347,6 +11347,23 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 <!-- KR FORECAST MIXED HOURS: USE SHARED CARD COLORS -->
 
 
+
+<!-- KR SNOW: CONSISTENT VIOLET FOR UNKNOWN CELLS IN DETAILED HEATMAP AND 18-GROUP FORECAST -->
+<style id="kr-snow-detailed-unknown-violet-final">
+:root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
+ .daily-heat-cell.unknown,.daily-group-period.unknown,.dtek18-cell.unknown,
+ .dayweather-hour.unknown,.dash-segment.unknown,.dash-scale-segment.unknown
+){
+ background:#e5dcf2!important;
+ background-image:none!important;
+ border-color:#c7b1e2!important;
+ color:#604b7c!important;
+ -webkit-text-fill-color:#604b7c!important;
+}
+:root[data-krr-daily-shell="snow"] #dailySchedulePage .daily-heat-legend i.unknown{
+ background:#c7b1e2!important;
+}
+</style>
 
 <!-- KR DAILY FORECAST CURRENT HOUR OUTLINE: SNOW VIOLET -->
 <style id="kr-daily-forecast-current-hour-violet">

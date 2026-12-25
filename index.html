@@ -14182,3 +14182,33 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg circle.twelve-arc-elapsed-off{stroke:#A86F79!important;opacity:1!important}
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg circle.twelve-arc-elapsed-unknown{stroke:#9180AA!important;opacity:1!important}
 </style>
+
+
+<style id="kr-snow-single-surface-weather-views">
+/* KR Snow main dashboard: one blue tile only; graph surfaces stay transparent.
+   The violet separator is the sole visual divider between the tile and its graph. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"]{
+  background:#eaf3f8!important;background-color:#eaf3f8!important;background-image:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dash-dtek-grid-view,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-layout,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card{
+  border:0!important;border-top:1px solid #b99bdc!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"]{
+  background:#eaf3f8!important;background-color:#eaf3f8!important;background-image:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-layout,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-grid{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{
+  border:0!important;border-top:1px solid #b99bdc!important;
+}
+</style>

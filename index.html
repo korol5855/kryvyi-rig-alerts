@@ -2476,14 +2476,15 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
      if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}
     }
     const tiles=Array.from({length:24},(_,h)=>{
-     const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];
+     const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[],borderColors=[];
      inside.forEach(x=>{
-      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#D98268':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');
+      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#D98268':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e'),borderColor=x.type==='on'?(snowTheme?'#70b991':color):x.type==='off'?(snowTheme?'#d48794':color):(snowTheme?'#c7b1e2':color);
       colors.push(color+' '+left+'%',color+' '+right+'%');
+      borderColors.push(borderColor+' '+left+'%',borderColor+' '+right+'%');
      });
      const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#344456');
-     const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed';
-     return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+((auroraTheme||(snowTheme&&states.length>1))?'!important':'')+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
+     const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed',mixedSnow=snowTheme&&states.length>1,tileStyle=mixedSnow?'background:linear-gradient(90deg,'+colors.join(',')+') padding-box,linear-gradient(90deg,'+borderColors.join(',')+') border-box!important;border:1px solid transparent!important;background-clip:padding-box,border-box!important;background-origin:padding-box,border-box!important':'background:'+bg+((auroraTheme||(snowTheme&&states.length>1))?'!important':'');
+     return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="'+tileStyle+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
     return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
    }).join('');

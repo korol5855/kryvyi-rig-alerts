@@ -2464,8 +2464,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const current=dayKey==='today'&&hour===Math.floor(minute/60),secondHalf=minute%60>=30;
     const states=[...new Set(partsInHour.map(p=>p.type))],tileState=states.length>1?'mixed':(states[0]||'unknown');
     const fill=stops.length?'linear-gradient(90deg,'+stops.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');
+    const snowSegments=snowTheme?partsInHour.map(p=>{const c=p.type==='on'?'#8bc9a8':p.type==='off'?'#e2a0aa':'#e5dcf2';return '<div class="dtek-grid-snow-segment" style="left:'+(((p.a-from)/60)*100).toFixed(3)+'%;width:'+(((p.b-p.a)/60)*100).toFixed(3)+'%;background:'+c+'"></div>'}).join(''):'';
     const title=partsInHour.map(p=>clockFormat(p.a)+'–'+clockFormat(p.b)+' '+(p.type==='on'?'Світло':p.type==='off'?'Відключення':'Немає даних')).join(' · ');
-    return '<div class="dtek-grid-hour '+tileState+(current?' current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:'+fill+';background:'+fill+'" title="'+title.replace(/"/g,'&quot;')+'"><span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
+    return '<div class="dtek-grid-hour '+tileState+(current?' current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:'+fill+';background:'+(snowTheme?'transparent':fill)+'" title="'+title.replace(/"/g,'&quot;')+'">'+snowSegments+'<span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
    }).join('');
    const active=dayKey==='today'?slots.find(x=>minute>=x.a&&minute<x.b):null,state=dayKey==='tomorrow'?'unknown':active?.type||'unknown',remaining=active?Math.max(0,Math.round(active.b*60-sec)):null,countdown=remaining===null?'—':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
    return '<div class="dtek-grid-layout"><div class="dtek-grid-heading"><h2>ГРУПА '+safeText(displayGroup(key))+'</h2></div><div class="dtek-grid-status '+state+'"><strong>'+statusBulbMarkup(dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':state==='on'?'СВІТЛО Є':state==='off'?'НЕМАЄ СВІТЛА':'НЕМАЄ ДАНИХ',dayKey==='today'?state:null)+'</strong><div class="dtek-grid-timer"><small>'+(active?(state==='off'?'ДО УВІМКНЕННЯ':'ДО ВИМКНЕННЯ'):'ПОТОЧНИЙ ЧАС')+'</small><b id="dtekGridCountdown">'+countdown+'</b></div></div><div class="dtek-grid-card"><div class="dtek-grid-title">24 ГОДИНИ <span>00:00 — 24:00</span></div><div class="dtek-grid-hours">'+tiles+'</div><div class="dtek-grid-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="unknown"></i>Немає даних</span></div></div></div>';
@@ -8589,16 +8590,24 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 :root[data-krr-theme="kr-snow"] .dtek-grid-status small{color:#60788d!important;-webkit-text-fill-color:#60788d!important}
 :root[data-krr-theme="kr-snow"] .dtek-grid-status.on strong{color:#08734f!important;-webkit-text-fill-color:#08734f!important}
 :root[data-krr-theme="kr-snow"] .dtek-grid-status.off strong{color:#b83245!important;-webkit-text-fill-color:#b83245!important}
-:root[data-krr-theme="kr-snow"] .dtek-grid-hour{
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour{
  border-color:#c4d4df!important;
- background:var(--hour-fill)!important;
- background-image:var(--hour-fill)!important;
+ background:transparent!important;
+ background-image:none!important;
  background-color:transparent!important;
 }
-:root[data-krr-theme="kr-snow"] .dtek-grid-hour::before{
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour::before{
  content:none!important;
  display:none!important;
  background:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-snow-segment{
+ position:absolute!important;top:0!important;bottom:0!important;z-index:0!important;
+ display:block!important;pointer-events:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour>span,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour>b{
+ position:relative!important;z-index:1!important;
 }
 :root[data-krr-theme="kr-snow"] .dtek-grid-hour :is(span,b){color:#19354b!important;-webkit-text-fill-color:#19354b!important}
 :root[data-krr-theme="kr-snow"] .dtek-grid-hour.current{outline-color:#7650a8!important}

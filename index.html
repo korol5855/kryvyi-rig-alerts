@@ -14880,3 +14880,35 @@ body:not(.krr-schedule-tab-view)
   box-shadow:none!important;
 }
 </style>
+
+
+<!-- KR SNOW MAIN HOURLY: REMOVE ONLY THE WHITE FULL-WIDTH SEPARATOR UNDER THE STATUS LEGEND -->
+<style id="kr-snow-main-hourly-remove-white-legend-separator-final">
+/* KR Snow · Main page · Hourly view: keep the existing main dashboard surface.
+   Remove the opaque white horizontal separator/frame beneath the three status labels.
+   Do not alter the hourly tiles, their status colors, labels, or spacing. */
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-legend){
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-box-shadow:none!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-legend){
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-legend)::before,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-legend)::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:none!important;
+}
+</style>

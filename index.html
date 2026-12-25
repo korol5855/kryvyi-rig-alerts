@@ -10204,12 +10204,20 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
   background:#9874c7!important;
   box-shadow:0 0 0 1px rgba(152,116,199,.2),0 0 8px rgba(152,116,199,.25)!important;
 }
-:root[data-krr-theme="kr-snow"] :is(.dash-now span,.dash-scale-now span,.dtek18-now-label,.daily-heat-hour-label.current-time-hour){
+:root[data-krr-theme="kr-snow"] :is(.dash-now span,.dash-scale-now span,.dtek18-now-label){
   background:#eee6f7!important;
   color:#493264!important;
   -webkit-text-fill-color:#493264!important;
   border-color:#b99bdc!important;
   box-shadow:0 2px 7px rgba(73,50,100,.12)!important;
+}
+/* Heatmap current-time capsule uses the same violet fill as the selected group. */
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-hour-label.current-time-hour{
+  background:linear-gradient(180deg,#d0b9e8,#bfa0dc)!important;
+  background-color:#bfa0dc!important;
+  color:#38234e!important;
+  -webkit-text-fill-color:#38234e!important;
+  border-color:#9872bd!important;
 }
 /* Selected group highlights in all daily schedule layouts. */
 :root[data-krr-theme="kr-snow"] #dailySchedulePage :is(

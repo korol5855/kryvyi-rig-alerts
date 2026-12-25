@@ -14652,6 +14652,15 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 
+<style id="tomorrow-outage-intervals-no-blue-outline">
+/* Tomorrow outage-interval view: remove only the blue perimeter from interval cards. */
+:root[data-krr-theme] body.tomorrow-static.krr-daily-intervals-view #dailySchedulePage .daily-interval{
+ border-color:transparent!important;
+ outline:none!important;
+}
+</style>
+
+
 <!-- KR SNOW SCALE: KEEP APPROVED LAVENDER GROUPS; ONLY SELECTED CAPSULE IS SUBTLY DARKER -->
 <style id="kr-snow-scale-selected-capsule-final">
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{

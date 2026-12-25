@@ -7962,7 +7962,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   canvas.style.width=width+'px';
   canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(120,Math.max(48,Math.round(width*height/12000)));
+  const count=Math.min(110,Math.max(44,Math.round(width*height/13000)));
   if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(true))}
   else if(flakes.length>count)flakes.length=count;
  }

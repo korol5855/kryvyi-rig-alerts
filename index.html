@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="КР Alerts">
 <title>Кривий Ріг Alerts — графіки світла</title>
+<link rel="preload" as="image" href="/assets/kr-aurora-bg.svg" fetchpriority="high" media="(min-width:701px)">
+<link rel="preload" as="image" href="/assets/kr-aurora-bg-mobile.svg" fetchpriority="high" media="(max-width:700px)">
 <script id="krr-early-reload-detection">
 (function(){
  const root=document.documentElement;
@@ -124,6 +126,34 @@ body{background-color:var(--kr-bg);color:var(--kr-text)}
   fill:#000000!important;
 }
 </style>
+<style id="krr-boot-theme-paint-guard">
+/* Keep the first painted frame on the already-selected theme while the app boots.
+   This prevents the default dark/white document canvas from flashing through
+   before the full theme stylesheet and Aurora background asset are ready. */
+html{background-color:#080d16}
+html[data-krr-theme="kr-original"]{background-color:#080d16;color-scheme:dark}
+html[data-krr-theme="kr-original"] body{
+ background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),#080d16!important;
+}
+html[data-krr-theme="kr-snow"]{background-color:#edf4fa;color-scheme:light}
+html[data-krr-theme="kr-snow"] body{
+ background:radial-gradient(ellipse at 50% -20%,#d3e8f6 0,transparent 48%),#edf4fa!important;
+}
+html[data-krr-theme="kr-aurora"]{
+ background-color:#269c99;
+ background-image:url("/assets/kr-aurora-bg.svg");
+ background-size:106% 106%;
+ background-position:center top;
+ background-repeat:no-repeat;
+}
+@media(max-width:700px){
+ html[data-krr-theme="kr-aurora"]{background-image:url("/assets/kr-aurora-bg-mobile.svg")}
+}
+html[data-krr-theme="kr-aurora"] body{
+ background:transparent!important;
+}
+</style>
+
 <style id="krr-reload-no-splash">
 html.krr-skip-intro #krrIntro{display:none!important}
 html.krr-app-booting body .wrap{opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important}

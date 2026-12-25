@@ -2399,12 +2399,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    if(!arcLen)return;
    const circumference=2*Math.PI*r;
    const arcClass=elapsedType?'dash-arc dash-arc-elapsed dash-arc-elapsed-'+elapsedType:(current?'dash-arc-current':'dash-arc');
-   const auroraElapsed=elapsedType&&document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';
+   const auroraElapsed=elapsedType&&(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';
    const arcStroke=auroraElapsed?(elapsedType==='on'?'#65713A':elapsedType==='off'?'#804B3C':'#625F59'):color;
    arcs+='<circle class="'+arcClass+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+arcStroke+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
   }
   for(const p of schedule){
-   const current=active===p,aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snow24=document.documentElement.getAttribute('data-krr-theme')==='kr-snow';
+   const current=active===p,aurora24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snow24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow';
    const baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):snow24?(p.type==='on'?'#8bc9a8':p.type==='off'?'#e2a0aa':'#e5dcf2'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
    const currentColor=aurora24||snow24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
@@ -2412,7 +2412,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
   }
   let ticks='',labels='';
-  const aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';
+  const aurora24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';
   for(let h=0;h<24;h++){
    const angle=h/24*Math.PI*2-Math.PI/2;
    // Enlarge only the hour labels belonging to the currently active interval.
@@ -2465,7 +2465,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    return svg('cloud',cloud);
   }
   function dayWeatherMarkup(e,sec,key){
-   const slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrTheme==='kr-snow',temps=(window.krrHourlyTemps&&window.krrHourlyTemps[dayKey])||[],codes=(window.krrHourlyCodes&&window.krrHourlyCodes[dayKey])||[],days=(window.krrHourlyIsDay&&window.krrHourlyIsDay[dayKey])||[],segments=[];let on=0,off=0,unknown=0;
+   const slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow',temps=(window.krrHourlyTemps&&window.krrHourlyTemps[dayKey])||[],codes=(window.krrHourlyCodes&&window.krrHourlyCodes[dayKey])||[],days=(window.krrHourlyIsDay&&window.krrHourlyIsDay[dayKey])||[],segments=[];let on=0,off=0,unknown=0;
    if(e?.status==='NoOutages'){on=1440;for(let h=0;h<24;h++)segments.push({type:'on',from:0,to:60})}
    else if(valid){let cursor=0;slots.forEach(x=>{if(x.a>cursor){on+=x.a-cursor;segments.push({from:cursor,to:x.a,type:'on'})}const a=Math.max(cursor,x.a),b=Math.min(1440,x.b);if(b>a){if(x.type==='off')off+=b-a;else if(x.type==='on')on+=b-a;else unknown+=b-a;segments.push({from:a,to:b,type:x.type})}cursor=Math.max(cursor,b)});if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}}
    else unknown=1440;
@@ -2476,7 +2476,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 
   function dailyForecast18Markup(keys,sec){
    const cards=keys.map(key=>{
-    const e=entryFor(key),slots=normalizedDailySlots(e),valid=['ScheduleApplies','NoOutages'].includes(e?.status),auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),segments=[];
+    const e=entryFor(key),slots=normalizedDailySlots(e),valid=['ScheduleApplies','NoOutages'].includes(e?.status),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),segments=[];
     let on=0,off=0;
     if(e?.status==='NoOutages'){on=1440;segments.push({from:0,to:1440,type:'on'})}
     else if(valid){
@@ -2510,7 +2510,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
 
   function dtekGridMarkup(e,sec,key){
-   const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.getAttribute('data-krr-selected-theme')==='kr-snow',minute=dayKey==='today'?sec/60:0;
+   const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=document.documentElement.getAttribute('data-krr-selected-theme')==='kr-snow',minute=dayKey==='today'?sec/60:0;
    const tiles=Array.from({length:24},(_,hour)=>{
     const from=hour*60,to=from+60,partsInHour=[];let cursor=from;
     slots.forEach(x=>{const a=Math.max(from,x.a),b=Math.min(to,x.b);if(b<=a)return;if(a>cursor)partsInHour.push({a:cursor,b:a,type:'unknown'});partsInHour.push({a,b,type:x.type==='on'?'on':x.type==='off'?'off':'unknown'});cursor=Math.max(cursor,b)});
@@ -2531,7 +2531,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function scaleMarkup(e,sec){const slots=parts(e),elapsed=dayKey==='today'?Math.max(0,Math.min(1440,sec/60)):0;let html='';slots.forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,elapsed)):x.a;if(dayKey==='today'&&split>x.a)html+='<i class="dash-scale-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+'–'+clockFormat(split)+' · Минув"></i>';if(x.b>split)html+='<i class="dash-scale-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+'–'+clockFormat(x.b)+'"></i>';});if(dayKey==='today')html+='<i class="dash-scale-now" id="dashScaleNow" style="left:'+(sec/86400*100)+'%"></i>';return html||'<span class="hint">Немає даних для шкали часу</span>';}
  function statusBulbMarkup(label,state){
   if(state!=='on'&&state!=='off')return label;
-  const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',color=state==='on'?'#ffd34e':'#8b98a5';
+  const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',color=state==='on'?'#ffd34e':'#8b98a5';
   return '<span class="status-bulb-wrap"><svg class="status-bulb '+state+'" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-8-2a8 8 0 1 1 16 0c0 3-2 5-4 7-1 1-1 2-1 3h-6c0-1 0-2-1-3-2-2-4-4-4-7ZM-2 12h4M-1 16h2M-12-2h-3M12-2h3M0-14v-3M-10-11l-2-2M10-11l2-2" fill="none" stroke="'+color+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'+(state==='off'?'<path d="M-12-12L12 12" fill="none" stroke="'+(auroraTheme?'#50334f':'#111820')+'" stroke-width="2.2" stroke-linecap="round"/>':'')+'</svg><span>'+label+'</span></span>';
  }
   function smoothColorStops(stops){
@@ -2551,7 +2551,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  // Per-second path: only the clock, countdown and progress bar change between minutes.
  function tickOne(key,suffix,sec){
   if(!key)return;
-  const e=entryFor(key),p=e?period(e,sec,key):null,idleNotice=noOutagesNoticeFor(key,sec),hero=$('dashHero'),noticeNode=$('dashNoOutagesNotice'),auroraClock=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';
+  const e=entryFor(key),p=e?period(e,sec,key):null,idleNotice=noOutagesNoticeFor(key,sec),hero=$('dashHero'),noticeNode=$('dashNoOutagesNotice'),auroraClock=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';
   if(hero){hero.classList.toggle('dash-no-outages',Boolean(idleNotice));if(auroraClock){hero.classList.toggle('clock-state-on',p?.state==='on');hero.classList.toggle('clock-state-off',p?.state==='off');hero.classList.toggle('clock-state-unknown',!p||!['on','off'].includes(p.state));}}
   if(noticeNode){noticeNode.hidden=!idleNotice;if(idleNotice){const title=noticeNode.querySelector('[data-no-outages-title]'),detail=noticeNode.querySelector('[data-no-outages-detail]');if(title)title.textContent=idleNotice.title||'На сьогодні відключень не планується';if(detail)detail.textContent=idleNotice.detail;}}
   center=$('dashCenterCountdown'+suffix),dtekGridCountdown=$('dtekGridCountdown'),altCenter=$('dashAltCountdown'),altLabel=$('dashAltLabel'),altNext=$('dashAltNext'),agendaCenter=$('dashAgendaCountdown'),agendaLabel=$('dashAgendaLabel'),agendaNext=$('dashAgendaNext'),minimalCenter=$('dashMinimalCountdown'),minimalLabel=$('dashMinimalLabel'),minimalNext=$('dashMinimalNext'),scaleNow=$('dashScaleNow');
@@ -2566,7 +2566,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }else{if(center)center.textContent='--:--:--';if(dtekGridCountdown&&dayKey==='today')dtekGridCountdown.textContent='—';if(altCenter)altCenter.textContent='--:--:--';if(agendaCenter)agendaCenter.textContent='--:--:--';if(minimalCenter)minimalCenter.textContent='--:--:--';if(minimalLabel)minimalLabel.textContent='НАСТУПНА ЗМІНА НЕ ВИЗНАЧЕНА';if(minimalNext)minimalNext.textContent='Немає підтвердженого інтервалу за графіком ДТЕК · група '+displayGroup(key);if(agendaLabel)agendaLabel.textContent='До наступної зміни';if(agendaNext)agendaNext.textContent='Немає підтвердженого інтервалу · група '+displayGroup(key);if(altLabel)altLabel.textContent='До наступної зміни';if(altNext)altNext.textContent='Немає підтвердженого інтервалу за графіком ДТЕК';}
   if(scaleNow&&dayKey==='today')scaleNow.style.left=(sec/86400*100)+'%';
   const hand=document.querySelector(suffix?'.dash-hand2':'.dash-hand');
-  if(hand){const angle=sec/86400*Math.PI*2-Math.PI/2,active=e&&parts(e).some(x=>sec/60>=x.a&&sec/60<x.b),radius=active?105:98,inner=62,auroraClock=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';hand.setAttribute('x1',(112+inner*Math.cos(angle)).toFixed(2));hand.setAttribute('y1',(112+inner*Math.sin(angle)).toFixed(2));hand.setAttribute('x2',(112+radius*Math.cos(angle)).toFixed(2));hand.setAttribute('y2',(112+radius*Math.sin(angle)).toFixed(2));if(auroraClock)hand.setAttribute('stroke',p?.state==='on'?'#9EAE55':p?.state==='off'?'#C2735D':'#918C84');}
+  if(hand){const angle=sec/86400*Math.PI*2-Math.PI/2,active=e&&parts(e).some(x=>sec/60>=x.a&&sec/60<x.b),radius=active?105:98,inner=62,auroraClock=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';hand.setAttribute('x1',(112+inner*Math.cos(angle)).toFixed(2));hand.setAttribute('y1',(112+inner*Math.sin(angle)).toFixed(2));hand.setAttribute('x2',(112+radius*Math.cos(angle)).toFixed(2));hand.setAttribute('y2',(112+radius*Math.sin(angle)).toFixed(2));if(auroraClock)hand.setAttribute('stroke',p?.state==='on'?'#9EAE55':p?.state==='off'?'#C2735D':'#918C84');}
  }
  function minimalEventsMarkup(e,minute){
   const timeline=parts(e).sort((a,b)=>a.a-b.a).map(x=>({...x}));
@@ -2663,7 +2663,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const label=klass==='on'?'Світло є':klass==='off'?'Без світла':klass==='mixed'?'Змішаний період':'Немає даних';
     const currentClass=h===currentHour&&(key===selectedGroup||key===selectedGroup2)?' selected-col':'';
     let mixedStyle='';
-    const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
+    const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
     if(klass==='on'||klass==='off'){
      const fill=auroraTheme?(klass==='on'?'#B7C96A':'#D98268'):snowTheme?(klass==='on'?'#79c99a':'#e88f9c'):(klass==='on'?'#176c4c':'#922f3b');
      const edge=auroraTheme?fill:snowTheme?(klass==='on'?'#65b98c':'#d87988'):fill;
@@ -2706,7 +2706,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function durationLabel(minutes){const h=Math.floor(minutes/60),m=Math.round(minutes%60),n=h%10,word=n===1&&h%100!==11?'година':n>=2&&n<=4&&(h%100<12||h%100>14)?'години':'годин';return h+' '+word+(m?' '+m+' хв':'');}
  function twelveMarkup(e,sec,key){
-  const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-snow',minute=sec/60,half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
+  const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow',minute=sec/60,half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
   const active=dayKey==='today'?slots.find(x=>minute>=x.a&&minute<x.b):null,state=active?.type||'unknown';
   const polar=(r,a)=>({x:150+r*Math.cos(a),y:150+r*Math.sin(a)}),radius=101,circ=2*Math.PI*radius;
   let arcs='';
@@ -2745,7 +2745,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const e=activeGroup?entryFor(activeGroup):null;if(!e)return;
   const minute=sec/60,half=minute>=720?720:0,angle=((minute-half)/720)*Math.PI*2-Math.PI/2;
   const p=period(e,sec,activeGroup),state=p?.state||'unknown';
-  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),aurora=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora){const handColor=state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A';hand.setAttribute('stroke',handColor);hand.style.setProperty('stroke',handColor,'important');const dot=$('twelveHandDot');if(dot){dot.setAttribute('fill',handColor);dot.setAttribute('stroke',handColor);dot.style.setProperty('fill',handColor,'important');dot.style.setProperty('stroke',handColor,'important')}}}
+  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),aurora=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora){const handColor=state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A';hand.setAttribute('stroke',handColor);hand.style.setProperty('stroke',handColor,'important');const dot=$('twelveHandDot');if(dot){dot.setAttribute('fill',handColor);dot.setAttribute('stroke',handColor);dot.style.setProperty('fill',handColor,'important');dot.style.setProperty('stroke',handColor,'important')}}}
   const hasFutureOff=parts(e).some(slot=>slot.type==='off'&&slot.a>=minute),showTimer=Boolean(p&&(p.state==='off'||hasFutureOff)),rem=showTimer?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
   if(status){status.innerHTML=statusBulbMarkup(state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено',state);if(card)card.className='twelve-current '+state}
   if(timer)timer.textContent=rem===null?'--:--:--':[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
@@ -2769,7 +2769,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   });
  }
  function dailyDtek18Markup(keys,minute){
-  const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
+  const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
   const rows=keys.map(key=>{
    const entry=entryFor(key),slots=snowTheme?normalizedDailySlots(entry):dailyDtek18Slots(entry);
@@ -2788,7 +2788,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     });
     if(cursor<60)ranges.push({a:cursor,b:60,type:'unknown'});
     if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
-    const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',color=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
+    const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',color=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
     const edgeColor=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'#61efbd',off:'#f17b8a',unknown:'#71869a'};
     const stops=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
     const edgeStops=ranges.flatMap(x=>[edgeColor[x.type]+' '+(x.a/60*100).toFixed(2)+'%',edgeColor[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');

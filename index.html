@@ -15119,10 +15119,12 @@ body:not(.krr-schedule-tab-view)
 
 
 
-<style id="kr-snow-settings-original-selector-restored">
-/* Restore the original working KR Snow selector for the header Settings button. */
-:root[data-krr-theme="kr-snow"] .header-settings-button{
-  border:1px solid #b79adf!important;
+<style id="kr-snow-settings-violet-border-final">
+/* KR Snow only: restore the Settings button's violet outline.
+   Match either active Snow theme attribute and force a visible solid border. */
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) .header-action-buttons > button.header-settings-button{
+  border-width:1px!important;
+  border-style:solid!important;
   border-color:#b79adf!important;
 }
 </style>

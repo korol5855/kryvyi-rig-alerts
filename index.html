@@ -7963,7 +7963,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   const delta=lastTime?Math.min((time-lastTime)/1000,.05):0;
   lastTime=time;lastPaint=time;
   ctx.clearRect(0,0,width,height);
-  const lightTheme=document.documentElement.dataset.krrTheme==='kr-snow';
+  const lightTheme=document.documentElement.dataset.krrSelectedTheme==='kr-snow';
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
    flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*5)*delta;

@@ -14175,48 +14175,62 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <style id="kr-aurora-detailed-schedule-legend-capsule">
-/* KR Aurora only: one softly blended three-color capsule; saturated status dots. */
+/* Aurora: preserve the original legend and live-count layout; apply only Aurora status colors. */
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
-  display:block!important;box-sizing:border-box!important;width:100%!important;
-  padding:3px!important;margin:0 0 12px!important;
-  border:1px solid #A98AD8!important;border-radius:12px!important;
-  background:#A98AD8!important;box-shadow:none!important;
+  display:block!important;background:transparent!important;border:0!important;
+  box-shadow:none!important;padding:0!important;
 }
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend{
-  display:flex!important;flex-wrap:nowrap!important;box-sizing:border-box!important;
-  width:100%!important;align-items:center!important;justify-content:space-around!important;
-  gap:0!important;padding:9px 5px!important;margin:0!important;
-  border:0!important;border-radius:8px!important;
-  background:linear-gradient(100deg,#DDE6B9 0%,#D9DECE 27%,#D8D5D0 50%,#E3D0C8 73%,#EBC8BC 100%)!important;
-  box-shadow:none!important;color:#28251f!important;-webkit-text-fill-color:#28251f!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  flex-wrap:wrap!important;gap:8px 16px!important;
+  padding:8px 10px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:#f0e5fb!important;-webkit-text-fill-color:#f0e5fb!important;
 }
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span{
-  display:inline-flex!important;flex:1 1 0!important;min-width:0!important;
-  align-items:center!important;justify-content:center!important;gap:6px!important;
-  padding:0 3px!important;white-space:nowrap!important;border:0!important;
-  border-radius:0!important;background:transparent!important;
-  color:#28251f!important;-webkit-text-fill-color:#28251f!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;gap:6px!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#f0e5fb!important;-webkit-text-fill-color:#f0e5fb!important;
 }
-:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-on){order:1!important}
-:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-unknown){order:2!important}
-:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-off){order:3!important}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-on){order:1!important;color:#baffdf!important;-webkit-text-fill-color:#baffdf!important}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-unknown){order:2!important;color:#d3c7e8!important;-webkit-text-fill-color:#d3c7e8!important}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-off){order:3!important;color:#ffd0e2!important;-webkit-text-fill-color:#ffd0e2!important}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i{
+  display:inline-block!important;flex:0 0 10px!important;width:10px!important;height:10px!important;
+  min-width:10px!important;margin:0!important;border:0!important;border-radius:50%!important;
+  box-shadow:0 0 6px rgba(255,255,255,.16)!important;
+}
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-on{
-  display:inline-block!important;flex:0 0 9px!important;width:9px!important;height:9px!important;
-  margin:0!important;border-radius:50%!important;background:#B7C96A!important;
-  background-color:#B7C96A!important;color:#B7C96A!important;
-  box-shadow:0 0 0 1px rgba(40,37,31,.28)!important;
+  background:linear-gradient(135deg,#baffdf 0%,#4ac9b0 100%)!important;
 }
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-unknown{
-  display:inline-block!important;flex:0 0 9px!important;width:9px!important;height:9px!important;
-  margin:0!important;border-radius:50%!important;background:#A9A39A!important;
-  background-color:#A9A39A!important;color:#A9A39A!important;
-  box-shadow:0 0 0 1px rgba(40,37,31,.28)!important;
+  background:linear-gradient(135deg,#e8e0f5 0%,#9d91b8 100%)!important;
 }
 :root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-off{
-  display:inline-block!important;flex:0 0 9px!important;width:9px!important;height:9px!important;
-  margin:0!important;border-radius:50%!important;background:#D98268!important;
-  background-color:#D98268!important;color:#D98268!important;
-  box-shadow:0 0 0 1px rgba(40,37,31,.28)!important;
+  background:linear-gradient(135deg,#ffd0e2 0%,#d77ca7 100%)!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
+  background:linear-gradient(105deg,rgba(74,201,176,.20) 0%,rgba(157,145,184,.18) 50%,rgba(215,124,167,.20) 100%)!important;
+  border:1px solid rgba(231,184,225,.34)!important;
+  box-shadow:0 3px 12px rgba(20,12,35,.10)!important;
+  color:#fffaff!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on *{
+  color:#baffdf!important;-webkit-text-fill-color:#baffdf!important;
+  background:transparent!important;background-image:none!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off,
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off *{
+  color:#ffd0e2!important;-webkit-text-fill-color:#ffd0e2!important;
+  background:transparent!important;background-image:none!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on .daily-count-dot{
+  background:linear-gradient(135deg,#baffdf 0%,#4ac9b0 100%)!important;
+}
+:root[data-krr-theme="kr-aurora"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off .daily-count-dot{
+  background:linear-gradient(135deg,#ffd0e2 0%,#d77ca7 100%)!important;
 }
 </style>
 

@@ -14508,7 +14508,23 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{
-  border:0!important;border-top:1px solid #b99bdc!important;
+  border:0!important;
+}
+/* The main hourly graph has one surface: the dashboard itself.
+   Its layout, grid and legend must not paint a second panel or separator. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-layout,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-grid,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-legend{
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-layout::before,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-layout::after,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-grid::before,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-grid::after,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-legend::before,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-legend::after{
+  content:none!important;display:none!important;border:0!important;background:none!important;box-shadow:none!important;
 }
 </style>
 
@@ -14549,14 +14565,10 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   border:0!important;
   outline:0!important;
 }
-/* KR Snow: restore the complete purple outline around each weather graph card. */
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{
+/* KR Snow: retain the DTEK card outline, but do not create a second frame
+   around the main hourly weather graph or its legend. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card{
   border:1px solid #b99bdc!important;
-  border-top:1px solid #b99bdc!important;
-  border-right:1px solid #b99bdc!important;
-  border-bottom:1px solid #b99bdc!important;
-  border-left:1px solid #b99bdc!important;
 }
 </style>
 

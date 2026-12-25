@@ -1716,6 +1716,16 @@ html[data-krr-theme="kr-snow"] .snow-setting-panel .animation-toggle[aria-checke
 @media(max-width:600px){.snow-setting-panel .push-settings-main{grid-template-columns:38px minmax(0,1fr) 48px;gap:9px}.snow-setting-panel .push-settings-symbol{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){#krrSnowCanvas{opacity:.55}}
 </style>
+
+<style id="kr-snow-12h-dial-approved-palette">
+/* KR Snow only: match the 12-hour dial schedule arcs to the approved hourly palette. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-on{stroke:#8bc9a8!important;opacity:1!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-off{stroke:#e2a0aa!important;opacity:1!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-unknown{stroke:#e5dcf2!important;opacity:1!important}
+/* Keep neutral dial details restrained; retain the existing violet hand and center point. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg line:not(#twelveHand){stroke:#526779!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg text{fill:#263b4b!important}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">

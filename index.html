@@ -8883,6 +8883,65 @@ html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > button.hea
   box-shadow:none!important;
 }
 </style>
+
+<style id="kr-settings-independent-cards-all-themes-final">
+/* Settings: no shared painted wrapper beneath Telegram, Information or Administration cards. */
+#secondaryInfoPage .settings-community,
+#secondaryInfoPage .settings-community-links,
+#secondaryInfoPage .secondary-actions{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+
+/* Telegram channel and community chat are always two independent cards. */
+#secondaryInfoPage .settings-community-links{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:7px!important;
+}
+#secondaryInfoPage .settings-community-link{
+  border-radius:11px!important;
+  box-shadow:none!important;
+}
+#secondaryInfoPage .settings-community-link+.settings-community-link{
+  border-top-width:1px!important;
+}
+
+/* Information and Administration are separate cards in Original and Snow too. */
+:root[data-krr-theme="kr-original"] #secondaryInfoPage .secondary-actions,
+:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-actions{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:7px!important;
+}
+:root[data-krr-theme="kr-original"] #secondaryInfoPage .secondary-action-button,
+:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-action-button{
+  width:100%!important;
+  min-height:42px!important;
+  border:1px solid!important;
+  border-radius:11px!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+:root[data-krr-theme="kr-original"] #secondaryInfoPage .secondary-action-button{
+  border-color:#29465e!important;
+  background:linear-gradient(145deg,#11263a,#0b1928)!important;
+}
+:root[data-krr-theme="kr-original"] #secondaryInfoPage .secondary-action-button+.secondary-action-button{
+  border-top:1px solid #29465e!important;
+}
+:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-action-button{
+  border-color:#b99bdc!important;
+  background:linear-gradient(145deg,#eaf6fb 0%,#e3f2f8 100%)!important;
+}
+:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-action-button+.secondary-action-button{
+  border-top:1px solid #b99bdc!important;
+}
+</style>
 </html>
 
 

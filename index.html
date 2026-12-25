@@ -15429,3 +15429,48 @@ html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .su
   border-top-width:1px!important;
 }
 </style>
+
+
+<style id="kr-aurora-settings-card-fill-hard-override">
+/* Aurora: all settings cards use the same pink-lilac-blue surface as Administration.
+   Override older Telegram-specific teal fills without touching icons, switches or text. */
+:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(
+  .push-settings-panel,
+  .animation-setting-panel,
+  .snow-setting-panel,
+  .settings-community-link,
+  .secondary-action-button,
+  .system-display-panel,
+  .system-display-card,
+  .system-notification-panel
+){
+  background:linear-gradient(118deg,
+    rgba(153,165,220,.58) 0%,
+    rgba(190,145,205,.60) 27%,
+    rgba(222,151,194,.62) 50%,
+    rgba(184,157,218,.60) 73%,
+    rgba(139,177,218,.56) 100%)!important;
+  background-color:rgba(119,91,151,.28)!important;
+  background-image:linear-gradient(118deg,
+    rgba(153,165,220,.58) 0%,
+    rgba(190,145,205,.60) 27%,
+    rgba(222,151,194,.62) 50%,
+    rgba(184,157,218,.60) 73%,
+    rgba(139,177,218,.56) 100%)!important;
+  background-size:100% 100%!important;
+  background-position:center!important;
+  background-attachment:scroll!important;
+  border:1px solid rgba(255,112,198,.78)!important;
+  border-radius:11px!important;
+  box-shadow:none!important;
+}
+/* Remove any older teal overlay painted by pseudo-elements on Telegram cards. */
+:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage .settings-community-link::before,
+:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage .settings-community-link::after{
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  opacity:0!important;
+  content:none!important;
+}
+</style>

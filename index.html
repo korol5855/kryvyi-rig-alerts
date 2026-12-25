@@ -11932,6 +11932,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 <!-- KR SNOW TIMELINE GROUP RAILS: FORCE THE APPROVED LAVENDER PALETTE -->
 <style id="kr-snow-timeline-group-rails-final">
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label{
+ border-radius:999px!important;clip-path:none!important;
  background:linear-gradient(145deg,#f1ebf8 0%,#e8def2 100%)!important;
  background-color:#eee6f7!important;
  border:1px solid #b99bdc!important;
@@ -12069,7 +12070,8 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-track{
  border:0!important;
- outline:2px solid #9872c4!important;outline-offset:0!important;
+ outline:none!important;outline-offset:0!important;
+ box-shadow:inset 0 0 0 2px #9872c4!important;
 }
 /* Forecast 18 groups: moderate corner rounding for every group card; selected card gets a complete purple frame. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout{

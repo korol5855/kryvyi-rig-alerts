@@ -14752,9 +14752,9 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 <style id="kr-aurora-24h-no-more-changes-lavender">
-/* KR Aurora: recolor only the empty upcoming-changes capsule; preserve all geometry. */
-:root[data-krr-theme="kr-aurora"] #dashHero .dash-events > .dash-event.empty{
-  background:#c9afe8!important;
+/* Only the exact empty-state capsule in the main 24-hour events list. */
+html[data-krr-selected-theme="kr-aurora"] #dashEvents > div.dash-event.empty,
+html[data-krr-theme="kr-aurora"] #dashEvents > div.dash-event.empty{
   background-color:#c9afe8!important;
   background-image:linear-gradient(135deg,#d9c5ef 0%,#c9afe8 55%,#b997dc 100%)!important;
   color:#38204f!important;

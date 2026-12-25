@@ -14926,27 +14926,43 @@ body:not(.krr-schedule-tab-view)
 </style>
 
 
-<!-- KR SNOW MAIN HOURLY: REMOVE THE BOTTOM WHITE RULE FROM THE SINGLE COMBINED BLOCK -->
-<style id="kr-snow-main-hourly-single-block-no-bottom-rule">
-/* KR Snow main page hourly view: the heading, 24-hour grid and legend form one block.
-   Remove the horizontal rule at the block's lower edge; retain the tiles and legend. */
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"],
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-layout,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-legend{
+<!-- KR SNOW MAIN HOURLY: ONE OUTER SURFACE, NO INNER WHITE STRIP -->
+<style id="kr-snow-main-hourly-single-surface-final">
+/* The live markup has no .dayweather-card: #dashHero is the sole card.
+   Remove its pale lower rule/shadow and keep the chart + legend transparent on that surface. */
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"]{
+  background:#eaf6fb!important;
+  background-color:#eaf6fb!important;
+  background-image:none!important;
+  border:0!important;
   border-bottom:0!important;
-  border-bottom-width:0!important;
+  box-shadow:none!important;
+  -webkit-box-shadow:none!important;
+  outline:0!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] .dayweather-layout,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] .dayweather-grid,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] .dayweather-legend{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
   outline:0!important;
   box-shadow:none!important;
   -webkit-box-shadow:none!important;
 }
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{
-  border:0!important;
-  border-radius:0!important;
-}
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-layout::after,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card::after,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-legend::after{
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-grid,.dayweather-legend)::before,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-grid,.dayweather-legend)::after,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"]::before,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"]::after{
   content:none!important;
   display:none!important;
   border:0!important;

@@ -14056,3 +14056,19 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:0 0 0 1px rgba(40,37,31,.28)!important;
 }
 </style>
+
+
+<style id="kr-snow-main-dtekgrid-mixed-hour-fix">
+/* KR Snow only: mixed hourly tiles must show their own pale split colors,
+   without the dark KR Original overlay above the generated schedule gradient. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour.mixed{
+  background:var(--hour-fill)!important;
+  background-image:var(--hour-fill)!important;
+  background-color:transparent!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour.mixed::before{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+</style>

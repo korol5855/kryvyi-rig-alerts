@@ -14212,3 +14212,48 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   border:0!important;border-top:1px solid #b99bdc!important;
 }
 </style>
+
+
+<style id="kr-main-weather-single-underlay-final">
+/* KR Original + KR Snow: keep the existing dashboard surface; remove the extra
+   painted layers inside the two weather views. Preserve hour fills and layout. */
+:root:not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="dtekgrid"] :is(
+  .dash-dtek-grid-view,.dtek-grid-layout,.dtek-grid-card
+),
+:root:not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="dayweather"] :is(
+  .dayweather-layout,.dayweather-card,.dayweather-grid
+){
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  -webkit-box-shadow:none!important;
+}
+/* Remove decorative overlays that can paint a second surface despite transparent fills. */
+:root:not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="dtekgrid"] :is(
+  .dash-dtek-grid-view,.dtek-grid-layout,.dtek-grid-card
+)::before,
+:root:not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="dtekgrid"] :is(
+  .dash-dtek-grid-view,.dtek-grid-layout,.dtek-grid-card
+)::after,
+:root:not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="dayweather"] :is(
+  .dayweather-layout,.dayweather-card,.dayweather-grid
+)::before,
+:root:not([data-krr-theme="kr-aurora"]) #dashHero[data-view-mode="dayweather"] :is(
+  .dayweather-layout,.dayweather-card,.dayweather-grid
+)::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  border:0!important;
+  outline:0!important;
+}
+/* Keep the KR Snow separator line already approved; do not recolor KR Original. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{
+  border:0!important;
+  border-top:1px solid #b99bdc!important;
+}
+</style>

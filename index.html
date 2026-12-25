@@ -11323,7 +11323,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 :root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
  #dashTimeline .dash-scale-segment.on,
  .daily-heat-cell.on,.daily-group-period.on,.dtek18-cell.on,
- .dayweather-hour.on,.dash-segment.on,.dash-agenda-row.on,
+ .dayweather-hour.on,.dash-agenda-row.on,
  .daily-upcoming-event.on,.daily-interval.on
 ){
  background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#65b98c!important;color:#174d36!important;
@@ -11331,10 +11331,23 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 :root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
  #dashTimeline .dash-scale-segment.off,
  .daily-heat-cell.off,.daily-group-period.off,.dtek18-cell.off,
- .dayweather-hour.off,.dash-segment.off,.dash-agenda-row.off,
+ .dayweather-hour.off,.dash-agenda-row.off,
  .daily-upcoming-event.off,.daily-interval.off
 ){
  background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#d87988!important;color:#702b36!important;
+}
+/* Detailed schedule timeline: preserve the green/red outlines and restore visible gradient fills. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-segment.on{
+ background:linear-gradient(180deg,#bfe8ce 0%,#9ed8b5 48%,#8bc9a8 100%)!important;
+ background-color:#9ed8b5!important;
+ background-image:linear-gradient(180deg,#bfe8ce 0%,#9ed8b5 48%,#8bc9a8 100%)!important;
+ border-color:#65b98c!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-segment.off{
+ background:linear-gradient(180deg,#f2c4cb 0%,#e9aeb8 48%,#e2a0aa 100%)!important;
+ background-color:#e9aeb8!important;
+ background-image:linear-gradient(180deg,#f2c4cb 0%,#e9aeb8 48%,#e2a0aa 100%)!important;
+ border-color:#d87988!important;
 }
 :root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
  #dashTimeline .dash-scale-segment.unknown,

@@ -1906,12 +1906,12 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
  
  <div class="settings-community-links">
   <a class="settings-community-link" href="https://t.me/krrig_alerts" target="_blank" rel="noopener">
-   <span class="community-link-icon telegram-brand-icon" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M21.7 4.2 18.6 19c-.2 1.1-.8 1.4-1.7.9l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-8c.4-.4-.1-.6-.6-.2L6.6 13.2 2 11.8c-1-.3-1-1 .2-1.5L20.2 3.4c.8-.3 1.8.2 1.5.8Z"/></svg></span>
+   <span class="community-link-icon telegram-brand-icon" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 4.1 18.2 19c-.2 1.1-.9 1.4-1.8.9l-4.8-3.5-2.4 2.3c-.3.3-.5.5-1 .5l.4-4.9 9-8.1c.4-.4-.1-.6-.6-.2L6.5 13.4 2 12c-1-.3-1-1 .2-1.5l18-7c.8-.3 1.5.2 1.2.6Z" fill="currentColor" stroke="none"/></svg></span>
    <span><strong>Telegram-канал</strong><small>Актуальні новини</small></span>
    <span class="community-link-arrow" aria-hidden="true">↗</span>
   </a>
   <a class="settings-community-link" href="https://t.me/chatik_krrig_alerts" target="_blank" rel="noopener">
-   <span class="community-link-icon community-chat-icon telegram-brand-icon" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M21.7 4.2 18.6 19c-.2 1.1-.8 1.4-1.7.9l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.8-8c.4-.4-.1-.6-.6-.2L6.6 13.2 2 11.8c-1-.3-1-1 .2-1.5L20.2 3.4c.8-.3 1.8.2 1.5.8Z"/></svg></span>
+   <span class="community-link-icon community-chat-icon telegram-brand-icon" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 4.1 18.2 19c-.2 1.1-.9 1.4-1.8.9l-4.8-3.5-2.4 2.3c-.3.3-.5.5-1 .5l.4-4.9 9-8.1c.4-.4-.1-.6-.6-.2L6.5 13.4 2 12c-1-.3-1-1 .2-1.5l18-7c.8-.3 1.5.2 1.2.6Z" fill="currentColor" stroke="none"/></svg></span>
    <span><strong>Чат спільноти</strong><small>Обговорення та підтримка</small></span>
    <span class="community-link-arrow" aria-hidden="true">↗</span>
   </a>
@@ -14349,6 +14349,59 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  }
  #secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon svg{
   width:16px!important;height:16px!important;
+ }
+}
+</style>
+
+
+<style id="krr-secondary-icons-unified-theme">
+/* Compact monochrome icon chips: one visual language across every theme. */
+#secondaryInfoPage :is(.community-link-icon,.secondary-action-icon){
+ box-sizing:border-box!important;
+ width:25px!important;height:25px!important;min-width:25px!important;
+ border-radius:8px!important;
+ display:grid!important;place-items:center!important;
+ padding:0!important;
+ background:var(--kr-panel-deep,#142b40)!important;
+ background-image:none!important;
+ border:1px solid var(--kr-line,#29465e)!important;
+ color:var(--kr-accent,var(--cyan,#55d5ff))!important;
+ box-shadow:none!important;
+}
+#secondaryInfoPage :is(.community-link-icon,.secondary-action-icon) svg{
+ display:block!important;width:16px!important;height:16px!important;
+ max-width:16px!important;max-height:16px!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#secondaryInfoPage .community-link-icon.telegram-brand-icon svg{
+ width:16px!important;height:16px!important;
+ fill:currentColor!important;stroke:none!important;
+}
+#secondaryInfoPage .community-link-icon.telegram-brand-icon svg path{
+ fill:currentColor!important;stroke:none!important;
+}
+#secondaryInfoPage .settings-community-link:hover :is(.community-link-icon,.secondary-action-icon){
+ border-color:var(--kr-accent,var(--cyan,#55d5ff))!important;
+}
+:root[data-krr-theme="kr-snow"] #secondaryInfoPage :is(.community-link-icon,.secondary-action-icon){
+ background:#e4f1f8!important;background-image:none!important;
+ border-color:#bfd1df!important;color:#247da8!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage :is(.community-link-icon,.secondary-action-icon){
+ background:rgba(9,35,57,.5)!important;background-image:none!important;
+ border-color:rgba(255,220,246,.32)!important;color:#e8d8ff!important;
+}
+:root[data-krr-theme="kr-original"] #secondaryInfoPage :is(.community-link-icon,.secondary-action-icon){
+ background:#12334a!important;background-image:none!important;
+ border-color:#28516a!important;color:#55d5ff!important;
+}
+@media(max-width:600px){
+ #secondaryInfoPage :is(.community-link-icon,.secondary-action-icon){
+  width:25px!important;height:25px!important;min-width:25px!important;
+ }
+ #secondaryInfoPage :is(.community-link-icon,.secondary-action-icon) svg{
+  width:15px!important;height:15px!important;
  }
 }
 </style>

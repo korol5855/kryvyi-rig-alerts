@@ -15336,3 +15336,26 @@ html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .su
 }
 </style>
 
+
+
+<style id="kr-settings-page-parent-underlay-remove-final">
+/* Settings page: remove only the painted parent surface behind all settings cards.
+   Individual cards keep their own theme-specific fills, borders and shadows. */
+:root[data-krr-theme] body.krr-secondary-view #secondaryInfoPage{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  -webkit-box-shadow:none!important;
+  outline:0!important;
+}
+:root[data-krr-theme] body.krr-secondary-view #secondaryInfoPage::before,
+:root[data-krr-theme] body.krr-secondary-view #secondaryInfoPage::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+</style>

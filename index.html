@@ -1816,14 +1816,6 @@ html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > .header-se
 }
 </style>
 
-<style id="kr-snow-settings-violet-border-final">
-/* KR Snow only. High-specificity override for the actual header Settings control. */
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .header-action-buttons > button.header-settings-button.header-settings-button{
-  border:1px solid #b79adf!important;
-  border-color:#b79adf!important;
-  border-style:solid!important;
-}
-</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -15123,8 +15115,11 @@ body:not(.krr-schedule-tab-view)
 }
 </style>
 
-
-
-
-
-
+<style id="kr-snow-settings-match-palette-support-final">
+/* KR Snow only: Settings uses the same single-line violet border as Palette and Support. */
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .header-action-buttons > button.header-settings-button{
+  border:1px solid #b99bdc!important;
+  border-color:#b99bdc!important;
+  border-style:solid!important;
+}
+</style>

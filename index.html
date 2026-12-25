@@ -8363,6 +8363,19 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
   filter:none!important;animation:none!important;
 }
 </style>
+
+<!-- KR AURORA: GROUP PICKER UNSELECTED TILE TRANSPARENCY -->
+<style id="kr-aurora-unselected-group-transparent">
+/* Unselected group tiles show the page surface; keep Aurora fill only on selected/active tile. */
+:root[data-krr-theme="kr-aurora"] #groupPickerGrid .group-choice:not([aria-pressed="true"]){
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+</style>
+
 </body>
 
 

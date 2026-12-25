@@ -14362,6 +14362,10 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  64%{background-position:-55% 0;opacity:.72}
  78%,100%{background-position:-55% 0;opacity:0}
 }
+/* Aurora globally disables button animations; explicitly allow this isolated pseudo-element effect. */
+:root[data-krr-theme="kr-aurora"] body .support-link::after{
+ animation:krrSupportLinkSoftShimmer 3.2s ease-in-out 1.4s infinite!important;
+}
 @media(prefers-reduced-motion:reduce){
  .support-link::after{animation:none!important;display:none!important}
  .header-action-buttons svg{transition:none!important}

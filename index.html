@@ -6270,6 +6270,14 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on{color:#176a4c!important;-webkit-text-fill-color:#176a4c!important}
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off{color:#a63849!important;-webkit-text-fill-color:#a63849!important}
 
+/* Upcoming changes: quiet Snow-tinted surfaces distinguish outage and restoration cards. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-upcoming-view #dailySchedulePage .daily-upcoming-event.off{
+ background:linear-gradient(145deg,#f8ecee 0%,#f3e3e6 100%)!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-upcoming-view #dailySchedulePage .daily-upcoming-event.on{
+ background:linear-gradient(145deg,#edf6f0 0%,#e1efe6 100%)!important;
+}
+
 /* Page navigation and header controls inherit the same light-theme button treatment. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(.support-link,.header-settings-button,.header-theme-button,.header-schedule-button,.app-page-nav button,.daily-back-button,.daily-share-button,.daily-hide-groups-button,.dash-view-button,.daily-view-tools button,.daytabs .tab){
  background:linear-gradient(180deg,#fff 0%,#f1f7fb 48%,#e5eff6 100%)!important;

@@ -15202,3 +15202,34 @@ html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .su
 }
 </style>
 
+<style id="kr-community-icons-theme-contrast-final">
+/* Settings community icons: keep the existing Telegram artwork; adapt only its chip and ink to each theme. */
+#secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon{
+  display:grid!important;
+  place-items:center!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+  background-image:none!important;
+}
+#secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon svg,
+#secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon svg path{
+  fill:currentColor!important;
+  stroke:none!important;
+}
+:root[data-krr-theme="kr-original"] #secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon{
+  background:#12334a!important;
+  border:1px solid #36718e!important;
+  color:#70dfff!important;
+}
+:root[data-krr-theme="kr-snow"] #secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon{
+  background:#eee8f7!important;
+  border:1px solid #b99bdc!important;
+  color:#7650a8!important;
+}
+:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon{
+  background:linear-gradient(135deg,rgba(105,94,157,.72),rgba(190,145,205,.72),rgba(57,145,157,.66))!important;
+  border:1px solid rgba(255,220,246,.58)!important;
+  color:#fffaff!important;
+}
+</style>
+

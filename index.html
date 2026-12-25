@@ -7921,6 +7921,8 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   spin:random(-.22,.22)
  });
  const STATE_KEY='krr_alerts_snow_session_state_v1';
+ const navigation=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
+ try{if(!navigation||navigation.type!=='reload')sessionStorage.removeItem(STATE_KEY)}catch(error){}
  function restoreMotionState(){
   try{
    const raw=sessionStorage.getItem(STATE_KEY);

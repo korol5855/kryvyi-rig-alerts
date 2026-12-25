@@ -11830,7 +11830,6 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 /* Selected group rails are more clearly highlighted, without changing the data cells. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
- .dash-row.selected .dash-row-label,
  .daily-group-row.selected .daily-group-number,
  .daily-heat-group.selected
 ){
@@ -11838,6 +11837,14 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  border-color:#9872bd!important;
  color:#392451!important;
  -webkit-text-fill-color:#392451!important;
+}
+/* Scale view: selected group uses the same slightly darker violet as the heatmap selection. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
+ background:linear-gradient(180deg,#d0b9e8,#bfa0dc)!important;
+ background-color:#bfa0dc!important;
+ border-color:#9872bd!important;
+ color:#38234e!important;
+ -webkit-text-fill-color:#38234e!important;
 }
 /* State cells retain their existing green, red, gray and mixed fills. */
 </style>

@@ -11480,10 +11480,17 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view .wrap>.top{
  border-bottom-color:#1f3047!important;
 }
-:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage{
+:root[data-krr-daily-shell="snow"]:not([data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage{
  background:linear-gradient(145deg,#e4f0f7 0%,#dcebf5 48%,#cfe2ef 100%)!important;
  border:1px solid #a98bcf!important;
  box-shadow:0 4px 14px rgba(118,80,168,.10)!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:1px solid #a98bcf!important;
+ box-shadow:none!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
  .daily-current-count,.daily-group-row,.daily-interval,.daily-upcoming-event,

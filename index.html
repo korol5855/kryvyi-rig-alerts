@@ -14174,3 +14174,11 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  color:#493264!important;-webkit-text-fill-color:#493264!important;
 }
 </style>
+
+
+<style id="kr-snow-12h-elapsed-arcs-final-fix">
+/* KR Snow 12-hour dial: elapsed portions must retain their darker state colors, never white. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg circle.twelve-arc-elapsed-on{stroke:#5F987A!important;opacity:1!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg circle.twelve-arc-elapsed-off{stroke:#A86F79!important;opacity:1!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg circle.twelve-arc-elapsed-unknown{stroke:#9180AA!important;opacity:1!important}
+</style>

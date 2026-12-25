@@ -11554,9 +11554,10 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 <!-- KR SNOW DAILY GRAPH: WHITE CANVAS -->
 <style id="kr-snow-daily-graph-one-surface">
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-scroll{
- background:#f7f3fb!important;
- background-color:#f7f3fb!important;
- border:0!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:1px solid #a98bcf!important;
  box-shadow:none!important;
  border-radius:12px!important;
 }
@@ -11575,7 +11576,24 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  color:#28516c!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-hour-track{
- border-bottom-color:rgba(73,105,132,.22)!important;
+ border-bottom-color:transparent!important;
+}
+/* KR Snow timeline: show only solid green/red state fills; remove the pale track beneath them and white highlights. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-track{
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border-color:transparent!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-segment.on{
+ background:#8bc9a8!important;
+ background-image:none!important;
+ box-shadow:none!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-segment.off{
+ background:#e2a0aa!important;
+ background-image:none!important;
+ box-shadow:none!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-hour-track span{
  color:#496984!important;
@@ -11712,7 +11730,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  background:transparent!important;
  background-color:transparent!important;
  background-image:none!important;
- border:1px solid #78aeca!important;
+ border:1px solid #a98bcf!important;
  border-radius:11px!important;
  box-shadow:none!important;
 }

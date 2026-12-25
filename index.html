@@ -3584,10 +3584,24 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const legal=state&&state.krrAlertsNavigation?state.legal:null;
   current={screen,legal};
   if(['main','schedule','settings'].includes(screen)){try{localStorage.setItem('krr_alerts_last_page_v1',screen)}catch(e){}}
+  const root=document.documentElement;
+  const refreshId=(window.__krrThemeRefreshId||0)+1;
+  window.__krrThemeRefreshId=refreshId;
+  root.classList.add('krr-theme-refreshing');
   document.body.classList.toggle('krr-secondary-view',screen==='settings');
   document.body.classList.toggle('krr-schedule-tab-view',screen==='schedule');
   document.body.classList.toggle('krr-daily-view',screen==='daily');
   document.body.classList.toggle('krr-info-view',screen==='info');
+  let chosen='kr-original';
+  try{const savedTheme=localStorage.getItem('krr_alerts_theme_v1');if(['kr-original','kr-snow','kr-aurora'].includes(savedTheme))chosen=savedTheme}catch(e){}
+  const scheduleLightBase=screen==='schedule'&&(chosen==='kr-snow'||chosen==='kr-aurora');
+  const effective=scheduleLightBase?'kr-original':chosen;
+  root.setAttribute('data-krr-theme',effective);
+  root.setAttribute('data-krr-selected-theme',chosen);
+  if(scheduleLightBase)root.setAttribute('data-krr-daily-shell','snow');
+  else root.removeAttribute('data-krr-daily-shell');
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',chosen==='kr-aurora'?'#100d1b':scheduleLightBase?'#edf4fa':effective==='kr-snow'?'#edf4fa':'#080d16');
   if(nav)nav.querySelectorAll('[data-app-page]').forEach(b=>{
    const page=screen==='settings'?'settings':screen==='schedule'?'schedule':'main';
    if(b.dataset.appPage===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
@@ -3598,6 +3612,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    if(dialog&&!dialog.open)dialog.showModal();
   }
   if(screen==='schedule'&&typeof renderGroups==='function')renderGroups();
+  window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
+   if(window.__krrThemeRefreshId===refreshId)root.classList.remove('krr-theme-refreshing');
+  }));
   window.scrollTo({top:0,behavior:'instant'});
   restoring=false;
  }

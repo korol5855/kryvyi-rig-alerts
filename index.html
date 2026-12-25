@@ -15633,6 +15633,16 @@ html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowTogg
   background:#baffdf!important;
   box-shadow:0 0 5px rgba(186,255,223,.9),0 0 13px rgba(74,230,196,.75)!important;
 }
+/* Aurora only: make the hanging lamp cap fully opaque gray. */
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket{
+  opacity:1!important;
+  background:linear-gradient(90deg,#77838e 0%,#c0c7cd 48%,#818d98 100%)!important;
+  border-color:#68747e!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket:after{
+  opacity:1!important;
+  background:linear-gradient(90deg,#707c86 0%,#c5cbd0 48%,#78848e 100%)!important;
+}
 /* Hanging cable, socket, bulb glass and its ambient glow. */
 :root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-lamp:before{
   background:linear-gradient(to bottom,#65e5d4 0%,#8f9fe0 38%,#c69bd8 68%,#f0b5d5 100%)!important;

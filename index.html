@@ -2652,7 +2652,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const currentClass=h===currentHour&&(key===selectedGroup||key===selectedGroup2)?' selected-col':'';
     let mixedStyle='';
     if(klass==='mixed'){
-     const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'transparent',off:'transparent',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const auroraTheme=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||document.documentElement.dataset.krrTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#a9d9bd',off:'#e8adb6',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
      const stops=[];let cursor=start;
      segments.forEach(segment=>{
       const a=Math.max(cursor,segment.a),b=segment.b;
@@ -2663,7 +2663,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       cursor=b;
      });
      if(cursor<end){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' 100%')}
-     if(stops.length)mixedStyle=snowTheme?' style="background:transparent!important;background-image:none!important"':' style="background:linear-gradient(180deg,'+stops.join(',')+')" ';
+     if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')" ';
     }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');
@@ -12145,8 +12145,8 @@ body.krr-schedule-tab-view #dashTimeline .dash-now::after{
 /* Typical map: solid tiles use the same flat state colors as each half of a mixed tile. */
 body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#38c998!important}
 body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e66b79!important}
-:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#82c5a2!important}
-:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:transparent!important;background-color:transparent!important;background-image:none!important;border-color:#dc929e!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{background:#a9d9bd!important;background-color:#a9d9bd!important;background-image:none!important;border-color:#82c5a2!important}
+:root[data-krr-theme="kr-snow"] body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{background:#e8adb6!important;background-color:#e8adb6!important;background-image:none!important;border-color:#dc929e!important}
 /* DTEK: every hourly tile has one consistent perimeter; only its fill can be split. */
 body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff20!important}
 :root[data-krr-theme="kr-snow"] body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#bdcbd5!important}

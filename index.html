@@ -8501,6 +8501,16 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 html.krr-theme-refreshing #dailySchedulePage #dashTimeline *,
 html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!important}
 </style>
+
+<style id="kr-snow-main-hourly-legend-frame-removal">
+/* KR Snow main dashboard, hourly view: remove only the full-width frame around the chart and its legend. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+</style>
+
 </body>
 
 

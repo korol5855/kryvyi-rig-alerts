@@ -14751,12 +14751,12 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 
-<style id="kr-aurora-24h-no-more-changes-lavender">
-/* Only the exact empty-state capsule in the main 24-hour events list. */
-html[data-krr-selected-theme="kr-aurora"] #dashEvents > div.dash-event.empty,
-html[data-krr-theme="kr-aurora"] #dashEvents > div.dash-event.empty{
-  background-color:#c9afe8!important;
-  background-image:linear-gradient(135deg,#d9c5ef 0%,#c9afe8 55%,#b997dc 100%)!important;
+<style id="kr-snow-24h-no-more-changes-purple">
+/* KR Snow only: purple fill for the single empty-state capsule below the 24-hour dial.
+   Keep the heading, border treatment, dimensions and all other themes unchanged. */
+:root[data-krr-theme="kr-snow"] #dashEvents > div.dash-event.empty{
+  background:#d2bee5!important;
+  background-image:none!important;
   color:#38204f!important;
   -webkit-text-fill-color:#38204f!important;
 }

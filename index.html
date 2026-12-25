@@ -11420,22 +11420,31 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 ){
  background:#52677e!important;border-color:#91a5b8!important;color:#fff!important;
 }
-/* Snow palette: same hues and contrast as the approved light-theme cards. */
+/* Snow palette: keep the other graph views unchanged; the 18-group daily forecast uses the established, stronger tile colors. */
 :root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
  #dashTimeline .dash-scale-segment.on,
  .daily-heat-cell.on,.daily-group-period.on,.dtek18-cell.on,
- .dayweather-hour.on,.dash-agenda-row.on,
- .daily-upcoming-event.on,.daily-interval.on
+ .dash-agenda-row.on,.daily-upcoming-event.on,.daily-interval.on
 ){
  background:#e4f5ec!important;background-color:#e4f5ec!important;background-image:none!important;border-color:#65b98c!important;color:#174d36!important;
 }
 :root[data-krr-daily-shell="snow"] #dailySchedulePage :is(
  #dashTimeline .dash-scale-segment.off,
  .daily-heat-cell.off,.daily-group-period.off,.dtek18-cell.off,
- .dayweather-hour.off,.dash-agenda-row.off,
- .daily-upcoming-event.off,.daily-interval.off
+ .dash-agenda-row.off,.daily-upcoming-event.off,.daily-interval.off
 ){
  background:#fbe9eb!important;background-color:#fbe9eb!important;background-image:none!important;border-color:#d87988!important;color:#702b36!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.on{
+ background:#bfe5d0!important;background-color:#bfe5d0!important;background-image:none!important;border-color:#65b98c!important;color:#174d36!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.off{
+ background:#f0c4cb!important;background-color:#f0c4cb!important;background-image:none!important;border-color:#d87988!important;color:#702b36!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.mixed{
+ background:linear-gradient(90deg,#bfe5d0 0%,#bfe5d0 50%,#f0c4cb 50%,#f0c4cb 100%)!important;
+ background-color:#bfe5d0!important;background-image:linear-gradient(90deg,#bfe5d0 0%,#bfe5d0 50%,#f0c4cb 50%,#f0c4cb 100%)!important;
+ border-color:#a5bcae!important;color:#29485e!important;
 }
 /* Detailed schedule timeline: preserve the green/red outlines and restore visible gradient fills. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-segment.on{
@@ -11458,7 +11467,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  background:#e5edf2!important;border-color:#a8bac7!important;color:#40586a!important;
 }
 /* Mixed cells retain chronological inline gradients from schedule intervals. */
-/* Forecast mixed cells keep the inline time-ordered gradient generated from schedule intervals. */
+/* Mixed 18-group forecast tiles use the same established Snow green/red fills as ordinary on/off tiles. */
 </style>
 
 

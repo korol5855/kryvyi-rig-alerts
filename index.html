@@ -7642,17 +7642,17 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 }
 
 /* The whole tile carries the same muted status color, not just its label. */
-:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[data-state="on"]{
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[data-state="on"]:not([aria-pressed="true"]){
  background:linear-gradient(145deg,rgba(183,201,106,.42),rgba(112,132,65,.52))!important;
  background-color:rgba(183,201,106,.42)!important;
  border-color:rgba(183,201,106,.82)!important;
 }
-:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[data-state="off"]{
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[data-state="off"]:not([aria-pressed="true"]){
  background:linear-gradient(145deg,rgba(217,130,104,.43),rgba(139,76,64,.54))!important;
  background-color:rgba(217,130,104,.43)!important;
  border-color:rgba(217,130,104,.84)!important;
 }
-:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[data-state="unknown"]{
+:root[data-krr-theme="kr-aurora"] body #groupPickerGrid .group-choice[data-state="unknown"]:not([aria-pressed="true"]){
  background:linear-gradient(145deg,rgba(169,163,154,.30),rgba(104,100,96,.42))!important;
  background-color:rgba(169,163,154,.30)!important;
  border-color:rgba(169,163,154,.72)!important;

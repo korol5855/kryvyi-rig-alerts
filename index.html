@@ -11180,6 +11180,25 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 </style>
 
 <!-- SCALE VIEW: REMOVE DECORATIVE BACKPLATES IN BOTH THEMES -->
+<style id="scale-remove-selected-group-tile-glow">
+/* Keep selected group capsule shape, fill and text color; remove the halo cast beneath it in every theme. */
+#dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
+ filter:none!important;
+ -webkit-filter:none!important;
+ box-shadow:none!important;
+ -webkit-box-shadow:none!important;
+ text-shadow:none!important;
+}
+#dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label::before,
+#dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label::after{
+ content:none!important;
+ display:none!important;
+ background:none!important;
+ box-shadow:none!important;
+ filter:none!important;
+}
+</style>
+
 <style id="scale-remove-all-row-decorations">
 /* No colored strip behind/under the group buttons; keep each button and the timeline track. */
 #dailySchedulePage #dashTimeline .dash-row,

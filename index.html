@@ -2619,7 +2619,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       cursor=b;
      });
      if(cursor<end){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' 100%')}
-     if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')"';
+     if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')'+(snowTheme?'!important':'')+'"';
     }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');

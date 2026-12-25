@@ -7908,21 +7908,20 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  let width=0,height=0,dpr=1,lastTime=0,frameId=0,flakes=[],lastPaint=0;
  const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const random=(min,max)=>Math.random()*(max-min)+min;
- const isAurora=()=>document.documentElement.dataset.krrTheme==='kr-aurora';
  const createFlake=(fromTop)=>({
   x:random(0,width||window.innerWidth),
   y:fromTop?random(-height,0):random(-40,height||window.innerHeight),
-  radius:isAurora()?random(.85,2.35):random(0.8,3.1),
-  speed:isAurora()?random(17,56):random(22,76),
-  drift:isAurora()?random(-8,8):random(-13,13),
+  radius:random(.85,2.35),
+  speed:random(17,56),
+  drift:random(-8,8),
   phase:random(0,Math.PI*2),
-  opacity:isAurora()?random(.30,.82):random(.28,.88),
+  opacity:random(.30,.82),
   depth:random(0,1),
   rotation:random(0,Math.PI*2),
   spin:random(-.22,.22)
  });
  function resize(){
-  dpr=Math.min(window.devicePixelRatio||1,isAurora()?1.25:1.5);
+  dpr=Math.min(window.devicePixelRatio||1,1.25);
   width=Math.max(1,window.innerWidth);
   height=Math.max(1,window.innerHeight);
   canvas.width=Math.round(width*dpr);
@@ -7930,19 +7929,18 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   canvas.style.width=width+'px';
   canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const areaCount=Math.round(width*height/15000);
-  const count=isAurora()?Math.min(90,Math.max(34,areaCount)):Math.min(115,Math.max(42,Math.round(width*height/11500)));
+  const count=Math.min(90,Math.max(34,Math.round(width*height/15000)));
   if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(true))}
   else if(flakes.length>count)flakes.length=count;
  }
- function drawSnowflake(flake){
+ function drawSnowflake(flake,color){
   const r=flake.radius;
   ctx.save();
   ctx.translate(flake.x,flake.y);
   ctx.rotate(flake.rotation);
   ctx.lineWidth=Math.max(.65,r*.34);
   ctx.lineCap='round';
-  ctx.strokeStyle='rgba(255,255,255,'+flake.opacity+')';
+  ctx.strokeStyle=color;
   ctx.beginPath();
   for(let arm=0;arm<6;arm++){
    const angle=arm*Math.PI/3;
@@ -7961,35 +7959,25 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  }
  function draw(time){
   if(!enabled||document.hidden){frameId=0;lastTime=0;lastPaint=0;return}
-  if(isAurora()&&lastPaint&&time-lastPaint<32){frameId=window.requestAnimationFrame(draw);return}
+  if(lastPaint&&time-lastPaint<32){frameId=window.requestAnimationFrame(draw);return}
   const delta=lastTime?Math.min((time-lastTime)/1000,.05):0;
   lastTime=time;lastPaint=time;
   ctx.clearRect(0,0,width,height);
-  const aurora=isAurora();
+  const lightTheme=document.documentElement.dataset.krrTheme==='kr-snow';
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
-   flake.x+=(flake.drift+Math.sin(time*(aurora?.00038:.00045)+flake.phase)*(aurora?5:8))*delta;
-   if(aurora)flake.rotation+=flake.spin*delta;
+   flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*5)*delta;
+   flake.rotation+=flake.spin*delta;
    if(flake.y>height+8){Object.assign(flake,createFlake(true));flake.y=-8}
    if(flake.x>width+8)flake.x=-8;
    else if(flake.x<-8)flake.x=width+8;
-   const lightTheme=document.documentElement.dataset.krrTheme==='kr-snow';
-   if(aurora){
-    const depthAlpha=flake.depth<.33?.46:flake.depth<.66?.68:1;
-    ctx.strokeStyle='rgba(255,255,255,'+(flake.opacity*depthAlpha)+')';
-    drawSnowflake(flake);
-   }else{
-    ctx.beginPath();
-    ctx.fillStyle=lightTheme
-     ?'rgba(139,207,242,'+Math.min(.96,flake.opacity*1.08)+')'
-     :'rgba(255,255,255,'+flake.opacity+')';
-    ctx.shadowColor=lightTheme?'rgba(74,143,190,.32)':'rgba(210,235,255,.65)';
-    ctx.shadowBlur=lightTheme?2:(flake.radius>2?5:2);
-    ctx.arc(flake.x,flake.y,flake.radius,0,Math.PI*2);
-    ctx.fill();
-   }
+   const depthAlpha=flake.depth<.33?.46:flake.depth<.66?.68:1;
+   const alpha=flake.opacity*depthAlpha;
+   const color=lightTheme
+    ?'rgba(116,190,231,'+alpha+')'
+    :'rgba(255,255,255,'+alpha+')';
+   drawSnowflake(flake,color);
   }
-  ctx.shadowBlur=0;
   frameId=window.requestAnimationFrame(draw);
  }
  function start(){

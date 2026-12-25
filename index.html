@@ -15115,11 +15115,15 @@ body:not(.krr-schedule-tab-view)
 </style>
 
 
+
+
 <!-- KR SNOW SETTINGS BUTTON BORDER FINAL -->
 <style id="kr-snow-settings-button-border-final">
-/* KR Snow only: restore the delicate violet outline on Settings, without changing its fill or geometry. */
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body button.header-settings-button{
-  border:1px solid #b99bdc!important;
+/* KR Snow only: force the thin violet border on the actual header Settings button. */
+html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > button.header-settings-button.header-settings-button,
+html[data-krr-theme="kr-snow"] body .header-action-buttons > button.header-settings-button.header-settings-button{
+  border-style:solid!important;
+  border-width:1px!important;
   border-color:#b99bdc!important;
   outline:0!important;
   box-shadow:none!important;

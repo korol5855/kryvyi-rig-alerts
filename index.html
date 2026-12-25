@@ -11838,13 +11838,13 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  color:#392451!important;
  -webkit-text-fill-color:#392451!important;
 }
-/* Scale view: selected group uses the same slightly darker violet as the heatmap selection. */
+/* Scale view: preserve the approved violet capsule; selected group is only subtly darker. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view:not(.krr-daily-intervals-view):not(.krr-daily-upcoming-view):not(.krr-daily-heatmap-view):not(.krr-daily-groups-view):not(.krr-daily-dtek18-view):not(.krr-daily-forecast18-view) #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
- background:linear-gradient(180deg,#d0b9e8,#bfa0dc)!important;
- background-color:#bfa0dc!important;
+ background:linear-gradient(145deg,#dfd0ed 0%,#d2bee5 100%)!important;
+ background-color:#d2bee5!important;
  border-color:#9872bd!important;
- color:#38234e!important;
- -webkit-text-fill-color:#38234e!important;
+ color:#392451!important;
+ -webkit-text-fill-color:#392451!important;
 }
 /* State cells retain their existing green, red, gray and mixed fills. */
 </style>
@@ -13269,6 +13269,33 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
   opacity:1!important;
   stroke:none!important;
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.72))!important;
+}
+</style>
+
+<!-- KR SNOW TYPICAL MAP: RESTORE APPROVED TILE COLORS AND VIOLET CURRENT-HOUR FRAME -->
+<style id="kr-snow-typical-map-final-colors">
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on{
+ background:#79c99a!important;background-color:#79c99a!important;background-image:none!important;
+ border-color:#65b98c!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off{
+ background:#e88f9c!important;background-color:#e88f9c!important;background-image:none!important;
+ border-color:#d87988!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.mixed{
+ border-color:#b99bdc!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.unknown{
+ background:#e5dcf2!important;background-color:#e5dcf2!important;background-image:none!important;
+ border-color:#c7b1e2!important;color:#604b7c!important;-webkit-text-fill-color:#604b7c!important;
+}
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:2px solid #9874c7!important;outline-offset:-2px!important;
+ box-shadow:inset 0 0 0 2px #9874c7,0 0 7px rgba(152,116,199,.25)!important;
+}
+:root[data-krr-theme="kr-snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
+ outline:2px solid #9874c7!important;outline-color:#9874c7!important;
+ box-shadow:inset 0 0 0 2px #9874c7,0 0 7px rgba(152,116,199,.25)!important;
 }
 </style>
 

@@ -963,6 +963,15 @@ body.krr-daily-view .app-page-nav,body.krr-info-view .app-page-nav{display:none!
 .group-picker-section[hidden],.group-picker-grid[hidden]{display:none!important}
 @media(max-width:600px){.group-mode-switch button{min-height:44px;font-size:12px}}
 </style>
+<style id="kr-tomorrow-scale-waiting-state">
+/* When tomorrow's full schedule is not published, show the same empty-state notice as outage intervals. */
+#dailySchedulePage.dash-tomorrow-scale-waiting .dash-section-head,
+#dailySchedulePage.dash-tomorrow-scale-waiting #dailyAllGroupsCount{display:none!important}
+#dailySchedulePage.dash-tomorrow-scale-waiting .dash-timeline-scroll{overflow:visible!important}
+#dailySchedulePage.dash-tomorrow-scale-waiting #dashTimeline{
+ min-width:0!important;width:100%!important;box-sizing:border-box!important;
+}
+</style>
 <style id="first-page-schedule-notice-style">
  .dash-schedule-pending{display:flex;flex-direction:column;gap:4px;padding:12px 15px;border:1px solid #8a713b;border-radius:13px;background:linear-gradient(135deg,#382f1b,#211d18);color:#f5d98a}
  .tomorrow-pending-notice{margin-bottom:16px!important}
@@ -2850,6 +2859,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(sig===lastSig&&schedule===lastSchedule){tick(sec0);return}
   lastSig=sig;lastSchedule=schedule;
   const keys=Object.keys(schedule||{}).filter(k=>/^\d+\.\d+$/.test(k)).sort((a,b)=>Number(a.split('.')[0])-Number(b.split('.')[0])),sec=secondsNow(),minute=sec/60,now=clockFormat(Math.floor(minute)),on=[],off=[];
+  const tomorrowScaleWaiting=dayKey==='tomorrow'&&!tomorrowScheduleIsPublished()&&!['krr-daily-intervals-view','krr-daily-upcoming-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-dtek18-view','krr-daily-forecast18-view'].some(c=>document.body.classList.contains(c));
+  const timelineSection=$('dailySchedulePage');if(timelineSection)timelineSection.classList.toggle('dash-tomorrow-scale-waiting',tomorrowScaleWaiting);
   keys.forEach(k=>{const todayEntry=entryForExpectedDate(k,'today',localDateKey());const s=currentIndicator(todayEntry,'today');if(s.cls==='on')on.push(k);else if(s.cls==='off')off.push(k)});
   const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.innerHTML='<span class="daily-count-on"><i class="daily-count-dot"></i>'+on.length+' '+(on.length===1?'група зі світлом':'груп зі світлом')+'</span><span class="daily-count-off">'+off.length+' без світла<i class="daily-count-dot"></i></span>';
   const e=activeGroup?entryFor(activeGroup):null,p=e?period(e,sec,activeGroup):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);const viewGroupLabel=$('dashViewGroupLabel');if(viewGroupLabel){viewGroupLabel.textContent=activeGroup?'ГРУПА '+displayGroup(activeGroup):'';viewGroupLabel.hidden=!activeGroup||viewMode!=='agenda'}
@@ -2865,7 +2876,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   let out='';
   keys.forEach(k=>{out+='<div class="dash-row '+(isPinnedGroup(k)?'selected':'')+'" data-timeline-row="'+k+'"><button type="button" class="dash-row-label" data-dash-group="'+k+'" aria-label="Обрати групу '+displayGroup(k)+'">'+displayGroup(k)+'</button><div class="dash-track">';parts(entryFor(k)).forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,minute)):x.a;const elapsed=x.a<split?'<i class="dash-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+' – '+clockFormat(split)+' · Минув"></i>':'';const future=x.b>split?'<i class="dash-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+' – '+clockFormat(x.b)+' · '+(x.type==='off'?'Без світла':x.type==='on'?'Світло є':'Немає даних')+'"></i>':'';out+=elapsed+future});out+='</div></div>'});
   if(dayKey==='today'&&keys.length)out+='<div class="dash-now" style="--timeline-progress:'+(sec/86400)+'"><span>'+now+'</span></div>';
-  $('dashTimeline').innerHTML=document.body.classList.contains('krr-daily-forecast18-view')?dailyForecast18Markup(keys,sec):document.body.classList.contains('krr-daily-dtek18-view')?dailyDtek18Markup(keys,minute):document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
+  $('dashTimeline').innerHTML=tomorrowScaleWaiting?'<div class="daily-intervals-empty">Очікуємо графік ДТЕК для відображення.</div>':document.body.classList.contains('krr-daily-forecast18-view')?dailyForecast18Markup(keys,sec):document.body.classList.contains('krr-daily-dtek18-view')?dailyDtek18Markup(keys,minute):document.body.classList.contains('krr-daily-heatmap-view')?dailyHeatmapMarkup(keys):document.body.classList.contains('krr-daily-groups-view')?dailyGroupsMarkup(keys):document.body.classList.contains('krr-daily-upcoming-view')?dailyUpcomingMarkup(keys):document.body.classList.contains('krr-daily-intervals-view')?dailyIntervalsMarkup(keys):keys.length?out:'<div class="notice">Очікуємо графік ДТЕК для відображення.</div>';
    $('dashTimeline').classList.toggle('dash-live-marker-only',!['krr-daily-forecast18-view','krr-daily-dtek18-view','krr-daily-heatmap-view','krr-daily-groups-view','krr-daily-upcoming-view','krr-daily-intervals-view'].some(c=>document.body.classList.contains(c)));
   if(document.body.classList.contains('krr-daily-dtek18-view')&&dayKey==='today')positionDtek18Now(minute);
   // Align the NOW marker to the actual timeline track.

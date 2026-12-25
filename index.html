@@ -108,10 +108,10 @@ body{background-color:var(--kr-bg);color:var(--kr-text)}
 :root[data-krr-theme="kr-snow"] .kr-theme-choice-copy small,
 :root[data-krr-theme="kr-snow"] .kr-theme-picker-note{color:#60788d}
 
-/* KR Snow only: the actual main timeline scale uses the light-theme palette. */
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.on {background:linear-gradient(180deg,#d8f4e5,#77d5a6 58%,#299b70)!important}
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.off {background:repeating-linear-gradient(135deg,#f3b9c0 0 4px,#d96a79 4px 8px)!important}
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.unknown {background:repeating-linear-gradient(135deg,#d3dfe8 0 4px,#9eafbd 4px 8px)!important}
+/* KR Snow: main time strip uses the same muted status palette as the 24-hour dial. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.on {background:#8bc9a8!important;background-image:none!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.off {background:#e2a0aa!important;background-image:none!important}
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="timeline"] .dash-scale-segment.unknown {background:#e5dcf2!important;background-image:none!important}
 /* KR Snow only: recolor 24-hour dial labels and ticks; preserve all original sizing and emphasis. */
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg text {
   fill:#000000!important;

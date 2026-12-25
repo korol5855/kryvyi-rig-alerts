@@ -15596,3 +15596,167 @@ html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowTogg
   box-shadow:inset 0 1px 3px rgba(35,18,48,.22)!important;
 }
 </style>
+
+
+<style id="kr-aurora-loading-intro-complete-palette">
+/* KR Aurora: theme the complete launch animation without changing its layout or timing.
+   Use the selected theme so the splash stays Aurora even when the saved page is Detailed Schedule. */
+:root[data-krr-selected-theme="kr-aurora"]{
+  --krr-aurora-intro-bg:
+    radial-gradient(ellipse 76% 68% at 12% 12%,rgba(65,231,205,.82) 0%,rgba(65,231,205,0) 72%),
+    radial-gradient(ellipse 82% 72% at 88% 12%,rgba(73,175,239,.76) 0%,rgba(73,175,239,0) 72%),
+    radial-gradient(ellipse 84% 76% at 88% 88%,rgba(232,125,195,.72) 0%,rgba(232,125,195,0) 72%),
+    radial-gradient(ellipse 82% 76% at 10% 88%,rgba(160,128,244,.78) 0%,rgba(160,128,244,0) 72%),
+    radial-gradient(ellipse 72% 64% at 50% 48%,rgba(255,190,211,.54) 0%,rgba(255,190,211,0) 74%),
+    linear-gradient(132deg,#269c99 0%,#388eb1 16%,#5b7fc0 32%,#826ebc 48%,#a56fae 64%,#b87c9e 78%,#7b85b8 90%,#269c99 100%);
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro{
+  background-color:#3299a7!important;
+  background-image:var(--krr-aurora-intro-bg)!important;
+  background-size:220vw 220vh!important;
+  background-position:center center!important;
+  background-attachment:fixed!important;
+  color:#fffaff!important;
+}
+/* Brand and system status. */
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-brand{
+  color:#fffaff!important;
+  text-shadow:0 1px 12px rgba(74,43,112,.55),0 0 18px rgba(255,190,226,.32)!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-system{
+  color:#d8fff4!important;
+  text-shadow:0 0 10px rgba(128,255,224,.28)!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-system i{
+  background:#baffdf!important;
+  box-shadow:0 0 5px rgba(186,255,223,.9),0 0 13px rgba(74,230,196,.75)!important;
+}
+/* Hanging cable, socket, bulb glass and its ambient glow. */
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-lamp:before{
+  background:linear-gradient(to bottom,#65e5d4 0%,#8f9fe0 38%,#c69bd8 68%,#f0b5d5 100%)!important;
+  box-shadow:0 0 4px rgba(218,190,255,.62),0 0 9px rgba(103,224,211,.22)!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket{
+  border-color:#9076ad!important;
+  background:linear-gradient(90deg,#397f91 0%,#6879b2 25%,#8c6eaa 52%,#bd83ae 78%,#5b879e 100%)!important;
+  box-shadow:0 2px 5px rgba(43,39,91,.52),inset 0 1px 2px rgba(255,245,255,.62)!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket:after{
+  background:linear-gradient(90deg,#4a8294,#bd9bd2 48%,#a76b9b)!important;
+  box-shadow:0 1px 3px rgba(48,34,83,.55)!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:first-child{
+  fill:#f7dced!important;
+  stroke:#76588f!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:nth-child(2){
+  stroke:#b98dc8!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:nth-child(3){
+  stroke:#fffaff!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-lamp:after{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,210,237,.20) 0%,rgba(222,178,255,.11) 20%,rgba(103,235,216,.065) 42%,transparent 68%)!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-ready .intro-hanging-bulb{
+  animation:krr-aurora-intro-lamp-flicker 1.15s ease-out .08s forwards!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-exiting .intro-hanging-bulb{
+  animation:krr-aurora-intro-lamp-off .58s ease-in forwards!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-ready .intro-hanging-lamp:after{
+  animation:krr-aurora-intro-lamp-glow 1.2s ease-out .08s forwards!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-exiting .intro-hanging-lamp:after{
+  animation:krr-aurora-intro-lamp-glow-off .62s ease-in forwards!important;
+}
+@keyframes krr-aurora-intro-lamp-flicker{
+  0%,8%,16%,23%,31%{opacity:0;filter:drop-shadow(0 0 0 rgba(244,194,235,0))}
+  4%,12%,20%,28%,40%{opacity:1;filter:drop-shadow(0 0 3px #f6c9e8) drop-shadow(0 0 8px #c9a4f0) drop-shadow(0 0 13px rgba(99,232,215,.58))}
+  58%,100%{opacity:1;filter:drop-shadow(0 0 3px #ffe2f2) drop-shadow(0 0 8px #d7a8ef) drop-shadow(0 0 12px rgba(99,232,215,.48))}
+}
+@keyframes krr-aurora-intro-lamp-glow{
+  0%,8%,16%,23%,31%{opacity:0}
+  4%,12%,20%,28%,40%{opacity:.25}
+  60%,100%{opacity:.34}
+}
+@keyframes krr-aurora-intro-lamp-off{
+  0%{opacity:1;filter:drop-shadow(0 0 3px #ffe2f2) drop-shadow(0 0 8px #d7a8ef)}
+  100%{opacity:0;filter:drop-shadow(0 0 0 transparent)}
+}
+@keyframes krr-aurora-intro-lamp-glow-off{0%{opacity:.34}100%{opacity:0}}
+/* Radar rings, center point, rotating scan and all 16 bulb markers. */
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar{
+  opacity:.84!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-rings{
+  stroke:#eadcff!important;
+  opacity:.5!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-origin{
+  fill:#a8fff0!important;
+  opacity:1!important;
+  filter:drop-shadow(0 0 4px rgba(168,255,240,.9)) drop-shadow(0 0 11px rgba(103,232,215,.68))!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark circle{
+  fill:rgba(61,73,126,.24)!important;
+  fill-opacity:.72!important;
+  stroke:rgba(244,226,255,.76)!important;
+  stroke-width:1.2!important;
+  stroke-opacity:.72!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark.mark-on{
+  color:#baffdf!important;
+  stroke:#baffdf!important;
+  filter:drop-shadow(0 0 5px rgba(119,255,219,.7))!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark.mark-off{
+  color:#ffd0e2!important;
+  stroke:#ffd0e2!important;
+  filter:drop-shadow(0 0 4px rgba(255,176,218,.42))!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark .bulb{
+  stroke:currentColor!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark .cross{
+  stroke:#ffd0e2!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-beam{
+  background:conic-gradient(from 0deg at 50% 50%,
+    transparent 0deg 300deg,
+    rgba(104,245,220,.035) 316deg,
+    rgba(157,174,246,.18) 338deg,
+    rgba(255,171,218,.34) 350deg,
+    rgba(255,226,246,.64) 358deg,
+    transparent 360deg)!important;
+}
+/* The animated greeting, lettering and waving hand. */
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hello text{
+  fill:#f5def7!important;
+  stroke:#765a9b!important;
+  filter:drop-shadow(0 0 5px rgba(242,190,239,.46)) drop-shadow(0 0 12px rgba(100,231,215,.24))!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-ready .intro-hello-letter{
+  animation-name:krr-aurora-intro-letter-draw!important;
+}
+@keyframes krr-aurora-intro-letter-draw{
+  0%{opacity:0;stroke-dashoffset:2000;fill:rgba(245,222,247,0)}
+  16%{opacity:.35;fill:rgba(245,222,247,.12)}
+  42%{opacity:1;fill:rgba(245,222,247,.42)}
+  82%{fill:rgba(245,222,247,.82)}
+  100%{opacity:1;stroke-dashoffset:0;fill:#f5def7}
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-wave{
+  filter:drop-shadow(0 0 7px rgba(226,182,255,.66)) drop-shadow(0 0 12px rgba(255,190,220,.38))!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #krrIntro :is(.intro-greeting,.intro-wave){
+  color:#fff4ff!important;
+  text-shadow:0 2px 16px rgba(73,45,113,.45),0 0 16px rgba(238,180,231,.26)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hello-letter{
+    fill:#f5def7!important;
+  }
+}
+</style>

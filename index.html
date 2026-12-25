@@ -11036,6 +11036,10 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  border:1px solid #b8cedd!important;text-shadow:none!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 5px rgba(39,77,104,.08)!important;
 }
+/* Outage intervals: distinguish idle blue group buttons from the blue panel with a violet outline. */
+:root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-intervals-view #dailySchedulePage .daily-interval-group:not(.selected-group){
+ border-color:#a98bcf!important;
+}
 /* Scale: group-number tiles only; keep the time/status segments intact. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row-label{
  background:linear-gradient(145deg,#eaf4fa,#dcebf5)!important;color:#172f43!important;-webkit-text-fill-color:#172f43!important;

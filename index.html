@@ -8376,6 +8376,34 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 }
 </style>
 
+
+<style id="kr-aurora-dashboard-group-button-match">
+/* Aurora: keep one real selected button inside the existing shared capsule; the other group stays plain text. */
+:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="false"]{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:1px solid transparent!important;
+  color:rgba(244,226,248,.88)!important;
+  -webkit-text-fill-color:rgba(244,226,248,.88)!important;
+  box-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+:root[data-krr-theme="kr-aurora"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
+  background:#c87ea4!important;
+  background-color:#c87ea4!important;
+  background-image:none!important;
+  border:1px solid rgba(255,125,204,.88)!important;
+  border-radius:7px!important;
+  color:#fffaff!important;
+  -webkit-text-fill-color:#fffaff!important;
+  box-shadow:inset 0 1px 0 rgba(255,220,246,.22),0 1px 3px rgba(35,12,48,.18)!important;
+  filter:none!important;
+  animation:none!important;
+}
+</style>
+
 </body>
 
 

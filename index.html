@@ -14855,3 +14855,28 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="kr-snow-hourly-legend-strip-targeted-fix">
+/* KR Snow main hourly chart: the pale strip below the three legend labels
+   is the lower exposed part of the chart card. Remove that card paint only;
+   preserve the hourly tiles, legend dots, labels, spacing and outer dashboard. */
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] .dayweather-card{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view)
+#dashHero[data-view-mode="dayweather"] .dayweather-legend{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+</style>

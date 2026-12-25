@@ -1770,6 +1770,19 @@ html[data-krr-theme="kr-snow"] .snow-setting-panel .animation-toggle[aria-checke
 :root[data-krr-theme="kr-snow"] #dashHero .dtek-grid-legend i.off{background:var(--krr-snow-off)!important}
 :root[data-krr-theme="kr-snow"] #dashHero .dayweather-legend i.unknown{background:var(--krr-snow-unknown)!important}
 </style>
+
+<!-- KR SNOW HOURLY: FORCE THE LEGEND STRIP TO THE SAME BLUE SURFACE -->
+<style id="kr-snow-hourly-legend-surface-head">
+html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-layout,
+html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-grid,
+html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend,
+html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend span {
+  background:#eaf6fb!important;
+  background-color:#eaf6fb!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">

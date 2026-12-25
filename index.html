@@ -1786,8 +1786,13 @@ html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-v
 
 <!-- KR SNOW MAIN HOURLY: DEFINITIVE BLUE LEGEND SURFACE -->
 <style id="kr-snow-main-hourly-definitive-blue-legend">
-/* Theme may be exposed through either active-theme attribute. Paint the actual
-   legend row and its labels, not a guessed wrapper. */
+/* KR Snow main hourly view: color the complete rendered forecast wrapper.
+   The legend is a child of dayweather-layout; the visible strip belongs to
+   the wrapper surface, not to a separate dayweather-card. */
+:root:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-layout,
+:root:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-grid,
 :root:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
 body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend,
 :root:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])

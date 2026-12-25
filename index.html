@@ -15233,3 +15233,27 @@ html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .su
 }
 </style>
 
+<style id="kr-community-links-separated-all-themes">
+/* Settings: keep Telegram channel and community chat as two separate cards in every theme. */
+:root:not([data-krr-theme="kr-aurora"]) #secondaryInfoPage .settings-community-links{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:7px!important;
+}
+:root:not([data-krr-theme="kr-aurora"]) #secondaryInfoPage .settings-community-link{
+  width:100%!important;
+  border:1px solid var(--kr-line,#29465e)!important;
+  border-radius:11px!important;
+  box-shadow:none!important;
+}
+:root:not([data-krr-theme="kr-aurora"]) #secondaryInfoPage .settings-community-link+.settings-community-link{
+  border-top:1px solid var(--kr-line,#29465e)!important;
+}
+:root[data-krr-theme="kr-snow"] #secondaryInfoPage .settings-community-link{
+  border-color:#b99bdc!important;
+}
+:root[data-krr-theme="kr-snow"] #secondaryInfoPage .settings-community-link+.settings-community-link{
+  border-top-color:#b99bdc!important;
+}
+</style>
+

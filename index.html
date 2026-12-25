@@ -14942,3 +14942,32 @@ body:not(.krr-schedule-tab-view)
   box-shadow:none!important;
 }
 </style>
+
+
+<!-- KR SNOW MAIN HOURLY: CLEAR THE ACTUAL WHITE LEGEND BACKING -->
+<style id="kr-snow-main-hourly-legend-backing-transparent">
+/* The white bar is painted on the legend row/its label wrappers, not the
+   lower edge of the card. Clear those backgrounds only; keep the colored dots. */
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend,
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend span {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-box-shadow:none!important;
+}
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend span::before,
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
+body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend span::after {
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+</style>

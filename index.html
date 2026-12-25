@@ -14826,3 +14826,32 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="kr-snow-hourly-legend-white-outline-hard-remove">
+/* Main screen / KR Snow / hourly mode: remove the full-width white frame
+   directly behind the three legend labels. Preserve hourly tiles and labels. */
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-layout,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  -webkit-box-shadow:none!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-layout::before,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-layout::after,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card::before,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card::after,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend::before,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+</style>

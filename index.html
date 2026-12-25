@@ -6754,7 +6754,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 <!-- KR SNOW: PURE WHITE BACKING FOR GRAPH CANVASES IN ALL SEVEN DAILY VIEWS -->
 <style id="kr-snow-seven-views-white-graph-canvases">
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view #dailySchedulePage :is(
- .dash-timeline-section,.dash-timeline-card,.dash-timeline-scroll,.dash-timeline,
+ .dash-timeline-card,.dash-timeline-scroll,.dash-timeline,
  .daily-heatmap,.daily-heat-grid-vertical,.daily-heatmap-grid,
  .daily-groups-list,.daily-group-periods,
  .dtek18-grid,.dtek18-rows,.dtek18-hours,
@@ -6763,9 +6763,9 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  .daily-forecast18-list,.daily-intervals-list,.daily-upcoming-list,
  .daily-groups-panel,.daily-groups-block,.daily-section-card,.daily-summary-card
 ){
- background:#fff!important;
- background-color:#fff!important;
- background-image:linear-gradient(180deg,#fff 0%,#fff 100%)!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
  box-shadow:none!important;
 }
 /* Preserve graph geometry without resetting hourly forecast tile fills.
@@ -11524,7 +11524,7 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  background:transparent!important;
  background-image:none!important;
  box-shadow:none!important;
- border:0!important;
+ border:1px solid #78aeca!important;
 }
 /* Do not add decorative separators between every item under the graphs. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
@@ -11646,11 +11646,12 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
  .dtek-grid-status,.dayweather-layout,.dayweather-card,.dayweather-grid,
  .twelve-intervals,.daily-groups-list,.daily-intervals-list
 ){
- background:linear-gradient(145deg,#e4f0f7 0%,#dcebf5 55%,#d2e5f1 100%)!important;
- background-color:#dcebf5!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
  border:1px solid #78aeca!important;
  border-color:#78aeca!important;
- box-shadow:inset 0 0 0 1px rgba(255,255,255,.62),0 3px 12px rgba(67,135,171,.13)!important;
+ box-shadow:none!important;
 }
 /* The graph's timeline canvas follows the same blue surface; state bars keep their own green/red/gray fills. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline{
@@ -11708,11 +11709,12 @@ body.tomorrow-static #dashHero .dash-agenda-progress{
 }
 /* A distinct pale canvas separates the chart tracks from the blue panel behind them. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-scroll{
- background:#f7f3fb!important;
- background-color:#f7f3fb!important;
- border:1px solid #b8c9d8!important;
+ background:transparent!important;
+ background-color:transparent!important;
+ background-image:none!important;
+ border:1px solid #78aeca!important;
  border-radius:11px!important;
- box-shadow:inset 0 1px 3px rgba(48,75,99,.06)!important;
+ box-shadow:none!important;
 }
 /* Keep the canvas continuous; preserve every group state segment and graph dimension. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline{
@@ -12237,17 +12239,17 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 <style id="kr-snow-forecast18-two-surfaces">
 /* One blue outer group block; one white inner graph block. No extra blue layer inside the graph. */
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-layout{
-  background:#e4f0f7!important;
-  background-color:#e4f0f7!important;
+  background:transparent!important;
+  background-color:transparent!important;
   background-image:none!important;
   border:1px solid #78aeca!important;
   box-shadow:none!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-card{
-  background:#fff!important;
-  background-color:#fff!important;
+  background:transparent!important;
+  background-color:transparent!important;
   background-image:none!important;
-  border:1px solid #d1e0e9!important;
+  border:0!important;
   box-shadow:none!important;
 }
 :root[data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-grid{
@@ -12263,12 +12265,12 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 <!-- KR SNOW FORECAST 18: FORCE SOLID OUTER BLUE AND INNER WHITE, NO BLEED-THROUGH -->
 <style id="kr-snow-forecast18-no-blue-bleed-final">
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout{
-  background-color:#e4f0f7!important;
+  background-color:transparent!important;
   background-image:none!important;
   box-shadow:none!important;
 }
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-card{
-  background-color:#fff!important;
+  background-color:transparent!important;
   background-image:none!important;
   box-shadow:none!important;
 }
@@ -12284,8 +12286,8 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 <style id="kr-snow-forecast18-pure-white-graph">
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card,
 :root:is([data-krr-daily-shell="snow"],[data-krr-theme="kr-snow"]) body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .daily-forecast18-list .dayweather-layout > .dayweather-card > .dayweather-grid{
-  background:#fff!important;
-  background-color:#fff!important;
+  background:transparent!important;
+  background-color:transparent!important;
   background-image:none!important;
   box-shadow:none!important;
 }

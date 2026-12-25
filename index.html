@@ -1815,6 +1815,15 @@ html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > .header-se
   outline-offset:0!important;
 }
 </style>
+
+<style id="kr-snow-settings-violet-border-final">
+/* KR Snow only. High-specificity override for the actual header Settings control. */
+html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .header-action-buttons > button.header-settings-button.header-settings-button{
+  border:1px solid #b79adf!important;
+  border-color:#b79adf!important;
+  border-style:solid!important;
+}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -15119,12 +15128,3 @@ body:not(.krr-schedule-tab-view)
 
 
 
-<style id="kr-snow-settings-violet-border-final">
-/* KR Snow only: restore the Settings button's violet outline.
-   Match either active Snow theme attribute and force a visible solid border. */
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) .header-action-buttons > button.header-settings-button{
-  border-width:1px!important;
-  border-style:solid!important;
-  border-color:#b79adf!important;
-}
-</style>

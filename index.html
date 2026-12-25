@@ -119,13 +119,6 @@ body{background-color:var(--kr-bg);color:var(--kr-text)}
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg line:not(.dash-hand) {
   stroke:#000000!important;
 }
-/* KR Snow only: actual 24-hour dial arcs. */
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#8f4652"],
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#d96a77"] {stroke:#d96a79!important}
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#287e68"],
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#48cba2"] {stroke:#77d5a6!important}
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#64748b"],
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#aab8c8"] {stroke:#9eafbd!important}
 /* KR Snow only: 12-hour dial perimeter numerals are black; no geometry or sizing changes. */
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg text[font-size="9"][font-weight="700"] {
   fill:#000000!important;
@@ -2393,9 +2386,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    arcs+='<circle class="'+arcClass+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+arcStroke+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
   }
   for(const p of schedule){
-   const current=active===p,aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora';
-   const baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
-   const currentColor=aurora24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
+   const current=active===p,aurora24=document.documentElement.getAttribute('data-krr-theme')==='kr-aurora',snow24=document.documentElement.getAttribute('data-krr-theme')==='kr-snow';
+   const baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):snow24?(p.type==='on'?'#8bc9a8':p.type==='off'?'#e2a0aa':'#e5dcf2'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
+   const currentColor=aurora24||snow24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
    if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,aurora24?1:.48,p.type);
    if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
@@ -10203,17 +10196,7 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 }
 </style>
 
-<style id="krr-snow-24h-status-arcs-theme-shades">
-/* KR Snow only: retain red/green status meaning with soft light-theme shades. */
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#8f4652"],
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#d96a77"]{
-  stroke:#e2a0aa!important;
-}
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc[stroke="#287e68"],
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial svg circle.dash-arc-current[stroke="#48cba2"]{
-  stroke:#8bc9a8!important;
-}
-</style>
+
 
 <style id="krr-snow-dayweather-legend-dots-final">
 /* KR Snow: daily forecast legend dots match the three status colors. */

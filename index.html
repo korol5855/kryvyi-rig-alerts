@@ -1806,11 +1806,14 @@ body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweat
 }
 </style>
 <style id="kr-snow-header-theme-settings-violet-outline">
-/* KR Snow only: violet outline on the palette and settings header buttons. */
-:root[data-krr-theme="kr-snow"] .header-theme-button,
-:root[data-krr-theme="kr-snow"] .header-settings-button{
-  border:1px solid #b79adf!important;
-  border-color:#b79adf!important;
+/* KR Snow only: enforce a visible violet outline on the two header controls.
+   Kept at the very end of the document so later theme overrides cannot repaint it. */
+html[data-krr-selected-theme="kr-snow"] body #appThemeButton,
+html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > .header-settings-button{
+  border:1px solid #7650a8!important;
+  border-color:#7650a8!important;
+  outline:2px solid #7650a8!important;
+  outline-offset:-2px!important;
 }
 </style>
 </head>
@@ -8785,6 +8788,17 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
 }
 :root[data-krr-theme="kr-aurora"] #secondaryInfoPage #snowToggle[aria-checked="true"] .animation-toggle-knob{
   border-color:rgba(48,34,65,.62)!important;
+}
+</style>
+
+<style id="kr-snow-header-violet-outline-enforced">
+/* KR Snow only: final, high-specificity enforcement for the palette and settings buttons. */
+html[data-krr-selected-theme="kr-snow"] body #appThemeButton,
+html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > button.header-settings-button{
+  border:1px solid #7650a8!important;
+  border-color:#7650a8!important;
+  outline:2px solid #7650a8!important;
+  outline-offset:-2px!important;
 }
 </style>
 </html>

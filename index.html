@@ -12491,6 +12491,24 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 
+<!-- KR ORIGINAL + SNOW: MATCH CURRENT AURORA MAIN HEADING TYPOGRAPHY -->
+<style id="kr-original-snow-match-aurora-heading">
+/* Match the heading and subtitle appearance currently used by KR Aurora. */
+:root:not([data-krr-theme="kr-aurora"]) body .main-heading-copy h1{
+  font-size:clamp(25px,5vw,38px)!important;
+  line-height:1.12!important;
+  letter-spacing:-.045em!important;
+}
+:root:not([data-krr-theme="kr-aurora"]) body .main-heading-copy .sub{
+  font-size:15px!important;
+}
+@media(max-width:600px){
+  :root:not([data-krr-theme="kr-aurora"]) body .main-heading-copy h1{
+    font-size:clamp(21px,6vw,30px)!important;
+  }
+}
+</style>
+
 <!-- KR AURORA: GROUP PICKER SELECTED TILE FRAME -->
 <style id="kr-aurora-group-picker-selected-tile-frame">
 /* Match Original/Snow selection framing: one clear outer frame, retaining Aurora's palette. */

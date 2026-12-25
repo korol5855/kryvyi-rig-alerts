@@ -2478,7 +2478,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const tiles=Array.from({length:24},(_,h)=>{
      const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];
      inside.forEach(x=>{
-      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#176c4c'):x.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');
+      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#d8f1e7':'#176c4c'):x.type==='off'?(auroraTheme?'#D98268':snowTheme?'#fbe4e7':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');
       colors.push(color+' '+left+'%',color+' '+right+'%');
      });
      const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#344456');

@@ -2683,6 +2683,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
      if(cursor<end){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' 100%')}
      if(stops.length)mixedStyle=' style="background:linear-gradient(180deg,'+stops.join(',')+')" ';
     }
+    if(currentClass&&snowTheme){
+     mixedStyle=' style="background:linear-gradient(180deg,#b995df,#a47bcf)!important;background-color:#a47bcf!important;background-image:linear-gradient(180deg,#b995df,#a47bcf)!important;border-color:#8054b5!important" ';
+    }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');
    return '<div class="daily-heat-hour-row"><span class="daily-heat-hour-label'+(h===currentHour?' current-time-hour':'')+'">'+String(h).padStart(2,'0')+':00</span>'+cells+'</div>';

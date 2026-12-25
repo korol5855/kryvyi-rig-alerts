@@ -8587,6 +8587,34 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
 }
 </style>
 
+<style id="krr-support-link-global-shimmer-final">
+/* Keep the existing soft shimmer active on every theme and page with the support button. */
+.support-link{
+ position:relative!important;
+ isolation:isolate!important;
+ overflow:hidden!important;
+}
+.support-link::after{
+ content:""!important;
+ display:block!important;
+ position:absolute!important;
+ inset:0!important;
+ z-index:1!important;
+ pointer-events:none!important;
+ border-radius:inherit!important;
+ background:linear-gradient(110deg,
+  transparent 0%,
+  rgba(76,190,226,.06) 38%,
+  rgba(91,198,231,.24) 49%,
+  rgba(132,166,226,.12) 56%,
+  transparent 72%)!important;
+ background-size:230% 100%!important;
+ background-position:150% 0!important;
+ opacity:0!important;
+ animation:krrSupportLinkSoftShimmer 3.2s ease-in-out 1.4s infinite!important;
+}
+</style>
+
 </body>
 
 
@@ -15177,35 +15205,6 @@ html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .he
 </style>
 
 
-<!-- GLOBAL SUPPORT BUTTON SHIMMER: every theme and every page where the button is shown -->
-<style id="krr-support-link-global-shimmer-final">
-.support-link{
- position:relative!important;
- isolation:isolate!important;
- overflow:hidden!important;
-}
-.support-link::after{
- content:""!important;
- display:block!important;
- position:absolute!important;
- inset:0!important;
- z-index:1!important;
- pointer-events:none!important;
- border-radius:inherit!important;
- background:linear-gradient(110deg,
-  transparent 0%,
-  rgba(76,190,226,.05) 35%,
-  rgba(91,198,231,.28) 49%,
-  rgba(132,166,226,.14) 56%,
-  transparent 72%)!important;
- background-size:230% 100%!important;
- background-position:150% 0!important;
- opacity:0!important;
- animation:krrSupportLinkSoftShimmer 3.2s ease-in-out 1.4s infinite!important;
-}
-@media(prefers-reduced-motion:reduce){
- .support-link::after{animation:none!important;display:none!important}
-}
-</style>
+
 
 </html>

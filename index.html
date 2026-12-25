@@ -7920,6 +7920,37 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   rotation:random(0,Math.PI*2),
   spin:random(-.22,.22)
  });
+ const STATE_KEY='krr_alerts_snow_session_state_v1';
+ function restoreMotionState(){
+  try{
+   const raw=sessionStorage.getItem(STATE_KEY);
+   if(!raw)return;
+   const state=JSON.parse(raw);
+   if(!state||!Array.isArray(state.flakes)||!Number.isFinite(state.savedAt))return;
+   const elapsed=Math.max(0,Math.min((Date.now()-state.savedAt)/1000,300));
+   const oldWidth=Math.max(1,Number(state.width)||window.innerWidth);
+   const oldHeight=Math.max(1,Number(state.height)||window.innerHeight);
+   width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
+   flakes=state.flakes.filter(f=>f&&Number.isFinite(f.x)&&Number.isFinite(f.y)&&Number.isFinite(f.speed));
+   for(const f of flakes){
+    f.x=f.x/oldWidth*width;
+    f.y=f.y/oldHeight*height;
+    const fall=f.speed*elapsed;
+    f.y=((f.y+fall+8)%(height+16))-8;
+    const drift=(Number(f.drift)||0)*elapsed;
+    const sway=(5/0.00038)*(Math.cos((Number(f.phase)||0))-
+      Math.cos((Number(f.phase)||0)+elapsed*.00038));
+    f.x=((f.x+drift+sway+8)%(width+16))-8;
+    f.rotation=(Number(f.rotation)||0)+(Number(f.spin)||0)*elapsed;
+   }
+  }catch(error){console.warn('[KRR snow] Could not restore motion state.',error)}
+ }
+ function saveMotionState(){
+  if(!enabled||!flakes.length)return;
+  try{sessionStorage.setItem(STATE_KEY,JSON.stringify({savedAt:Date.now(),width,height,flakes}))}
+  catch(error){}
+ }
+ restoreMotionState();
  function resize(){
   dpr=Math.min(window.devicePixelRatio||1,1.25);
   width=Math.max(1,window.innerWidth);
@@ -8010,7 +8041,10 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   render();
  });
  window.addEventListener('resize',()=>{if(enabled)resize()},{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start()});
+ window.addEventListener('pagehide',saveMotionState);
+ window.addEventListener('beforeunload',saveMotionState);
+ window.setInterval(saveMotionState,250);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){saveMotionState();stop()}else start()});
  window.addEventListener('storage',event=>{
   if(event.key!==KEY)return;
   enabled=event.newValue==='1';

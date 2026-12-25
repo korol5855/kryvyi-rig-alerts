@@ -8417,6 +8417,41 @@ html[data-krr-theme="kr-aurora"] body:not(.tomorrow-static):not(.krr-schedule-ta
 
 
 
+
+<style id="kr-aurora-schedule-keep-identity">
+/* Aurora Detailed Schedule: keep the Aurora nebula background and Aurora controls,
+   while the schedule content itself continues to use the Snow layout/palette baseline. */
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"]{
+ background-color:#269c99!important;
+ background-image:url("/assets/kr-aurora-bg.svg")!important;
+ background-size:106% 106%!important;background-position:center top!important;
+ background-repeat:no-repeat!important;background-attachment:scroll!important;
+}
+@media(max-width:700px){
+ :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"]{background-image:url("/assets/kr-aurora-bg-mobile.svg")!important}
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view:after{display:none!important;content:none!important}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(
+ .support-link,.header-settings-button,.header-theme-button,.header-schedule-button,
+ .app-page-nav button,.daily-back-button,.daily-share-button,.daily-hide-groups-button,
+ .dash-view-button,.daily-view-tools button,.daily-view-tools .tab,.daytabs .tab,
+ #dailySchedulePage button,#dailySchedulePage a[role="button"],.app-page-nav a
+){
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ background-color:rgba(157,119,174,.48)!important;
+ background-image:linear-gradient(118deg,rgba(150,126,195,.94) 0%,rgba(183,126,181,.95) 22%,rgba(218,139,177,.95) 44%,rgba(166,151,207,.95) 66%,rgba(139,165,207,.94) 84%,rgba(150,126,195,.94) 100%)!important;
+ background-size:260% 260%!important;background-position:0% 50%!important;background-attachment:scroll!important;
+ border-color:rgba(255,170,218,.72)!important;
+ box-shadow:inset 0 0 0 1px rgba(255,220,245,.12)!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view :is(
+ .app-page-nav button[aria-current="page"],.header-schedule-button[aria-current="page"],
+ .daytabs .tab.active,.daily-view-tools button[aria-pressed="true"],.daily-view-tools .tab.active
+){background-image:var(--a-nebula)!important;filter:brightness(1.08)!important;border-color:#ff70c6!important}
+</style>
 </body>
 
 

@@ -14125,43 +14125,4 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 
 
 
-<style id="kr-snow-status-palette-priority-final">
-/* KR Snow: final, high-priority state palette. Colors only; preserve geometry and layout. */
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero :is(.twelve-current.on,.dayweather-hour.on,.daily-heat-cell.on,.dash-segment.on,.dash-scale-segment.on,.dash-agenda-row.on,.dash-event.on,.dtek-grid-hour.on,.dtek18-cell.on,.daily-group-period.on,.daily-interval.on,.daily-upcoming-event.on,.dash-row-label.on){
- background:#8bc9a8!important;background-color:#8bc9a8!important;
- border-color:#70b991!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;
-}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero :is(.twelve-current.off,.dayweather-hour.off,.daily-heat-cell.off,.dash-segment.off,.dash-scale-segment.off,.dash-agenda-row.off,.dash-event.off,.dtek-grid-hour.off,.dtek18-cell.off,.daily-group-period.off,.daily-interval.off,.daily-upcoming-event.off,.dash-row-label.off){
- background:#e2a0aa!important;background-color:#e2a0aa!important;
- border-color:#d48794!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;
-}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero :is(.dayweather-hour.unknown,.daily-heat-cell.unknown,.dash-segment.unknown,.dash-scale-segment.unknown,.dash-agenda-row.unknown,.dash-event.unknown,.dtek-grid-hour.unknown,.dtek18-cell.unknown,.daily-group-period.unknown,.daily-interval.unknown,.daily-upcoming-event.unknown,.dash-row-label.unknown,.twelve-current.unknown){
- background:#e5dcf2!important;background-color:#e5dcf2!important;
- border-color:#c7b1e2!important;color:#40566a!important;-webkit-text-fill-color:#40566a!important;
-}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg circle.twelve-arc-on{stroke:#8bc9a8!important;opacity:1!important;filter:none!important}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg circle.twelve-arc-off{stroke:#e2a0aa!important;opacity:1!important;filter:none!important}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg circle.twelve-arc-unknown{stroke:#e5dcf2!important;opacity:1!important;filter:none!important}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="timeline"] :is(.dash-scale-segment.on,.dash-segment.on){background:#8bc9a8!important}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="timeline"] :is(.dash-scale-segment.off,.dash-segment.off){background:#e2a0aa!important}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="timeline"] :is(.dash-scale-segment.unknown,.dash-segment.unknown){background:#e5dcf2!important}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero .dayweather-legend i.on,
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero .dtek-grid-legend i.on{background:#8bc9a8!important;background-color:#8bc9a8!important}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero .dayweather-legend i.off,
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero .dtek-grid-legend i.off{background:#e2a0aa!important;background-color:#e2a0aa!important}
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero .dayweather-legend i.unknown{background:#e5dcf2!important;background-color:#e5dcf2!important}
 
-/* Page 2 uses the Snow shell while retaining its isolated Original structural theme. */
-html[data-krr-selected-theme="kr-snow"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-group-period.on,.daily-interval.on,.daily-upcoming-event.on,.dtek18-cell.on,.dtek-grid-hour.on,.dayweather-hour.on,.daily-heat-cell.on,.dash-segment.on,.dash-scale-segment.on,.dash-row-label.on){
- background:#8bc9a8!important;background-color:#8bc9a8!important;border-color:#70b991!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;
-}
-html[data-krr-selected-theme="kr-snow"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-group-period.off,.daily-interval.off,.daily-upcoming-event.off,.dtek18-cell.off,.dtek-grid-hour.off,.dayweather-hour.off,.daily-heat-cell.off,.dash-segment.off,.dash-scale-segment.off,.dash-row-label.off){
- background:#e2a0aa!important;background-color:#e2a0aa!important;border-color:#d48794!important;color:#29485e!important;-webkit-text-fill-color:#29485e!important;
-}
-html[data-krr-selected-theme="kr-snow"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-group-period.unknown,.daily-interval.unknown,.daily-upcoming-event.unknown,.dtek18-cell.unknown,.dtek-grid-hour.unknown,.dayweather-hour.unknown,.daily-heat-cell.unknown,.dash-segment.unknown,.dash-scale-segment.unknown,.dash-row-label.unknown){
- background:#e5dcf2!important;background-color:#e5dcf2!important;border-color:#c7b1e2!important;color:#40566a!important;-webkit-text-fill-color:#40566a!important;
-}
-html[data-krr-selected-theme="kr-snow"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.tl-on,.daily-heat-legend .on,.dtek-grid-legend .on,.dayweather-legend .on){background:#8bc9a8!important;background-color:#8bc9a8!important}
-html[data-krr-selected-theme="kr-snow"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.tl-off,.daily-heat-legend .off,.dtek-grid-legend .off,.dayweather-legend .off){background:#e2a0aa!important;background-color:#e2a0aa!important}
-html[data-krr-selected-theme="kr-snow"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.tl-unknown,.daily-heat-legend .unknown,.dtek-grid-legend .unknown,.dayweather-legend .unknown){background:#e5dcf2!important;background-color:#e5dcf2!important}
-</style>

@@ -121,6 +121,22 @@ class SchedulePngRendererTests(unittest.TestCase):
         prepared = prepare_groups({"1.1": {"today": source}}, {}, "today")
         self.assertEqual(prepared[0]["off"], ["Немає запланованих відключень"])
 
+    def test_removed_last_outage_keeps_new_no_outages_state_visible(self):
+        old = make_entry([(870, 1050)])
+        new = make_entry([])
+        prepared = prepare_groups(
+            {"1.1": {"today": new}},
+            {"1.1": {"today": old}},
+            "today",
+        )
+        self.assertEqual(
+            [(item["text"], item["strike"]) for item in prepared[0]["diff"]],
+            [
+                ("14:30–17:30", True),
+                ("Немає запланованих відключень", False),
+            ],
+        )
+
     def test_status_fallbacks_are_not_reclassified(self):
         statuses = {
             "NoOutages": "Немає відключень",

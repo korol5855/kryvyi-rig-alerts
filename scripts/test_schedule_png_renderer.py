@@ -115,6 +115,12 @@ class SchedulePngRendererTests(unittest.TestCase):
             ],
         )
 
+    def test_confirmed_full_day_power_is_not_reported_as_missing_data(self):
+        source = make_entry([])
+        self.assertEqual(source["slots"], [{"start": 0, "end": 1440, "type": "NotPlanned"}])
+        prepared = prepare_groups({"1.1": {"today": source}}, {}, "today")
+        self.assertEqual(prepared[0]["off"], ["Немає запланованих відключень"])
+
     def test_status_fallbacks_are_not_reclassified(self):
         statuses = {
             "NoOutages": "Немає відключень",

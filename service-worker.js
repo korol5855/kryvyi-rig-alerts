@@ -1,4 +1,4 @@
-const CACHE_NAME = "krr-alerts-app-shell-v6";
+const CACHE_NAME = "krr-alerts-app-shell-v7";
 const APP_URL = new URL("./", self.registration.scope).href;
 const LOGO_URL = new URL("./assets/logo.png", self.registration.scope).href;
 const ICON_URL = new URL("./assets/app-icon.svg", self.registration.scope).href;

@@ -2306,7 +2306,11 @@ function renderGroups(){
    offLine='Екстрені відключення';onLine='Графік не діє';
   }else{offLine='Графік ще не опублікований';onLine='Очікуємо дані';}
   const changeItems=outageChangeItems(key,dayKey,entry);
-  if(changeItems)offMarkup=changeItems.map(item=>'<span class="change-time '+(item.strike?'old-time':item.color==='#ff6b6b'?'new-time':'unchanged-time')+'">'+safeText(item.text)+'</span>').join('');
+  const fullDayPower=entry.status==='ScheduleApplies'&&slots.length>0&&slots.every(slot=>slot&&slot.type==='NotPlanned');
+  if(changeItems){
+   offMarkup=changeItems.map(item=>'<span class="change-time '+(item.strike?'old-time':item.color==='#ff6b6b'?'new-time':'unchanged-time')+'">'+safeText(item.text)+'</span>').join('');
+   if(fullDayPower)offMarkup+='<span class="change-time unchanged-time">Немає запланованих відключень</span>';
+  }
   if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">'+(entry.source==='probable'?'Прогнозний графік — може змінитися':'Попередній графік — очікує підтвердження')+'</div>';
   const indicator=currentIndicator(entry);
   const el=document.createElement('article');el.className='group'+(!selectedGroup?' group-selectable':'');if(!selectedGroup){el.dataset.groupKey=key;el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Вибрати групу '+displayGroup(key)+' як основну');}
@@ -2399,6 +2403,7 @@ async function exportScheduleImage(){
     [entry.status==='NoOutages'?'Немає відключень':fullDayPower?'Немає запланованих відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':entry.status==='WaitingForSchedule'?'Графік ще не опубліковано':'Дані тимчасово недоступні'];
    const changes=outageChangeItems(key,dayKey,entry);
    const lines=changes?changes.map(v=>({text:v.text,color:v.color,strike:!!v.strike})):fallback.map(text=>({text,color:entry.status==='NoOutages'||fullDayPower?'#72e6bd':entry.status==='WaitingForSchedule'?'#9cecff':'#ffffff',strike:false}));
+   if(changes&&fullDayPower)lines.push({text:'Немає запланованих відключень',color:'#72e6bd',strike:false});
    const row=Math.floor(index/3),col=index%3;
    const x=padX+col*(cellW+gapX),y=gridTop+row*(cellH+gapY);
    const maxWidth=cellW*.72,centerX=x+cellW*.61;

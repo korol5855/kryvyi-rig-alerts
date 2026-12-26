@@ -16159,3 +16159,17 @@ html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-
   box-shadow:0 0 15px var(--kr-warning,#ffb547)!important;
 }
 </style>
+
+
+<style id="kr-original-vertical-unknown-status-yellow-fix">
+/* KR Original only: vertical schedule unknown-state label and its bullet.
+   On/off rows retain their existing state colors. */
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown > span{
+  color:var(--kr-warning,#ffb547)!important;
+  -webkit-text-fill-color:var(--kr-warning,#ffb547)!important;
+}
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown > span::before{
+  color:var(--kr-warning,#ffb547)!important;
+  -webkit-text-fill-color:var(--kr-warning,#ffb547)!important;
+}
+</style>

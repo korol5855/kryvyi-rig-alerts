@@ -2149,18 +2149,38 @@ function stripWeeklyForecast(data){
 
 
 let loadingSchedule=false,lastLoadAt=0;
+function scheduleSourceUpdatedAt(value){
+ let latest=0;
+ const read=v=>{const time=Date.parse(v||'');if(Number.isFinite(time))latest=Math.max(latest,time)};
+ if(!value||typeof value!=='object')return 0;
+ read(value.updatedOn);
+ Object.values(value).forEach(group=>{
+  if(!group||typeof group!=='object')return;
+  read(group.updatedOn);
+  read(group.today&&group.today.sourceUpdatedOn);
+  read(group.tomorrow&&group.tomorrow.sourceUpdatedOn);
+ });
+ return latest;
+}
 async function fetchJson(url,fallbackUrl){
- // Remote copy first (freshest right after a commit), same-origin Pages copy if it is slow or down.
+ // Read both published copies. A successful but stale CDN response must not hide a newer copy.
  const cacheBuster=Date.now();
- for(const target of [url+'?v='+cacheBuster,fallbackUrl+'?v='+cacheBuster]){
+ const targets=[url,fallbackUrl].filter(Boolean).map((address,index)=>address+(address.includes('?')?'&':'?')+'v='+cacheBuster+'-'+index);
+ const responses=await Promise.all(targets.map(async target=>{
   try{
-   const opts={headers:{Accept:'application/json'},cache:'no-store'};
+   const opts={headers:{Accept:'application/json','Cache-Control':'no-cache','Pragma':'no-cache'},cache:'no-store'};
    if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(8000);
-   const r=await fetch(target,opts);
-   if(r.ok)return await r.json();
-  }catch(e){}
- }
- throw new Error('Дані недоступні');
+   const response=await fetch(target,opts);
+   if(!response.ok)return null;
+   const value=await response.json();
+   if(!value||typeof value!=='object'||!value['1.1']||!value['18.1'])return null;
+   return value;
+  }catch(e){return null}
+ }));
+ const valid=responses.filter(Boolean);
+ if(!valid.length)throw new Error('Дані недоступні');
+ valid.sort((a,b)=>scheduleSourceUpdatedAt(b)-scheduleSourceUpdatedAt(a));
+ return valid[0];
 }
 async function loadSchedule(){
  if(loadingSchedule)return;

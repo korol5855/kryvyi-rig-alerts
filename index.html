@@ -2355,8 +2355,8 @@ document.addEventListener('keydown',event=>{
 });
 
 $('refresh').addEventListener('click',()=>{window.location.reload()});
-$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;if(selectedGroup===selectedGroup2)selectedGroup2='';try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1');if(selectedGroup2)localStorage.setItem('krr_alerts_selected_group2_v1',selectedGroup2);else localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}renderGroups();if(window.krrPushGroupChanged)window.krrPushGroupChanged()});
-$('showAllGroups').addEventListener('click',()=>{selectedGroup='';selectedGroup2='';try{localStorage.removeItem('krr_alerts_selected_group_v1');localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}$('groupSelect').value='';renderGroups()});
+$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;if(selectedGroup===selectedGroup2)selectedGroup2='';activeGroup=selectedGroup||selectedGroup2||'';try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1');if(selectedGroup2)localStorage.setItem('krr_alerts_selected_group2_v1',selectedGroup2);else localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}renderGroups();if(window.krrPushGroupChanged)window.krrPushGroupChanged()});
+$('showAllGroups').addEventListener('click',()=>{selectedGroup='';selectedGroup2='';activeGroup='';try{localStorage.removeItem('krr_alerts_selected_group_v1');localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}$('groupSelect').value='';renderGroups()});
  $('viewToggle').addEventListener('click',()=>{const grid=$('groupGrid'),compact=grid.classList.toggle('compact'),button=$('viewToggle');button.setAttribute('aria-pressed',String(compact));button.title=compact?'Повернути групи у стовпчик':'Показати всі групи у трьох колонках';});
 if($('exportImage'))$('exportImage').addEventListener('click',exportScheduleImage);
 async function exportScheduleImage(){

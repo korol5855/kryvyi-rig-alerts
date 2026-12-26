@@ -16135,3 +16135,18 @@ html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-
   -webkit-text-fill-color:var(--kr-warning,#ffb547)!important;
 }
 </style>
+
+
+<style id="kr-original-main-views-unknown-status-yellow">
+/* KR Original only: use the theme warning yellow for unknown current-state labels
+   across the main-screen views. No layout, background, borders or other themes. */
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="twelve"] .twelve-current.unknown strong,
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="timeline"] .dash-alt-state,
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="minimal"].clock-state-unknown .dash-minimal-state,
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.unknown strong,
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown span,
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="compare"] .dash-compare-card.unknown .dash-compare-state{
+  color:var(--kr-warning,#ffb547)!important;
+  -webkit-text-fill-color:var(--kr-warning,#ffb547)!important;
+}
+</style>

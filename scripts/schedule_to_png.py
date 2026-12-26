@@ -125,6 +125,24 @@ def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> lis
                 off_lines = ["Дані тимчасово недоступні"]
         old_entry = previous_schedule.get(key, {}).get(day_key, {})
         diff = build_diff_items(old_entry, entry)
+        full_day_power = (
+            entry.get("status") == "ScheduleApplies"
+            and bool(slots)
+            and all(
+                isinstance(slot, dict) and slot.get("type") == "NotPlanned"
+                for slot in slots
+            )
+        )
+        # Keep the cancelled old interval visible, but also state the new
+        # confirmed condition so the group does not look as if its data vanished.
+        if diff and full_day_power:
+            diff.append({
+                "text": "Немає запланованих відключень",
+                "color": GREEN,
+                "strike": False,
+                "sort_start": 1440,
+                "sort_order": 3,
+            })
         prepared.append({
             "key": key,
             "off": off_lines,

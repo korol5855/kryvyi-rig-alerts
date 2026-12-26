@@ -12,8 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="КР Alerts">
 <title>Кривий Ріг Alerts — графіки світла</title>
-<link rel="preload" as="image" href="/assets/kr-aurora-bg.svg" fetchpriority="high" media="(min-width:701px)">
-<link rel="preload" as="image" href="/assets/kr-aurora-bg-mobile.svg" fetchpriority="high" media="(max-width:700px)">
 <script id="krr-early-reload-detection">
 (function(){
  const root=document.documentElement;
@@ -126,34 +124,6 @@ body{background-color:var(--kr-bg);color:var(--kr-text)}
   fill:#000000!important;
 }
 </style>
-<style id="krr-boot-theme-paint-guard">
-/* Keep the first painted frame on the already-selected theme while the app boots.
-   This prevents the default dark/white document canvas from flashing through
-   before the full theme stylesheet and Aurora background asset are ready. */
-html{background-color:#080d16}
-html[data-krr-theme="kr-original"]{background-color:#080d16;color-scheme:dark}
-html[data-krr-theme="kr-original"] body{
- background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),#080d16!important;
-}
-html[data-krr-theme="kr-snow"]{background-color:#edf4fa;color-scheme:light}
-html[data-krr-theme="kr-snow"] body{
- background:radial-gradient(ellipse at 50% -20%,#d3e8f6 0,transparent 48%),#edf4fa!important;
-}
-html[data-krr-theme="kr-aurora"]{
- background-color:#269c99;
- background-image:url("/assets/kr-aurora-bg.svg");
- background-size:106% 106%;
- background-position:center top;
- background-repeat:no-repeat;
-}
-@media(max-width:700px){
- html[data-krr-theme="kr-aurora"]{background-image:url("/assets/kr-aurora-bg-mobile.svg")}
-}
-html[data-krr-theme="kr-aurora"] body{
- background:transparent!important;
-}
-</style>
-
 <style id="krr-reload-no-splash">
 html.krr-skip-intro #krrIntro{display:none!important}
 html.krr-app-booting body .wrap{opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important}
@@ -1800,52 +1770,6 @@ html[data-krr-theme="kr-snow"] .snow-setting-panel .animation-toggle[aria-checke
 :root[data-krr-theme="kr-snow"] #dashHero .dtek-grid-legend i.off{background:var(--krr-snow-off)!important}
 :root[data-krr-theme="kr-snow"] #dashHero .dayweather-legend i.unknown{background:var(--krr-snow-unknown)!important}
 </style>
-
-<!-- KR SNOW HOURLY: FORCE THE LEGEND STRIP TO THE SAME BLUE SURFACE -->
-<style id="kr-snow-hourly-legend-surface-head">
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-layout,
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-grid,
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend,
-html[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend span {
-  background:#eaf6fb!important;
-  background-color:#eaf6fb!important;
-  background-image:none!important;
-  box-shadow:none!important;
-}
-</style>
-
-<!-- KR SNOW MAIN HOURLY: DEFINITIVE BLUE LEGEND SURFACE -->
-<style id="kr-snow-main-hourly-definitive-blue-legend">
-/* KR Snow main hourly view: color the complete rendered forecast wrapper.
-   The legend is a child of dayweather-layout; the visible strip belongs to
-   the wrapper surface, not to a separate dayweather-card. */
-:root:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-layout,
-:root:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-grid,
-:root:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend,
-:root:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend span {
-  background:#eaf6fb!important;
-  background-color:#eaf6fb!important;
-  background-image:none!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-  -webkit-box-shadow:none!important;
-}
-</style>
-<style id="kr-snow-header-theme-settings-violet-outline">
-/* KR Snow only: enforce a visible violet outline on the two header controls.
-   Kept at the very end of the document so later theme overrides cannot repaint it. */
-html[data-krr-selected-theme="kr-snow"] body #appThemeButton,
-html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > .header-settings-button{
-  border:1px solid #b99bdc!important;
-  outline:0!important;
-  outline-offset:0!important;
-}
-</style>
-
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -2102,7 +2026,6 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
 const API='https://raw.githubusercontent.com/korol5855/kryvyi-rig-alerts/main/schedule.json';
  const PREVIOUS_API='https://raw.githubusercontent.com/korol5855/kryvyi-rig-alerts/main/previous-schedule.json';
 const CACHE_KEY='krr_alerts_last_schedule_v1';
-const SCHEDULE_REFRESH_INTERVAL_MS=15000;
 let dataStale=false;
 let schedule=(()=>{try{const saved=localStorage.getItem(CACHE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object'&&parsed['1.1']&&parsed['18.1'])return stripWeeklyForecast(parsed)}}catch(e){}return null})();
 let previousSchedule=(()=>{try{return stripWeeklyForecast(JSON.parse(localStorage.getItem('krr_alerts_previous_schedule_v1')||'{}'))}catch(e){return {}}})();
@@ -2149,38 +2072,17 @@ function stripWeeklyForecast(data){
 
 
 let loadingSchedule=false,lastLoadAt=0;
-function scheduleSourceUpdatedAt(value){
- let latest=0;
- const read=v=>{const time=Date.parse(v||'');if(Number.isFinite(time))latest=Math.max(latest,time)};
- if(!value||typeof value!=='object')return 0;
- read(value.updatedOn);
- Object.values(value).forEach(group=>{
-  if(!group||typeof group!=='object')return;
-  read(group.updatedOn);
-  read(group.today&&group.today.sourceUpdatedOn);
-  read(group.tomorrow&&group.tomorrow.sourceUpdatedOn);
- });
- return latest;
-}
 async function fetchJson(url,fallbackUrl){
- // Read both published copies. A successful but stale CDN response must not hide a newer copy.
- const cacheBuster=Date.now();
- const targets=[url,fallbackUrl].filter(Boolean).map((address,index)=>address+(address.includes('?')?'&':'?')+'v='+cacheBuster+'-'+index);
- const responses=await Promise.all(targets.map(async target=>{
+ // Remote copy first (freshest right after a commit), same-origin Pages copy if it is slow or down.
+ for(const target of [url+'?v='+Date.now(),fallbackUrl]){
   try{
-   const opts={headers:{Accept:'application/json','Cache-Control':'no-cache','Pragma':'no-cache'},cache:'no-store'};
+   const opts={headers:{Accept:'application/json'},cache:'no-store'};
    if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(8000);
-   const response=await fetch(target,opts);
-   if(!response.ok)return null;
-   const value=await response.json();
-   if(!value||typeof value!=='object'||!value['1.1']||!value['18.1'])return null;
-   return value;
-  }catch(e){return null}
- }));
- const valid=responses.filter(Boolean);
- if(!valid.length)throw new Error('Дані недоступні');
- valid.sort((a,b)=>scheduleSourceUpdatedAt(b)-scheduleSourceUpdatedAt(a));
- return valid[0];
+   const r=await fetch(target,opts);
+   if(r.ok)return await r.json();
+  }catch(e){}
+ }
+ throw new Error('Дані недоступні');
 }
 async function loadSchedule(){
  if(loadingSchedule)return;
@@ -2306,11 +2208,7 @@ function renderGroups(){
    offLine='Екстрені відключення';onLine='Графік не діє';
   }else{offLine='Графік ще не опублікований';onLine='Очікуємо дані';}
   const changeItems=outageChangeItems(key,dayKey,entry);
-  const fullDayPower=entry.status==='ScheduleApplies'&&slots.length>0&&slots.every(slot=>slot&&slot.type==='NotPlanned');
-  if(changeItems){
-   offMarkup=changeItems.map(item=>'<span class="change-time '+(item.strike?'old-time':item.color==='#ff6b6b'?'new-time':'unchanged-time')+'">'+safeText(item.text)+'</span>').join('');
-   if(fullDayPower)offMarkup+='<span class="change-time unchanged-time">Немає запланованих відключень</span>';
-  }
+  if(changeItems)offMarkup=changeItems.map(item=>'<span class="change-time '+(item.strike?'old-time':item.color==='#ff6b6b'?'new-time':'unchanged-time')+'">'+safeText(item.text)+'</span>').join('');
   if(entry.status==='WaitingForSchedule'&&slots.length)extra='<div class="status">'+(entry.source==='probable'?'Прогнозний графік — може змінитися':'Попередній графік — очікує підтвердження')+'</div>';
   const indicator=currentIndicator(entry);
   const el=document.createElement('article');el.className='group'+(!selectedGroup?' group-selectable':'');if(!selectedGroup){el.dataset.groupKey=key;el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Вибрати групу '+displayGroup(key)+' як основну');}
@@ -2321,7 +2219,7 @@ function renderGroups(){
  $('scheduleDate').textContent=(selectedGroup?'Індивідуальний графік · група '+displayGroup(selectedGroup):keys.length+' груп')+' · '+expectedDate.toLocaleDateString('uk-UA');
  const heading=$('scheduleHeading');if(heading)heading.textContent=selectedGroup?'Індивідуальний графік':'Зведений розклад груп';
  updateLastUpdated();
- const statusText=validCount===keys.length?'Графік актуальної дати. Автоматичне оновлення кожні 15 секунд.':validCount===0?'Графік на цю дату ще не отримано. Старі дані не показуємо як актуальні. Автоматично перевіряємо джерела кожні 15 секунд.':'Частина груп ще не має графіка на цю дату. Автоматично перевіряємо джерела кожні 15 секунд.';$('scheduleStatus').textContent=dataStale?'Не вдалося підтвердити оновлення джерела. Показані останні збережені дані; вони можуть бути неактуальними.':statusText;
+ const statusText=validCount===keys.length?'Графік актуальної дати. Автоматичне оновлення кожні 5 хвилин.':validCount===0?'Графік на цю дату ще не отримано. Старі дані не показуємо як актуальні. Автоматично перевіряємо джерела кожні 5 хвилин.':'Частина груп ще не має графіка на цю дату. Автоматично перевіряємо джерела кожні 5 хвилин.';$('scheduleStatus').textContent=dataStale?'Не вдалося підтвердити оновлення джерела. Показані останні збережені дані; вони можуть бути неактуальними.':statusText;
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x.dataset.day===dayKey));renderGroups();render()}));
 const dailyOpen=document.getElementById('openDailySchedule');
@@ -2398,12 +2296,10 @@ async function exportScheduleImage(){
    const entry=entryForExpectedDate(key,dayKey,expectedKey);
    const slots=Array.isArray(entry.slots)?entry.slots:[];
    const outages=slots.filter(v=>v.type==='Definite');
-   const fullDayPower=entry.status==='ScheduleApplies'&&slots.length>0&&slots.every(v=>v&&v.type==='NotPlanned');
    const fallback=outages.length?outages.map(v=>fmt(v.start)+'–'+fmt(v.end)):
-    [entry.status==='NoOutages'?'Немає відключень':fullDayPower?'Немає запланованих відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':entry.status==='WaitingForSchedule'?'Графік ще не опубліковано':'Дані тимчасово недоступні'];
+    [entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':entry.status==='WaitingForSchedule'?'Графік ще не опубліковано':'Дані тимчасово недоступні'];
    const changes=outageChangeItems(key,dayKey,entry);
-   const lines=changes?changes.map(v=>({text:v.text,color:v.color,strike:!!v.strike})):fallback.map(text=>({text,color:entry.status==='NoOutages'||fullDayPower?'#72e6bd':entry.status==='WaitingForSchedule'?'#9cecff':'#ffffff',strike:false}));
-   if(changes&&fullDayPower)lines.push({text:'Немає запланованих відключень',color:'#72e6bd',strike:false});
+   const lines=changes?changes.map(v=>({text:v.text,color:v.color,strike:!!v.strike})):fallback.map(text=>({text,color:entry.status==='NoOutages'?'#72e6bd':entry.status==='WaitingForSchedule'?'#9cecff':'#ffffff',strike:false}));
    const row=Math.floor(index/3),col=index%3;
    const x=padX+col*(cellW+gapX),y=gridTop+row*(cellH+gapY);
    const maxWidth=cellW*.72,centerX=x+cellW*.61;
@@ -2434,7 +2330,7 @@ async function exportScheduleImage(){
   },'image/png');
  }catch(e){$('scheduleStatus').textContent=e.message||'Не вдалося створити картинку.';button.disabled=false;button.classList.remove('camera-busy');button.textContent='📷'}
 }
-renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule()},SCHEDULE_REFRESH_INTERVAL_MS);setInterval(()=>{if(!document.hidden)renderGroups()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadSchedule()});window.addEventListener('pageshow',()=>{if(!document.hidden)loadSchedule()});
+renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule()},300000);setInterval(()=>{if(!document.hidden)renderGroups()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-lastLoadAt>60000)loadSchedule();else renderGroups()}});
 </script>
 <script>
 (function(){
@@ -2541,7 +2437,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    '<circle cx="112" cy="112" r="'+baseR+'" fill="none" stroke="#26384d" stroke-width="14"/>'+arcs+
    '<circle cx="112" cy="112" r="65" fill="none" stroke="#26384d" stroke-width="1.5"/>'+
    ticks+labels+
-   '<line class="dash-hand" x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="'+(aurora24?(state==='on'?'#9EAE55':state==='off'?'#C2735D':'#918C84'):snow24?'#53d3ff':state==='off'?'#f4c36a':'#53d3ff')+'" stroke-width="2.8" stroke-linecap="round"/>'+
+   '<line class="dash-hand" x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="'+(aurora24?(state==='on'?'#9EAE55':state==='off'?'#C2735D':'#918C84'):'#53d3ff')+'" stroke-width="2.8" stroke-linecap="round"/>'+
    '</svg><div class="dash-dial-center">'+
    '<span class="dash-center-label">'+label+'</span>'+
    '<b class="dash-center-countdown '+state+'" id="dashCenterCountdown">'+countdown+'</b>'+
@@ -2575,7 +2471,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    else unknown=1440;
    const total=(m)=>Math.floor(m/60)+' год '+(m%60)+' хв',summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
    const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#176c4c'):x.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;const states=[...new Set(inside.map(x=>x.type))],stateClass=states.length>1?' mixed':((snowTheme||auroraTheme)?(states.length===0?' unknown':states.length===1?' '+states[0]:''):'');return '<div class="dayweather-hour'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'!important">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
-   return '<div class="dayweather-layout '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div>'+summary+'<p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
+   return '<div class="dayweather-layout '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div>'+summary+'<p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
   }
 
   function dailyForecast18Markup(keys,sec){
@@ -2600,12 +2496,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const tiles=Array.from({length:24},(_,h)=>{
      const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[],borderColors=[];
      inside.forEach(x=>{
-      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#69CDB9':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#D88EAE':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#A69BC8':snowTheme?'#e5dcf2':'#52677e'),borderColor=x.type==='on'?(auroraTheme?'#2A8F7D':snowTheme?'#70b991':color):x.type==='off'?(auroraTheme?'#A9577F':snowTheme?'#d48794':color):(auroraTheme?'#6F66A2':snowTheme?'#c7b1e2':color);
+      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#D98268':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e'),borderColor=x.type==='on'?(snowTheme?'#70b991':color):x.type==='off'?(snowTheme?'#d48794':color):(snowTheme?'#c7b1e2':color);
       colors.push(color+' '+left+'%',color+' '+right+'%');
       borderColors.push(borderColor+' '+left+'%',borderColor+' '+right+'%');
      });
-     const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A69BC8':snowTheme?'#e5dcf2':'#344456');
-     const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed',mixedSnow=snowTheme&&states.length>1&&!auroraTheme,tileStyle=mixedSnow?'background:'+bg+'!important;background-image:'+bg+'!important;border:1px solid #bdcbd5!important;':'background:'+bg+((auroraTheme||(snowTheme&&states.length>1))?'!important':'');
+     const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#344456');
+     const current=dayKey==='today'&&Math.floor(sec/3600)===h,states=[...new Set(inside.map(x=>x.type))],stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed',mixedSnow=snowTheme&&states.length>1,tileStyle=mixedSnow?'background:'+bg+'!important;background-image:'+bg+'!important;border:1px solid #bdcbd5!important;':'background:'+bg+((auroraTheme||(snowTheme&&states.length>1))?'!important':'');
      return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="'+tileStyle+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
     return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
@@ -2631,7 +2527,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    return '<div class="dtek-grid-layout"><div class="dtek-grid-heading"><h2>ГРУПА '+safeText(displayGroup(key))+'</h2></div><div class="dtek-grid-status '+state+'"><strong>'+statusBulbMarkup(dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':state==='on'?'СВІТЛО Є':state==='off'?'НЕМАЄ СВІТЛА':'НЕМАЄ ДАНИХ',dayKey==='today'?state:null)+'</strong><div class="dtek-grid-timer"><small>'+(active?(state==='off'?'ДО УВІМКНЕННЯ':'ДО ВИМКНЕННЯ'):'ПОТОЧНИЙ ЧАС')+'</small><b id="dtekGridCountdown">'+countdown+'</b></div></div><div class="dtek-grid-card"><div class="dtek-grid-title">24 ГОДИНИ <span>00:00 — 24:00</span></div><div class="dtek-grid-hours">'+tiles+'</div><div class="dtek-grid-legend"><span><i class="on"></i>Світло є</span><span><i class="off"></i>Без світла</span><span><i class="unknown"></i>Немає даних</span></div></div></div>';
   }
 
-  function agendaMarkup(e,sec){const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60;if(!slots.length)return '<div class="dash-agenda-empty"'+(document.documentElement.getAttribute('data-krr-theme')==='kr-original'?' style="color:#ffb547!important;-webkit-text-fill-color:#ffb547!important"':'')+'>Немає даних для розкладу на цю добу.</div>';let html='<div class="dash-agenda-countdown"><span id="dashAgendaLabel">До наступної зміни</span><b id="dashAgendaCountdown">--:--:--</b></div>';slots.forEach(x=>{const current=dayKey==='today'&&minute>=x.a&&minute<x.b,past=dayKey==='today'&&x.b<=minute,type=x.type==='on'?'on':x.type==='off'?'off':'unknown',label=type==='on'?'Світло є':type==='off'?'Без світла':'Немає даних';html+='<div class="dash-agenda-row '+type+(past?' past':'')+(current?' current':'')+'"><time>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</time><span'+(type==='unknown'&&document.documentElement.getAttribute('data-krr-theme')==='kr-original'?' style="color:#ffb547!important;-webkit-text-fill-color:#ffb547!important"':'')+'>'+label+'</span>'+(current?'<em>ЗАРАЗ</em>':past?'<small>МИНУЛО</small>':'<small>ЗА ГРАФІКОМ</small>')+'</div>';});return html;}
+  function agendaMarkup(e,sec){const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60;if(!slots.length)return '<div class="dash-agenda-empty">Немає даних для розкладу на цю добу.</div>';let html='<div class="dash-agenda-countdown"><span id="dashAgendaLabel">До наступної зміни</span><b id="dashAgendaCountdown">--:--:--</b></div>';slots.forEach(x=>{const current=dayKey==='today'&&minute>=x.a&&minute<x.b,past=dayKey==='today'&&x.b<=minute,type=x.type==='on'?'on':x.type==='off'?'off':'unknown',label=type==='on'?'Світло є':type==='off'?'Без світла':'Немає даних';html+='<div class="dash-agenda-row '+type+(past?' past':'')+(current?' current':'')+'"><time>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</time><span>'+label+'</span>'+(current?'<em>ЗАРАЗ</em>':past?'<small>МИНУЛО</small>':'<small>ЗА ГРАФІКОМ</small>')+'</div>';});return html;}
  function scaleMarkup(e,sec){const slots=parts(e),elapsed=dayKey==='today'?Math.max(0,Math.min(1440,sec/60)):0;let html='';slots.forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,elapsed)):x.a;if(dayKey==='today'&&split>x.a)html+='<i class="dash-scale-segment '+x.type+' elapsed" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+'–'+clockFormat(split)+' · Минув"></i>';if(x.b>split)html+='<i class="dash-scale-segment '+x.type+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+'–'+clockFormat(x.b)+'"></i>';});if(dayKey==='today')html+='<i class="dash-scale-now" id="dashScaleNow" style="left:'+(sec/86400*100)+'%"></i>';return html||'<span class="hint">Немає даних для шкали часу</span>';}
  function statusBulbMarkup(label,state){
   if(state!=='on'&&state!=='off')return label;
@@ -2769,12 +2665,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     let mixedStyle='';
     const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
     if(klass==='on'||klass==='off'){
-     const fill=auroraTheme?(klass==='on'?'#69CDB9':'#D88EAE'):snowTheme?(klass==='on'?'#79c99a':'#e88f9c'):(klass==='on'?'#176c4c':'#922f3b');
+     const fill=auroraTheme?(klass==='on'?'#B7C96A':'#D98268'):snowTheme?(klass==='on'?'#79c99a':'#e88f9c'):(klass==='on'?'#176c4c':'#922f3b');
      const edge=auroraTheme?fill:snowTheme?(klass==='on'?'#65b98c':'#d87988'):fill;
      mixedStyle=' style="background:'+fill+'!important;background-color:'+fill+'!important;background-image:none!important;border-color:'+edge+'!important" ';
     }
     if(klass==='mixed'){
-     const colors=auroraTheme?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}:snowTheme?{on:'#79c99a',off:'#e88f9c',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const colors=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#79c99a',off:'#e88f9c',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
      const stops=[];let cursor=start;
      segments.forEach(segment=>{
       const a=Math.max(cursor,segment.a),b=segment.b;
@@ -2837,7 +2733,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   });
   let labels='',ticks='';
   for(let h=1;h<=11;h++){const a=h/12*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a),hourMinute=half+h*60,hourSlot=slots.find(x=>hourMinute>=x.a&&hourMinute<x.b),hourState=hourSlot?.type||'unknown',hourColor=auroraTheme?(hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A'):'#526779',elapsedHour=dayKey==='today'&&hourMinute<minute,labelColor=auroraTheme?hourColor:'#526779',tickColor=auroraTheme?hourColor:snowTheme?'#9db2c1':'#71839a';labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="'+labelColor+'" fill-opacity="'+(elapsedHour?'.48':'1')+'">'+String(h).padStart(2,'0')+'</text>';ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+tickColor+'" stroke-opacity="'+(auroraTheme?'.9':'1')+'" stroke-width="1"/>'}
-  const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),handColor=auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):snowTheme?'#9874c7':'#53d3ff',status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
+  const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),handColor=auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):snowTheme?'#9874c7':'#f4c36a',status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
   const remaining=active?Math.max(0,Math.round(active.b*60-(dayKey==='today'?sec:0))):null,count=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
   let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(1440,x.b)-Math.max(0,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});
   const merged=[];slots.filter(x=>x.type==='off').forEach(x=>{const a=Math.max(half,x.a),b=Math.min(halfEnd,x.b);if(b<=a)return;const last=merged[merged.length-1];if(last&&last.b===a)last.b=b;else merged.push({a,b})});
@@ -2849,7 +2745,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const e=activeGroup?entryFor(activeGroup):null;if(!e)return;
   const minute=sec/60,half=minute>=720?720:0,angle=((minute-half)/720)*Math.PI*2-Math.PI/2;
   const p=period(e,sec,activeGroup),state=p?.state||'unknown';
-  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),aurora=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora||!['kr-aurora','kr-snow'].includes(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))){const handColor=aurora?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):'#53d3ff';hand.setAttribute('stroke',handColor);hand.style.setProperty('stroke',handColor,'important');const dot=$('twelveHandDot');if(dot){dot.setAttribute('fill',handColor);dot.setAttribute('stroke',handColor);dot.style.setProperty('fill',handColor,'important');dot.style.setProperty('stroke',handColor,'important')}}}
+  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),aurora=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora){const handColor=state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A';hand.setAttribute('stroke',handColor);hand.style.setProperty('stroke',handColor,'important');const dot=$('twelveHandDot');if(dot){dot.setAttribute('fill',handColor);dot.setAttribute('stroke',handColor);dot.style.setProperty('fill',handColor,'important');dot.style.setProperty('stroke',handColor,'important')}}}
   const hasFutureOff=parts(e).some(slot=>slot.type==='off'&&slot.a>=minute),showTimer=Boolean(p&&(p.state==='off'||hasFutureOff)),rem=showTimer?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
   if(status){status.innerHTML=statusBulbMarkup(state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено',state);if(card)card.className='twelve-current '+state}
   if(timer)timer.textContent=rem===null?'--:--:--':[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
@@ -2892,8 +2788,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     });
     if(cursor<60)ranges.push({a:cursor,b:60,type:'unknown'});
     if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
-    const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',color=auroraTheme?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
-    const edgeColor=auroraTheme?{on:'#2A8F7D',off:'#A9577F',unknown:'#6F66A2'}:snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'#61efbd',off:'#f17b8a',unknown:'#71869a'};
+    const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',color=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
+    const edgeColor=auroraTheme?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A'}:snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'#61efbd',off:'#f17b8a',unknown:'#71869a'};
     const stops=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
     const edgeStops=ranges.flatMap(x=>[edgeColor[x.type]+' '+(x.a/60*100).toFixed(2)+'%',edgeColor[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
@@ -2972,8 +2868,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const dailyCount=$('dailyAllGroupsCount');if(dailyCount)dailyCount.innerHTML='<span class="daily-count-on"><i class="daily-count-dot"></i>'+on.length+' '+(on.length===1?'група зі світлом':'груп зі світлом')+'</span><span class="daily-count-off">'+off.length+' без світла<i class="daily-count-dot"></i></span>';
   const e=activeGroup?entryFor(activeGroup):null,p=e?period(e,sec,activeGroup):null,s=currentIndicator(e||{}),color=s.cls==='on'?'var(--green)':s.cls==='off'?'var(--red)':'var(--cyan)';hero.style.setProperty('--dash-state',color);const viewGroupLabel=$('dashViewGroupLabel');if(viewGroupLabel){viewGroupLabel.textContent=activeGroup?'ГРУПА '+displayGroup(activeGroup):'';viewGroupLabel.hidden=!activeGroup||viewMode!=='agenda'}
   if(viewMode==='compare')$('dashCompareView').innerHTML=compareMarkup(sec);if(viewMode==='twelve')$('dashTwelveView').innerHTML=e?twelveMarkup(e,sec,activeGroup):'<div class="dash-compare-empty"><strong>Оберіть свою групу</strong><span>Циферблат покаже графік і статистику для вибраної групи.</span></div>';if(viewMode==='dtekgrid')$('dashDtekGridView').innerHTML=e?dtekGridMarkup(e,sec,activeGroup):'<div class="dtek-empty">Оберіть групу для погодинного графіка.</div>';if(viewMode==='dayweather')$('dashDayWeatherView').innerHTML=e?dayWeatherMarkup(e,sec,activeGroup):'<div class="dtek-empty">Оберіть свою групу, щоб побачити добовий прогноз.</div>';
-  if(!e){$('dashDial').innerHTML='';$('dashScaleTrack').innerHTML='';$('dashAgendaView').innerHTML='<div class="dash-agenda-empty">Оберіть групу, щоб побачити розклад.</div>';$('dashAltGroup').textContent='ГРУПА —';$('dashAltState').innerHTML='<span style="color:#ffb547!important;-webkit-text-fill-color:#ffb547!important;text-shadow:none!important">СТАН НЕВІДОМИЙ</span>';$('dashAltCountdown').textContent='--:--:--';$('dashAltLabel').textContent='До наступної зміни';$('dashAltNext').textContent='Оберіть групу';$('dashState').textContent='Оберіть свою групу';$('dashCaption').textContent='Натисніть на номер групи нижче';$('dashMinimalGroup').textContent='ГРУПА —';$('dashMinimalState').textContent='ОБЕРІТЬ ГРУПУ';$('dashMinimalLabel').textContent='До наступної зміни';$('dashMinimalCountdown').textContent='--:--:--';$('dashMinimalNext').textContent='Оберіть групу';$('dashMinimalEvents').innerHTML='';$('dashEvents').innerHTML=''}
-  else{$('dashDial').innerHTML=dial(e,sec,activeGroup);$('dashScaleTrack').innerHTML=scaleMarkup(e,sec);$('dashAgendaView').innerHTML=agendaMarkup(e,sec);$('dashState').innerHTML=statusBulbMarkup(dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ',dayKey==='today'?s.cls:null);$('dashState').classList.toggle('state-on',dayKey==='today'&&s.cls==='on');$('dashState').classList.toggle('state-off',dayKey==='today'&&s.cls==='off');$('dashHero').classList.toggle('clock-state-on',dayKey==='today'&&s.cls==='on');$('dashHero').classList.toggle('clock-state-off',dayKey==='today'&&s.cls==='off');$('dashHero').classList.toggle('clock-state-unknown',dayKey!=='today'||!['on','off'].includes(s.cls));$('dashAltGroup').textContent='ГРУПА '+displayGroup(activeGroup);const altStateLabel=dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ';$('dashAltState').innerHTML=statusBulbMarkup(altStateLabel,dayKey==='today'?s.cls:null);if(altStateLabel==='СТАН НЕВІДОМИЙ'){$('dashAltState').style.setProperty('color','#ffb547','important');$('dashAltState').style.setProperty('-webkit-text-fill-color','#ffb547','important')}else{$('dashAltState').style.removeProperty('color');$('dashAltState').style.removeProperty('-webkit-text-fill-color')}$('dashMinimalGroup').textContent='ГРУПА '+displayGroup(activeGroup);$('dashMinimalState').innerHTML=statusBulbMarkup(s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'БЕЗ СВІТЛА':'СТАН НЕВІДОМИЙ',s.cls);$('dashMinimalEvents').innerHTML=minimalEventsMarkup(e,minute);
+  if(!e){$('dashDial').innerHTML='';$('dashScaleTrack').innerHTML='';$('dashAgendaView').innerHTML='<div class="dash-agenda-empty">Оберіть групу, щоб побачити розклад.</div>';$('dashAltGroup').textContent='ГРУПА —';$('dashAltState').textContent='СТАН НЕВІДОМИЙ';$('dashAltCountdown').textContent='--:--:--';$('dashAltLabel').textContent='До наступної зміни';$('dashAltNext').textContent='Оберіть групу';$('dashState').textContent='Оберіть свою групу';$('dashCaption').textContent='Натисніть на номер групи нижче';$('dashMinimalGroup').textContent='ГРУПА —';$('dashMinimalState').textContent='ОБЕРІТЬ ГРУПУ';$('dashMinimalLabel').textContent='До наступної зміни';$('dashMinimalCountdown').textContent='--:--:--';$('dashMinimalNext').textContent='Оберіть групу';$('dashMinimalEvents').innerHTML='';$('dashEvents').innerHTML=''}
+  else{$('dashDial').innerHTML=dial(e,sec,activeGroup);$('dashScaleTrack').innerHTML=scaleMarkup(e,sec);$('dashAgendaView').innerHTML=agendaMarkup(e,sec);$('dashState').innerHTML=statusBulbMarkup(dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ',dayKey==='today'?s.cls:null);$('dashState').classList.toggle('state-on',dayKey==='today'&&s.cls==='on');$('dashState').classList.toggle('state-off',dayKey==='today'&&s.cls==='off');$('dashHero').classList.toggle('clock-state-on',dayKey==='today'&&s.cls==='on');$('dashHero').classList.toggle('clock-state-off',dayKey==='today'&&s.cls==='off');$('dashHero').classList.toggle('clock-state-unknown',dayKey!=='today'||!['on','off'].includes(s.cls));$('dashAltGroup').textContent='ГРУПА '+displayGroup(activeGroup);$('dashAltState').innerHTML=statusBulbMarkup(dayKey==='tomorrow'?'ГРАФІК НА ЗАВТРА':s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'СВІТЛА НЕМАЄ':'СТАН НЕВІДОМИЙ',dayKey==='today'?s.cls:null);$('dashMinimalGroup').textContent='ГРУПА '+displayGroup(activeGroup);$('dashMinimalState').innerHTML=statusBulbMarkup(s.cls==='on'?'СВІТЛО Є':s.cls==='off'?'БЕЗ СВІТЛА':'СТАН НЕВІДОМИЙ',s.cls);$('dashMinimalEvents').innerHTML=minimalEventsMarkup(e,minute);
    $('dashCaption').textContent='';
    
    $('dashEvents').innerHTML=eventsMarkup(e,minute);
@@ -5293,16 +5189,17 @@ body.krr-daily-groups-view #dailySchedulePage .daily-group-row.selected .daily-g
 #krr-pull-indicator{position:fixed;z-index:99999;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translate(-50%,-54px);opacity:0;pointer-events:none;padding:8px 14px;border:1px solid rgba(130,170,205,.22);border-radius:999px;background:rgba(10,19,30,.96);color:#d9e8f7;font:600 12px system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);transition:transform .16s ease,opacity .16s ease}
 #krr-pull-indicator.visible{opacity:1}
 #krr-pull-indicator.refreshing{transform:translate(-50%,8px)}
-/* Aurora pull-to-refresh: pale pink capsule with the theme's violet outline. */
+/* Aurora pull-to-refresh: clearly visible, slow blue-violet-pink color flow. */
 :root[data-krr-theme="kr-aurora"] #krr-pull-indicator{
-  background:#f3dce9!important;
-  background-image:linear-gradient(135deg,#f8e8f0 0%,#efd5e5 55%,#f5e1ed 100%)!important;
-  border:1px solid #b98dc8!important;
-  color:#654b72!important;
-  -webkit-text-fill-color:#654b72!important;
-  box-shadow:0 0 0 1px rgba(185,141,200,.16),0 6px 18px rgba(91,66,120,.16)!important;
-  -webkit-backdrop-filter:blur(10px) saturate(120%);
-  backdrop-filter:blur(10px) saturate(120%);
+  background:linear-gradient(110deg,#269fc2 0%,#557fca 32%,#a66fbd 62%,#df79ad 82%,#269fc2 100%);
+  background-size:300% 100%;
+  background-position:0% 50%;
+  border:1px solid rgba(255,150,214,.9);
+  color:#fff;
+  -webkit-text-fill-color:#fff;
+  box-shadow:0 0 0 1px rgba(255,112,198,.12),0 8px 26px rgba(91,66,120,.28),0 0 16px rgba(255,112,198,.16);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  backdrop-filter:blur(14px) saturate(140%);
 }
 
 </style>
@@ -7997,18 +7894,15 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   backdrop-filter:none!important;
 }
 :root[data-krr-theme="kr-aurora"] #krr-pull-indicator{
-  /* Final Aurora override: pale pink fill, violet outline, dark violet text. */
-  background:#f3dce9!important;
-  background-color:#f3dce9!important;
-  background-image:linear-gradient(135deg,#f8e8f0 0%,#efd5e5 55%,#f5e1ed 100%)!important;
-  background-size:100% 100%!important;
-  background-position:center!important;
-  border:1px solid #b98dc8!important;
-  color:#654b72!important;
-  -webkit-text-fill-color:#654b72!important;
-  box-shadow:0 0 0 1px rgba(185,141,200,.16),0 6px 18px rgba(91,66,120,.16)!important;
-  -webkit-backdrop-filter:blur(10px) saturate(120%)!important;
-  backdrop-filter:blur(10px) saturate(120%)!important;
+  background:linear-gradient(110deg,#269fc2 0%,#557fca 32%,#a66fbd 62%,#df79ad 82%,#269fc2 100%)!important;
+  background-color:#557fca!important;
+  background-image:linear-gradient(110deg,#269fc2 0%,#557fca 32%,#a66fbd 62%,#df79ad 82%,#269fc2 100%)!important;
+  background-size:300% 100%!important;
+  background-position:0% 50%!important;
+  border:1px solid rgba(255,150,214,.9)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  box-shadow:0 0 0 1px rgba(255,112,198,.12),0 8px 26px rgba(91,66,120,.28),0 0 16px rgba(255,112,198,.16)!important;
 }
 </style>
 
@@ -8617,41 +8511,6 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
 }
 </style>
 
-
-
-<style id="kr-snow-settings-button-outline-live">
-/* KR Snow main header: match Settings to the existing Palette and Support violet outline. */
-html[data-krr-theme="kr-snow"] body .header-action-buttons > button.header-settings-button,
-html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > button.header-settings-button{
-  border:1px solid #b99bdc!important;
-  border-color:#b99bdc!important;
-  border-style:solid!important;
-  outline:0!important;
-}
-</style>
-
-<style id="kr-community-links-remove-extra-underlay-all-themes">
-/* The Telegram cards keep their own fills; remove the unwanted parent panel and any fill between them in every theme. */
-#secondaryInfoPage .settings-community{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  box-shadow:none!important;
-  padding:0!important;
-  overflow:visible!important;
-}
-#secondaryInfoPage .settings-community-links{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  box-shadow:none!important;
-}
-</style>
-
-
-
 </body>
 
 
@@ -8883,96 +8742,6 @@ html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > button.hea
 }
 :root[data-krr-theme="kr-aurora"] #secondaryInfoPage #snowToggle[aria-checked="true"] .animation-toggle-knob{
   border-color:rgba(48,34,65,.62)!important;
-}
-</style>
-
-<style id="kr-snow-header-violet-outline-enforced">
-/* KR Snow only: final, high-specificity enforcement for the palette and settings buttons. */
-html[data-krr-selected-theme="kr-snow"] body #appThemeButton,
-html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > button.header-settings-button{
-  border:1px solid #7650a8!important;
-  border-color:#7650a8!important;
-  outline:2px solid #7650a8!important;
-  outline-offset:-2px!important;
-}
-</style>
-
-<style id="kr-snow-support-link-violet-outline-final">
-/* KR Snow only: match the exact violet outline used on the header palette/settings controls. */
-html[data-krr-selected-theme="kr-snow"] body .support-weather > .support-link{
-  border:1px solid #b99bdc!important;
-  outline:0!important;
-  outline-offset:0!important;
-}
-</style>
-
-<style id="kr-snow-header-buttons-delicate-violet-final">
-/* KR Snow: delicate single-line violet border matching the cards; final override. */
-html[data-krr-selected-theme="kr-snow"] body #appThemeButton,
-html[data-krr-selected-theme="kr-snow"] body .header-action-buttons > button.header-settings-button{
-  border:1px solid #b99bdc!important;
-  border-color:#b99bdc!important;
-  outline:none!important;
-  box-shadow:none!important;
-}
-</style>
-
-<style id="kr-settings-independent-cards-all-themes-final">
-/* Settings: no shared painted wrapper beneath Telegram, Information or Administration cards. */
-#secondaryInfoPage .settings-community,
-#secondaryInfoPage .settings-community-links,
-#secondaryInfoPage .secondary-actions{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  box-shadow:none!important;
-  overflow:visible!important;
-}
-
-/* Telegram channel and community chat are always two independent cards. */
-#secondaryInfoPage .settings-community-links{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:7px!important;
-}
-#secondaryInfoPage .settings-community-link{
-  border-radius:11px!important;
-  box-shadow:none!important;
-}
-#secondaryInfoPage .settings-community-link+.settings-community-link{
-  border-top-width:1px!important;
-}
-
-/* Information and Administration are separate cards in Original and Snow too. */
-:root[data-krr-theme="kr-original"] #secondaryInfoPage .secondary-actions,
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-actions{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:7px!important;
-}
-:root[data-krr-theme="kr-original"] #secondaryInfoPage .secondary-action-button,
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-action-button{
-  width:100%!important;
-  min-height:42px!important;
-  border:1px solid!important;
-  border-radius:11px!important;
-  background-image:none!important;
-  box-shadow:none!important;
-}
-:root[data-krr-theme="kr-original"] #secondaryInfoPage .secondary-action-button{
-  border-color:#29465e!important;
-  background:linear-gradient(145deg,#11263a,#0b1928)!important;
-}
-:root[data-krr-theme="kr-original"] #secondaryInfoPage .secondary-action-button+.secondary-action-button{
-  border-top:1px solid #29465e!important;
-}
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-action-button{
-  border-color:#b99bdc!important;
-  background:linear-gradient(145deg,#eaf6fb 0%,#e3f2f8 100%)!important;
-}
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-action-button+.secondary-action-button{
-  border-top:1px solid #b99bdc!important;
 }
 </style>
 </html>
@@ -14468,15 +14237,9 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
  0%,12%{background-position:150% 0}
  62%,100%{background-position:-55% 0}
 }
-
-/* KR Snow only: purple shimmer for visibility on the light theme. */
-:root[data-krr-theme="kr-snow"] .support-link::after{
- background-image:linear-gradient(110deg,
-  transparent 34%,
-  rgba(153,105,211,.035) 42%,
-  rgba(151,91,215,.20) 49%,
-  rgba(187,145,232,.11) 55%,
-  transparent 68%)!important;
+@media(prefers-reduced-motion:reduce){
+ .support-link::after{animation:none!important;display:none!important}
+ .header-action-buttons svg{transition:none!important}
 }
 </style>
 
@@ -14745,23 +14508,7 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   box-shadow:none!important;
 }
 :root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{
-  border:0!important;
-}
-/* The main hourly graph has one surface: the dashboard itself.
-   Its layout, grid and legend must not paint a second panel or separator. */
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-layout,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-grid,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-legend{
-  border:0!important;outline:0!important;box-shadow:none!important;
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-}
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-layout::before,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-layout::after,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-grid::before,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-grid::after,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-legend::before,
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-legend::after{
-  content:none!important;display:none!important;border:0!important;background:none!important;box-shadow:none!important;
+  border:0!important;border-top:1px solid #b99bdc!important;
 }
 </style>
 
@@ -14802,23 +14549,14 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   border:0!important;
   outline:0!important;
 }
-/* KR Snow: retain the DTEK card outline, but do not create a second frame
-   around the main hourly weather graph or its legend. */
-:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card{
+/* KR Snow: restore the complete purple outline around each weather graph card. */
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-card,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="dayweather"] .dayweather-card{
   border:1px solid #b99bdc!important;
-}
-
-/* KR Snow main page / DTEK hourly: let the legend sit directly on the blue dashboard surface.
-   The labels and colored state dots remain unchanged. */
-:root:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dtekgrid"] .dtek-grid-legend{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  -webkit-box-shadow:none!important;
+  border-top:1px solid #b99bdc!important;
+  border-right:1px solid #b99bdc!important;
+  border-bottom:1px solid #b99bdc!important;
+  border-left:1px solid #b99bdc!important;
 }
 </style>
 
@@ -15142,1076 +14880,3 @@ body:not(.krr-schedule-tab-view)
   box-shadow:none!important;
 }
 </style>
-
-
-<!-- KR SNOW MAIN HOURLY: REMOVE ONLY THE WHITE FULL-WIDTH SEPARATOR UNDER THE STATUS LEGEND -->
-<style id="kr-snow-main-hourly-remove-white-legend-separator-final">
-/* KR Snow · Main page · Hourly view: keep the existing main dashboard surface.
-   Remove the opaque white horizontal separator/frame beneath the three status labels.
-   Do not alter the hourly tiles, their status colors, labels, or spacing. */
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-legend){
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  -webkit-box-shadow:none!important;
-}
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-legend){
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-}
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-legend)::before,
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-card,.dayweather-grid,.dayweather-legend)::after{
-  content:none!important;
-  display:none!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  background:none!important;
-}
-</style>
-
-
-<!-- KR SNOW MAIN HOURLY: ONE OUTER SURFACE, NO INNER WHITE STRIP -->
-<style id="kr-snow-main-hourly-single-surface-final">
-/* The live markup has no .dayweather-card: #dashHero is the sole card.
-   Remove its pale lower rule/shadow and keep the chart + legend transparent on that surface. */
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"]{
-  background:#eaf6fb!important;
-  background-color:#eaf6fb!important;
-  background-image:none!important;
-  border:1px solid #b99bdc!important;
-  border-bottom:1px solid #b99bdc!important;
-  box-shadow:none!important;
-  -webkit-box-shadow:none!important;
-  outline:0!important;
-}
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] .dayweather-layout,
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] .dayweather-grid,
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] .dayweather-legend{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  -webkit-box-shadow:none!important;
-}
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-grid,.dayweather-legend)::before,
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] :is(.dayweather-layout,.dayweather-grid,.dayweather-legend)::after,
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"]::before,
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"]::after{
-  content:none!important;
-  display:none!important;
-  border:0!important;
-  background:none!important;
-  box-shadow:none!important;
-}
-</style>
-
-
-<!-- KR SNOW MAIN HOURLY: CLEAR THE ACTUAL WHITE LEGEND BACKING -->
-<style id="kr-snow-main-hourly-legend-backing-transparent">
-/* The white bar is painted on the legend row/its label wrappers, not the
-   lower edge of the card. Clear those backgrounds only; keep the colored dots. */
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend,
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend span {
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
-  -webkit-box-shadow:none!important;
-}
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend span::before,
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-legend span::after {
-  content:none!important;
-  display:none!important;
-  background:none!important;
-  border:0!important;
-  box-shadow:none!important;
-}
-</style>
-
-
-<style id="kr-snow-main-hourly-legend-strip-remove">
-/* KR Snow / main page / hourly forecast only:
-   remove the pale backing strip behind the three legend items.
-   Keep the legend dots explicitly colored. */
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend,
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend * {
-  background-color:transparent!important;
-  background-image:none!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-}
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend i.on{background:#8bc9a8!important}
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend i.off{background:#e2a0aa!important}
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view) #dashHero[data-view-mode="dayweather"] .dayweather-card > .dayweather-legend i.unknown{background:#c7b1e2!important}
-</style>
-
-<!-- KR SNOW MAIN HOURLY: MATCH LEGEND STRIP TO THE BLOCK BACKGROUND -->
-<style id="kr-snow-main-hourly-paint-strip-to-surface">
-/* Paint the real hourly wrapper and legend with the exact same fill as the outer block.
-   Scope: KR Snow, main page hourly view only. */
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] .dayweather-card,
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view)
-#dashHero[data-view-mode="dayweather"] .dayweather-legend{
-  background:#eaf6fb!important;
-  background-color:#eaf6fb!important;
-  background-image:none!important;
-}
-</style>
-
-<style id="kr-snow-settings-match-palette-support-final">
-/* KR Snow only: Settings uses the same single-line violet border as Palette and Support. */
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .header-action-buttons > button.header-settings-button{
-  border:1px solid #b99bdc!important;
-  border-color:#b99bdc!important;
-  border-style:solid!important;
-}
-</style>
-
-
-
-
-</html>
-
-<style id="kr-snow-settings-outline-always-visible-final">
-/* KR Snow: keep the Settings button's violet outline visible at rest, not only on focus/press. */
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"]) body .support-weather .header-action-buttons > button.header-settings-button{
-  border:1px solid #b99bdc!important;
-  border-color:#b99bdc!important;
-  border-style:solid!important;
-  outline:1px solid #b99bdc!important;
-  outline-offset:-1px!important;
-  box-shadow:none!important;
-}
-</style>
-
-<style id="kr-community-icons-theme-contrast-final">
-/* Settings community icons: keep the existing Telegram artwork; adapt only its chip and ink to each theme. */
-#secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon{
-  display:grid!important;
-  place-items:center!important;
-  border-radius:9px!important;
-  box-shadow:none!important;
-  background-image:none!important;
-}
-#secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon svg,
-#secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon svg path{
-  fill:currentColor!important;
-  stroke:none!important;
-}
-:root[data-krr-theme="kr-original"] #secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon{
-  background:#12334a!important;
-  border:1px solid #36718e!important;
-  color:#70dfff!important;
-}
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon{
-  background:#eee8f7!important;
-  border:1px solid #b99bdc!important;
-  color:#7650a8!important;
-}
-:root[data-krr-theme="kr-aurora"] #secondaryInfoPage .settings-community-link .community-link-icon.telegram-brand-icon{
-  background:linear-gradient(135deg,rgba(105,94,157,.72),rgba(190,145,205,.72),rgba(57,145,157,.66))!important;
-  border:1px solid rgba(255,220,246,.58)!important;
-  color:#fffaff!important;
-}
-</style>
-
-<style id="kr-community-links-separated-all-themes">
-/* Settings: keep Telegram channel and community chat as two separate cards in every theme. */
-:root:not([data-krr-theme="kr-aurora"]) #secondaryInfoPage .settings-community-links{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:7px!important;
-}
-:root:not([data-krr-theme="kr-aurora"]) #secondaryInfoPage .settings-community-link{
-  width:100%!important;
-  border:1px solid var(--kr-line,#29465e)!important;
-  border-radius:11px!important;
-  box-shadow:none!important;
-}
-:root:not([data-krr-theme="kr-aurora"]) #secondaryInfoPage .settings-community-link+.settings-community-link{
-  border-top:1px solid var(--kr-line,#29465e)!important;
-}
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .settings-community-link{
-  border-color:#b99bdc!important;
-}
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .settings-community-link+.settings-community-link{
-  border-top-color:#b99bdc!important;
-}
-</style>
-
-
-
-<style id="kr-settings-page-parent-underlay-remove-final">
-/* Settings page: remove only the painted parent surface behind all settings cards.
-   Individual cards keep their own theme-specific fills, borders and shadows. */
-:root[data-krr-theme] body.krr-secondary-view #secondaryInfoPage{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border-color:transparent!important;
-  box-shadow:none!important;
-  -webkit-box-shadow:none!important;
-  outline:0!important;
-}
-:root[data-krr-theme] body.krr-secondary-view #secondaryInfoPage::before,
-:root[data-krr-theme] body.krr-secondary-view #secondaryInfoPage::after{
-  content:none!important;
-  display:none!important;
-  background:none!important;
-  border:0!important;
-  box-shadow:none!important;
-}
-</style>
-
-
-<style id="kr-settings-unified-card-surfaces-final">
-/* Every settings card uses the same surface within its theme.
-   Keep inner content, icon chips, switches and layout untouched. */
-
-/* KR Original: match the standalone Administration card. */
-:root[data-krr-theme="kr-original"] #secondaryInfoPage :is(
-  .push-settings-panel,.settings-community-link,.secondary-action-button,
-  .system-display-panel,.system-display-card,.system-notification-panel
-){
-  background:linear-gradient(145deg,#11263a,#0b1928)!important;
-  background-color:#11263a!important;
-  border:1px solid #29465e!important;
-  border-radius:11px!important;
-  box-shadow:none!important;
-}
-
-/* KR Snow: match the Telegram-channel card. */
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage :is(
-  .push-settings-panel,.settings-community-link,.secondary-action-button,
-  .system-display-panel,.system-display-card,.system-notification-panel
-){
-  background:linear-gradient(145deg,#eaf6fb 0%,#e3f2f8 100%)!important;
-  background-color:#eaf6fb!important;
-  border:1px solid #b99bdc!important;
-  border-radius:11px!important;
-  box-shadow:none!important;
-}
-
-/* KR Aurora: match the standalone Administration card. */
-:root[data-krr-theme="kr-aurora"] #secondaryInfoPage :is(
-  .push-settings-panel,.settings-community-link,.secondary-action-button,
-  .system-display-panel,.system-display-card,.system-notification-panel
-){
-  background:linear-gradient(118deg,rgba(48,125,132,.76) 0%,rgba(105,94,157,.76) 50%,rgba(153,79,122,.76) 100%)!important;
-  background-color:rgba(105,94,157,.76)!important;
-  background-image:linear-gradient(118deg,rgba(48,125,132,.76) 0%,rgba(105,94,157,.76) 50%,rgba(153,79,122,.76) 100%)!important;
-  border:1px solid rgba(255,112,198,.92)!important;
-  border-radius:11px!important;
-  box-shadow:inset 0 0 0 1px rgba(255,230,248,.13)!important;
-}
-
-/* Turn grouped wrappers into layout-only containers; each row is its own card. */
-:root[data-krr-theme] #secondaryInfoPage .settings-community,
-:root[data-krr-theme] #secondaryInfoPage .settings-community-links,
-:root[data-krr-theme] #secondaryInfoPage .secondary-actions{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  box-shadow:none!important;
-  overflow:visible!important;
-  padding:0!important;
-}
-:root[data-krr-theme] #secondaryInfoPage .settings-community-links,
-:root[data-krr-theme] #secondaryInfoPage .secondary-actions{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:7px!important;
-}
-:root[data-krr-theme] #secondaryInfoPage .secondary-action-button{
-  width:100%!important;
-  min-height:42px!important;
-}
-:root[data-krr-theme] #secondaryInfoPage .secondary-action-button+.secondary-action-button,
-:root[data-krr-theme] #secondaryInfoPage .settings-community-link+.settings-community-link{
-  border-top-width:1px!important;
-}
-</style>
-
-
-<style id="kr-aurora-settings-card-fill-hard-override">
-/* Aurora: all settings cards use the same pink-lilac-blue surface as Administration.
-   Override older Telegram-specific teal fills without touching icons, switches or text. */
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(
-  .push-settings-panel,
-  .animation-setting-panel,
-  .snow-setting-panel,
-  .settings-community-link,
-  .secondary-action-button,
-  .system-display-panel,
-  .system-display-card,
-  .system-notification-panel
-){
-  background:linear-gradient(118deg,
-    rgba(153,165,220,.58) 0%,
-    rgba(190,145,205,.60) 27%,
-    rgba(222,151,194,.62) 50%,
-    rgba(184,157,218,.60) 73%,
-    rgba(139,177,218,.56) 100%)!important;
-  background-color:rgba(119,91,151,.28)!important;
-  background-image:linear-gradient(118deg,
-    rgba(153,165,220,.58) 0%,
-    rgba(190,145,205,.60) 27%,
-    rgba(222,151,194,.62) 50%,
-    rgba(184,157,218,.60) 73%,
-    rgba(139,177,218,.56) 100%)!important;
-  background-size:100% 100%!important;
-  background-position:center!important;
-  background-attachment:scroll!important;
-  border:1px solid rgba(255,112,198,.78)!important;
-  border-radius:11px!important;
-  box-shadow:none!important;
-}
-/* Remove any older teal overlay painted by pseudo-elements on Telegram cards. */
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage .settings-community-link::before,
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage .settings-community-link::after{
-  background:transparent!important;
-  background-image:none!important;
-  box-shadow:none!important;
-  opacity:0!important;
-  content:none!important;
-}
-</style>
-
-
-<style id="kr-snow-info-admin-icons-match-telegram-final">
-/* KR Snow: match Information and Administration icon chips to Telegram's lavender chip. */
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-action-icon{
-  display:grid!important;
-  place-items:center!important;
-  background:#eee8f7!important;
-  background-color:#eee8f7!important;
-  background-image:none!important;
-  border:1px solid #b99bdc!important;
-  border-radius:9px!important;
-  color:#7650a8!important;
-  box-shadow:none!important;
-}
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-action-icon svg{
-  width:100%!important;
-  height:100%!important;
-  fill:none!important;
-  stroke:currentColor!important;
-  color:#7650a8!important;
-}
-:root[data-krr-theme="kr-snow"] #secondaryInfoPage .secondary-action-icon svg :is(path,circle,line,polyline,rect){
-  stroke:currentColor!important;
-}
-</style>
-
-
-<style id="kr-original-snow-toggle-knob-match-animation">
-/* KR Original only: when snow is enabled, use the same cyan knob as the animation switch. */
-:root[data-krr-theme="kr-original"] #secondaryInfoPage #snowToggle[aria-checked="true"] .animation-toggle-knob{
-  background:#53d3ff!important;
-  background-color:#53d3ff!important;
-}
-</style>
-
-
-<style id="kr-snow-both-toggles-permanent-violet-outline-final">
-/* KR Snow: both switches keep a violet outline in either state.
-   Off = pale lavender track/thumb; on = cool blue track with violet thumb. */
-html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle){
-  border:1px solid #7650a8!important;
-  border-color:#7650a8!important;
-  outline:none!important;
-}
-html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="false"]{
-  background:#eadff5!important;
-  background-color:#eadff5!important;
-  border-color:#7650a8!important;
-}
-html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="false"] .animation-toggle-knob{
-  background:#d9c8ed!important;
-  background-color:#d9c8ed!important;
-}
-html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="true"]{
-  background:#d8ebf7!important;
-  background-color:#d8ebf7!important;
-  border-color:#7650a8!important;
-}
-html[data-krr-theme="kr-snow"] #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="true"] .animation-toggle-knob{
-  background:#7650a8!important;
-  background-color:#7650a8!important;
-}
-</style>
-
-
-<style id="kr-aurora-both-toggles-coherent-style-final">
-/* KR Aurora: coherent switch design for Animation and Snow.
-   Both states retain a soft pink outline; track and thumb clearly show state. */
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle){
-  width:48px!important;
-  height:28px!important;
-  min-width:48px!important;
-  padding:3px!important;
-  display:flex!important;
-  align-items:center!important;
-  border:1px solid rgba(255,220,246,.82)!important;
-  border-radius:999px!important;
-  outline:0!important;
-  box-shadow:inset 0 1px 3px rgba(35,18,48,.22)!important;
-  transition:background .18s,border-color .18s!important;
-}
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="false"]{
-  justify-content:flex-start!important;
-  background:linear-gradient(120deg,rgba(153,165,220,.48),rgba(190,145,205,.48),rgba(139,177,218,.46))!important;
-  background-color:rgba(190,145,205,.48)!important;
-  border-color:rgba(255,220,246,.82)!important;
-}
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="true"]{
-  justify-content:flex-end!important;
-  background:linear-gradient(120deg,rgba(57,145,157,.82),rgba(119,111,166,.86),rgba(190,115,164,.82))!important;
-  background-color:rgba(119,111,166,.86)!important;
-  border-color:rgba(255,220,246,.92)!important;
-}
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle) .animation-toggle-knob{
-  display:block!important;
-  width:20px!important;
-  height:20px!important;
-  flex:0 0 20px!important;
-  border-radius:50%!important;
-  border:1px solid rgba(255,220,246,.95)!important;
-  background:#f2c9df!important;
-  box-shadow:0 1px 3px rgba(37,19,48,.32)!important;
-  transform:none!important;
-}
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="false"] .animation-toggle-knob{
-  background:#f2c9df!important;
-  background-color:#f2c9df!important;
-  border-color:rgba(255,230,245,.98)!important;
-}
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle)[aria-checked="true"] .animation-toggle-knob{
-  background:#df82b5!important;
-  background-color:#df82b5!important;
-  border-color:#f8c6e2!important;
-}
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle):focus,
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle):focus-visible,
-:root[data-krr-theme="kr-aurora"] body.krr-secondary-view #secondaryInfoPage :is(#animationToggle,#snowToggle):active{
-  outline:0!important;
-  box-shadow:inset 0 1px 3px rgba(35,18,48,.22)!important;
-}
-</style>
-
-
-<style id="kr-aurora-loading-intro-complete-palette">
-/* KR Aurora: theme the complete launch animation without changing its layout or timing.
-   Use the selected theme so the splash stays Aurora even when the saved page is Detailed Schedule. */
-:root[data-krr-selected-theme="kr-aurora"]{
-  --krr-aurora-intro-bg:
-    radial-gradient(ellipse 76% 68% at 12% 12%,rgba(65,231,205,.82) 0%,rgba(65,231,205,0) 72%),
-    radial-gradient(ellipse 82% 72% at 88% 12%,rgba(73,175,239,.76) 0%,rgba(73,175,239,0) 72%),
-    radial-gradient(ellipse 84% 76% at 88% 88%,rgba(232,125,195,.72) 0%,rgba(232,125,195,0) 72%),
-    radial-gradient(ellipse 82% 76% at 10% 88%,rgba(160,128,244,.78) 0%,rgba(160,128,244,0) 72%),
-    radial-gradient(ellipse 72% 64% at 50% 48%,rgba(255,190,211,.54) 0%,rgba(255,190,211,0) 74%),
-    linear-gradient(132deg,#269c99 0%,#388eb1 16%,#5b7fc0 32%,#826ebc 48%,#a56fae 64%,#b87c9e 78%,#7b85b8 90%,#269c99 100%);
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro{
-  background-color:#3299a7!important;
-  background-image:var(--krr-aurora-intro-bg)!important;
-  background-size:220vw 220vh!important;
-  background-position:center center!important;
-  background-attachment:fixed!important;
-  color:#fffaff!important;
-}
-/* Brand and system status. */
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-brand{
-  color:#fffaff!important;
-  text-shadow:0 1px 12px rgba(74,43,112,.55),0 0 18px rgba(255,190,226,.32)!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-system{
-  color:#d8fff4!important;
-  text-shadow:0 0 10px rgba(128,255,224,.28)!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-system i{
-  background:#baffdf!important;
-  box-shadow:0 0 5px rgba(186,255,223,.9),0 0 13px rgba(74,230,196,.75)!important;
-}
-/* Aurora only: make the hanging lamp cap fully opaque gray. */
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket{
-  opacity:1!important;
-  background:linear-gradient(90deg,#77838e 0%,#c0c7cd 48%,#818d98 100%)!important;
-  border-color:#68747e!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket:after{
-  opacity:1!important;
-  background:linear-gradient(90deg,#707c86 0%,#c5cbd0 48%,#78848e 100%)!important;
-}
-/* Hanging cable, socket, bulb glass and its ambient glow. */
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-lamp:before{
-  background:linear-gradient(to bottom,#65e5d4 0%,#8f9fe0 38%,#c69bd8 68%,#f0b5d5 100%)!important;
-  box-shadow:0 0 4px rgba(218,190,255,.62),0 0 9px rgba(103,224,211,.22)!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket{
-  border-color:#9076ad!important;
-  background:linear-gradient(90deg,#397f91 0%,#6879b2 25%,#8c6eaa 52%,#bd83ae 78%,#5b879e 100%)!important;
-  box-shadow:0 2px 5px rgba(43,39,91,.52),inset 0 1px 2px rgba(255,245,255,.62)!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket:after{
-  background:linear-gradient(90deg,#4a8294,#bd9bd2 48%,#a76b9b)!important;
-  box-shadow:0 1px 3px rgba(48,34,83,.55)!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:first-child{
-  fill:#f7dced!important;
-  stroke:#76588f!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:nth-child(2){
-  stroke:#b98dc8!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:nth-child(3){
-  stroke:#fffaff!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-lamp:after{
-  background:
-    radial-gradient(ellipse at 50% 0%,rgba(255,210,237,.20) 0%,rgba(222,178,255,.11) 20%,rgba(103,235,216,.065) 42%,transparent 68%)!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-ready .intro-hanging-bulb{
-  animation:krr-aurora-intro-lamp-flicker 1.15s ease-out .08s forwards!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-exiting .intro-hanging-bulb{
-  animation:krr-aurora-intro-lamp-off .58s ease-in forwards!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-ready .intro-hanging-lamp:after{
-  animation:krr-aurora-intro-lamp-glow 1.2s ease-out .08s forwards!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-exiting .intro-hanging-lamp:after{
-  animation:krr-aurora-intro-lamp-glow-off .62s ease-in forwards!important;
-}
-@keyframes krr-aurora-intro-lamp-flicker{
-  0%,8%,16%,23%,31%{opacity:0;filter:drop-shadow(0 0 0 rgba(244,194,235,0))}
-  4%,12%,20%,28%,40%{opacity:1;filter:drop-shadow(0 0 3px #f6c9e8) drop-shadow(0 0 8px #c9a4f0) drop-shadow(0 0 13px rgba(99,232,215,.58))}
-  58%,100%{opacity:1;filter:drop-shadow(0 0 3px #ffe2f2) drop-shadow(0 0 8px #d7a8ef) drop-shadow(0 0 12px rgba(99,232,215,.48))}
-}
-@keyframes krr-aurora-intro-lamp-glow{
-  0%,8%,16%,23%,31%{opacity:0}
-  4%,12%,20%,28%,40%{opacity:.25}
-  60%,100%{opacity:.34}
-}
-@keyframes krr-aurora-intro-lamp-off{
-  0%{opacity:1;filter:drop-shadow(0 0 3px #ffe2f2) drop-shadow(0 0 8px #d7a8ef)}
-  100%{opacity:0;filter:drop-shadow(0 0 0 transparent)}
-}
-@keyframes krr-aurora-intro-lamp-glow-off{0%{opacity:.34}100%{opacity:0}}
-/* Radar rings, center point, rotating scan and all 16 bulb markers. */
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar{
-  opacity:.84!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-rings{
-  stroke:#eadcff!important;
-  opacity:.5!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-origin{
-  fill:#a8fff0!important;
-  opacity:1!important;
-  filter:drop-shadow(0 0 4px rgba(168,255,240,.9)) drop-shadow(0 0 11px rgba(103,232,215,.68))!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark circle{
-  fill:rgba(61,73,126,.24)!important;
-  fill-opacity:.72!important;
-  stroke:rgba(244,226,255,.76)!important;
-  stroke-width:1.2!important;
-  stroke-opacity:.72!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark.mark-on{
-  color:#baffdf!important;
-  stroke:#baffdf!important;
-  filter:drop-shadow(0 0 5px rgba(119,255,219,.7))!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark.mark-off{
-  color:#ffd0e2!important;
-  stroke:#ffd0e2!important;
-  filter:drop-shadow(0 0 4px rgba(255,176,218,.42))!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark .bulb{
-  stroke:currentColor!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark .cross{
-  stroke:#ffd0e2!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-beam{
-  background:conic-gradient(from 0deg at 50% 50%,
-    transparent 0deg 300deg,
-    rgba(104,245,220,.035) 316deg,
-    rgba(157,174,246,.18) 338deg,
-    rgba(255,171,218,.34) 350deg,
-    rgba(255,226,246,.64) 358deg,
-    transparent 360deg)!important;
-}
-/* The animated greeting, lettering and waving hand. */
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hello text{
-  fill:#f5def7!important;
-  stroke:#765a9b!important;
-  filter:drop-shadow(0 0 5px rgba(242,190,239,.46)) drop-shadow(0 0 12px rgba(100,231,215,.24))!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-ready .intro-hello-letter{
-  animation-name:krr-aurora-intro-letter-draw!important;
-}
-@keyframes krr-aurora-intro-letter-draw{
-  0%{opacity:0;stroke-dashoffset:2000;fill:rgba(245,222,247,0)}
-  16%{opacity:.35;fill:rgba(245,222,247,.12)}
-  42%{opacity:1;fill:rgba(245,222,247,.42)}
-  82%{fill:rgba(245,222,247,.82)}
-  100%{opacity:1;stroke-dashoffset:0;fill:#f5def7}
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-wave{
-  filter:drop-shadow(0 0 7px rgba(226,182,255,.66)) drop-shadow(0 0 12px rgba(255,190,220,.38))!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro :is(.intro-greeting,.intro-wave){
-  color:#fff4ff!important;
-  text-shadow:0 2px 16px rgba(73,45,113,.45),0 0 16px rgba(238,180,231,.26)!important;
-}
-@media(prefers-reduced-motion:reduce){
-  :root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hello-letter{
-    fill:#f5def7!important;
-  }
-}
-</style>
-
-
-<style id="kr-aurora-intro-cable-yellow-bulbs-clean">
-/* KR Aurora splash corrections: neutral grey cable, warm yellow lamp,
-   and clean radar bulbs without circular plates or drop shadows. */
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-lamp:before{
-  background:linear-gradient(to bottom,#aeb7c0 0%,#8995a1 52%,#c4cbd1 100%)!important;
-  box-shadow:none!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket{
-  border-color:#7e8993!important;
-  background:linear-gradient(90deg,#77838e 0%,#c0c7cd 48%,#818d98 100%)!important;
-  box-shadow:inset 0 1px 2px rgba(255,255,255,.45)!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-lamp-socket:after{
-  background:linear-gradient(90deg,#77838e,#c5cbd0 48%,#818d98)!important;
-  box-shadow:none!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:first-child{
-  fill:#f5c84b!important;
-  stroke:#79602b!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:nth-child(2){
-  stroke:#9b7a32!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:nth-child(3){
-  stroke:#fff5c9!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-lamp:after{
-  background:radial-gradient(ellipse at 50% 0%,rgba(255,218,105,.20) 0%,rgba(255,208,93,.10) 24%,rgba(255,208,93,.035) 45%,transparent 68%)!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro.is-ready .intro-hanging-bulb{
-  animation:krr-aurora-intro-yellow-lamp-flicker 1.15s ease-out .08s forwards!important;
-}
-@keyframes krr-aurora-intro-yellow-lamp-flicker{
-  0%,8%,16%,23%,31%{opacity:0;filter:none}
-  4%,12%,20%,28%,40%{opacity:1;filter:drop-shadow(0 0 3px rgba(255,218,105,.7)) drop-shadow(0 0 7px rgba(255,205,75,.42))}
-  58%,100%{opacity:1;filter:drop-shadow(0 0 3px rgba(255,218,105,.65)) drop-shadow(0 0 6px rgba(255,205,75,.32))}
-}
-/* Remove the decorative backplates and all shadow/glow from each radar marker. */
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark{
-  filter:none!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark circle{
-  fill:transparent!important;
-  fill-opacity:0!important;
-  stroke:transparent!important;
-  stroke-opacity:0!important;
-  filter:none!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark.mark-on{
-  color:#f5c84b!important;
-  stroke:#f5c84b!important;
-  filter:none!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark.mark-off{
-  color:#929ba4!important;
-  stroke:#929ba4!important;
-  filter:none!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark .bulb{
-  stroke:currentColor!important;
-  filter:none!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark .cross{
-  stroke:#929ba4!important;
-  filter:none!important;
-}
-</style>
-
-
-<style id="kr-aurora-intro-radar-contours-visibility">
-/* KR Aurora: increase radar contour and guide-line contrast over the pastel splash. */
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar{
-  opacity:1!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-rings{
-  stroke:#f3eaff!important;
-  stroke-width:1.8!important;
-  stroke-opacity:.78!important;
-  opacity:.82!important;
-  filter:drop-shadow(0 0 1px rgba(78,62,125,.32))!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-origin{
-  fill:#fff4c7!important;
-  opacity:1!important;
-  filter:drop-shadow(0 0 3px rgba(255,244,199,.82))!important;
-}
-</style>
-
-
-<style id="kr-aurora-intro-opaque-lamp-and-visible-off-markers">
-/* KR Aurora: restore a solid yellow glass on the hanging lamp and strengthen
-   the crossed-out radar bulbs against the pastel background. */
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb path:first-child{
-  fill:#ffd34f!important;
-  fill-opacity:1!important;
-  opacity:1!important;
-  stroke:#765b2b!important;
-  stroke-width:1.8!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-hanging-bulb{
-  opacity:1!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark.mark-off{
-  color:#59636f!important;
-  stroke:#59636f!important;
-  opacity:1!important;
-  filter:none!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark.mark-off .bulb{
-  stroke:#59636f!important;
-  stroke-width:3.5!important;
-  opacity:1!important;
-}
-:root[data-krr-selected-theme="kr-aurora"] #krrIntro .intro-radar-mark.mark-off .cross{
-  stroke:#59636f!important;
-  stroke-width:4.2!important;
-  opacity:1!important;
-}
-</style>
-
-
-<style id="aurora-pull-indicator-match-day-tabs-final">
-/* Aurora pull capsule: translucent rose fill matching the pink day/group controls. */
-:root[data-krr-theme="kr-aurora"] #krr-pull-indicator{
-  background:linear-gradient(120deg,rgba(200,126,164,.88) 0%,rgba(185,101,151,.88) 52%,rgba(170,88,139,.88) 100%)!important;
-  background-color:rgba(185,101,151,.88)!important;
-  background-image:linear-gradient(120deg,rgba(200,126,164,.88) 0%,rgba(185,101,151,.88) 52%,rgba(170,88,139,.88) 100%)!important;
-  background-size:100% 100%!important;
-  background-position:center!important;
-  border:1px solid rgba(255,112,198,.96)!important;
-  border-color:rgba(255,112,198,.96)!important;
-  color:#fffaff!important;
-  -webkit-text-fill-color:#fffaff!important;
-  box-shadow:inset 0 1px 0 rgba(255,220,246,.18)!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-</style>
-
-
-<style id="kr-aurora-detailed-schedule-coherent-palette">
-/* KR Aurora only — all seven Detailed Schedule views. Keep the Snow geometry/layout baseline. */
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"]{
-  --krr-aurora-accent:#2457C5;
-  --krr-aurora-on:#69CDB9;
-  --krr-aurora-off:#D88EAE;
-  --krr-aurora-unknown:#A69BC8;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage{
-  --krr-aurora-accent:#2457C5;
-}
-
-/* State fills: on = mint/teal, off = dusty rose, no data = lavender-blue. */
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  #dashTimeline .dash-segment.on,.daily-group-period.on,.daily-upcoming-event.on,.daily-heat-cell.on
-){
-  background:linear-gradient(120deg,#42BCA9 0%,#69CDB9 48%,#77B8D0 100%)!important;
-  background-image:linear-gradient(120deg,#42BCA9 0%,#69CDB9 48%,#77B8D0 100%)!important;
-  border-color:rgba(42,143,125,.72)!important;
-  color:#153D40!important;-webkit-text-fill-color:#153D40!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  #dashTimeline .dash-segment.off,.daily-group-period.off,.daily-upcoming-event.off,.daily-heat-cell.off
-){
-  background:linear-gradient(120deg,#C778A1 0%,#D88EAE 48%,#B58BC6 100%)!important;
-  background-image:linear-gradient(120deg,#C778A1 0%,#D88EAE 48%,#B58BC6 100%)!important;
-  border-color:rgba(169,87,127,.72)!important;
-  color:#51283F!important;-webkit-text-fill-color:#51283F!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  #dashTimeline .dash-segment.unknown,.daily-group-period.unknown,.daily-upcoming-event.unknown,.daily-heat-cell.unknown
-){
-  background:linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)!important;
-  background-image:linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)!important;
-  border-color:rgba(111,102,162,.68)!important;
-  color:#332D50!important;-webkit-text-fill-color:#332D50!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-no-data{
-  color:#6F66A2!important;-webkit-text-fill-color:#6F66A2!important;
-}
-
-/* DTEK 18 and forecast tiles keep their generated mixed-hour gradients. */
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell{
-  border-color:rgba(36,87,197,.22)!important;text-shadow:none!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.on{border-color:rgba(42,143,125,.72)!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.off{border-color:rgba(169,87,127,.72)!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-cell.unknown{border-color:rgba(111,102,162,.68)!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dayweather-hour.on{border-color:rgba(42,143,125,.72)!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dayweather-hour.off{border-color:rgba(169,87,127,.72)!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dayweather-hour.unknown{border-color:rgba(111,102,162,.68)!important}
-
-/* Legends and live totals follow the same three state colors. */
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .dash-timeline-legend .tl-on,.daily-heat-legend i.on,.dayweather-legend i.on,.daily-count-on .daily-count-dot
-){background:#69CDB9!important;background-color:#69CDB9!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .dash-timeline-legend .tl-off,.daily-heat-legend i.off,.dayweather-legend i.off,.daily-count-off .daily-count-dot
-){background:#D88EAE!important;background-color:#D88EAE!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .dash-timeline-legend .tl-unknown,.daily-heat-legend i.unknown,.dayweather-legend i.unknown
-){background:#A69BC8!important;background-color:#A69BC8!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on{color:#278F7D!important;-webkit-text-fill-color:#278F7D!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off{color:#A9577F!important;-webkit-text-fill-color:#A9577F!important}
-
-/* Cobalt accents: subdued outlines for all groups, full contrast for selected groups. */
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  #dashTimeline .dash-row-label,.daily-group-number,.daily-heat-group,.daily-interval-group,.daily-upcoming-group,.dtek18-group
-){border-color:rgba(36,87,197,.34)!important}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-track{
-  outline:2px solid #2457C5!important;outline-offset:2px!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.72),0 0 8px rgba(36,87,197,.28)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage #dashTimeline .dash-row.selected .dash-row-label{
-  background:linear-gradient(135deg,#2457C5,#3974D8)!important;border:1px solid #2457C5!important;
-  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;box-shadow:0 0 0 1px rgba(255,255,255,.7)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-row.selected{
-  border:1px solid #2457C5!important;outline:1px solid rgba(36,87,197,.52)!important;outline-offset:1px!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.62),0 0 8px rgba(36,87,197,.20)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-group-row.selected .daily-group-number,
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-group.selected,
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(.daily-interval-group.selected-group,.daily-upcoming-group.selected-group),
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-row.selected .dtek18-group{
-  background:linear-gradient(135deg,#2457C5 0%,#3974D8 100%)!important;
-  background-image:linear-gradient(135deg,#2457C5 0%,#3974D8 100%)!important;border:1px solid #2457C5!important;
-  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.68),0 0 7px rgba(36,87,197,.24)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-row.selected{
-  border:1px solid #2457C5!important;outline:1px solid rgba(36,87,197,.48)!important;outline-offset:1px!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.64),0 0 8px rgba(36,87,197,.20)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dayweather-layout.selected-group-card{
-  border:1px solid #2457C5!important;box-shadow:0 0 0 1px rgba(255,255,255,.68),0 0 9px rgba(36,87,197,.22)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-cell.selected-col{
-  outline:2px solid #2457C5!important;outline-offset:-2px!important;
-  box-shadow:inset 0 0 0 1px #2457C5,0 0 6px rgba(36,87,197,.30)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval.is-current{
-  border-color:#2457C5!important;box-shadow:0 0 0 1px rgba(36,87,197,.22),0 0 8px rgba(36,87,197,.14)!important;
-}
-
-/* The current-time line and its badges use cobalt throughout all supported graph views. */
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-now{
-  background:linear-gradient(180deg,#5C86DF 0%,#2457C5 55%,#173D98 100%)!important;
-  box-shadow:0 0 4px rgba(36,87,197,.78),0 0 12px rgba(36,87,197,.34)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-now::before,
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-now::after{
-  background:#2457C5!important;box-shadow:0 0 5px rgba(36,87,197,.72),0 0 10px rgba(36,87,197,.34)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-now span,
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-now-label{
-  background:linear-gradient(135deg,#2457C5,#3974D8)!important;border:1px solid #2457C5!important;
-  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.66),0 3px 8px rgba(36,87,197,.22)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dtek18-now{
-  background:#2457C5!important;box-shadow:0 0 4px rgba(36,87,197,.8),0 0 11px rgba(36,87,197,.34)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-hour-label.current-time-hour{
-  background:linear-gradient(135deg,#2457C5,#3974D8)!important;border:1px solid #2457C5!important;
-  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;box-shadow:0 0 7px rgba(36,87,197,.26)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dayweather-hour.current{
-  outline:2px solid #2457C5!important;outline-offset:-2px!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dayweather-hour.current i{
-  background:#2457C5!important;border-color:#2457C5!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-hour-track span{
-  border-color:rgba(36,87,197,.34)!important;color:#2457C5!important;-webkit-text-fill-color:#2457C5!important;
-}
-
-/* Toolbar controls pick up the same accent; Original and Snow are not selected by these rules. */
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools :is(button,.tab){
-  border-color:rgba(36,87,197,.48)!important;
-}
-html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools :is(.tab.active,#dailyViewButton[aria-expanded="true"],[aria-pressed="true"]){
-  border-color:#2457C5!important;box-shadow:inset 0 0 0 1px rgba(36,87,197,.30)!important;
-}
-</style>
-
-
-<style id="kr-aurora-daily-legend-and-count-gradient-only">
-/* Focused Aurora fix for the two visible capsules in the daily schedule.
-   Translucent fills let the Aurora background remain visible through them. */
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .dash-section-head:has(.dash-timeline-legend){
-  background:linear-gradient(105deg,rgba(66,188,169,.48) 0%,rgba(166,155,200,.44) 50%,rgba(216,142,174,.48) 100%) padding-box!important;
-  background-color:transparent!important;
-  box-shadow:none!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend{
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span{
-  background:transparent!important;background-color:transparent!important;background-image:none!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-on){
-  color:#237D6B!important;-webkit-text-fill-color:#237D6B!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-unknown){
-  color:#655C91!important;-webkit-text-fill-color:#655C91!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-off){
-  color:#A9577F!important;-webkit-text-fill-color:#A9577F!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-on{
-  background:linear-gradient(135deg,#77D7C3 0%,#42BCA9 100%)!important;
-  box-shadow:0 0 5px rgba(66,188,169,.24)!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-unknown{
-  background:linear-gradient(135deg,#B9AED7 0%,#948AB5 100%)!important;
-  box-shadow:0 0 5px rgba(148,138,181,.22)!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend i.tl-off{
-  background:linear-gradient(135deg,#E6A8C3 0%,#C778A1 100%)!important;
-  box-shadow:0 0 5px rgba(199,120,161,.22)!important;
-}
-
-/* Count capsule: same left-to-right state blend, with a lighter translucent surface. */
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
-  background:linear-gradient(105deg,rgba(66,188,169,.30) 0%,rgba(166,155,200,.26) 50%,rgba(216,142,174,.30) 100%) padding-box!important;
-  background-color:transparent!important;
-  background-image:linear-gradient(105deg,rgba(66,188,169,.30) 0%,rgba(166,155,200,.26) 50%,rgba(216,142,174,.30) 100%)!important;
-  border:1px solid rgba(234,247,255,.44)!important;
-  box-shadow:none!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on,
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on *{
-  color:#237D6B!important;-webkit-text-fill-color:#237D6B!important;
-  background:transparent!important;background-image:none!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off,
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off *{
-  color:#A9577F!important;-webkit-text-fill-color:#A9577F!important;
-  background:transparent!important;background-image:none!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-on .daily-count-dot{
-  background:linear-gradient(135deg,#77D7C3 0%,#42BCA9 100%)!important;
-  box-shadow:0 0 6px rgba(66,188,169,.28)!important;
-}
-:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) body.krr-schedule-tab-view #dailySchedulePage .daily-current-count .daily-count-off .daily-count-dot{
-  background:linear-gradient(135deg,#E6A8C3 0%,#C778A1 100%)!important;
-  box-shadow:0 0 6px rgba(199,120,161,.28)!important;
-}
-</style>
-
-
-<style id="kr-original-24h-unknown-state-text-yellow">
-/* KR Original only: recolor the unknown-state label in the main 24-hour clock view. */
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="clock"].clock-state-unknown > #dashState{
-  color:var(--kr-warning,#ffb547)!important;
-  -webkit-text-fill-color:var(--kr-warning,#ffb547)!important;
-}
-</style>
-
-
-<style id="kr-original-main-views-unknown-status-yellow">
-/* KR Original only: use the theme warning yellow for unknown current-state labels
-   across the main-screen views. No layout, background, borders or other themes. */
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="twelve"] .twelve-current.unknown strong,
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="timeline"] .dash-alt-state,
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="minimal"].clock-state-unknown .dash-minimal-state,
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-status.unknown strong,
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown span,
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="compare"] .dash-compare-card.unknown .dash-compare-state{
-  color:var(--kr-warning,#ffb547)!important;
-  -webkit-text-fill-color:var(--kr-warning,#ffb547)!important;
-}
-</style>
-
-
-<style id="kr-original-24h-unknown-status-dot-yellow">
-/* KR Original only: the small dot beside the unknown-state label matches the yellow text. */
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="clock"].clock-state-unknown > #dashState::before{
-  background:var(--kr-warning,#ffb547)!important;
-  box-shadow:0 0 15px var(--kr-warning,#ffb547)!important;
-}
-</style>
-
-
-<style id="kr-original-vertical-unknown-status-yellow-fix">
-/* KR Original: force the no-data TEXT in the vertical agenda to warning yellow. */
-html[data-krr-theme="kr-original"] body #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown > span{
-  color:#ffb547!important;
-  -webkit-text-fill-color:#ffb547!important;
-}
-
-/* KR Original: unknown-state pill beside the View button in vertical agenda. */
-html[data-krr-theme="kr-original"] body #dashHero[data-view-mode="agenda"] .dash-alt-state{
-  color:#ffb547!important;
-  -webkit-text-fill-color:#ffb547!important;
-}
-</style>
-
-
-<style id="kr-original-empty-schedule-messages-yellow">
-/* KR Original only: yellow text for the three empty/no-change messages across main views. */
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="twelve"] .twelve-interval-list > em,
-:root[data-krr-theme="kr-original"] #dashHero .dash-event.empty,
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-empty {
-  color:#ffb547!important;
-  -webkit-text-fill-color:#ffb547!important;
-}
-</style>
-

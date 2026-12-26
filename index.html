@@ -16162,13 +16162,13 @@ html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-
 
 
 <style id="kr-original-vertical-unknown-status-yellow-fix">
-/* KR Original only: vertical schedule unknown-state label and its bullet.
-   On/off rows retain their existing state colors. */
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown > span{
-  color:var(--kr-warning,#ffb547)!important;
-  -webkit-text-fill-color:var(--kr-warning,#ffb547)!important;
+/* KR Original only: unknown rows in the vertical schedule.
+   The visible state marker is the row's left border, not a text pseudo-element.
+   Scheduled on/off rows keep their original green/red markers and text. */
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown{
+  border-left-color:var(--kr-warning,#ffb547)!important;
 }
-:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown > span::before{
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.unknown > span{
   color:var(--kr-warning,#ffb547)!important;
   -webkit-text-fill-color:var(--kr-warning,#ffb547)!important;
 }

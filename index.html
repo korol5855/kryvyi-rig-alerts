@@ -2394,10 +2394,11 @@ async function exportScheduleImage(){
    const entry=entryForExpectedDate(key,dayKey,expectedKey);
    const slots=Array.isArray(entry.slots)?entry.slots:[];
    const outages=slots.filter(v=>v.type==='Definite');
+   const fullDayPower=entry.status==='ScheduleApplies'&&slots.length>0&&slots.every(v=>v&&v.type==='NotPlanned');
    const fallback=outages.length?outages.map(v=>fmt(v.start)+'–'+fmt(v.end)):
-    [entry.status==='NoOutages'?'Немає відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':entry.status==='WaitingForSchedule'?'Графік ще не опубліковано':'Дані тимчасово недоступні'];
+    [entry.status==='NoOutages'?'Немає відключень':fullDayPower?'Немає запланованих відключень':entry.status==='EmergencyShutdowns'?'Екстрені відключення':entry.status==='WaitingForSchedule'?'Графік ще не опубліковано':'Дані тимчасово недоступні'];
    const changes=outageChangeItems(key,dayKey,entry);
-   const lines=changes?changes.map(v=>({text:v.text,color:v.color,strike:!!v.strike})):fallback.map(text=>({text,color:entry.status==='NoOutages'?'#72e6bd':entry.status==='WaitingForSchedule'?'#9cecff':'#ffffff',strike:false}));
+   const lines=changes?changes.map(v=>({text:v.text,color:v.color,strike:!!v.strike})):fallback.map(text=>({text,color:entry.status==='NoOutages'||fullDayPower?'#72e6bd':entry.status==='WaitingForSchedule'?'#9cecff':'#ffffff',strike:false}));
    const row=Math.floor(index/3),col=index%3;
    const x=padX+col*(cellW+gapX),y=gridTop+row*(cellH+gapY);
    const maxWidth=cellW*.72,centerX=x+cellW*.61;

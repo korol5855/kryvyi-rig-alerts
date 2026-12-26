@@ -34,11 +34,12 @@ class DailyGreetingWindowTests(unittest.TestCase):
 
     def test_no_outages_notice_only_after_last_outage_and_when_power_is_on(self):
         from detect_schedule_changes import GROUPS
-        now = datetime(2026, 12, 23, 13, 17, tzinfo=TZ)
+        now = datetime.now(TZ).replace(hour=13, minute=17, second=0, microsecond=0)
+        date_text = now.date().isoformat()
         schedule = {}
         for group in GROUPS:
             schedule[group] = {"today": {
-                "date": "2026-12-23",
+                "date": date_text,
                 "status": "ScheduleApplies",
                 "slots": [{"start": 0, "end": 1440, "type": "NotPlanned"}],
             }}
@@ -64,10 +65,11 @@ class DailyGreetingWindowTests(unittest.TestCase):
         self.assertTrue(all(item["kind"] == "no_outages_today" for item in result))
 
     def test_no_outages_notice_requires_all_18_groups_published(self):
-        now = datetime(2026, 12, 23, 13, 17, tzinfo=TZ)
+        now = datetime.now(TZ).replace(hour=13, minute=17, second=0, microsecond=0)
+        date_text = now.date().isoformat()
         schedule = {
             f"{number}.1": {"today": {
-                "date": "2026-12-23",
+                "date": date_text,
                 "status": "ScheduleApplies",
                 "slots": [{"start": 0, "end": 1440, "type": "NotPlanned"}],
             }}

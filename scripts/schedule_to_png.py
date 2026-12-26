@@ -114,6 +114,13 @@ def prepare_groups(schedule: dict, previous_schedule: dict, day_key: str) -> lis
                 off_lines = ["Екстрені відключення"]
             elif status == "WaitingForSchedule":
                 off_lines = ["Графік ще не опубліковано"]
+            elif status == "ScheduleApplies" and slots and all(
+                isinstance(slot, dict) and slot.get("type") == "NotPlanned"
+                for slot in slots
+            ):
+                # A complete published schedule with no outage intervals means
+                # power is planned to remain on all day, not that data is missing.
+                off_lines = ["Немає запланованих відключень"]
             else:
                 off_lines = ["Дані тимчасово недоступні"]
         old_entry = previous_schedule.get(key, {}).get(day_key, {})

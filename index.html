@@ -16126,3 +16126,12 @@ html[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-
   box-shadow:0 0 6px rgba(199,120,161,.28)!important;
 }
 </style>
+
+
+<style id="kr-original-24h-unknown-state-text-yellow">
+/* KR Original only: recolor the unknown-state label in the main 24-hour clock view. */
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="clock"].clock-state-unknown > #dashState{
+  color:var(--kr-warning,#ffb547)!important;
+  -webkit-text-fill-color:var(--kr-warning,#ffb547)!important;
+}
+</style>

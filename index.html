@@ -8020,148 +8020,172 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  const toggle=document.getElementById('snowToggle');
  const label=document.getElementById('snowToggleLabel');
  if(!toggle||!label)return;
+
  const canvas=document.createElement('canvas');
- canvas.id='krrSnowCanvas';canvas.setAttribute('aria-hidden','true');
+ canvas.id='krrSnowCanvas';
+ canvas.setAttribute('aria-hidden','true');
  document.documentElement.appendChild(canvas);
  const ctx=canvas.getContext('2d',{alpha:true});
  if(!ctx){canvas.remove();return;}
- let enabled=false,width=0,height=0,dpr=1,lastTime=0,frameId=0,flakes=[],lastPaint=0;
- let tilt=0,targetTilt=0,lastSurfaceScan=0,surfaces=[],settled=[];
+
+ let enabled=false;
+ let width=0,height=0,dpr=1,lastTime=0,frameId=0,flakes=[],lastPaint=0;
  const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const random=(a,b)=>Math.random()*(b-a)+a;
+ const random=(min,max)=>Math.random()*(max-min)+min;
+ const createFlake=(fromTop)=>({
+  x:random(0,width||window.innerWidth),
+  y:fromTop?random(-height,0):random(-40,height||window.innerHeight),
+  radius:random(.85,2.35),
+  speed:random(17,56),
+  drift:random(-8,8),
+  phase:random(0,Math.PI*2),
+  opacity:random(.30,.82),
+  depth:random(0,1),
+  rotation:random(0,Math.PI*2),
+  spin:random(-.22,.22)
+ });
  const STATE_KEY='krr_alerts_snow_session_state_v1';
  const navigation=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
- try{if(!navigation||navigation.type!=='reload')sessionStorage.removeItem(STATE_KEY)}catch(e){}
- function createFlake(fromTop){
-  return{x:random(0,width||innerWidth),y:fromTop?random(-height,0):random(-40,height||innerHeight),radius:random(.85,2.35),speed:random(17,56),drift:random(-8,8),phase:random(0,Math.PI*2),opacity:random(.30,.82),depth:random(0,1),rotation:random(0,Math.PI*2),spin:random(-.22,.22)};
- }
+ try{if(!navigation||navigation.type!=='reload')sessionStorage.removeItem(STATE_KEY)}catch(error){}
  function restoreMotionState(){
   try{
-   const raw=sessionStorage.getItem(STATE_KEY);if(!raw)return;
-   const state=JSON.parse(raw);if(!state||!Array.isArray(state.flakes)||!Number.isFinite(state.savedAt))return;
+   const raw=sessionStorage.getItem(STATE_KEY);
+   if(!raw)return;
+   const state=JSON.parse(raw);
+   if(!state||!Array.isArray(state.flakes)||!Number.isFinite(state.savedAt))return;
    const elapsed=Math.max(0,Math.min((Date.now()-state.savedAt)/1000,300));
-   const ow=Math.max(1,Number(state.width)||innerWidth),oh=Math.max(1,Number(state.height)||innerHeight);
-   width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);
+   const oldWidth=Math.max(1,Number(state.width)||window.innerWidth);
+   const oldHeight=Math.max(1,Number(state.height)||window.innerHeight);
+   width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
    flakes=state.flakes.filter(f=>f&&Number.isFinite(f.x)&&Number.isFinite(f.y)&&Number.isFinite(f.speed));
-   for(const f of flakes){f.x=f.x/ow*width;f.y=((f.y/oh*height+f.speed*elapsed+8)%(height+16))-8;}
-  }catch(e){}
+   for(const f of flakes){
+    f.x=f.x/oldWidth*width;
+    f.y=f.y/oldHeight*height;
+    const fall=f.speed*elapsed;
+    f.y=((f.y+fall+8)%(height+16))-8;
+    const drift=(Number(f.drift)||0)*elapsed;
+    const sway=(5/0.00038)*(Math.cos((Number(f.phase)||0))-
+      Math.cos((Number(f.phase)||0)+elapsed*.00038));
+    f.x=((f.x+drift+sway+8)%(width+16))-8;
+    f.rotation=(Number(f.rotation)||0)+(Number(f.spin)||0)*elapsed;
+   }
+  }catch(error){console.warn('[KRR snow] Could not restore motion state.',error)}
  }
  function saveMotionState(){
   if(!enabled||!flakes.length)return;
-  try{sessionStorage.setItem(STATE_KEY,JSON.stringify({savedAt:Date.now(),width,height,flakes}))}catch(e){}
+  try{sessionStorage.setItem(STATE_KEY,JSON.stringify({savedAt:Date.now(),width,height,flakes}))}
+  catch(error){}
  }
  restoreMotionState();
  function resize(){
-  dpr=Math.min(devicePixelRatio||1,1.25);width=Math.max(1,innerWidth);height=Math.max(1,innerHeight);
-  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-  canvas.style.width=width+'px';canvas.style.height=height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  dpr=Math.min(window.devicePixelRatio||1,1.25);
+  width=Math.max(1,window.innerWidth);
+  height=Math.max(1,window.innerHeight);
+  canvas.width=Math.round(width*dpr);
+  canvas.height=Math.round(height*dpr);
+  canvas.style.width=width+'px';
+  canvas.style.height=height+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   const count=Math.min(110,Math.max(44,Math.round(width*height/13000)));
-  if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(true))}else if(flakes.length>count)flakes.length=count;
-  lastSurfaceScan=0;
+  if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(true))}
+  else if(flakes.length>count)flakes.length=count;
  }
- const visible=(el)=>{
-  const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
-  return r.width>90&&r.height>34&&r.bottom>0&&r.top<height&&cs.display!=='none'&&cs.visibility!=='hidden'&&Number(cs.opacity||1)>.05;
- };
- function scanSurfaces(time){
-  if(time-lastSurfaceScan<850)return;lastSurfaceScan=time;
-  const selector='[class*="card"],[class*="panel"],[class*="block"],.dash-hero,.dash-section-head,.dash-section,.schedule-card,article,section';
-  const found=[];
-  document.querySelectorAll(selector).forEach(el=>{
-   if(el===canvas||el.closest('#krrSnowCanvas')||!visible(el))return;
-   const r=el.getBoundingClientRect();
-   if(r.width>width*.96&&r.height>height*.82)return;
-   if(found.some(x=>Math.abs(x.y-r.top)<5&&Math.abs(x.x-r.left)<8&&Math.abs(x.w-r.width)<12))return;
-   found.push({x:Math.max(0,r.left),y:Math.max(0,r.top),w:Math.min(width-r.left,r.width),h:r.height});
-  });
-  surfaces=found.slice(0,90);
- }
- function snowColor(alpha,theme){
-  if(theme==='kr-snow')return 'rgba(74,151,196,'+alpha+')';
-  if(theme==='kr-aurora')return 'rgba(255,245,255,'+alpha+')';
-  return 'rgba(235,246,255,'+alpha+')';
- }
- function drawFlake(f,color,aurora){
-  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rotation);ctx.lineCap='round';
-  if(aurora){ctx.shadowColor='rgba(30,20,48,.48)';ctx.shadowBlur=Math.max(1,f.radius);}
+ function drawSnowflake(flake,color,auroraTheme){
+  const r=flake.radius;
+  ctx.save();
+  ctx.translate(flake.x,flake.y);
+  ctx.rotate(flake.rotation);
+  ctx.lineCap='round';
+  if(auroraTheme){
+   ctx.shadowColor='rgba(30,20,48,.58)';
+   ctx.shadowBlur=Math.max(1.1,r*1.05);
+   ctx.shadowOffsetX=0;
+   ctx.shadowOffsetY=0;
+  }
   ctx.beginPath();
-  for(let a=0;a<6;a++){const an=a*Math.PI/3,x=Math.cos(an),y=Math.sin(an);ctx.moveTo(0,0);ctx.lineTo(x*f.radius*2.1,y*f.radius*2.1);const bx=x*f.radius*1.15,by=y*f.radius*1.15;for(const side of [-1,1]){const ba=an+side*.78;ctx.moveTo(bx,by);ctx.lineTo(bx+Math.cos(ba)*f.radius*.72,by+Math.sin(ba)*f.radius*.72);}}
-  ctx.lineWidth=Math.max(.65,f.radius*.30);ctx.strokeStyle=color;ctx.stroke();ctx.restore();
+  for(let arm=0;arm<6;arm++){
+   const angle=arm*Math.PI/3;
+   const x=Math.cos(angle),y=Math.sin(angle);
+   ctx.moveTo(0,0);
+   ctx.lineTo(x*r*2.1,y*r*2.1);
+   const bx=x*r*1.15,by=y*r*1.15;
+   for(const side of [-1,1]){
+    const branchAngle=angle+side*.78;
+    ctx.moveTo(bx,by);
+    ctx.lineTo(bx+Math.cos(branchAngle)*r*.72,by+Math.sin(branchAngle)*r*.72);
+   }
+  }
+  ctx.lineWidth=Math.max(.65,r*.30);
+  ctx.strokeStyle=color;
+  ctx.stroke();
+  ctx.restore();
  }
  function draw(time){
-  if(!enabled||document.hidden){frameId=0;lastTime=0;lastPaint=0;return;}
-  if(lastPaint&&time-lastPaint<32){frameId=requestAnimationFrame(draw);return;}
-  const dt=lastTime?Math.min((time-lastTime)/1000,.05):0;lastTime=time;lastPaint=time;
-  tilt+=(targetTilt-tilt)*Math.min(1,dt*2.8);
-  scanSurfaces(time);ctx.clearRect(0,0,width,height);
-  const theme=document.documentElement.dataset.krrSelectedTheme||document.documentElement.dataset.krrTheme||'kr-original';
-  const light=theme==='kr-snow',aurora=theme==='kr-aurora';
-  const drift=tilt*30;
-  for(const f of flakes){
-   f.y+=f.speed*dt;f.x+=(f.drift+Math.sin(time*.00038+f.phase)*5+drift*f.depth)*dt;f.rotation+=f.spin*dt;
-   let landed=false;
-   if(f.y>0&&f.y<height){
-    for(const surface of surfaces){
-     if(f.x>=surface.x&&f.x<=surface.x+surface.w&&f.y>=surface.y-2&&f.y<=surface.y+3&&f.speed>20){
-      if(settled.length<190)settled.push({x:f.x,y:surface.y+1,r:random(.7,1.55),born:time,life:random(6500,11500),vx:random(-5,5)});
-      landed=true;break;
-     }
-    }
-   }
-   if(landed||f.y>height+8){Object.assign(f,createFlake(true));f.y=-8;continue;}
-   if(f.x>width+8)f.x=-8;else if(f.x<-8)f.x=width+8;
-   const depth=f.depth<.33?.46:f.depth<.66?.68:1;
-   const alpha=f.opacity*depth*(light?1.05:1.1);
-   drawFlake(f,snowColor(Math.min(.96,alpha),theme),aurora);
+  if(!enabled||document.hidden){frameId=0;lastTime=0;lastPaint=0;return}
+  if(lastPaint&&time-lastPaint<32){frameId=window.requestAnimationFrame(draw);return}
+  const delta=lastTime?Math.min((time-lastTime)/1000,.05):0;
+  lastTime=time;lastPaint=time;
+  ctx.clearRect(0,0,width,height);
+  const selectedTheme=document.documentElement.dataset.krrSelectedTheme||document.documentElement.dataset.krrTheme||'kr-original';
+  const lightTheme=selectedTheme==='kr-snow';
+  const auroraTheme=selectedTheme==='kr-aurora';
+  for(const flake of flakes){
+   flake.y+=flake.speed*delta;
+   flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*5)*delta;
+   flake.rotation+=flake.spin*delta;
+   if(flake.y>height+8){Object.assign(flake,createFlake(true));flake.y=-8}
+   if(flake.x>width+8)flake.x=-8;
+   else if(flake.x<-8)flake.x=width+8;
+   const depthAlpha=flake.depth<.33?.46:flake.depth<.66?.68:1;
+   const alpha=flake.opacity*depthAlpha;
+   const color=lightTheme
+    ?'rgba(48,137,195,'+Math.min(.95,alpha*1.25)+')'
+    :auroraTheme
+     ?'rgba(255,255,255,'+Math.min(.96,alpha*1.25)+')'
+     :'rgba(255,255,255,'+Math.min(.98,alpha*1.10)+')';
+   drawSnowflake(flake,color,auroraTheme);
   }
-  const now=time;
-  settled=settled.filter(p=>now-p.born<p.life);
-  for(const p of settled){
-   const age=(now-p.born)/p.life,fade=Math.min(1,(1-age)*2.8);
-   p.x+= (p.vx+tilt*24)*dt;
-   ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.2,p.r*(1-age*.45)),0,Math.PI*2);
-   ctx.fillStyle=snowColor(.42*fade,theme);ctx.fill();
-  }
-  frameId=requestAnimationFrame(draw);
+  frameId=window.requestAnimationFrame(draw);
  }
- function start(){if(!enabled||document.hidden||frameId)return;resize();frameId=requestAnimationFrame(draw);}
- function stop(){if(frameId)cancelAnimationFrame(frameId);frameId=0;lastTime=0;lastPaint=0;ctx.clearRect(0,0,width,height);settled=[];}
- function onOrientation(e){
-  if(typeof e.gamma!=='number'||!Number.isFinite(e.gamma))return;
-  targetTilt=Math.max(-1,Math.min(1,e.gamma/28));
+ function start(){
+  if(!enabled||document.hidden||frameId)return;
+  resize();
+  frameId=window.requestAnimationFrame(draw);
  }
- async function requestTiltPermission(){
-  try{
-   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    const permission=await DeviceOrientationEvent.requestPermission();
-    if(permission==='granted')window.addEventListener('deviceorientation',onOrientation,{passive:true});
-   }else if('DeviceOrientationEvent' in window){
-    window.addEventListener('deviceorientation',onOrientation,{passive:true});
-   }
-  }catch(e){}
+ function stop(){
+  if(frameId)window.cancelAnimationFrame(frameId);
+  frameId=0;lastTime=0;lastPaint=0;
+  ctx.clearRect(0,0,width,height);
  }
  function render(){
   document.documentElement.classList.toggle('krr-snow-enabled',enabled);
   toggle.setAttribute('aria-checked',String(enabled));
   const action=enabled?'Вимкнути сніг':'Увімкнути сніг';
-  toggle.setAttribute('aria-label',action);label.textContent=action;
+  toggle.setAttribute('aria-label',action);
+  label.textContent=action;
   if(enabled)start();else stop();
  }
- function save(){try{localStorage.setItem(KEY,enabled?'1':'0')}catch(e){}}
- try{const saved=localStorage.getItem(KEY);enabled=saved===null?true:saved==='1'}catch(e){enabled=true;}
+ function save(){
+  try{localStorage.setItem(KEY,enabled?'1':'0')}
+  catch(error){console.warn('[KRR snow] Could not save preference.',error)}
+ }
+ try{const savedPreference=localStorage.getItem(KEY);enabled=savedPreference===null?true:savedPreference==='1'}catch(error){enabled=true}
  if(reducedMotion&&enabled)enabled=false;
- window.addEventListener('deviceorientation',onOrientation,{passive:true});
  toggle.addEventListener('click',()=>{
-  enabled=!enabled;save();
-  if(enabled)requestTiltPermission();
+  enabled=!enabled;
+  save();
   render();
  });
  window.addEventListener('resize',()=>{if(enabled)resize()},{passive:true});
  window.addEventListener('pagehide',saveMotionState);
  window.addEventListener('beforeunload',saveMotionState);
  window.setInterval(saveMotionState,250);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){saveMotionState();stop()}else start();});
- window.addEventListener('storage',e=>{if(e.key!==KEY)return;enabled=e.newValue==='1';render();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){saveMotionState();stop()}else start()});
+ window.addEventListener('storage',event=>{
+  if(event.key!==KEY)return;
+  enabled=event.newValue==='1';
+  render();
+ });
  render();
 })();
 </script>

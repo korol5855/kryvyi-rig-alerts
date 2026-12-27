@@ -8639,6 +8639,20 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
   opacity:.48!important;filter:none!important;
 }
 </style>
+
+<style id="kr-original-main-timeline-elapsed-fill">
+/* KR Original: additionally darken only elapsed fills in the main Time Scale view.
+   Keep the already-adjusted 12h/24h clock untouched; current and future timeline segments stay unchanged. */
+:root:is([data-krr-selected-theme="kr-original"],[data-krr-theme="kr-original"]) #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed.on {
+  background:#15513D!important;background-image:none!important;opacity:1!important;filter:none!important;
+}
+:root:is([data-krr-selected-theme="kr-original"],[data-krr-theme="kr-original"]) #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed.off {
+  background:#63313A!important;background-image:none!important;opacity:1!important;filter:none!important;
+}
+:root:is([data-krr-selected-theme="kr-original"],[data-krr-theme="kr-original"]) #dashHero[data-view-mode="timeline"] .dash-scale-segment.elapsed.unknown {
+  background:#414D59!important;background-image:none!important;opacity:1!important;filter:none!important;
+}
+</style>
 </body>
 
 

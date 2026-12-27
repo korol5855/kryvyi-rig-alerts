@@ -2504,7 +2504,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       colors.push(color+' '+left+'%',color+' '+right+'%');
       borderColors.push(borderColor+' '+left+'%',borderColor+' '+right+'%');
      });
-     const states=[...new Set(inside.map(x=>x.type))],auroraUniform=states.length===1?{on:'linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)',off:'linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)',unknown:'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)'}[states[0]]:states.length===0?'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)':null,bg=auroraTheme?(auroraUniform||(colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)')):colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456';
+     const states=[...new Set(inside.map(x=>x.type))],auroraUniform=states.length===1?{on:'linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)',off:'linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)',unknown:'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)'}[states[0]]:states.length===0?'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)':null,bg=auroraTheme?(auroraUniform||(colors.length?'linear-gradient(90deg,'+smoothColorStops(colors).join(',')+')':'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)')):colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456';
      const current=dayKey==='today'&&Math.floor(sec/3600)===h,stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed',mixedSnow=snowTheme&&!auroraTheme&&states.length>1,tileStyle=mixedSnow?'background:'+bg+'!important;background-image:'+bg+'!important;border:1px solid #bdcbd5!important;':'background:'+bg+((auroraTheme||(snowTheme&&states.length>1))?'!important':'');
      return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="'+tileStyle+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
@@ -2685,7 +2685,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       cursor=b;
      });
      if(cursor<end){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' 100%')}
-     if(stops.length){const gradient='linear-gradient(180deg,'+stops.join(',')+')';mixedStyle=auroraTheme?' style="background:'+gradient+'!important;background-image:'+gradient+'!important" ':' style="background:'+gradient+'" ';}
+     if(stops.length){const smoothStops=auroraTheme?smoothColorStops(stops):stops,gradient='linear-gradient(180deg,'+smoothStops.join(',')+')';mixedStyle=auroraTheme?' style="background:'+gradient+'!important;background-image:'+gradient+'!important" ':' style="background:'+gradient+'" ';}
     }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');
@@ -2795,8 +2795,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
     const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',color=auroraTheme?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
     const edgeColor=auroraTheme?{on:'#42BCA9',off:'#C778A1',unknown:'#8EABC4'}:snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'#61efbd',off:'#f17b8a',unknown:'#71869a'};
-    const stops=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
-    const edgeStops=ranges.flatMap(x=>[edgeColor[x.type]+' '+(x.a/60*100).toFixed(2)+'%',edgeColor[x.type]+' '+(x.b/60*100).toFixed(2)+'%']).join(',');
+    const stopsRaw=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']),stops=(auroraTheme?smoothColorStops(stopsRaw):stopsRaw).join(',');
+    const edgeStopsRaw=ranges.flatMap(x=>[edgeColor[x.type]+' '+(x.a/60*100).toFixed(2)+'%',edgeColor[x.type]+' '+(x.b/60*100).toFixed(2)+'%']),edgeStops=(auroraTheme?smoothColorStops(edgeStopsRaw):edgeStopsRaw).join(',');
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
     const label=String(hour).padStart(2,'0');
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
@@ -15179,108 +15179,145 @@ body:not(.krr-schedule-tab-view)
 
 
 <style id="kr-aurora-detailed-schedule-state-palette-final">
-/* Aurora Detailed Schedule only. State colors mirror the established mineral palette. */
+/* Aurora Detailed Schedule only. Original/Snow state logic, translated to Aurora's mineral palette. */
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage{
-  --krr-aurora-schedule-on:linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%);
-  --krr-aurora-schedule-off:linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%);
-  --krr-aurora-schedule-unknown:linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%);
+ --krr-aurora-schedule-on:linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%);
+ --krr-aurora-schedule-off:linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%);
+ --krr-aurora-schedule-unknown:linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%);
+ --krr-aurora-schedule-triad:linear-gradient(105deg,rgba(66,188,169,.34) 0%,rgba(105,205,185,.25) 34%,rgba(148,138,181,.27) 50%,rgba(216,142,174,.25) 66%,rgba(181,139,198,.34) 100%);
+}
+/* Powered: muted teal/mint/blue. */
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.on,.dash-scale-segment.on,.daily-heat-cell.on,.daily-group-period.on,
+ .dtek18-cell.on,.dayweather-hour.on
+){
+ background:var(--krr-aurora-schedule-on)!important;background-image:var(--krr-aurora-schedule-on)!important;
+ background-color:#42BCA9!important;border-color:#77B8D0!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-shadow:0 1px 2px rgba(25,36,54,.42)!important;box-shadow:none!important;
+ background-blend-mode:normal!important;
+}
+/* Outage: dusty rose/lavender. */
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.off,.dash-scale-segment.off,.daily-heat-cell.off,.daily-group-period.off,
+ .dtek18-cell.off,.dayweather-hour.off
+){
+ background:var(--krr-aurora-schedule-off)!important;background-image:var(--krr-aurora-schedule-off)!important;
+ background-color:#C778A1!important;border-color:#B58BC6!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-shadow:0 1px 2px rgba(25,20,45,.44)!important;box-shadow:none!important;
+ background-blend-mode:normal!important;
+}
+/* No data: violet-blue neutral, explicitly applied to each view's empty state. */
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.unknown,.dash-scale-segment.unknown,
+ .daily-heat-cell.unknown,.daily-heat-cell.na,.daily-group-period.unknown,.daily-group-period.na,
+ .dtek18-cell.unknown,.dtek18-cell.na,.dayweather-hour.unknown,.dayweather-hour.na,
+ .daily-group-no-data,.line.na
+){
+ background:var(--krr-aurora-schedule-unknown)!important;background-image:var(--krr-aurora-schedule-unknown)!important;
+ background-color:#948AB5!important;border-color:#8EABC4!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-shadow:0 1px 2px rgba(25,20,45,.4)!important;box-shadow:none!important;
+ background-blend-mode:normal!important;
 }
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .dash-segment.on,.dash-scale-segment.on,.daily-heat-cell.on,.daily-group-period.on,
-  .dtek18-cell.on,.dayweather-hour.on,.daily-upcoming-event.on,.daily-interval.on
+ .daily-heat-cell:not(.on):not(.off):not(.mixed),
+ .daily-group-period:not(.on):not(.off):not(.mixed),
+ .dtek18-cell:not(.on):not(.off):not(.mixed),
+ .dayweather-hour:not(.on):not(.off):not(.mixed)
 ){
-  background:var(--krr-aurora-schedule-on)!important;background-image:var(--krr-aurora-schedule-on)!important;
-  background-color:#42BCA9!important;border-color:#77B8D0!important;
-  color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
-  text-shadow:0 1px 2px rgba(25,36,54,.38)!important;box-shadow:none!important;
+ background:var(--krr-aurora-schedule-unknown)!important;background-image:var(--krr-aurora-schedule-unknown)!important;
+ background-color:#948AB5!important;border-color:#8EABC4!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-shadow:0 1px 2px rgba(25,20,45,.4)!important;
 }
+/* Mixed-hour tiles keep their time proportions; JS softens each two-/three-colour boundary. */
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .dash-segment.off,.dash-scale-segment.off,.daily-heat-cell.off,.daily-group-period.off,
-  .dtek18-cell.off,.dayweather-hour.off,.daily-upcoming-event.off,.daily-interval.off
+ .daily-heat-cell.mixed,.dtek18-cell.mixed,.dayweather-hour.mixed
 ){
-  background:var(--krr-aurora-schedule-off)!important;background-image:var(--krr-aurora-schedule-off)!important;
-  background-color:#C778A1!important;border-color:#B58BC6!important;
-  color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
-  text-shadow:0 1px 2px rgba(25,20,45,.4)!important;box-shadow:none!important;
+ border-color:rgba(224,213,244,.78)!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-shadow:0 1px 2px rgba(25,20,45,.45)!important;
+ background-blend-mode:normal!important;filter:none!important;opacity:1!important;mix-blend-mode:normal!important;
 }
-:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .dash-segment.unknown,.dash-scale-segment.unknown,.daily-heat-cell.unknown,.daily-heat-cell.na,
-  .daily-group-period.unknown,.dtek18-cell.unknown,.dtek18-cell.na,.dayweather-hour.unknown,
-  .daily-group-no-data,.line.na
-){
-  background:var(--krr-aurora-schedule-unknown)!important;background-image:var(--krr-aurora-schedule-unknown)!important;
-  background-color:#948AB5!important;border-color:#8EABC4!important;
-  color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
-  text-shadow:0 1px 2px rgba(25,20,45,.35)!important;box-shadow:none!important;
-}
-/* Preserve chronological hard stops in mixed two-state and three-state hour cells. */
-:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .daily-heat-cell.mixed,.dtek18-cell.mixed,.dayweather-hour.mixed
-){
-  border-color:rgba(224,213,244,.72)!important;
-  color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
-  text-shadow:0 1px 2px rgba(25,20,45,.45)!important;
-  background-blend-mode:normal!important;filter:none!important;opacity:1!important;
-}
-/* Empty-result panels and missing-data labels use Aurora's violet-blue neutral, not white. */
-:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .daily-upcoming-empty,.daily-intervals-empty
-){
-  background:linear-gradient(120deg,rgba(148,138,181,.28) 0%,rgba(166,155,200,.30) 52%,rgba(142,171,196,.25) 100%)!important;
-  background-color:rgba(148,138,181,.25)!important;border-color:rgba(166,155,200,.62)!important;
-  color:#f4efff!important;-webkit-text-fill-color:#f4efff!important;
+/* Interval and upcoming-event cards share the same green/red state families. */
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval{
+ background:linear-gradient(120deg,rgba(199,120,161,.34) 0%,rgba(216,142,174,.27) 52%,rgba(181,139,198,.32) 100%)!important;
+ background-color:rgba(199,120,161,.30)!important;border-color:rgba(216,142,174,.62)!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
 }
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on{
-  background:linear-gradient(120deg,rgba(66,188,169,.20),rgba(105,205,185,.16),rgba(119,184,208,.18))!important;
-  border-left-color:#42BCA9!important;border-color:rgba(119,184,208,.55)!important;
+ background:linear-gradient(120deg,rgba(66,188,169,.30) 0%,rgba(105,205,185,.23) 52%,rgba(119,184,208,.27) 100%)!important;
+ background-color:rgba(66,188,169,.26)!important;border-left-color:#42BCA9!important;border-color:rgba(119,184,208,.58)!important;
 }
-:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off,
-:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval{
-  background:linear-gradient(120deg,rgba(199,120,161,.22),rgba(216,142,174,.17),rgba(181,139,198,.19))!important;
-  border-left-color:#C778A1!important;border-color:rgba(216,142,174,.58)!important;
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off{
+ background:linear-gradient(120deg,rgba(199,120,161,.30) 0%,rgba(216,142,174,.23) 52%,rgba(181,139,198,.27) 100%)!important;
+ background-color:rgba(199,120,161,.26)!important;border-left-color:#C778A1!important;border-color:rgba(216,142,174,.60)!important;
 }
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval.is-current{
-  border-color:#D88EAE!important;box-shadow:inset 0 0 0 1px rgba(216,142,174,.22)!important;
+ border-color:#D88EAE!important;box-shadow:inset 0 0 0 1px rgba(216,142,174,.26)!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-top em{
+ background:linear-gradient(120deg,#C778A1 0%,#D88EAE 55%,#B58BC6 100%)!important;
+ border-color:#B58BC6!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
 }
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on .daily-upcoming-event-head span{
-  color:#9CE7D6!important;-webkit-text-fill-color:#9CE7D6!important;
+ color:#9CE7D6!important;-webkit-text-fill-color:#9CE7D6!important;
 }
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off .daily-upcoming-event-head span,
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-top :is(strong,small,em){
+ color:#F0B7D0!important;-webkit-text-fill-color:#F0B7D0!important;
+}
+/* Empty result panels and no-data labels: no white/light Snow squares in Aurora. */
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .daily-upcoming-event.off .daily-upcoming-event-head span,.daily-interval-top small,.daily-interval-top em
-){color:#F0B7D0!important;-webkit-text-fill-color:#F0B7D0!important}
+ .daily-upcoming-empty,.daily-intervals-empty,.daily-group-no-data
+){
+ background:var(--krr-aurora-schedule-unknown)!important;background-image:var(--krr-aurora-schedule-unknown)!important;
+ background-color:#948AB5!important;border-color:#8EABC4!important;
+ color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ text-shadow:0 1px 2px rgba(25,20,45,.4)!important;box-shadow:none!important;
+}
+/* Three-state panels blend teal, neutral violet and dusty rose continuously. */
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .daily-heat-legend i.on,.dash-timeline-legend i.tl-on
-){background:linear-gradient(135deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)!important}
+ .dash-section-head:has(.dash-timeline-legend),.daily-current-count
+){
+ background:var(--krr-aurora-schedule-triad)!important;background-color:rgba(148,138,181,.24)!important;
+ border-color:rgba(224,213,244,.58)!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on,
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on *{
+ color:#9CE7D6!important;-webkit-text-fill-color:#9CE7D6!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off,
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off *{
+ color:#F0B7D0!important;-webkit-text-fill-color:#F0B7D0!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on .daily-count-dot{
+ background:linear-gradient(135deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)!important;border:0!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off .daily-count-dot{
+ background:linear-gradient(135deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)!important;border:0!important;box-shadow:none!important;
+}
+/* State legends match the same palette. Mixed is a softened two-state transition. */
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .daily-heat-legend i.off,.dash-timeline-legend i.tl-off
-){background:linear-gradient(135deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)!important}
+ .daily-heat-legend i.on,.dash-timeline-legend i.tl-on
+){background:var(--krr-aurora-schedule-on)!important}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-legend i.off,.dash-timeline-legend i.tl-off
+){background:var(--krr-aurora-schedule-off)!important}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-legend i.unknown,.dash-timeline-legend i.tl-unknown
+){background:var(--krr-aurora-schedule-unknown)!important}
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-legend i.mixed{
-  background:linear-gradient(90deg,#69CDB9 0 50%,#D88EAE 50% 100%)!important;
+ background:linear-gradient(90deg,#69CDB9 0%,#7BC0BA 46%,#A59FBB 54%,#D88EAE 100%)!important;
 }
-:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage :is(
-  .daily-heat-legend i.unknown,.dash-timeline-legend i.tl-unknown
-){background:linear-gradient(135deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)!important}
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-on){
-  color:#9CE7D6!important;-webkit-text-fill-color:#9CE7D6!important;
+ color:#9CE7D6!important;-webkit-text-fill-color:#9CE7D6!important;
 }
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-off){
-  color:#F0B7D0!important;-webkit-text-fill-color:#F0B7D0!important;
+ color:#F0B7D0!important;-webkit-text-fill-color:#F0B7D0!important;
 }
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-unknown){
-  color:#D2C7E8!important;-webkit-text-fill-color:#D2C7E8!important;
-}
-
-/* Group chips inherit the event status in Upcoming Changes and Outage Intervals; selected-group markers remain untouched. */
-:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-group:not(.selected-group){
-  background:linear-gradient(120deg,rgba(199,120,161,.92) 0%,rgba(216,142,174,.92) 52%,rgba(181,139,198,.92) 100%)!important;
-  border-color:#C778A1!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
-}
-:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on .daily-upcoming-group:not(.selected-group){
-  background:linear-gradient(120deg,rgba(66,188,169,.92) 0%,rgba(105,205,185,.92) 52%,rgba(119,184,208,.92) 100%)!important;
-  border-color:#42BCA9!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
-}
-:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off .daily-upcoming-group:not(.selected-group){
-  background:linear-gradient(120deg,rgba(199,120,161,.92) 0%,rgba(216,142,174,.92) 52%,rgba(181,139,198,.92) 100%)!important;
-  border-color:#C778A1!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+ color:#D2C7E8!important;-webkit-text-fill-color:#D2C7E8!important;
 }
 </style>

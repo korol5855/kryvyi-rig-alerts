@@ -15389,3 +15389,35 @@ body:not(.krr-schedule-tab-view)
  filter:none!important;
 }
 </style>
+<style id="tomorrow-preview-display-only-final">
+/* Tomorrow is read-only preview: retain schedule colors and hour marks, suppress live mechanisms only. */
+body.tomorrow-static #dashDial .dash-hand,
+body.tomorrow-static #dashDial .dash-center-label,
+body.tomorrow-static #dashDial #dashCenterCountdown,
+body.tomorrow-static #dashAltView .dash-alt-countdown,
+body.tomorrow-static #dashAltView .dash-alt-details,
+body.tomorrow-static #dashAgendaView .dash-agenda-countdown,
+body.tomorrow-static #dashDtekGridView .dtek-grid-timer,
+body.tomorrow-static #dashTwelveView #twelveHand,
+body.tomorrow-static #dashTwelveView #twelveHandDot,
+body.tomorrow-static #dashTwelveView .twelve-info,
+body.tomorrow-static #dashTwelveView .twelve-intervals,
+body.tomorrow-static #dashMinimalView .dash-minimal-label,
+body.tomorrow-static #dashMinimalView .dash-minimal-countdown,
+body.tomorrow-static #dashMinimalView .dash-minimal-next,
+body.tomorrow-static #dashMinimalView .dash-minimal-events,
+body.tomorrow-static #dashCompareView .dash-compare-countdown,
+body.tomorrow-static #dashEvents,
+body.tomorrow-static .dash-progress,
+body.tomorrow-static .dash-now,
+body.tomorrow-static .dash-scale-now{
+ display:none!important;
+}
+body.tomorrow-static #dashTwelveView .twelve-layout{
+ grid-template-columns:minmax(0,1fr)!important;
+ justify-items:center!important;
+}
+body.tomorrow-static #dashTwelveView .twelve-dial-wrap{
+ grid-column:1!important;
+}
+</style>

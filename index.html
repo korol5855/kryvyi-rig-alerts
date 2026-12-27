@@ -2404,7 +2404,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):snow24?(p.type==='on'?'#8bc9a8':p.type==='off'?'#e2a0aa':'#e5dcf2'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
    const currentColor=aurora24||snow24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
-   if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,(aurora24||snow24)?1:1,p.type);
+   if(showElapsed&&split>p.a)addArc(p.a,split,baseColor,baseR,14,false,.48,p.type);
    if(p.b>split){addArc(split,p.b,current?currentColor:baseColor,baseR,current?17:(dayKey==='tomorrow'&&p.type==='off'?17:14),current);}
   }
   let ticks='',labels='';
@@ -2728,7 +2728,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    }
   });
   let labels='',ticks='';
-  for(let h=1;h<=11;h++){const a=h/12*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a),hourMinute=half+h*60,hourSlot=slots.find(x=>hourMinute>=x.a&&hourMinute<x.b),hourState=hourSlot?.type||'unknown',hourColor=auroraTheme?(hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A'):'#526779',elapsedHour=dayKey==='today'&&hourMinute<minute,labelColor=auroraTheme?hourColor:'#526779',tickColor=auroraTheme?hourColor:snowTheme?'#9db2c1':'#71839a';labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="'+labelColor+'" fill-opacity="'+(elapsedHour&&!(!auroraTheme&&!snowTheme)?'.48':'1')+'">'+String(h).padStart(2,'0')+'</text>';ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+tickColor+'" stroke-opacity="'+(auroraTheme?'.9':'1')+'" stroke-width="1"/>'}
+  for(let h=1;h<=11;h++){const a=h/12*Math.PI*2-Math.PI/2,p=polar(127,a),p1=polar(113,a),p2=polar(119,a),hourMinute=half+h*60,hourSlot=slots.find(x=>hourMinute>=x.a&&hourMinute<x.b),hourState=hourSlot?.type||'unknown',hourColor=auroraTheme?(hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A'):'#526779',elapsedHour=dayKey==='today'&&hourMinute<minute,labelColor=auroraTheme?hourColor:'#526779',tickColor=auroraTheme?hourColor:snowTheme?'#9db2c1':'#71839a';labels+='<text x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="'+labelColor+'" fill-opacity="'+(elapsedHour?'.48':'1')+'">'+String(h).padStart(2,'0')+'</text>';ticks+='<line x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+tickColor+'" stroke-opacity="'+(auroraTheme?'.9':'1')+'" stroke-width="1"/>'}
   const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),handColor=auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):snowTheme?'#9874c7':'#f4c36a',status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
   const remaining=active?Math.max(0,Math.round(active.b*60-(dayKey==='today'?sec:0))):null,count=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
   let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(1440,x.b)-Math.max(0,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});
@@ -8618,23 +8618,23 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
   background-image:none!important;border-color:var(--kr-original-state-off-edge)!important;
   color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;filter:none!important;
 }
-/* KR Original: elapsed 24h/12h state arcs and past vertical-agenda rows keep full palette intensity. */
+/* KR Original: elapsed hours are dimmed consistently; future/current hours retain full intensity. */
 :root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed{
-  stroke-opacity:1!important;opacity:1!important;
+  stroke-opacity:.48!important;opacity:.48!important;
 }
-:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc{
-  opacity:1!important;
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-on,
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-off{
+  opacity:.48!important;
 }
 :root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg text{
-  fill-opacity:1!important;
+  fill-opacity:.48!important;
 }
 :root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.past{
-  opacity:1!important;filter:none!important;
+  opacity:.48!important;filter:none!important;
 }
-/* Do not dim elapsed active hours: their state color remains identical to future hours. */
 :root[data-krr-selected-theme="kr-original"] #dashHero .dash-segment.elapsed,
 :root[data-krr-selected-theme="kr-original"] #dailySchedulePage .dash-segment.elapsed{
-  opacity:1!important;filter:none!important;
+  opacity:.48!important;filter:none!important;
 }
 </style>
 </body>

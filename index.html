@@ -2222,7 +2222,7 @@ function renderGroups(){
  $('scheduleDate').textContent=(selectedGroup?'Індивідуальний графік · група '+displayGroup(selectedGroup):keys.length+' груп')+' · '+expectedDate.toLocaleDateString('uk-UA');
  const heading=$('scheduleHeading');if(heading)heading.textContent=selectedGroup?'Індивідуальний графік':'Зведений розклад груп';
  updateLastUpdated();
- const statusText=validCount===keys.length?'Графік актуальної дати. Автоматичне оновлення кожні 5 хвилин.':validCount===0?'Графік на цю дату ще не отримано. Старі дані не показуємо як актуальні. Автоматично перевіряємо джерела кожні 5 хвилин.':'Частина груп ще не має графіка на цю дату. Автоматично перевіряємо джерела кожні 5 хвилин.';$('scheduleStatus').textContent=dataStale?'Не вдалося підтвердити оновлення джерела. Показані останні збережені дані; вони можуть бути неактуальними.':statusText;
+ const statusText=validCount===keys.length?'Графік актуальної дати. Автоматичне оновлення щохвилини.':validCount===0?'Графік на цю дату ще не отримано. Старі дані не показуємо як актуальні. Автоматично перевіряємо джерела щохвилини.':'Частина груп ще не має графіка на цю дату. Автоматично перевіряємо джерела щохвилини.';$('scheduleStatus').textContent=dataStale?'Не вдалося підтвердити оновлення джерела. Показані останні збережені дані; вони можуть бути неактуальними.':statusText;
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x.dataset.day===dayKey));renderGroups();render()}));
 const dailyOpen=document.getElementById('openDailySchedule');
@@ -2333,7 +2333,7 @@ async function exportScheduleImage(){
   },'image/png');
  }catch(e){$('scheduleStatus').textContent=e.message||'Не вдалося створити картинку.';button.disabled=false;button.classList.remove('camera-busy');button.textContent='📷'}
 }
-renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule()},300000);setInterval(()=>{if(!document.hidden)renderGroups()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-lastLoadAt>60000)loadSchedule();else renderGroups()}});
+renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule()},30000);setInterval(()=>{if(!document.hidden)renderGroups()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-lastLoadAt>15000)loadSchedule();else renderGroups()}});
 </script>
 <script>
 (function(){

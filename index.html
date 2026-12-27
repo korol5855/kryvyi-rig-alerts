@@ -8663,6 +8663,29 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
   background:#414D59!important;background-image:none!important;opacity:1!important;filter:none!important;
 }
 </style>
+
+<style id="krr-reload-document-background-stability">
+/* Prevent white WebView/document flashes behind the app during reload on every page. */
+html{
+  background-color:#080d16!important;
+  min-height:100%;
+  overscroll-behavior-y:none;
+}
+:root[data-krr-theme="kr-original"]{
+  background-color:#080d16!important;
+}
+:root[data-krr-theme="kr-snow"],
+:root[data-krr-daily-shell="snow"]{
+  background-color:#edf4fa!important;
+}
+:root[data-krr-theme="kr-aurora"]{
+  background-color:#269c99!important;
+}
+/* Keep the viewport's exposed canvas in sync with the selected theme. */
+:root[data-krr-theme="kr-original"] body{background-color:#080d16!important}
+:root[data-krr-theme="kr-snow"] body{background-color:#edf4fa!important}
+:root[data-krr-theme="kr-aurora"] body{background-color:transparent!important}
+</style>
 </body>
 
 

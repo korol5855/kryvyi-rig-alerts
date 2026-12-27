@@ -15269,4 +15269,18 @@ body:not(.krr-schedule-tab-view)
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-unknown){
   color:#D2C7E8!important;-webkit-text-fill-color:#D2C7E8!important;
 }
+
+/* Group chips inherit the event status in Upcoming Changes and Outage Intervals; selected-group markers remain untouched. */
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-group:not(.selected-group){
+  background:linear-gradient(120deg,rgba(199,120,161,.92) 0%,rgba(216,142,174,.92) 52%,rgba(181,139,198,.92) 100%)!important;
+  border-color:#C778A1!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on .daily-upcoming-group:not(.selected-group){
+  background:linear-gradient(120deg,rgba(66,188,169,.92) 0%,rgba(105,205,185,.92) 52%,rgba(119,184,208,.92) 100%)!important;
+  border-color:#42BCA9!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off .daily-upcoming-group:not(.selected-group){
+  background:linear-gradient(120deg,rgba(199,120,161,.92) 0%,rgba(216,142,174,.92) 52%,rgba(181,139,198,.92) 100%)!important;
+  border-color:#C778A1!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
 </style>

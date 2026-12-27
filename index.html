@@ -8883,8 +8883,8 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
 :root[data-krr-theme="kr-snow"] .app-page-tabs{background:#e8f0f5!important;border-color:#c8d8e4!important;box-shadow:inset 0 1px 0 #fff!important}
 :root[data-krr-theme="kr-snow"] .app-page-tabs button{background:transparent!important;color:#526a79!important;border-color:transparent!important}
 :root[data-krr-theme="kr-snow"] .app-page-tabs button[aria-current="page"]{background:linear-gradient(180deg,#dceef8,#cde4f1)!important;color:#174e6b!important;border-color:#75a9c7!important;box-shadow:0 0 0 1px rgba(83,145,180,.08),inset 0 1px 0 #fff!important}
-:root[data-krr-theme="kr-snow"] .app-page-nav button[data-app-page="settings"],:root[data-krr-theme="kr-snow"] .header-settings-button{background:linear-gradient(180deg,#fff,#eaf2f7)!important;color:#28516c!important;border-color:#bfd1df!important}
-:root[data-krr-theme="kr-snow"] .app-page-nav button[data-app-page="settings"]:active,:root[data-krr-theme="kr-snow"] .header-settings-button:active{background:#dceef8!important;color:#104f70!important;border-color:#75a9c7!important}
+:root[data-krr-theme="kr-snow"] .app-page-nav button[data-app-page="settings"],:root[data-krr-theme="kr-snow"] .header-settings-button{background:linear-gradient(180deg,#fff,#eaf2f7)!important;color:#28516c!important;border-color:rgba(153,116,190,.58)!important}
+:root[data-krr-theme="kr-snow"] .app-page-nav button[data-app-page="settings"]:active,:root[data-krr-theme="kr-snow"] .header-settings-button:active{background:#dceef8!important;color:#104f70!important;border-color:rgba(153,116,190,.58)!important}
 :root[data-krr-theme="kr-snow"] #dailySchedulePage .daily-view-tools button{background:#fff!important;color:#28516c!important;border-color:#bfd1df!important}
 /* Settings page corrected as a single light surface family. */
 :root[data-krr-theme="kr-snow"] #secondaryInfoPage{background:transparent!important;color:#1b3044!important}
@@ -14881,25 +14881,13 @@ body:not(.krr-schedule-tab-view)
 }
 </style>
 
-<style id="kr-snow-settings-button-violet-outline-hard-override">
-/* KR Snow main page: force the same delicate violet border on the actual settings control.
-   Higher-specificity selector defeats later generic Snow button border rules. */
-html:is([data-krr-theme="kr-snow"],[data-krr-selected-theme="kr-snow"])
-body:not(.krr-schedule-tab-view)
-button.header-settings-button[data-app-page="settings"]{
-  border:1px solid rgba(153,116,190,.58)!important;
-  border-width:1px!important;
-  border-style:solid!important;
-  border-color:rgba(153,116,190,.58)!important;
-}
-</style>
+
 
 <style id="kr-snow-main-header-controls-delicate-violet-outline">
-/* KR Snow, main page only: fine violet outline on all three header actions.
-   Preserve existing fills, icon colors, dimensions, spacing and behavior. */
+/* KR Snow main page: delicate violet outline on Support and Theme controls.
+   Settings outline is defined in its original Snow button rules above. */
 :root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .support-link,
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-action-buttons #appThemeButton,
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-action-buttons .header-settings-button{
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-action-buttons #appThemeButton{
   border:1px solid rgba(153,116,190,.58)!important;
   border-color:rgba(153,116,190,.58)!important;
 }

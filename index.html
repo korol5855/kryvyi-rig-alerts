@@ -15371,3 +15371,31 @@ body:not(.krr-schedule-tab-view)
  transform:translateX(-50%)!important;
 }
 </style>
+
+
+<style id="kr-original-oled-black-background-lock">
+/* KR Original only — permanent pure-black OLED canvas.
+   Keep every card, status color, graph fill, accent and the other themes untouched.
+   This is intentionally the final stylesheet so later palette rules cannot tint the page background. */
+:root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"],
+:root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] html{
+ background:#000000!important;
+ background-color:#000000!important;
+ background-image:none!important;
+ color-scheme:dark;
+}
+:root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] body{
+ background:#000000!important;
+ background-color:#000000!important;
+ background-image:none!important;
+}
+:root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] body::before,
+:root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] body::after{
+ content:none!important;
+ display:none!important;
+ background:none!important;
+ background-image:none!important;
+ opacity:0!important;
+ filter:none!important;
+}
+</style>

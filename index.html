@@ -8509,6 +8509,109 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
 
 
 
+
+<style id="kr-original-unified-state-palette">
+/* KR Original: one source of truth for every ON/OFF hour in every view.
+   Canonical colors are taken from the main-screen daily forecast. Snow/Aurora are excluded. */
+:root[data-krr-selected-theme="kr-original"]{
+  --kr-original-state-on:#176c4c;
+  --kr-original-state-on-edge:#43d69a;
+  --kr-original-state-off:#922f3b;
+  --kr-original-state-off-edge:#f17b8a;
+  --kr-original-state-unknown:#52677e;
+}
+/* Main screen: hourly cells, intervals, timelines and state cards. */
+:root[data-krr-selected-theme="kr-original"] #dashHero :is(
+  .dayweather-hour.on,.dtek-grid-hour.on,.twelve-interval-list .on,
+  .dash-segment.on,.dash-scale-segment.on,.dash-agenda-row.on,
+  .dash-event.on,.dash-minimal-event.on,.dash-compare-card.on,
+  .dash-alt-state.on,.twelve-current.on
+):not(.mixed){
+  background:var(--kr-original-state-on)!important;
+  background-color:var(--kr-original-state-on)!important;
+  background-image:none!important;
+  border-color:var(--kr-original-state-on-edge)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  opacity:1!important;filter:none!important;
+}
+:root[data-krr-selected-theme="kr-original"] #dashHero :is(
+  .dayweather-hour.off,.dtek-grid-hour.off,.twelve-interval-list .off,
+  .dash-segment.off,.dash-scale-segment.off,.dash-agenda-row.off,
+  .dash-event.off,.dash-minimal-event.off,.dash-compare-card.off,
+  .dash-alt-state.off,.twelve-current.off
+):not(.mixed){
+  background:var(--kr-original-state-off)!important;
+  background-color:var(--kr-original-state-off)!important;
+  background-image:none!important;
+  border-color:var(--kr-original-state-off-edge)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  opacity:1!important;filter:none!important;
+}
+/* Keep the hour labels readable and consistent inside all colored tiles. */
+:root[data-krr-selected-theme="kr-original"] #dashHero :is(
+  .dayweather-hour.on,.dayweather-hour.off,.dtek-grid-hour.on,.dtek-grid-hour.off,
+  .dash-agenda-row.on,.dash-agenda-row.off,.dash-event.on,.dash-event.off,
+  .dash-minimal-event.on,.dash-minimal-event.off,.twelve-current.on,.twelve-current.off
+) :is(b,strong,span,small,time,em){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+/* Clock and 12-hour dial: same state hues, including elapsed/current arc portions. */
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#287e68"],
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#48cba2"]{
+  stroke:var(--kr-original-state-on)!important;stroke-opacity:1!important;opacity:1!important;
+}
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#8f4652"],
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#d96a77"]{
+  stroke:var(--kr-original-state-off)!important;stroke-opacity:1!important;opacity:1!important;
+}
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-on,
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-remaining-on,
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-on{
+  stroke:var(--kr-original-state-on)!important;stroke-opacity:1!important;opacity:1!important;
+}
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-off,
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-remaining-off,
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-off{
+  stroke:var(--kr-original-state-off)!important;stroke-opacity:1!important;opacity:1!important;
+}
+/* Main-page labels and legends follow the same green/red state colors. */
+:root[data-krr-selected-theme="kr-original"] #dashHero :is(
+  .dash-state.on,.dash-alt-state.on,.twelve-current .on,.dtek-grid-status.on,
+  .dayweather-total.on,.daily-count-on,.status-on,.dash-compare-card.on .dash-compare-state
+){
+  color:var(--kr-original-state-on)!important;-webkit-text-fill-color:var(--kr-original-state-on)!important;
+}
+:root[data-krr-selected-theme="kr-original"] #dashHero :is(
+  .dash-state.off,.dash-alt-state.off,.twelve-current .off,.dtek-grid-status.off,
+  .dayweather-total.off,.daily-count-off,.status-off,.dash-compare-card.off .dash-compare-state
+){
+  color:var(--kr-original-state-off)!important;-webkit-text-fill-color:var(--kr-original-state-off)!important;
+}
+/* Detailed schedule dark shell: apply the identical hour palette to every schedule view. */
+:root[data-krr-selected-theme="kr-original"] #dailySchedulePage :is(
+  .dash-segment.on,.dash-scale-segment.on,.daily-heat-cell.on,.daily-group-period.on,
+  .dtek18-cell.on,.dtek-grid-hour.on,.dayweather-hour.on,.daily-upcoming-event.on,
+  .daily-interval.on
+):not(.mixed){
+  background:var(--kr-original-state-on)!important;background-color:var(--kr-original-state-on)!important;
+  background-image:none!important;border-color:var(--kr-original-state-on-edge)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;filter:none!important;
+}
+:root[data-krr-selected-theme="kr-original"] #dailySchedulePage :is(
+  .dash-segment.off,.dash-scale-segment.off,.daily-heat-cell.off,.daily-group-period.off,
+  .dtek18-cell.off,.dtek-grid-hour.off,.dayweather-hour.off,.daily-upcoming-event.off,
+  .daily-interval.off
+):not(.mixed){
+  background:var(--kr-original-state-off)!important;background-color:var(--kr-original-state-off)!important;
+  background-image:none!important;border-color:var(--kr-original-state-off-edge)!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important;filter:none!important;
+}
+/* Do not dim elapsed active hours: their state color remains identical to future hours. */
+:root[data-krr-selected-theme="kr-original"] #dashHero .dash-segment.elapsed,
+:root[data-krr-selected-theme="kr-original"] #dailySchedulePage .dash-segment.elapsed{
+  opacity:1!important;filter:none!important;
+}
+</style>
 </body>
 
 

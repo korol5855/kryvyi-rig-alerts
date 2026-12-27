@@ -9915,11 +9915,12 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
 :root[data-krr-theme="kr-snow"] .app-page-nav button[aria-current="page"] :is(.nav-number,.nav-label){
  color:#104f70!important;
 }
-/* Group switch: same single-capsule treatment, without changing its layout or behavior. */
-:root[data-krr-theme="kr-snow"] :is(.main-daytabs #dashGroupSwitch,.dash-group-switch,.group-mode-switch){
- background:#e1ebf2!important;
- background-image:none!important;
- border:1px solid #bdceda!important;
+/* KR Snow main-page group switch: very pale pink capsule with the existing soft rose-violet edge. */
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .main-daytabs #dashGroupSwitch{
+ background:linear-gradient(115deg,#fff9fb 0%,#fff4f7 52%,#fdf0f4 100%)!important;
+ background-color:#fff6f8!important;
+ background-image:linear-gradient(115deg,#fff9fb 0%,#fff4f7 52%,#fdf0f4 100%)!important;
+ border:1px solid rgba(217,139,164,.48)!important;
  border-radius:14px!important;
  box-shadow:none!important;
 }
@@ -9965,14 +9966,14 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
  -webkit-text-fill-color:#29485e!important;
  box-shadow:none!important;
 }
-:root[data-krr-theme="kr-snow"] .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
- background:#c4deed!important;
- background-color:#c4deed!important;
- background-image:none!important;
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .main-daytabs #dashGroupSwitch .dash-group-tab[aria-pressed="true"]{
+ background:linear-gradient(110deg,#f5f0fb 0%,#eee6f7 52%,#e4d8f1 100%)!important;
+ background-color:#eee6f7!important;
+ background-image:linear-gradient(110deg,#f5f0fb 0%,#eee6f7 52%,#e4d8f1 100%)!important;
  border-color:#b99bdc!important;
- color:#104f70!important;
- -webkit-text-fill-color:#104f70!important;
- box-shadow:none!important;
+ color:#493264!important;
+ -webkit-text-fill-color:#493264!important;
+ box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(118,80,168,.13)!important;
 }
 </style>
 

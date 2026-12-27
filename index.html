@@ -1540,19 +1540,19 @@ body.krr-secondary-view #secondaryInfoPage .push-settings-panel{display:block!im
 }
 </style>
 <style id="matte-black-canvas">
-/* True OLED-style black for the page canvas only. Keep cards, charts and controls unchanged. */
+/* KR Aurora-dark canvas test: restore only the restrained blue page glow.
+   Cards, charts, controls, borders and all status colors remain untouched. */
 :root,html{
   min-height:100%!important;
-  background:#000!important;
-  background-color:#000!important;
+  background:#02050a!important;
+  background-color:#02050a!important;
   background-image:none!important;
   color-scheme:dark;
 }
 html body{
   min-height:100vh!important;
-  background:#000!important;
-  background-color:#000!important;
-  background-image:none!important;
+  background:radial-gradient(ellipse at 50% -20%,rgba(17,54,83,.22) 0,transparent 48%),#02050a!important;
+  background-color:#02050a!important;
 }
 body::before,body::after{
   content:none!important;

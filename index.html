@@ -5365,8 +5365,9 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   grid-template-columns:repeat(4,minmax(0,1fr))!important;
   grid-template-rows:minmax(40px,auto)!important;
   align-items:stretch!important;gap:6px!important;
-  width:calc(100% - 24px)!important;
-  margin:0 auto 14px!important;box-sizing:border-box!important;
+  width:100%!important;
+  margin:0 0 14px!important;margin-left:0!important;margin-right:0!important;
+  box-sizing:border-box!important;
 }
 #dailySchedulePage .daily-view-tools>.daytabs{display:contents!important}
 #dailySchedulePage .daily-view-tools>.daytabs>[data-day="today"]{grid-column:1!important;grid-row:1!important}
@@ -5385,7 +5386,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
 }
 #dailySchedulePage .daily-view-tools>.dash-view-button:after{margin-left:3px!important;flex:0 0 auto!important}
 @media(max-width:380px){
- #dailySchedulePage .daily-view-tools{gap:4px!important;width:calc(100% - 16px)!important}
+ #dailySchedulePage .daily-view-tools{gap:4px!important;width:100%!important;margin-left:0!important;margin-right:0!important}
  #dailySchedulePage .daily-view-tools>.tab,
  #dailySchedulePage .daily-view-tools>.dash-view-button{font-size:9px!important;padding-left:1px!important;padding-right:1px!important}
  #dailySchedulePage .daily-view-tools>.dash-view-button:after{margin-left:2px!important}

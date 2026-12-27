@@ -2504,7 +2504,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       colors.push(color+' '+left+'%',color+' '+right+'%');
       borderColors.push(borderColor+' '+left+'%',borderColor+' '+right+'%');
      });
-     const states=[...new Set(inside.map(x=>x.type))],auroraUniform=states.length===1?{on:'linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)',off:'linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)',unknown:'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)'}[states[0]]:states.length===0?'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)':null,bg=auroraTheme?(auroraUniform||(colors.length?'linear-gradient(90deg,'+smoothColorStops(colors).join(',')+')':'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)')):colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456';
+     const states=[...new Set(inside.map(x=>x.type))],auroraUniform=states.length===1?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}[states[0]]:states.length===0?'#A69BC8':null,bg=auroraTheme?(auroraUniform||(colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)')):colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456';
      const current=dayKey==='today'&&Math.floor(sec/3600)===h,stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed',mixedSnow=snowTheme&&!auroraTheme&&states.length>1,tileStyle=mixedSnow?'background:'+bg+'!important;background-image:'+bg+'!important;border:1px solid #bdcbd5!important;':'background:'+bg+((auroraTheme||(snowTheme&&states.length>1))?'!important':'');
      return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="'+tileStyle+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
@@ -2669,9 +2669,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     let mixedStyle='';
     const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
     if(klass==='on'||klass==='off'){
-     const fill=auroraTheme?(klass==='on'?'linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)':'linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)'):snowTheme?(klass==='on'?'#79c99a':'#e88f9c'):(klass==='on'?'#176c4c':'#922f3b');
+     const fill=auroraTheme?(klass==='on'?'#69CDB9':'#D88EAE'):snowTheme?(klass==='on'?'#79c99a':'#e88f9c'):(klass==='on'?'#176c4c':'#922f3b');
      const edge=auroraTheme?(klass==='on'?'#42BCA9':'#C778A1'):snowTheme?(klass==='on'?'#65b98c':'#d87988'):fill;
-     mixedStyle=auroraTheme?' style="background:'+fill+'!important;background-image:'+fill+'!important;border-color:'+edge+'!important" ':' style="background:'+fill+'!important;background-color:'+fill+'!important;background-image:none!important;border-color:'+edge+'!important" ';
+     mixedStyle=auroraTheme?' style="background:'+fill+'!important;background-color:'+fill+'!important;background-image:none!important;border-color:'+edge+'!important" ':' style="background:'+fill+'!important;background-color:'+fill+'!important;background-image:none!important;border-color:'+edge+'!important" ';
     }
     if(klass==='mixed'){
      const colors=auroraTheme?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}:snowTheme?{on:'#79c99a',off:'#e88f9c',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
@@ -2685,7 +2685,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
       cursor=b;
      });
      if(cursor<end){const neutral=colors.unknown;stops.push(neutral+' '+((cursor-start)/60*100)+'%',neutral+' 100%')}
-     if(stops.length){const smoothStops=auroraTheme?smoothColorStops(stops):stops,gradient='linear-gradient(180deg,'+smoothStops.join(',')+')';mixedStyle=auroraTheme?' style="background:'+gradient+'!important;background-image:'+gradient+'!important" ':' style="background:'+gradient+'" ';}
+     if(stops.length){const gradient='linear-gradient(180deg,'+stops.join(',')+')';mixedStyle=auroraTheme?' style="background:'+gradient+'!important;background-image:'+gradient+'!important" ':' style="background:'+gradient+'" ';}
     }
     return '<span class="daily-heat-cell '+klass+currentClass+'"'+mixedStyle+' title="'+displayGroup(key)+' · '+String(h).padStart(2,'0')+':00–'+String(h+1).padStart(2,'0')+':00 · '+label+(currentClass?' · Поточна година':'')+'"></span>';
    }).join('');
@@ -2795,12 +2795,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
     const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',color=auroraTheme?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
     const edgeColor=auroraTheme?{on:'#42BCA9',off:'#C778A1',unknown:'#8EABC4'}:snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'#61efbd',off:'#f17b8a',unknown:'#71869a'};
-    const stopsRaw=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']),stops=(auroraTheme?smoothColorStops(stopsRaw):stopsRaw).join(',');
-    const edgeStopsRaw=ranges.flatMap(x=>[edgeColor[x.type]+' '+(x.a/60*100).toFixed(2)+'%',edgeColor[x.type]+' '+(x.b/60*100).toFixed(2)+'%']),edgeStops=(auroraTheme?smoothColorStops(edgeStopsRaw):edgeStopsRaw).join(',');
+    const stopsRaw=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']),stops=stopsRaw.join(',');
+    const edgeStopsRaw=ranges.flatMap(x=>[edgeColor[x.type]+' '+(x.a/60*100).toFixed(2)+'%',edgeColor[x.type]+' '+(x.b/60*100).toFixed(2)+'%']),edgeStops=edgeStopsRaw.join(',');
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
     const label=String(hour).padStart(2,'0');
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
-    const auroraSolid=cls==='on'?'linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)':cls==='off'?'linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)':'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)',paint=auroraTheme&&cls!=='mixed'?'background:'+auroraSolid+'!important;background-image:'+auroraSolid+'!important;':cls==='mixed'&&!snowTheme?'background:linear-gradient(90deg,'+stops+') padding-box,linear-gradient(90deg,'+edgeStops+') border-box!important;border:1px solid transparent!important;background-origin:padding-box,border-box!important;background-clip:padding-box,border-box!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;':'background:linear-gradient(90deg,'+stops+')!important';
+    const auroraSolid=cls==='on'?'#69CDB9':cls==='off'?'#D88EAE':'#A69BC8',paint=auroraTheme&&cls!=='mixed'?'background:'+auroraSolid+'!important;background-image:'+auroraSolid+'!important;':cls==='mixed'&&!snowTheme?'background:linear-gradient(90deg,'+stops+') padding-box,linear-gradient(90deg,'+edgeStops+') border-box!important;border:1px solid transparent!important;background-origin:padding-box,border-box!important;background-clip:padding-box,border-box!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;':'background:linear-gradient(90deg,'+stops+')!important';
     return '<span class="dtek18-cell '+cls+'" style="'+paint+'" title="'+label+':00 · '+detail+'">'+label+'</span>';
    }).join('');
    const exportRanges=[];let exportCursor=0;
@@ -15310,7 +15310,7 @@ body:not(.krr-schedule-tab-view)
  .daily-heat-legend i.unknown,.dash-timeline-legend i.tl-unknown
 ){background:var(--krr-aurora-schedule-unknown)!important}
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-legend i.mixed{
- background:linear-gradient(90deg,#69CDB9 0%,#7BC0BA 46%,#A59FBB 54%,#D88EAE 100%)!important;
+ background:linear-gradient(180deg,#69CDB9 0 50%,#D88EAE 50% 100%)!important;
 }
 :root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend span:has(> .tl-on){
  color:#9CE7D6!important;-webkit-text-fill-color:#9CE7D6!important;
@@ -15348,5 +15348,27 @@ body:not(.krr-schedule-tab-view)
  -webkit-text-fill-color:#D88EAE!important;
  -webkit-text-stroke:.32px rgba(18,10,18,.66)!important;
  text-shadow:0 1px 1px rgba(12,8,16,.28)!important;
+}
+</style>
+
+<style id="aurora-18-group-solid-state-fills-final">
+/* Aurora / detailed schedule only: solid state colors for uniform cells and transparent DTEK row rails. */
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage :is(.dtek18-grid,.dtek18-rows,.dtek18-row,.dtek18-hours){
+ background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{
+ background-blend-mode:normal!important;opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.off,
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.off,
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.off{
+ background:#D88EAE!important;background-color:#D88EAE!important;background-image:none!important;border-color:#C778A1!important;
+ opacity:1!important;filter:none!important;mix-blend-mode:normal!important;background-blend-mode:normal!important;
+}
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.on,
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.on,
+:root[data-krr-selected-theme="kr-aurora"][data-krr-daily-shell="snow"] body.krr-schedule-tab-view.krr-daily-forecast18-view #dailySchedulePage .dayweather-hour.on{
+ background:#69CDB9!important;background-color:#69CDB9!important;background-image:none!important;border-color:#42BCA9!important;
+ opacity:1!important;filter:none!important;mix-blend-mode:normal!important;background-blend-mode:normal!important;
 }
 </style>

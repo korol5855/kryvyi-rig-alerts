@@ -2396,7 +2396,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const circumference=2*Math.PI*r;
    const arcClass=elapsedType?'dash-arc dash-arc-elapsed dash-arc-elapsed-'+elapsedType:(current?'dash-arc-current':'dash-arc');
    const auroraElapsed=elapsedType&&(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';
-   const arcStroke=auroraElapsed?(elapsedType==='on'?'#65713A':elapsedType==='off'?'#804B3C':'#625F59'):color;
+   const originalElapsed=elapsedType&&(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-original';
+   const arcStroke=auroraElapsed?(elapsedType==='on'?'#65713A':elapsedType==='off'?'#804B3C':'#625F59'):originalElapsed?(elapsedType==='on'?'#15513D':elapsedType==='off'?'#63313A':'#414D59'):color;
    arcs+='<circle class="'+arcClass+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+arcStroke+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
   }
   for(const p of schedule){
@@ -2716,8 +2717,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     arcs+='<circle class="twelve-arc twelve-arc-'+x.type+(partClass?' twelve-arc-'+partClass+'-'+x.type:'')+'" cx="150" cy="150" r="'+ringRadius+'" fill="none" stroke="'+strokeColor+'" stroke-width="17" stroke-linecap="butt" stroke-dasharray="'+len+' '+(ringCirc-len)+'" stroke-dashoffset="'+(-((a-half)/720*ringCirc))+'" transform="rotate(-90 150 150)" opacity="'+opacity+'"/>';
    };
    const split=dayKey==='today'?Math.max(start,Math.min(end,minute)):start;
-   const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):snowTheme?(x.type==='on'?'#5F987A':x.type==='off'?'#A86F79':'#9180AA'):color;
-   if(split>start)drawPart(start,split,'1',elapsedColor,(auroraTheme||snowTheme)?'elapsed':'');
+   const originalTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-original';
+   const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):snowTheme?(x.type==='on'?'#5F987A':x.type==='off'?'#A86F79':'#9180AA'):originalTheme?(x.type==='on'?'#15513D':x.type==='off'?'#63313A':'#414D59'):color;
+   if(split>start)drawPart(start,split,'1',elapsedColor,'elapsed');
    if(end>split){
     drawPart(split,end,'1',color,auroraTheme?'remaining':'');
     if(dayKey==='today'&&x.a<=minute&&minute<x.b){
@@ -15074,4 +15076,15 @@ body:not(.krr-schedule-tab-view)
   outline-offset:-1px!important;
   box-shadow:none!important;
 }
+</style>
+
+<style id="kr-original-clock-elapsed-fill-final">
+/* KR Original main clock: elapsed arc fills use darker state colors; current/future arcs stay unchanged. */
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed { stroke-opacity:1!important; opacity:1!important; }
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed-on { stroke:#15513D!important; }
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed-off { stroke:#63313A!important; }
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg .dash-arc-elapsed-unknown { stroke:#414D59!important; }
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-on { stroke:#15513D!important; opacity:1!important; }
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-off { stroke:#63313A!important; opacity:1!important; }
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="twelve"] #dashTwelveView .twelve-dial svg .twelve-arc-elapsed-unknown { stroke:#414D59!important; opacity:1!important; }
 </style>

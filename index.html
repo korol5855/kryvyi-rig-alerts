@@ -14884,11 +14884,15 @@ body:not(.krr-schedule-tab-view)
 
 
 <style id="kr-snow-main-header-controls-delicate-violet-outline">
-/* KR Snow main page: delicate violet outline on Support and Theme controls.
-   Settings outline is defined in its original Snow button rules above. */
+/* KR Snow main page: delicate violet outline on Support, Theme and Settings controls. */
 :root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .support-link,
-:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-action-buttons #appThemeButton{
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-action-buttons #appThemeButton,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-action-buttons .header-settings-button,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-action-buttons .header-settings-button:active,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-action-buttons .header-settings-button:focus,
+:root[data-krr-theme="kr-snow"] body:not(.krr-schedule-tab-view) .header-action-buttons .header-settings-button:focus-visible{
   border:1px solid rgba(153,116,190,.58)!important;
   border-color:rgba(153,116,190,.58)!important;
+  box-shadow:inset 0 0 0 1px rgba(153,116,190,.58)!important;
 }
 </style>

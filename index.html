@@ -1540,19 +1540,20 @@ body.krr-secondary-view #secondaryInfoPage .push-settings-panel{display:block!im
 }
 </style>
 <style id="matte-black-canvas">
-/* Restore the exact pre-OLED dark canvas colors already present in the page stylesheet.
-   Only the page background is restored; cards, charts, controls and status colors stay untouched. */
+/* KR Original OLED canvas: absolute black, with no blue radial gradient or image layers.
+   Cards, charts, controls and status colors remain unchanged. */
 :root,html{
   min-height:100%!important;
-  background:#080d16!important;
-  background-color:#080d16!important;
+  background:#000000!important;
+  background-color:#000000!important;
   background-image:none!important;
   color-scheme:dark;
 }
 html body{
   min-height:100vh!important;
-  background:radial-gradient(ellipse at 50% -20%,#12304a 0,transparent 48%),#080d16!important;
-  background-color:#080d16!important;
+  background:#000000!important;
+  background-color:#000000!important;
+  background-image:none!important;
 }
 body::before,body::after{
   content:none!important;
@@ -1561,11 +1562,6 @@ body::before,body::after{
   background-image:none!important;
   opacity:0!important;
   filter:none!important;
-}
-body>.wrap{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
 }
 </style>
 <style id="subtle-liquid-glass-controls">
@@ -2936,7 +2932,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
 
 
 <script id="app-page-navigation">
-(function(){const nav=document.getElementById("appPageNav");if(!nav)return;let saved="main";try{const v=localStorage.getItem("krr_alerts_last_page_v1");if(["main","schedule","settings"].includes(v))saved=v}catch(e){}function syncPageTheme(page){let chosen="kr-original";try{const v=localStorage.getItem("krr_alerts_theme_v1");if(["kr-original","kr-snow","kr-aurora"].includes(v))chosen=v}catch(e){}const scheduleLightBase=page==="schedule"&&(chosen==="kr-snow"||chosen==="kr-aurora");const active=scheduleLightBase?"kr-original":chosen;const root=document.documentElement;root.setAttribute("data-krr-theme",active);root.setAttribute("data-krr-selected-theme",chosen);if(scheduleLightBase)root.setAttribute("data-krr-daily-shell","snow");else root.removeAttribute("data-krr-daily-shell");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",chosen==="kr-aurora"?"#100d1b":scheduleLightBase?"#edf4fa":active==="kr-snow"?"#edf4fa":"#080d16")}function setPage(page){const root=document.documentElement;const refreshId=(window.__krrThemeRefreshId||0)+1;window.__krrThemeRefreshId=refreshId;root.classList.add("krr-theme-refreshing");root.classList.add("krr-reload-ready");try{localStorage.setItem("krr_alerts_last_page_v1",page)}catch(e){}document.body.classList.remove("krr-daily-view","krr-info-view");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");syncPageTheme(page);document.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.requestAnimationFrame(function(){window.requestAnimationFrame(function(){if(window.__krrThemeRefreshId===refreshId)root.classList.remove("krr-theme-refreshing")})});window.scrollTo({top:0,behavior:"instant"});}document.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage(saved);})();
+(function(){const nav=document.getElementById("appPageNav");if(!nav)return;let saved="main";try{const v=localStorage.getItem("krr_alerts_last_page_v1");if(["main","schedule","settings"].includes(v))saved=v}catch(e){}function syncPageTheme(page){let chosen="kr-original";try{const v=localStorage.getItem("krr_alerts_theme_v1");if(["kr-original","kr-snow","kr-aurora"].includes(v))chosen=v}catch(e){}const scheduleLightBase=page==="schedule"&&(chosen==="kr-snow"||chosen==="kr-aurora");const active=scheduleLightBase?"kr-original":chosen;const root=document.documentElement;root.setAttribute("data-krr-theme",active);root.setAttribute("data-krr-selected-theme",chosen);if(scheduleLightBase)root.setAttribute("data-krr-daily-shell","snow");else root.removeAttribute("data-krr-daily-shell");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",chosen==="kr-aurora"?"#100d1b":scheduleLightBase?"#edf4fa":active==="kr-snow"?"#edf4fa":"#000000")}function setPage(page){const root=document.documentElement;const refreshId=(window.__krrThemeRefreshId||0)+1;window.__krrThemeRefreshId=refreshId;root.classList.add("krr-theme-refreshing");root.classList.add("krr-reload-ready");try{localStorage.setItem("krr_alerts_last_page_v1",page)}catch(e){}document.body.classList.remove("krr-daily-view","krr-info-view");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");syncPageTheme(page);document.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.requestAnimationFrame(function(){window.requestAnimationFrame(function(){if(window.__krrThemeRefreshId===refreshId)root.classList.remove("krr-theme-refreshing")})});window.scrollTo({top:0,behavior:"instant"});}document.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage(saved);})();
 </script>
 <script id="group-picker-controller">
 (function(){
@@ -3601,7 +3597,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   if(scheduleLightBase)root.setAttribute('data-krr-daily-shell','snow');
   else root.removeAttribute('data-krr-daily-shell');
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',chosen==='kr-aurora'?'#100d1b':scheduleLightBase?'#edf4fa':effective==='kr-snow'?'#edf4fa':'#080d16');
+  if(meta)meta.setAttribute('content',chosen==='kr-aurora'?'#100d1b':scheduleLightBase?'#edf4fa':effective==='kr-snow'?'#edf4fa':'#000000');
   if(nav)nav.querySelectorAll('[data-app-page]').forEach(b=>{
    const page=screen==='settings'?'settings':screen==='schedule'?'schedule':'main';
    if(b.dataset.appPage===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
@@ -5424,7 +5420,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
   menu.className="kr-theme-picker";menu.id="krThemePicker";menu.hidden=true;
   menu.setAttribute("role","dialog");menu.setAttribute("aria-label","Оформлення");
   menu.innerHTML='<button class="kr-theme-choice" type="button" data-theme="kr-original">'+
-    '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#080d16"></i><i style="background:#101a29"></i><i style="background:#53d3ff"></i><i style="background:#34e3a4"></i><i style="background:#ff5a6a"></i><i style="background:#ffd166"></i></span>'+
+    '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#000000"></i><i style="background:#101a29"></i><i style="background:#53d3ff"></i><i style="background:#34e3a4"></i><i style="background:#ff5a6a"></i><i style="background:#ffd166"></i></span>'+
     '<span class="kr-theme-choice-copy">KR Original</span></button>'+
     '<button class="kr-theme-choice" type="button" data-theme="kr-snow">'+
     '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#eaf2f7"></i><i style="background:#dcebf5"></i><i style="background:#eee6f7"></i><i style="background:#bfe5d0"></i><i style="background:#f0c4cb"></i><i style="background:#a98bcf"></i></span>'+
@@ -5434,7 +5430,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
     '<span class="kr-theme-choice-copy">KR Aurora</span></button>';
   document.body.appendChild(menu);
   var palettes={
-    "kr-original":{color:"#080d16",intro:["#000000","#edf7ff","#78a9bb","#8be2ff","#43e49b"]},
+    "kr-original":{color:"#000000",intro:["#000000","#edf7ff","#78a9bb","#8be2ff","#43e49b"]},
     "kr-snow":{color:"#edf4fa",intro:["#eaf3fa","#19354b","#8bb4cf","#2b8db8","#159b70"]},
     "kr-aurora":{color:"#3299a7",intro:["#3299a7","#fffaff","#c6a5ef","#65e6d0","#baffdf"]},
   };
@@ -13479,7 +13475,7 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
   visibility:visible!important;
 }
 /* KR Original palette. */
-:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(1){background:#080d16!important}
+:root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(1){background:#000000!important}
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(2){background:#101a29!important}
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(3){background:#53d3ff!important}
 :root[data-krr-theme="kr-aurora"] #krThemePicker .kr-theme-choice[data-theme="kr-original"] .kr-theme-swatches i:nth-child(4){background:#34e3a4!important}

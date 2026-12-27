@@ -2511,7 +2511,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const from=hour*60,to=from+60,partsInHour=[];let cursor=from;
     slots.forEach(x=>{const a=Math.max(from,x.a),b=Math.min(to,x.b);if(b<=a)return;if(a>cursor)partsInHour.push({a:cursor,b:a,type:'unknown'});partsInHour.push({a,b,type:x.type==='on'?'on':x.type==='off'?'off':'unknown'});cursor=Math.max(cursor,b)});
     if(cursor<to)partsInHour.push({a:cursor,b:to,type:'unknown'});
-    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#47d69a'):p.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#ef8585'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
+    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#176c4c'):p.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
     const current=dayKey==='today'&&hour===Math.floor(minute/60),secondHalf=minute%60>=30;
     const states=[...new Set(partsInHour.map(p=>p.type))],tileState=states.length>1?'mixed':(states[0]||'unknown');
     const fill=stops.length?'linear-gradient(90deg,'+stops.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');
@@ -8555,6 +8555,18 @@ html.krr-theme-refreshing #dashHero *{transition:none!important;animation:none!i
 ) :is(b,strong,span,small,time,em){
   color:#fff!important;-webkit-text-fill-color:#fff!important;
 }
+/* KR Original DTEK hourly tiles: split halves use the same canonical fills; labels stay high-contrast. */
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour{
+  background-image:var(--hour-fill)!important;
+}
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour::before{
+  content:none!important;display:none!important;background:none!important;
+}
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="dtekgrid"] .dtek-grid-hour :is(span,b){
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  -webkit-text-stroke:.45px rgba(5,10,18,.9)!important;
+  paint-order:stroke fill;text-shadow:0 1px 2px rgba(0,0,0,.72)!important;
+}
 /* Clock and 12-hour dial: same state hues, including elapsed/current arc portions. */
 :root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#287e68"],
 :root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial svg :is(.dash-arc,.dash-arc-current)[stroke="#48cba2"]{
@@ -14416,15 +14428,11 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
    The selected-theme guard is important: Snow/Aurora use the Original base shell on page two. */
 :root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] #dashHero .status-bulb-wrap:has(> .status-bulb.on)>span,
 :root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] #dashHero .dash-agenda-row.on :is(time,span,small,em),
-:root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] #dashHero .dash-event.on :is(b,span){
-  color:var(--kr-on,#34e3a4)!important;
-  -webkit-text-fill-color:var(--kr-on,#34e3a4)!important;
-}
-:root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] #dashHero .status-bulb-wrap:has(> .status-bulb.off)>span,
+:root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] #dashHero .dash-event.on :is(b,span),
 :root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] #dashHero .dash-agenda-row.off :is(time,span,small,em),
 :root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] #dashHero .dash-event.off :is(b,span){
-  color:var(--kr-off,#ff5a6a)!important;
-  -webkit-text-fill-color:var(--kr-off,#ff5a6a)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
 }
 /* All dark-theme legends use state-colored labels; unknown remains muted. */
 :root[data-krr-theme="kr-original"][data-krr-selected-theme="kr-original"] .dash-timeline-legend span:has(> .tl-on),

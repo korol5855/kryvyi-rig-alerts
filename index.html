@@ -2029,7 +2029,14 @@ let dayKey='today';
 let selectedGroup=(()=>{try{const saved=localStorage.getItem('krr_alerts_selected_group_v1')||'';return /^(?:[1-9]|1[0-8])\.1$/.test(saved)?saved:''}catch(e){return ''}})();
 let selectedGroup2=(()=>{try{const saved=localStorage.getItem('krr_alerts_selected_group2_v1')||'';return /^(?:[1-9]|1[0-8])\.1$/.test(saved)&&saved!==selectedGroup?saved:''}catch(e){return ''}})();
  const displayGroup=key=>String(key||'').replace(/\.1$/,'');
- let activeGroup=selectedGroup;
+ const ACTIVE_GROUP_STORAGE_KEY='krr_alerts_active_group_v1';
+ let activeGroup=(()=>{try{const saved=localStorage.getItem(ACTIVE_GROUP_STORAGE_KEY)||'';return saved&&(saved===selectedGroup||saved===selectedGroup2)?saved:selectedGroup}catch(e){return selectedGroup}})();
+ function persistActiveGroup(){
+  try{
+   if(activeGroup&&(activeGroup===selectedGroup||activeGroup===selectedGroup2))localStorage.setItem(ACTIVE_GROUP_STORAGE_KEY,activeGroup);
+   else localStorage.removeItem(ACTIVE_GROUP_STORAGE_KEY);
+  }catch(e){}
+ }
  function isPinnedGroup(key){return !document.getElementById('dailySchedulePage')?.classList.contains('krr-hide-pinned-groups')&&(key===selectedGroup||key===selectedGroup2)}
  let showAllGroupsMode=!selectedGroup;
 const localDateKey=(date=new Date())=>date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
@@ -2249,8 +2256,8 @@ document.addEventListener('keydown',event=>{
 });
 
 $('refresh').addEventListener('click',()=>{window.location.reload()});
-$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;if(selectedGroup===selectedGroup2)selectedGroup2='';activeGroup=selectedGroup||selectedGroup2||'';try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1');if(selectedGroup2)localStorage.setItem('krr_alerts_selected_group2_v1',selectedGroup2);else localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}renderGroups();if(window.krrPushGroupChanged)window.krrPushGroupChanged()});
-$('showAllGroups').addEventListener('click',()=>{selectedGroup='';selectedGroup2='';activeGroup='';try{localStorage.removeItem('krr_alerts_selected_group_v1');localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}$('groupSelect').value='';renderGroups()});
+$('groupSelect').addEventListener('change',e=>{selectedGroup=e.target.value;if(selectedGroup===selectedGroup2)selectedGroup2='';activeGroup=selectedGroup||selectedGroup2||'';try{if(selectedGroup)localStorage.setItem('krr_alerts_selected_group_v1',selectedGroup);else localStorage.removeItem('krr_alerts_selected_group_v1');if(selectedGroup2)localStorage.setItem('krr_alerts_selected_group2_v1',selectedGroup2);else localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}persistActiveGroup();renderGroups();if(window.krrPushGroupChanged)window.krrPushGroupChanged()});
+$('showAllGroups').addEventListener('click',()=>{selectedGroup='';selectedGroup2='';activeGroup='';try{localStorage.removeItem('krr_alerts_selected_group_v1');localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}persistActiveGroup();$('groupSelect').value='';renderGroups()});
  $('viewToggle').addEventListener('click',()=>{const grid=$('groupGrid'),compact=grid.classList.toggle('compact'),button=$('viewToggle');button.setAttribute('aria-pressed',String(compact));button.title=compact?'Повернути групи у стовпчик':'Показати всі групи у трьох колонках';});
 if($('exportImage'))$('exportImage').addEventListener('click',exportScheduleImage);
 async function exportScheduleImage(){
@@ -2900,11 +2907,11 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const viewOption=ev.target.closest('[data-dash-view]');if(viewOption){viewMode=viewOption.dataset.dashView;try{localStorage.setItem('krr_alerts_view_mode_v1',viewMode)}catch(e){}$('dashViewMenu').hidden=true;$('dashViewButton').setAttribute('aria-expanded','false');lastSig='';render();applyView();return}
   if(!ev.target.closest('.dash-view-tools')){const menu=$('dashViewMenu');if(menu){menu.hidden=true;$('dashViewButton').setAttribute('aria-expanded','false')}}
   const tab=ev.target.closest('[data-switch-group]');
-  if(tab){activeGroup=tab.dataset.switchGroup;lastSig='';render();renderGroupSwitch();return}
+  if(tab){activeGroup=tab.dataset.switchGroup;persistActiveGroup();lastSig='';render();renderGroupSwitch();return}
   const b=ev.target.closest('[data-dash-group]');if(!b)return;
   const key=b.dataset.dashGroup;
   if(key!==selectedGroup&&key!==selectedGroup2)return;
-  activeGroup=key;lastSig='';render();renderGroupSwitch();
+  activeGroup=key;persistActiveGroup();lastSig='';render();renderGroupSwitch();
  });
  window.addEventListener('krr-weather-updated',()=>{lastSig='';render()});
  applyView();renderGroups();
@@ -2988,6 +2995,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
   selectedGroup2='';
   if(activeGroup!==selectedGroup)activeGroup=selectedGroup;
   try{localStorage.removeItem('krr_alerts_selected_group2_v1')}catch(e){}
+  persistActiveGroup();
   targetSlot='';renderControls();renderGroupPicker();
   if(typeof window.renderGroups==='function')window.renderGroups();
   if(window.krrPushGroupChanged)window.krrPushGroupChanged();
@@ -3001,10 +3009,12 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
    if(key===selectedGroup2){summary.textContent='Ця група вже вибрана як додаткова. Оберіть іншу.';return}
    selectedGroup=key;activeGroup=key;
    try{localStorage.setItem('krr_alerts_selected_group_v1',key)}catch(e){}
+   persistActiveGroup();
   }else{
    if(key===selectedGroup){summary.textContent='Ця група вже вибрана як основна. Оберіть іншу.';return}
    selectedGroup2=key;activeGroup=key;
    try{localStorage.setItem('krr_alerts_selected_group2_v1',key)}catch(e){}
+   persistActiveGroup();
   }
   targetSlot='';showAllGroupsMode=false;
   const select=document.getElementById('groupSelect');if(select)select.value=selectedGroup;

@@ -388,21 +388,6 @@ jobs:
           print(f"{day} schedule is complete for all 18 groups.")
           PY
 
-      - name: Commit only semantic schedule changes
-        if: always() && steps.change.outputs.needed == 'true'
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Keep persistent per-group/day diff baselines for both website and PNG renderers.
-          git add schedule.json schedule-backup.json previous-schedule.json
-          if git diff --cached --quiet; then
-            echo "No repository changes to commit."
-            exit 0
-          fi
-          git commit -m "chore: refresh validated outage schedule"
-          git pull --rebase --autostash origin main
-          git push
 
       - name: Create today's schedule PNG
         id: today_png
@@ -466,6 +451,23 @@ jobs:
             schedule-tomorrow.png
           if-no-files-found: ignore
           retention-days: 2
+
+
+      - name: Commit only semantic schedule changes
+        if: always() && steps.change.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Keep persistent per-group/day diff baselines for both website and PNG renderers.
+          git add schedule.json schedule-backup.json previous-schedule.json
+          if git diff --cached --quiet; then
+            echo "No repository changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: refresh validated outage schedule"
+          git pull --rebase --autostash origin main
+          git push
 
 
       - name: Send native app push notifications

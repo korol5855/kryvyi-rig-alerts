@@ -2222,7 +2222,7 @@ function renderGroups(){
  $('scheduleDate').textContent=(selectedGroup?'Індивідуальний графік · група '+displayGroup(selectedGroup):keys.length+' груп')+' · '+expectedDate.toLocaleDateString('uk-UA');
  const heading=$('scheduleHeading');if(heading)heading.textContent=selectedGroup?'Індивідуальний графік':'Зведений розклад груп';
  updateLastUpdated();
- const statusText=validCount===keys.length?'Графік актуальної дати. Автоматичне оновлення щохвилини.':validCount===0?'Графік на цю дату ще не отримано. Старі дані не показуємо як актуальні. Автоматично перевіряємо джерела щохвилини.':'Частина груп ще не має графіка на цю дату. Автоматично перевіряємо джерела щохвилини.';$('scheduleStatus').textContent=dataStale?'Не вдалося підтвердити оновлення джерела. Показані останні збережені дані; вони можуть бути неактуальними.':statusText;
+ const statusText=validCount===keys.length?'Графік актуальної дати. Автоматичне оновлення кожні 15 секунд.':validCount===0?'Графік на цю дату ще не отримано. Старі дані не показуємо як актуальні. Автоматично перевіряємо джерела щохвилини.':'Частина груп ще не має графіка на цю дату. Автоматично перевіряємо джерела щохвилини.';$('scheduleStatus').textContent=dataStale?'Не вдалося підтвердити оновлення джерела. Показані останні збережені дані; вони можуть бути неактуальними.':statusText;
 }
 document.querySelectorAll('.tab[data-day]').forEach(b=>b.addEventListener('click',()=>{dayKey=b.dataset.day;document.querySelectorAll('.tab[data-day]').forEach(x=>x.classList.toggle('active',x.dataset.day===dayKey));renderGroups();render()}));
 const dailyOpen=document.getElementById('openDailySchedule');
@@ -2333,7 +2333,7 @@ async function exportScheduleImage(){
   },'image/png');
  }catch(e){$('scheduleStatus').textContent=e.message||'Не вдалося створити картинку.';button.disabled=false;button.classList.remove('camera-busy');button.textContent='📷'}
 }
-renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule()},30000);setInterval(()=>{if(!document.hidden)renderGroups()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-lastLoadAt>15000)loadSchedule();else renderGroups()}});
+renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule()},15000);setInterval(()=>{if(!document.hidden)renderGroups()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-lastLoadAt>15000)loadSchedule();else renderGroups()}});
 </script>
 <script>
 (function(){
@@ -2710,7 +2710,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function durationLabel(minutes){const h=Math.floor(minutes/60),m=Math.round(minutes%60),n=h%10,word=n===1&&h%100!==11?'година':n>=2&&n<=4&&(h%100<12||h%100>14)?'години':'годин';return h+' '+word+(m?' '+m+' хв':'');}
  function twelveMarkup(e,sec,key){
-  const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow',minute=sec/60,half=minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
+  const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow',minute=sec/60,half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
   const active=dayKey==='today'?slots.find(x=>minute>=x.a&&minute<x.b):null,state=active?.type||'unknown';
   const polar=(r,a)=>({x:150+r*Math.cos(a),y:150+r*Math.sin(a)}),radius=101,circ=2*Math.PI*radius;
   let arcs='';

@@ -1,17 +1,15 @@
-name: Telegram power schedule reminders
+name: Power schedule app push reminders
 
 on:
   schedule:
     - cron: "*/1 * * * *"
   workflow_dispatch:
-  repository_dispatch:
-    types: [schedule-check]
 
 permissions:
   contents: write
 
 concurrency:
-  group: telegram-power-reminders
+  group: app-push-power-reminders
   cancel-in-progress: false
 
 jobs:
@@ -27,16 +25,6 @@ jobs:
           path: .runtime-state
           token: ${{ github.token }}
           persist-credentials: true
-      - name: Resolve Telegram destination
-        id: settings
-        run: |
-          set -euo pipefail
-          python - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
-          from pathlib import Path
-          data=json.loads(Path("export-settings.json").read_text(encoding="utf-8"))
-          print("chat_id="+str(data.get("telegram",{}).get("chatId") or "").strip())
-          PY
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

@@ -2637,7 +2637,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(p&&nextTransition){
    if(dtekGridCountdown){const dtekStatus=dtekGridCountdown.closest('.dtek-grid-status');if(dtekStatus){dtekStatus.classList.toggle('on',p.state==='on');dtekStatus.classList.toggle('off',p.state==='off')}}
    const rem=Math.max(0,nextTransition.at-sec),count=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
-   if(center){center.textContent=count;center.classList.remove('on','off','unknown');center.classList.add(nextTransition.state);}
+   if(center){center.textContent=count;center.classList.remove('on','off','unknown');center.classList.add(p.state);}
    if(centerLabel)centerLabel.textContent=nextTransition.state==='on'?'До наступного включення':'До наступного виключення';
    if(dtekGridCountdown&&dayKey==='today')dtekGridCountdown.textContent=count;if(altCenter)altCenter.textContent=count;if(agendaCenter)agendaCenter.textContent=count;if(minimalCenter)minimalCenter.textContent=count;
    if(altLabel)altLabel.textContent=nextTransition.state==='on'?'До увімкнення':'До вимкнення';

@@ -115,38 +115,23 @@ def is_quiet_hours(now):
 
 
 def build_messages(events, now, sent, schedule=None):
-    """Build Telegram reminders with shutdown queues and grouped restoration times."""
+    """Build Telegram restoration reminders with grouped next-transition details."""
     schedule = schedule or {}
     pending = []
 
     for at, sets in sorted(events.items()):
-        off = sorted_groups(sets["off"])
         on = sorted_groups(sets["on"])
         # Never publish an upcoming shutdown notice to the Telegram channel.
         if not on:
             continue
-        identity = (
-            at.strftime("%Y-%m-%dT%H:%M")
-            + "|"
-            + ",".join(off)
-            + "|"
-            + ",".join(on)
-        )
+        identity = at.strftime("%Y-%m-%dT%H:%M") + "||" + ",".join(on)
         if identity in sent:
             continue
 
-        event_groups = off + on
+        event_groups = on
         left = max(1, round((at - now).total_seconds() / 60))
-
-        if off and not on:
-            heading = f"🔴 О {at:%H:%M} вимикають світло (через ~{left} хв)"
-            queues = off
-        elif on and not off:
-            heading = f"🟢 О {at:%H:%M} вмикають світло (через ~{left} хв)"
-            queues = on
-        else:
-            heading = f"⚡ О {at:%H:%M} змінюється графік (через ~{left} хв)"
-            queues = sorted_groups(event_groups)
+        heading = f"🟢 О {at:%H:%M} вмикають світло (через ~{left} хв)"
+        queues = on
 
         message_lines = [heading, "Черги: " + ", ".join(queues)]
 

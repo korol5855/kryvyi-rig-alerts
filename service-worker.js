@@ -1,4 +1,4 @@
-const CACHE_NAME = "krr-alerts-app-shell-v9";
+const CACHE_NAME = "krr-alerts-app-shell-v10";
 const APP_URL = new URL("./", self.registration.scope).href;
 const LOGO_URL = new URL("./assets/logo.png", self.registration.scope).href;
 const ICON_URL = new URL("./assets/app-icon.svg", self.registration.scope).href;
@@ -82,23 +82,15 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(APP_URL);
 
-      // Show the saved app shell immediately; refresh it in the background.
-      const refresh = fetch(request, { cache: "no-store" }).then(async (response) => {
+      // Network-first keeps installed PWAs on the latest published app shell.
+      // The saved shell is used only when the device is offline.
+      try {
+        const response = await fetch(request, { cache: "no-store" });
         if (response.ok) await cache.put(APP_URL, response.clone());
         return response;
-      });
-
-      if (cached) {
-        event.waitUntil(refresh.catch(() => {}));
-        return cached;
-      }
-
-      try {
-        return await refresh;
       } catch (error) {
-        return Response.error();
+        return (await cache.match(APP_URL)) || Response.error();
       }
     })());
     return;

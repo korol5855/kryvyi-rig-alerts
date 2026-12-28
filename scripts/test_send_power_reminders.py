@@ -33,7 +33,7 @@ class ReminderTests(unittest.TestCase):
         self.assertFalse(is_quiet_hours(self.now(7, 0)))
         self.assertFalse(is_quiet_hours(self.now(21, 59)))
 
-    def test_reminder_uses_requested_compact_format_and_groups_next_restorations(self):
+    def test_upcoming_shutdown_reminders_are_disabled(self):
         schedule = {}
         groups = ["5.1", "6.1", "7.1", "8.1", "15.1", "16.1"]
         for group in groups:
@@ -49,13 +49,7 @@ class ReminderTests(unittest.TestCase):
 
         now = self.now(9, 42)
         messages = build_messages(collect_events(schedule, now), now, set(), schedule)
-        self.assertEqual(len(messages), 1)
-        message = messages[0][1]
-        self.assertIn("🔴 О 10:00 вимикають світло (через ~18 хв)", message)
-        self.assertIn("Черги: 5.1, 6.1, 7.1, 8.1, 15.1, 16.1", message)
-        self.assertIn("🟢 Коли увімкнуть:", message)
-        self.assertIn("• о 13:30 — черга 8.1", message)
-        self.assertIn("• о 16:30 — черги 5.1, 6.1, 7.1, 15.1, 16.1", message)
+        self.assertEqual(messages, [])
 
     def test_late_run_catches_transition_and_includes_next_state_change(self):
         schedule = schedule_with(
@@ -74,18 +68,15 @@ class ReminderTests(unittest.TestCase):
             set(),
             schedule,
         )
-        self.assertEqual(len(messages), 1)
-        self.assertIn("🔴 О 16:30 вимикають світло", messages[0][1])
-        self.assertIn("🟢 Коли увімкнуть:", messages[0][1])
-        self.assertIn("23:00", messages[0][1])
+        self.assertEqual(messages, [])
 
     def test_groups_with_same_transition_are_combined(self):
         schedule = {
             **schedule_with("1.1", today=entry("2026-12-11", [
-                (0, 600, "NotPlanned"), (600, 1440, "Definite")
+                (0, 600, "Definite"), (600, 1440, "NotPlanned")
             ])),
             **schedule_with("2.1", today=entry("2026-12-11", [
-                (0, 600, "NotPlanned"), (600, 1440, "Definite")
+                (0, 600, "Definite"), (600, 1440, "NotPlanned")
             ])),
         }
         messages = build_messages(
@@ -100,10 +91,10 @@ class ReminderTests(unittest.TestCase):
     def test_different_transition_times_produce_separate_messages(self):
         schedule = {
             **schedule_with("1.1", today=entry("2026-12-11", [
-                (0, 600, "NotPlanned"), (600, 1440, "Definite")
+                (0, 600, "Definite"), (600, 1440, "NotPlanned")
             ])),
             **schedule_with("2.1", today=entry("2026-12-11", [
-                (0, 615, "NotPlanned"), (615, 1440, "Definite")
+                (0, 615, "Definite"), (615, 1440, "NotPlanned")
             ])),
         }
         # Both transitions must be inside the configured 20-minute window.
@@ -117,6 +108,23 @@ class ReminderTests(unittest.TestCase):
         self.assertEqual(len(messages), 2)
         self.assertIn("10:00", messages[0][1])
         self.assertIn("10:15", messages[1][1])
+
+    def test_mixed_same_time_transition_only_notifies_restoration_groups(self):
+        schedule = {
+            **schedule_with("1.1", today=entry("2026-12-11", [
+                (0, 600, "NotPlanned"), (600, 1440, "Definite")
+            ])),
+            **schedule_with("2.1", today=entry("2026-12-11", [
+                (0, 600, "Definite"), (600, 1440, "NotPlanned")
+            ])),
+        }
+        now = self.now(9, 45)
+        messages = build_messages(collect_events(schedule, now), now, set(), schedule)
+        self.assertEqual(len(messages), 1)
+        self.assertIn("🟢 О 10:00 вмикають світло", messages[0][1])
+        self.assertIn("Черги: 2.1", messages[0][1])
+        self.assertNotIn("1.1", messages[0][1])
+        self.assertNotIn("вимикають світло", messages[0][1])
 
     def test_restore_reminder_has_next_shutdown(self):
         schedule = schedule_with(
@@ -158,7 +166,7 @@ class ReminderTests(unittest.TestCase):
         schedule = schedule_with(
             "5.1",
             today=entry("2026-12-11", [
-                (0, 1080, "NotPlanned"), (1080, 1440, "Definite")
+                (0, 1080, "Definite"), (1080, 1440, "NotPlanned")
             ]),
         )
         self.assertFalse(collect_events(schedule, self.now(17, 30)))

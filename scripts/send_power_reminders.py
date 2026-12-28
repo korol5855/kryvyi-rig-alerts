@@ -85,8 +85,10 @@ def collect_events(schedule, now, window_minutes=LEAD_WINDOW_MINUTES):
 
     for group in GROUPS:
         for at, transition in collect_group_transitions(schedule, group):
-            if now < at <= end:
-                events[at][transition].append(group)
+            # Telegram channel: keep only upcoming power-restoration notices.
+            # Scheduled power-off reminders are intentionally disabled.
+            if transition == "on" and now < at <= end:
+                events[at]["on"].append(group)
 
     return events
 
@@ -120,6 +122,9 @@ def build_messages(events, now, sent, schedule=None):
     for at, sets in sorted(events.items()):
         off = sorted_groups(sets["off"])
         on = sorted_groups(sets["on"])
+        # Never publish an upcoming shutdown notice to the Telegram channel.
+        if not on:
+            continue
         identity = (
             at.strftime("%Y-%m-%dT%H:%M")
             + "|"

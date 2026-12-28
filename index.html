@@ -2074,7 +2074,7 @@ async function fetchJson(url,fallbackUrl){
  // Non-critical comparison data: use the first available no-store response.
  for(const target of [url+'?v='+Date.now(),new URL(fallbackUrl+'?v='+Date.now(),location.href).href]){
   try{
-   const opts={headers:{Accept:'application/json','Cache-Control':'no-cache, no-store','Pragma':'no-cache'},cache:'no-store'};
+   const opts={headers:{Accept:'application/json'},cache:'no-store'};
    if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(8000);
    const r=await fetch(target,opts);
    if(r.ok)return await r.json();
@@ -2110,7 +2110,7 @@ async function fetchFreshSchedule(){
  ];
  const responses=await Promise.allSettled(targets.map(async target=>{
   const opts={
-   headers:{Accept:'application/json','Cache-Control':'no-cache, no-store, max-age=0','Pragma':'no-cache'},
+   headers:{Accept:'application/json'},
    cache:'no-store'
   };
   if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(10000);

@@ -2422,9 +2422,11 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    // Enlarge only the hour labels belonging to the currently active interval.
    // The end boundary is included so the label remains prominent at the exact switch.
    const hourBoundary=h===0&&!!livePeriod&&livePeriod.b>=1440?1440:h*60;
-   const currentHourStart=Math.floor(minute/60)*60;
-   const inActive=showElapsed&&!!livePeriod&&((h===Math.floor(minute/60))||(hourBoundary>=currentHourStart&&hourBoundary<=livePeriod.b));
-   const elapsedHour=showElapsed&&h<Math.floor(minute/60)&&!inActive;
+   const emphasizedFrom=Math.floor(minute/60)+(minute%60>=30?1:0);
+   const emphasizedBoundary=emphasizedFrom*60;
+   const labelBoundaries=h===0?[0,1440]:[h*60];
+   const inActive=showElapsed&&!!livePeriod&&labelBoundaries.some(boundary=>boundary>=emphasizedBoundary&&boundary>=livePeriod.a&&boundary<=livePeriod.b);
+   const elapsedHour=showElapsed&&h*60<emphasizedBoundary&&!inActive;
    const hourPeriod=schedule.find(p=>h*60>=p.a&&h*60<p.b);
    const hourState=hourPeriod?.type||'unknown';
    const hourColor=hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A';
@@ -2738,20 +2740,20 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   for(let h=1;h<=11;h++){
    const a=h/12*Math.PI*2-Math.PI/2,hourMinute=half+h*60,hourSlot=slots.find(x=>hourMinute>=x.a&&hourMinute<x.b),hourState=hourSlot?.type||'unknown';
    const hourColor=auroraTheme?(hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A'):'#526779';
-   const currentHour=dayKey==='today'&&minute>=hourMinute&&minute<hourMinute+60;
-   const currentHourStart=Math.floor(minute/60)*60;
-   const inActive=dayKey==='today'&&!!active&&(currentHour||(hourMinute>=currentHourStart&&hourMinute<=active.b));
-   const elapsedHour=dayKey==='today'&&hourMinute+60<=minute&&!inActive;
+   const emphasizedFrom=Math.floor(minute/60)+(minute%60>=30?1:0);
+   const emphasizedBoundary=emphasizedFrom*60;
+   const inActive=dayKey==='today'&&!!active&&hourMinute>=emphasizedBoundary&&hourMinute>=active.a&&hourMinute<=active.b;
+   const elapsedHour=dayKey==='today'&&hourMinute<emphasizedBoundary&&!inActive;
    const labelColor=auroraTheme?hourColor:inActive?'#ffffff':elapsedHour?'#71839a':'#b8c8d9';
    const tickColor=elapsedHour?'#71839a':auroraTheme?hourColor:snowTheme?'#9db2c1':'#71839a';
    const p=polar(inActive?139:127,a),p1=polar(inActive?120:113,a),p2=polar(inActive?129:119,a);
    labels+='<text class="twelve-hour-label '+(inActive?'current':elapsedHour?'past':'future')+'" x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="'+(inActive?'11':'9')+'" font-weight="'+(inActive?'900':'600')+'" fill="'+labelColor+'" fill-opacity="1">'+String(h).padStart(2,'0')+'</text>';
    ticks+='<line class="twelve-hour-tick '+(elapsedHour?'past':inActive?'current':'future')+'" x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+tickColor+'" stroke-opacity="'+(elapsedHour?'.48':'1')+'" stroke-width="1"/>';
   }
-  const currentHourStart=Math.floor(minute/60)*60;
-  const topActive=dayKey==='today'&&!!active&&((half>=currentHourStart&&half<=active.b)||(halfEnd>=currentHourStart&&halfEnd<=active.b));
-  const topCurrentHour=dayKey==='today'&&minute>=half&&minute<half+60;
-  const topPast=dayKey==='today'&&minute>=half+60&&!topActive&&!topCurrentHour;
+  const emphasizedFrom=Math.floor(minute/60)+(minute%60>=30?1:0);
+  const emphasizedBoundary=emphasizedFrom*60;
+  const topActive=dayKey==='today'&&!!active&&((half>=emphasizedBoundary&&half>=active.a&&half<=active.b)||(halfEnd>=emphasizedBoundary&&halfEnd>=active.a&&halfEnd<=active.b));
+  const topPast=dayKey==='today'&&half<emphasizedBoundary&&!topActive;
   const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),handColor=auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):snowTheme?'#9874c7':'#f4c36a',status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
   const remaining=active?Math.max(0,Math.round(active.b*60-(dayKey==='today'?sec:0))):null,count=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
   let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(1440,x.b)-Math.max(0,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});

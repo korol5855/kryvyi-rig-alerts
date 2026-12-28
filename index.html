@@ -2729,7 +2729,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):snowTheme?(x.type==='on'?'#5F987A':x.type==='off'?'#A86F79':'#9180AA'):originalTheme?(x.type==='on'?'#15513D':x.type==='off'?'#63313A':'#414D59'):color;
    if(split>start){if(current)drawPart(start,split,'1',color,'',25);else drawPart(start,split,'1',elapsedColor,'elapsed');}
    if(end>split){
-    drawPart(split,end,'1',color,auroraTheme?'remaining':'',current?25:17);
+    drawPart(split,end,'1',color,current?'':(auroraTheme?'remaining':''),current?25:17);
     
    }
   });

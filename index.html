@@ -2411,8 +2411,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    // Center the live arc on the base track and make it wide enough to cover the track beneath it.
    const arcRadius=baseR,arcWidth=currentState?24:14;
    if(showElapsed&&split>p.a){
-    if(currentState)addArc(p.a,split,currentColor,arcRadius,arcWidth,true);
-    else addArc(p.a,split,baseColor,baseR,14,false,.48,p.type);
+    addArc(p.a,split,baseColor,baseR,14,false,.48,p.type);
    }
    if(p.b>split)addArc(split,p.b,currentState?currentColor:baseColor,arcRadius,arcWidth,currentState);
   }
@@ -2423,7 +2422,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    // Enlarge only the hour labels belonging to the currently active interval.
    // The end boundary is included so the label remains prominent at the exact switch.
    const hourBoundary=h===0&&!!livePeriod&&livePeriod.b>=1440?1440:h*60;
-   const inActive=showElapsed&&!!livePeriod&&(h===Math.floor(minute/60)||(hourBoundary>=livePeriod.a&&hourBoundary<=livePeriod.b));
+   const currentHourStart=Math.floor(minute/60)*60;
+   const inActive=showElapsed&&!!livePeriod&&((h===Math.floor(minute/60))||(hourBoundary>=currentHourStart&&hourBoundary<=livePeriod.b));
    const elapsedHour=showElapsed&&h<Math.floor(minute/60)&&!inActive;
    const hourPeriod=schedule.find(p=>h*60>=p.a&&h*60<p.b);
    const hourState=hourPeriod?.type||'unknown';
@@ -2728,7 +2728,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const split=dayKey==='today'?Math.max(start,Math.min(end,minute)):start;
    const originalTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-original';
    const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):snowTheme?(x.type==='on'?'#5F987A':x.type==='off'?'#A86F79':'#9180AA'):originalTheme?(x.type==='on'?'#15513D':x.type==='off'?'#63313A':'#414D59'):color;
-   if(split>start){if(current)drawPart(start,split,'1',color,'',25);else drawPart(start,split,'1',elapsedColor,'elapsed');}
+   if(split>start)drawPart(start,split,'1',elapsedColor,'elapsed');
    if(end>split){
     drawPart(split,end,'1',color,current?'':(auroraTheme?'remaining':''),current?25:17);
     
@@ -2739,7 +2739,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const a=h/12*Math.PI*2-Math.PI/2,hourMinute=half+h*60,hourSlot=slots.find(x=>hourMinute>=x.a&&hourMinute<x.b),hourState=hourSlot?.type||'unknown';
    const hourColor=auroraTheme?(hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A'):'#526779';
    const currentHour=dayKey==='today'&&minute>=hourMinute&&minute<hourMinute+60;
-   const inActive=dayKey==='today'&&!!active&&((hourMinute>=active.a&&hourMinute<=active.b)||currentHour);
+   const currentHourStart=Math.floor(minute/60)*60;
+   const inActive=dayKey==='today'&&!!active&&(currentHour||(hourMinute>=currentHourStart&&hourMinute<=active.b));
    const elapsedHour=dayKey==='today'&&hourMinute+60<=minute&&!inActive;
    const labelColor=auroraTheme?hourColor:inActive?'#ffffff':elapsedHour?'#71839a':'#b8c8d9';
    const tickColor=elapsedHour?'#71839a':auroraTheme?hourColor:snowTheme?'#9db2c1':'#71839a';
@@ -2747,7 +2748,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    labels+='<text class="twelve-hour-label '+(inActive?'current':elapsedHour?'past':'future')+'" x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="'+(inActive?'11':'9')+'" font-weight="'+(inActive?'900':'600')+'" fill="'+labelColor+'" fill-opacity="1">'+String(h).padStart(2,'0')+'</text>';
    ticks+='<line class="twelve-hour-tick '+(elapsedHour?'past':inActive?'current':'future')+'" x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+tickColor+'" stroke-opacity="'+(elapsedHour?'.48':'1')+'" stroke-width="1"/>';
   }
-  const topActive=dayKey==='today'&&!!active&&((active.a<half+60&&active.b>half)||(active.a<halfEnd&&active.b>=halfEnd));
+  const currentHourStart=Math.floor(minute/60)*60;
+  const topActive=dayKey==='today'&&!!active&&((half>=currentHourStart&&half<=active.b)||(halfEnd>=currentHourStart&&halfEnd<=active.b));
   const topCurrentHour=dayKey==='today'&&minute>=half&&minute<half+60;
   const topPast=dayKey==='today'&&minute>=half+60&&!topActive&&!topCurrentHour;
   const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),handColor=auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):snowTheme?'#9874c7':'#f4c36a',status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';

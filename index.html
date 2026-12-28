@@ -2422,7 +2422,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const hourPeriod=schedule.find(p=>h*60>=p.a&&h*60<p.b);
    const hourState=hourPeriod?.type||'unknown';
    const hourColor=hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A';
-   const p1=polar(inActive?98:96,angle),p2=polar(inActive?103:99,angle),pt=polar(inActive?111:105,angle);
+   const p1=polar(inActive?98:96,angle),p2=polar(inActive?103:99,angle),pt=polar(inActive?108:105,angle);
    const tickColor=aurora24?hourColor:(inActive?'#ffffff':'#61758c');
    const labelColor=aurora24?hourColor:(inActive?'#ffffff':elapsedHour?'#8495a9':'#b8c8d9');
    ticks+='<line x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+tickColor+'" stroke-opacity="'+(aurora24?(inActive?'1':'.82'):'1')+'" stroke-width="'+(inActive?'2':'1')+'" stroke-linecap="round"/>';

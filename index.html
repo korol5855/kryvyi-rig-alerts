@@ -2616,9 +2616,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const tomorrowEntry=entryForExpectedDate(key,'tomorrow',expected);
    const validToday=['ScheduleApplies','NoOutages'].includes(e?.status);
    const validTomorrow=['ScheduleApplies','NoOutages'].includes(tomorrowEntry?.status)&&String(tomorrowEntry?.date||'').slice(0,10)===expected;
-   if(validToday&&validTomorrow){
+   if(validToday){
     const todayTimeline=dailyDtek18Slots(e).map(slot=>({...slot,offset:0}));
-    const tomorrowTimeline=dailyDtek18Slots(tomorrowEntry).map(slot=>({...slot,offset:1440}));
+    const tomorrowTimeline=validTomorrow?dailyDtek18Slots(tomorrowEntry).map(slot=>({...slot,offset:1440})):[];
     const timeline=[...todayTimeline,...tomorrowTimeline].sort((a,b)=>(a.a+a.offset)-(b.a+b.offset));
     const nowMinute=sec/60;
     for(let i=0;i<timeline.length-1;i++){

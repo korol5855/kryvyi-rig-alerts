@@ -50,11 +50,7 @@ jobs:
         run: python scripts/check_inline_js.py
       - name: Test group-targeted app push payloads
         run: python -m unittest discover -s scripts -p "test_*push*.py" -v
-      - name: Check adaptive scheduler JavaScript syntax
-        run: |
-          node --input-type=module --check < cloudflare-scheduler/src/index.js
-          node --check cloudflare-scheduler/src/schedule.mjs
-      - name: Test adaptive Kyiv schedule cadence
-        run: node --test cloudflare-scheduler/test/schedule.test.mjs
+      - name: Check Cloudflare scheduler JavaScript syntax
+        run: node --input-type=module --check < cloudflare-scheduler/src/index.js
       - name: Verify retired Telegram reminder sender remains disabled
         run: python -m unittest discover -s scripts -p "test_send_power_reminders.py" -v

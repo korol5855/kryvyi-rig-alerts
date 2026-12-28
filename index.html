@@ -2422,7 +2422,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const angle=h/24*Math.PI*2-Math.PI/2;
    // Enlarge only the hour labels belonging to the currently active interval.
    // The end boundary is included so the label remains prominent at the exact switch.
-   const inActive=showElapsed&&!!livePeriod&&(h===Math.floor(minute/60)||(h*60>=livePeriod.a&&h*60<=livePeriod.b));
+   const hourBoundary=h===0&&!!livePeriod&&livePeriod.b>=1440?1440:h*60;
+   const inActive=showElapsed&&!!livePeriod&&(h===Math.floor(minute/60)||(hourBoundary>=livePeriod.a&&hourBoundary<=livePeriod.b));
    const elapsedHour=showElapsed&&h<Math.floor(minute/60)&&!inActive;
    const hourPeriod=schedule.find(p=>h*60>=p.a&&h*60<p.b);
    const hourState=hourPeriod?.type||'unknown';
@@ -2746,7 +2747,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    labels+='<text class="twelve-hour-label '+(inActive?'current':elapsedHour?'past':'future')+'" x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="'+(inActive?'11':'9')+'" font-weight="'+(inActive?'900':'600')+'" fill="'+labelColor+'" fill-opacity="1">'+String(h).padStart(2,'0')+'</text>';
    ticks+='<line class="twelve-hour-tick '+(elapsedHour?'past':inActive?'current':'future')+'" x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+tickColor+'" stroke-opacity="'+(elapsedHour?'.48':'1')+'" stroke-width="1"/>';
   }
-  const topActive=dayKey==='today'&&!!active&&active.a<half+60&&active.b>half;
+  const topActive=dayKey==='today'&&!!active&&((active.a<half+60&&active.b>half)||(active.a<halfEnd&&active.b>=halfEnd));
   const topCurrentHour=dayKey==='today'&&minute>=half&&minute<half+60;
   const topPast=dayKey==='today'&&minute>=half+60&&!topActive&&!topCurrentHour;
   const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),handColor=auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):snowTheme?'#9874c7':'#f4c36a',status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';

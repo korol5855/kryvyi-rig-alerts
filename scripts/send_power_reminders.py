@@ -115,51 +115,23 @@ def is_quiet_hours(now):
 
 
 def build_messages(events, now, sent, schedule=None):
-    """Build Telegram restoration reminders with grouped next-transition details."""
-    schedule = schedule or {}
+    """Build concise Telegram reminders only for upcoming power restoration."""
     pending = []
 
     for at, sets in sorted(events.items()):
         on = sorted_groups(sets["on"])
-        # Never publish an upcoming shutdown notice to the Telegram channel.
+        # Upcoming shutdowns and all next-shutdown details are disabled.
         if not on:
             continue
+
         identity = at.strftime("%Y-%m-%dT%H:%M") + "||" + ",".join(on)
         if identity in sent:
             continue
 
-        event_groups = on
         left = max(1, round((at - now).total_seconds() / 60))
         heading = f"🟢 О {at:%H:%M} вмикають світло (через ~{left} хв)"
-        queues = on
-
-        message_lines = [heading, "Черги: " + ", ".join(queues)]
-
-        next_by_transition = defaultdict(list)
-        for group in event_groups:
-            following = next_transition(schedule, group, at)
-            if following is None:
-                continue
-            next_at, next_kind = following
-            next_by_transition[(next_at, next_kind)].append(group)
-
-        next_events = [
-            (next_at, kind, sorted_groups(groups))
-            for (next_at, kind), groups in sorted(next_by_transition.items())
-        ]
-
-        if next_events:
-            message_lines.extend(["", "🟢 Коли увімкнуть:" if any(
-                kind == "on" for _, kind, _ in next_events
-            ) else "🔴 Коли вимкнуть:"])
-            for next_at, next_kind, groups in next_events:
-                icon = "🟢" if next_kind == "on" else "🔴"
-                queue_word = "черга" if len(groups) == 1 else "черги"
-                message_lines.append(
-                    f"• о {next_at:%H:%M} — {queue_word} {', '.join(groups)}"
-                )
-
-        pending.append((identity, "\n".join(message_lines)))
+        message = heading + "\\n" + "Черги: " + ", ".join(on)
+        pending.append((identity, message))
 
     return pending
 

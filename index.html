@@ -2607,7 +2607,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const e=entryFor(key),p=e?period(e,sec,key):null,idleNotice=noOutagesNoticeFor(key,sec),hero=$('dashHero'),noticeNode=$('dashNoOutagesNotice'),auroraClock=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';
   if(hero){hero.classList.toggle('dash-no-outages',Boolean(idleNotice));if(auroraClock){hero.classList.toggle('clock-state-on',p?.state==='on');hero.classList.toggle('clock-state-off',p?.state==='off');hero.classList.toggle('clock-state-unknown',!p||!['on','off'].includes(p.state));}}
   if(noticeNode){noticeNode.hidden=!idleNotice;if(idleNotice){const title=noticeNode.querySelector('[data-no-outages-title]'),detail=noticeNode.querySelector('[data-no-outages-detail]');if(title)title.textContent=idleNotice.title||'На сьогодні відключень не планується';if(detail)detail.textContent=idleNotice.detail;}}
-  center=$('dashCenterCountdown'+suffix),dtekGridCountdown=$('dtekGridCountdown'),altCenter=$('dashAltCountdown'),altLabel=$('dashAltLabel'),altNext=$('dashAltNext'),agendaCenter=$('dashAgendaCountdown'),agendaLabel=$('dashAgendaLabel'),agendaNext=$('dashAgendaNext'),minimalCenter=$('dashMinimalCountdown'),minimalLabel=$('dashMinimalLabel'),minimalNext=$('dashMinimalNext'),scaleNow=$('dashScaleNow');
+  center=$('dashCenterCountdown'+suffix),centerLabel=center?.parentElement?.querySelector('.dash-center-label'),dtekGridCountdown=$('dtekGridCountdown'),altCenter=$('dashAltCountdown'),altLabel=$('dashAltLabel'),altNext=$('dashAltNext'),agendaCenter=$('dashAgendaCountdown'),agendaLabel=$('dashAgendaLabel'),agendaNext=$('dashAgendaNext'),minimalCenter=$('dashMinimalCountdown'),minimalLabel=$('dashMinimalLabel'),minimalNext=$('dashMinimalNext'),scaleNow=$('dashScaleNow');
   let nextTransition=null;
   if(dayKey==='today'&&p&&['on','off'].includes(p.state)){
    const tomorrowDate=new Date();tomorrowDate.setDate(tomorrowDate.getDate()+1);
@@ -2636,7 +2636,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(p&&nextTransition){
    if(dtekGridCountdown){const dtekStatus=dtekGridCountdown.closest('.dtek-grid-status');if(dtekStatus){dtekStatus.classList.toggle('on',p.state==='on');dtekStatus.classList.toggle('off',p.state==='off')}}
    const rem=Math.max(0,nextTransition.at-sec),count=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
-   if(center)center.textContent=count;if(dtekGridCountdown&&dayKey==='today')dtekGridCountdown.textContent=count;if(altCenter)altCenter.textContent=count;if(agendaCenter)agendaCenter.textContent=count;if(minimalCenter)minimalCenter.textContent=count;
+   if(center){center.textContent=count;center.classList.remove('on','off','unknown');center.classList.add(nextTransition.state);}
+   if(centerLabel)centerLabel.textContent=nextTransition.state==='on'?'До наступного включення':'До наступного виключення';
+   if(dtekGridCountdown&&dayKey==='today')dtekGridCountdown.textContent=count;if(altCenter)altCenter.textContent=count;if(agendaCenter)agendaCenter.textContent=count;if(minimalCenter)minimalCenter.textContent=count;
    if(altLabel)altLabel.textContent=nextTransition.state==='on'?'До увімкнення':'До вимкнення';
    if(altNext)altNext.textContent=(nextTransition.state==='on'?'Світло увімкнуть о ':'Світло вимкнуть о ')+nextTransition.label;
    if(agendaLabel)agendaLabel.textContent=nextTransition.state==='on'?'До увімкнення':'До вимкнення';

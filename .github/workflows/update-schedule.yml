@@ -470,8 +470,53 @@ jobs:
           git push
 
 
-      - name: Send native app push notifications
+      - name: Wait until the public schedule is updated
+        id: schedule_publication_ready
         if: steps.push_payload.outputs.has_changes == 'true'
+        run: |
+          set -euo pipefail
+          ready=false
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error --max-time 12 \
+              "https://raw.githubusercontent.com/korol5855/kryvyi-rig-alerts/main/schedule.json?verify=${GITHUB_RUN_ID}-${attempt}" \
+              -o /tmp/public-schedule.json; then
+              if python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.detect_schedule_changes import GROUPS
+          expected = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
+          public = json.loads(Path("/tmp/public-schedule.json").read_text(encoding="utf-8"))
+          payload = json.loads(Path("push-payload.json").read_text(encoding="utf-8"))
+          days = {item.get("day") for item in payload.get("changes", [])}
+          for day in days:
+              if day not in {"today", "tomorrow"}:
+                  raise SystemExit(1)
+              for group in GROUPS:
+                  wanted = (expected.get(group) or {}).get(day)
+                  actual = (public.get(group) or {}).get(day)
+                  if not isinstance(wanted, dict) or not isinstance(actual, dict):
+                      raise SystemExit(1)
+                  wanted_state = (str(wanted.get("date", ""))[:10], wanted.get("status"), wanted.get("slots"))
+                  actual_state = (str(actual.get("date", ""))[:10], actual.get("status"), actual.get("slots"))
+                  if wanted_state != actual_state:
+                      raise SystemExit(1)
+          PY
+              then
+                ready=true
+                echo "Public schedule matches the version used to build push notifications."
+                break
+              fi
+            fi
+            echo "Public schedule is not updated yet (attempt ${attempt}/18); waiting 10 seconds."
+            sleep 10
+          done
+          echo "ready=${ready}" >> "$GITHUB_OUTPUT"
+          if [ "$ready" != true ]; then
+            echo "::warning::Public schedule did not become available; app push notification was suppressed to avoid a stale link."
+          fi
+
+      - name: Send native app push notifications
+        if: steps.push_payload.outputs.has_changes == 'true' && steps.schedule_publication_ready.outputs.ready == 'true'
         continue-on-error: true
         env:
           PUSH_NOTIFY_SECRET: ${{ secrets.PUSH_NOTIFY_SECRET }}

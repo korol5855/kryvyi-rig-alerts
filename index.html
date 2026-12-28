@@ -2563,14 +2563,38 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   if(hero){hero.classList.toggle('dash-no-outages',Boolean(idleNotice));if(auroraClock){hero.classList.toggle('clock-state-on',p?.state==='on');hero.classList.toggle('clock-state-off',p?.state==='off');hero.classList.toggle('clock-state-unknown',!p||!['on','off'].includes(p.state));}}
   if(noticeNode){noticeNode.hidden=!idleNotice;if(idleNotice){const title=noticeNode.querySelector('[data-no-outages-title]'),detail=noticeNode.querySelector('[data-no-outages-detail]');if(title)title.textContent=idleNotice.title||'На сьогодні відключень не планується';if(detail)detail.textContent=idleNotice.detail;}}
   center=$('dashCenterCountdown'+suffix),dtekGridCountdown=$('dtekGridCountdown'),altCenter=$('dashAltCountdown'),altLabel=$('dashAltLabel'),altNext=$('dashAltNext'),agendaCenter=$('dashAgendaCountdown'),agendaLabel=$('dashAgendaLabel'),agendaNext=$('dashAgendaNext'),minimalCenter=$('dashMinimalCountdown'),minimalLabel=$('dashMinimalLabel'),minimalNext=$('dashMinimalNext'),scaleNow=$('dashScaleNow');
-  const hasFutureOff=dayKey==='today'&&parts(e).some(slot=>slot.type==='off'&&slot.a>=sec/60);
-  if(p&&(p.state==='off'||(p.state==='on'&&hasFutureOff))){
+  let nextTransition=null;
+  if(dayKey==='today'&&p){
+   const todaySlots=parts(e).sort((a,b)=>a.a-b.a);
+   const currentIndex=todaySlots.findIndex(slot=>sec/60>=slot.a&&sec/60<slot.b);
+   if(currentIndex>=0){
+    const current=todaySlots[currentIndex],next=todaySlots[currentIndex+1];
+    if(next&&next.a===current.b&&next.type!==current.type&&['on','off'].includes(next.type)){
+     nextTransition={at:next.a*60,state:next.type,label:clockFormat(next.a)};
+    }else if(!next&&current.b===1440){
+     const tomorrowDate=new Date();tomorrowDate.setDate(tomorrowDate.getDate()+1);
+     const expected=localDateKey(tomorrowDate),tomorrowEntry=entryForExpectedDate(key,'tomorrow',expected);
+     const tomorrowSlots=parts(tomorrowEntry).sort((a,b)=>a.a-b.a);
+     const first=tomorrowSlots[0];
+     if(first&&first.a===0&&first.type!==current.type&&['on','off'].includes(first.type)){
+      nextTransition={at:86400,state:first.type,label:'завтра '+clockFormat(first.a)};
+     }else{
+      const later=tomorrowSlots.find((slot,index)=>index>0&&slot.a===tomorrowSlots[index-1].b&&slot.type!==tomorrowSlots[index-1].type&&['on','off'].includes(slot.type));
+      if(later)nextTransition={at:86400+later.a*60,state:later.type,label:'завтра '+clockFormat(later.a)};
+     }
+    }
+   }
+  }
+  if(p&&nextTransition){
    if(dtekGridCountdown){const dtekStatus=dtekGridCountdown.closest('.dtek-grid-status');if(dtekStatus){dtekStatus.classList.toggle('on',p.state==='on');dtekStatus.classList.toggle('off',p.state==='off')}}
-   const rem=Math.max(0,p.b*60-sec),count=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
+   const rem=Math.max(0,nextTransition.at-sec),count=[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
    if(center)center.textContent=count;if(dtekGridCountdown&&dayKey==='today')dtekGridCountdown.textContent=count;if(altCenter)altCenter.textContent=count;if(agendaCenter)agendaCenter.textContent=count;if(minimalCenter)minimalCenter.textContent=count;
-   if(altLabel)altLabel.textContent=p.state==='off'?'До увімкнення':'До вимкнення';
-   if(altNext)altNext.textContent=(p.state==='off'?'Світло увімкнуть о ':'Світло вимкнуть о ')+periodEndLabel(p.b);if(agendaLabel)agendaLabel.textContent=p.state==='off'?'До увімкнення':'До вимкнення';if(agendaNext)agendaNext.textContent=(p.state==='off'?'Світло увімкнуть о ':'Світло вимкнуть о ')+periodEndLabel(p.b)+' · група '+displayGroup(key);if(minimalLabel)minimalLabel.textContent=p.state==='off'?'ДО УВІМКНЕННЯ':'ДО ВИМКНЕННЯ';if(minimalNext)minimalNext.textContent=(p.state==='off'?'Світло увімкнуть о ':'Світло вимкнуть о ')+clockFormat(p.b);
-   
+   if(altLabel)altLabel.textContent=nextTransition.state==='on'?'До увімкнення':'До вимкнення';
+   if(altNext)altNext.textContent=(nextTransition.state==='on'?'Світло увімкнуть о ':'Світло вимкнуть о ')+nextTransition.label;
+   if(agendaLabel)agendaLabel.textContent=nextTransition.state==='on'?'До увімкнення':'До вимкнення';
+   if(agendaNext)agendaNext.textContent=(nextTransition.state==='on'?'Світло увімкнуть о ':'Світло вимкнуть о ')+nextTransition.label+' · група '+displayGroup(key);
+   if(minimalLabel)minimalLabel.textContent=nextTransition.state==='on'?'ДО УВІМКНЕННЯ':'ДО ВИМКНЕННЯ';
+   if(minimalNext)minimalNext.textContent=(nextTransition.state==='on'?'Світло увімкнуть о ':'Світло вимкнуть о ')+nextTransition.label;
   }else{if(center)center.textContent='--:--:--';if(dtekGridCountdown&&dayKey==='today')dtekGridCountdown.textContent='—';if(altCenter)altCenter.textContent='--:--:--';if(agendaCenter)agendaCenter.textContent='--:--:--';if(minimalCenter)minimalCenter.textContent='--:--:--';if(minimalLabel)minimalLabel.textContent='НАСТУПНА ЗМІНА НЕ ВИЗНАЧЕНА';if(minimalNext)minimalNext.textContent='Немає підтвердженого інтервалу за графіком ДТЕК · група '+displayGroup(key);if(agendaLabel)agendaLabel.textContent='До наступної зміни';if(agendaNext)agendaNext.textContent='Немає підтвердженого інтервалу · група '+displayGroup(key);if(altLabel)altLabel.textContent='До наступної зміни';if(altNext)altNext.textContent='Немає підтвердженого інтервалу за графіком ДТЕК';}
   if(scaleNow&&dayKey==='today')scaleNow.style.left=(sec/86400*100)+'%';
   const hand=document.querySelector(suffix?'.dash-hand2':'.dash-hand');

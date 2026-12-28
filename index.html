@@ -2407,7 +2407,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):snow24?(p.type==='on'?'#8bc9a8':p.type==='off'?'#e2a0aa':'#e5dcf2'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
    const currentColor=aurora24||snow24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
-   const currentState=showElapsed&&!!livePeriod&&livePeriod.a===p.a&&livePeriod.b===p.b&&livePeriod.state===p.type;
+   const currentState=showElapsed&&!!livePeriod&&livePeriod.a===p.a&&livePeriod.b>=p.b&&livePeriod.state===p.type;
    // Center the live arc on the base track and make it wide enough to cover the track beneath it.
    const arcRadius=baseR,arcWidth=currentState?24:14;
    if(showElapsed&&split>p.a){

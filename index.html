@@ -2712,7 +2712,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   let arcs='';
   const point=(m,r)=>{const a=((m-half)/720)*Math.PI*2-Math.PI/2;return {x:150+r*Math.cos(a),y:150+r*Math.sin(a)}};
   const visibleSlots=slots.map(x=>({slot:x,start:Math.max(half,x.a),end:Math.min(halfEnd,x.b),color:auroraTheme?(x.type==='on'?'#B7C96A':x.type==='off'?'#D98268':'#A9A39A'):snowTheme?(x.type==='on'?'#8bc9a8':x.type==='off'?'#e2a0aa':'#e5dcf2'):(x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd'),current:dayKey==='today'&&!!active&&active.a===x.a&&active.b===x.b&&active.type===x.type,r:dayKey==='today'&&!!active&&active.a===x.a&&active.b===x.b&&active.type===x.type?108:radius})).filter(x=>x.end>x.start);
-  visibleSlots.forEach(({slot:x,start,end,color, r:ringRadius})=>{
+  visibleSlots.forEach(({slot:x,start,end,color,current,r:ringRadius})=>{
    const ringCirc=2*Math.PI*ringRadius;
    const drawPart=(a,b,opacity,strokeColor=color,partClass='',strokeWidth=17)=>{
     if(b<=a)return;

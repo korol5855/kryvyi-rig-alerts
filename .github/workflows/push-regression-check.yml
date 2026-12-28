@@ -11,6 +11,9 @@ on:
       - "scripts/test_send_power_reminders.py"
       - "index.html"
       - "scripts/check_inline_js.py"
+      - ".github/workflows/power-reminders.yml"
+      - ".github/workflows/update-schedule.yml"
+      - "cloudflare-scheduler/**"
       - ".github/workflows/push-regression-check.yml"
   pull_request:
     branches: [main]
@@ -20,6 +23,9 @@ on:
       - "scripts/*push*"
       - "scripts/send_power_reminders.py"
       - "scripts/test_send_power_reminders.py"
+      - ".github/workflows/power-reminders.yml"
+      - ".github/workflows/update-schedule.yml"
+      - "cloudflare-scheduler/**"
       - ".github/workflows/push-regression-check.yml"
   workflow_dispatch:
 
@@ -44,5 +50,11 @@ jobs:
         run: python scripts/check_inline_js.py
       - name: Test group-targeted app push payloads
         run: python -m unittest discover -s scripts -p "test_*push*.py" -v
-      - name: Test Telegram schedule reminder generation
+      - name: Check adaptive scheduler JavaScript syntax
+        run: |
+          node --input-type=module --check < cloudflare-scheduler/src/index.js
+          node --check cloudflare-scheduler/src/schedule.mjs
+      - name: Test adaptive Kyiv schedule cadence
+        run: node --test cloudflare-scheduler/test/schedule.test.mjs
+      - name: Verify retired Telegram reminder sender remains disabled
         run: python -m unittest discover -s scripts -p "test_send_power_reminders.py" -v

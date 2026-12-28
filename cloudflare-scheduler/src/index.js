@@ -1,31 +1,17 @@
 /**
  * Adaptive scheduler for Kryvyi Rih Alerts.
  *
- * Cloudflare wakes this Worker every minute. It dispatches a real GitHub
- * schedule check every 3 minutes, 24/7. Europe/Kyiv is retained for
- * accurate local-time logging across DST changes.
+ * Cloudflare wakes this Worker every minute. Schedule updates run every
+ * 5 minutes from 01:00 to 18:59 and every 3 minutes from 19:00 to 00:59
+ * in Europe/Kyiv. App push reminders keep their separate one-minute cron.
  *
  * Stores the GitHub fine-grained token as the Worker secret GITHUB_TOKEN.
  */
+import { getKyivSchedule, shouldDispatchScheduleCheck, TIME_ZONE } from "./schedule.mjs";
+
 const OWNER = "korol5855";
 const REPO = "kryvyi-rig-alerts";
 const EVENT_TYPE = "schedule-check";
-const TIME_ZONE = "Europe/Kyiv";
-
-function getKyivSchedule(scheduledTime) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: TIME_ZONE,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date(scheduledTime));
-
-  const hour = Number(parts.find((part) => part.type === "hour")?.value);
-  const minute = Number(parts.find((part) => part.type === "minute")?.value);
-  const intervalMinutes = 1;
-
-  return { hour, minute, intervalMinutes };
-}
 
 async function dispatchScheduleCheck(token, scheduledTime) {
   const response = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/dispatches`, {
@@ -56,13 +42,13 @@ export default {
     }
 
     const { hour, minute, intervalMinutes } = getKyivSchedule(controller.scheduledTime);
-    if (minute % intervalMinutes !== 0) {
-      console.log(`Skipped dispatch at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv; next check is every ${intervalMinutes} minutes.`);
+    if (!shouldDispatchScheduleCheck({ hour, minute })) {
+      console.log(`Skipped schedule refresh at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv; cadence is every ${intervalMinutes} minutes.`);
       return;
     }
 
     await dispatchScheduleCheck(env.GITHUB_TOKEN, controller.scheduledTime);
-    console.log(`Dispatched ${EVENT_TYPE} at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv (every 3 minutes, 24/7).`);
+    console.log(`Dispatched ${EVENT_TYPE} at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv (every ${intervalMinutes} minutes, ${TIME_ZONE}).`);
   },
 
   // Read-only health endpoint for a manual deployment check.
@@ -74,7 +60,7 @@ export default {
       service: "kryvyi-rig-alerts-scheduler",
       configured: Boolean(env.GITHUB_TOKEN),
       cron: "* * * * *",
-      dispatch_schedule_kyiv: "every 3 minutes, 24/7",
+      dispatch_schedule_kyiv: "every 5 minutes from 01:00 to 18:59 and every 3 minutes from 19:00 to 00:59 (Europe/Kyiv)",
     });
   },
 };

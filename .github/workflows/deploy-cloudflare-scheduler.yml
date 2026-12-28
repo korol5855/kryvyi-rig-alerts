@@ -2,6 +2,7 @@ name: Deploy Cloudflare schedule trigger
 
 on:
   push:
+    branches: [main]
     paths:
       - "cloudflare-scheduler/**"
       - ".github/workflows/deploy-cloudflare-scheduler.yml"
@@ -21,7 +22,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Deploy Cloudflare Worker and five-minute Cron Trigger
+      - name: Deploy adaptive Cloudflare scheduler (minute heartbeat)
         uses: cloudflare/wrangler-action@v3
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

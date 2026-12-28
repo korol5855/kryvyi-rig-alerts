@@ -2071,8 +2071,8 @@ function stripWeeklyForecast(data){
 
 let loadingSchedule=false,lastLoadAt=0;
 async function fetchJson(url,fallbackUrl){
- // Remote copy first (freshest right after a commit), same-origin Pages copy if it is slow or down.
- for(const target of [url+'?v='+Date.now(),fallbackUrl]){
+ // Non-critical comparison data: use the first available no-store response.
+ for(const target of [url+'?v='+Date.now(),new URL(fallbackUrl+'?v='+Date.now(),location.href).href]){
   try{
    const opts={headers:{Accept:'application/json'},cache:'no-store'};
    if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(8000);
@@ -2081,6 +2081,52 @@ async function fetchJson(url,fallbackUrl){
   }catch(e){}
  }
  throw new Error('Дані недоступні');
+}
+const EXPECTED_SCHEDULE_GROUPS=Array.from({length:18},(_,i)=>(i+1)+'.1');
+function scheduleRevision(value){
+ const stamps=[value?.updatedOn];
+ for(const key of EXPECTED_SCHEDULE_GROUPS){
+  const group=value?.[key];
+  stamps.push(group?.updatedOn,group?.today?.updatedOn,group?.today?.sourceUpdatedOn,
+   group?.tomorrow?.updatedOn,group?.tomorrow?.sourceUpdatedOn);
+ }
+ return stamps.reduce((latest,stamp)=>{
+  const parsed=Date.parse(stamp||'');
+  return Number.isFinite(parsed)?Math.max(latest,parsed):latest;
+ },0);
+}
+function isCompleteSchedule(value){
+ return !!value&&typeof value==='object'&&EXPECTED_SCHEDULE_GROUPS.every(key=>{
+  const group=value[key];
+  return group&&typeof group==='object'&&group.today&&typeof group.today==='object'&&
+   group.tomorrow&&typeof group.tomorrow==='object';
+ });
+}
+async function fetchFreshSchedule(){
+ const cacheBust=Date.now()+'-'+Math.random().toString(36).slice(2);
+ const targets=[
+  API+'?v='+cacheBust,
+  new URL('schedule.json?v='+cacheBust,location.href).href
+ ];
+ const responses=await Promise.allSettled(targets.map(async target=>{
+  const opts={
+   headers:{Accept:'application/json'},
+   cache:'no-store'
+  };
+  if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)opts.signal=AbortSignal.timeout(10000);
+  const response=await fetch(target,opts);
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const value=await response.json();
+  if(!isCompleteSchedule(value))throw new Error('Неповний файл графіка');
+  return {value,revision:scheduleRevision(value)};
+ }));
+ const valid=responses.filter(result=>result.status==='fulfilled').map(result=>result.value);
+ if(!valid.length)throw new Error('Не вдалося отримати актуальний графік із жодного джерела');
+ valid.sort((a,b)=>b.revision-a.revision);
+ const freshest=valid[0];
+ // Never replace a newer in-memory schedule with an older CDN response.
+ if(schedule&&scheduleRevision(schedule)>freshest.revision)return schedule;
+ return freshest.value;
 }
 async function loadSchedule(){
  if(loadingSchedule)return;
@@ -2096,8 +2142,7 @@ async function loadSchedule(){
     if(schedule)renderGroups();
    }
   }).catch(()=>{});
-  const raw=await fetchJson(API,'schedule.json');
-  if(!raw||typeof raw!=='object'||!raw['1.1']||!raw['18.1'])throw new Error('Файл графіка ще не оновлений');
+  const raw=await fetchFreshSchedule();
   schedule=stripWeeklyForecast(raw);dataStale=false;lastLoadAt=Date.now();
   try{localStorage.setItem(CACHE_KEY,JSON.stringify(schedule))}catch(e){}
   renderGroups();

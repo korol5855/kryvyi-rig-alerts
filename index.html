@@ -2415,7 +2415,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const angle=h/24*Math.PI*2-Math.PI/2;
    // Enlarge only the hour labels belonging to the currently active interval.
    // The end boundary is included so the label remains prominent at the exact switch.
-   const inActive=showElapsed&&!!active&&h*60>=active.a&&h*60<active.b;
+   const inActive=showElapsed&&!!active&&h*60>=minute&&h*60>=active.a&&h*60<active.b;
    const elapsedHour=showElapsed&&h<Math.floor(minute/60);
    const hourPeriod=schedule.find(p=>h*60>=p.a&&h*60<p.b);
    const hourState=hourPeriod?.type||'unknown';

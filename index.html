@@ -2124,8 +2124,9 @@ async function fetchFreshSchedule(){
  if(!valid.length)throw new Error('Не вдалося отримати актуальний графік із жодного джерела');
  valid.sort((a,b)=>b.revision-a.revision);
  const freshest=valid[0];
- // Never replace a newer in-memory schedule with an older CDN response.
- if(schedule&&scheduleRevision(schedule)>freshest.revision)return schedule;
+ // localStorage is only a startup fallback. Once the page has accepted a live
+ // network schedule, keep it when a source temporarily serves an older CDN copy.
+ if(lastLoadAt&&schedule&&scheduleRevision(schedule)>freshest.revision)return schedule;
  return freshest.value;
 }
 async function loadSchedule(){

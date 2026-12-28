@@ -126,7 +126,7 @@ class ReminderTests(unittest.TestCase):
         self.assertNotIn("1.1", messages[0][1])
         self.assertNotIn("вимикають світло", messages[0][1])
 
-    def test_restore_reminder_has_next_shutdown(self):
+    def test_restore_reminder_does_not_include_next_shutdown(self):
         schedule = schedule_with(
             "3.1",
             today=entry("2026-12-11", [
@@ -143,10 +143,10 @@ class ReminderTests(unittest.TestCase):
         )
         self.assertEqual(len(messages), 1)
         self.assertIn("🟢 О 10:00 вмикають світло", messages[0][1])
-        self.assertIn("🔴 Коли вимкнуть:", messages[0][1])
-        self.assertIn("• о 13:00 — черга 3.1", messages[0][1])
+        self.assertNotIn("Коли вимкнуть", messages[0][1])
+        self.assertNotIn("13:00", messages[0][1])
 
-    def test_midnight_transition_is_found_and_next_transition_is_displayed(self):
+    def test_midnight_restoration_notice_has_no_following_schedule(self):
         schedule = schedule_with(
             "4.1",
             today=entry("2026-12-11", [
@@ -159,8 +159,9 @@ class ReminderTests(unittest.TestCase):
         now = self.now(23, 45)
         messages = build_messages(collect_events(schedule, now), now, set(), schedule)
         self.assertEqual(len(messages), 1)
-        self.assertIn("🟢 Коли увімкнуть:", messages[0][1])
-        self.assertIn("• о 02:00 — черга 4.1", messages[0][1])
+        self.assertIn("🟢 О 00:00 вмикають світло", messages[0][1])
+        self.assertNotIn("Коли увімкнуть", messages[0][1])
+        self.assertNotIn("02:00", messages[0][1])
 
     def test_outside_window_past_and_duplicate_are_ignored(self):
         schedule = schedule_with(

@@ -1,14 +1,12 @@
 /**
  * Adaptive scheduler for Kryvyi Rih Alerts.
  *
- * Cloudflare wakes this Worker every minute. It dispatches a real GitHub
- * schedule check every 3 minutes, 24/7. Europe/Kyiv is retained for
- * accurate local-time logging across DST changes.
+ * Cloudflare wakes this Worker every minute. Schedule updates run every
+ * 5 minutes from 01:00 to 18:59 and every 3 minutes from 19:00 to 00:59
+ * in Europe/Kyiv. App push reminders keep their separate one-minute cron.
  *
  * Stores the GitHub fine-grained token as the Worker secret GITHUB_TOKEN.
  */
-const OWNER = "korol5855";
-const REPO = "kryvyi-rig-alerts";
 import { getKyivSchedule, shouldDispatchScheduleCheck, TIME_ZONE } from "./schedule.mjs";
 
 const OWNER = "korol5855";

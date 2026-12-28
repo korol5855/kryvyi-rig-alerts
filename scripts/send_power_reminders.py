@@ -130,7 +130,7 @@ def build_messages(events, now, sent, schedule=None):
 
         left = max(1, round((at - now).total_seconds() / 60))
         heading = f"🟢 О {at:%H:%M} вмикають світло (через ~{left} хв)"
-        message = heading + "\\n" + "Черги: " + ", ".join(on)
+        message = heading + "\n" + "Черги: " + ", ".join(on)
         pending.append((identity, message))
 
     return pending

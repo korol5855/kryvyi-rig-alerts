@@ -164,30 +164,8 @@ def save_state(sent):
 
 
 def main():
-    now = datetime.now(TZ).replace(second=0, microsecond=0)
-    schedule = read_json("schedule.json", {})
-    state = read_json(".runtime-state/power-reminder-state.json", {"sent": []})
-    sent = set(state.get("sent", []))
-    events = collect_events(schedule, now)
-    pending = build_messages(events, now, sent, schedule)
-
-    if not pending:
-        print("No upcoming transitions in the reminder window.")
-        return 0
-
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
-    chat = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat:
-        raise RuntimeError("Telegram token or chat ID is missing.")
-
-    try:
-        for identity, message in pending:
-            message_id = send(token, chat, message)
-            sent.add(identity)
-            print(f"Sent {identity}; message_id={message_id}")
-    finally:
-        save_state(sent)
-
+    """Telegram group-transition notifications are intentionally disabled."""
+    print("Telegram power-schedule reminders are disabled.")
     return 0
 
 

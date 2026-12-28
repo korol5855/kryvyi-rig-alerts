@@ -12,6 +12,7 @@ on:
       - "index.html"
       - "scripts/check_inline_js.py"
       - ".github/workflows/power-reminders.yml"
+      - ".github/workflows/update-schedule.yml"
       - "cloudflare-scheduler/**"
       - ".github/workflows/push-regression-check.yml"
   pull_request:
@@ -23,6 +24,7 @@ on:
       - "scripts/send_power_reminders.py"
       - "scripts/test_send_power_reminders.py"
       - ".github/workflows/power-reminders.yml"
+      - ".github/workflows/update-schedule.yml"
       - "cloudflare-scheduler/**"
       - ".github/workflows/push-regression-check.yml"
   workflow_dispatch:

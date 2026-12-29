@@ -4156,45 +4156,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      target.style.setProperty("border","0","important");
      target.style.setProperty("outline","none","important");
     });
-    // Collect outage label coordinates from the clone. Text is painted onto the final canvas
-    // after html2canvas finishes, avoiding DOM text effects during its pattern/image renderer.
-    clonedRoot.__krrExportTimeLabels=[];
-    clonedRoot.querySelectorAll("#dashTimeline .dash-track").forEach(track=>{
-     const trackRect=track.getBoundingClientRect();
-     const segments=Array.from(track.querySelectorAll(".dash-segment.off"));
-     segments.filter(segment=>!segment.classList.contains("elapsed")).forEach(segment=>{
-      const match=(segment.getAttribute("title")||"").match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
-      if(!match)return;
-      const segmentRect=segment.getBoundingClientRect();
-      const previous=segment.previousElementSibling;
-      const previousRect=previous?.getBoundingClientRect();
-      const joinsElapsed=!!(
-       previous?.classList.contains("dash-segment")&&
-       previous.classList.contains("off")&&
-       previous.classList.contains("elapsed")&&
-       previousRect&&
-       Math.abs(previousRect.right-segmentRect.left)<3
-      );
-      const rootRect=clonedRoot.getBoundingClientRect();
-      // Label geometry spans the complete logical outage, including its elapsed portion.
-      // The current-time marker is painted afterwards and therefore stays above the label.
-      const fullLeft=joinsElapsed?previousRect.left:segmentRect.left;
-      clonedRoot.__krrExportTimeLabels.push({
-       left:fullLeft-rootRect.left,
-       right:segmentRect.right-rootRect.left,
-       top:trackRect.top-rootRect.top,
-       centerY:trackRect.top-rootRect.top+trackRect.height/2,
-       height:trackRect.height,
-       start:match[1],end:match[2]
-      });
-     });
-    });
     // The pale wave drawn over green intervals is intentionally omitted from the share image.
     const exportStyle=clonedDocument.createElement("style");
     exportStyle.textContent="html,body,body::before,body::after{background:none!important;background-image:none!important}.dash-segment.on::before,.dash-segment.on::after,.dash-segment.off::before,.dash-segment.off::after{display:none!important;content:none!important;background:none!important;background-image:none!important;mask:none!important;-webkit-mask:none!important;filter:none!important}#dailySchedulePage .dash-now::before,#dailySchedulePage .dash-now::after{width:13px!important;height:13px!important;background:#ffc451!important;box-shadow:0 0 9px 2px #ffc451aa!important}";
     clonedDocument.head.appendChild(exportStyle);
-    if(clonedRoot.__krrExportTimeLabels)exportTimeLabels.push(...clonedRoot.__krrExportTimeLabels);
-    if(clonedRoot.__krrExportMarker)exportTimeLabels.marker=clonedRoot.__krrExportMarker;
     // Inline important geometry prevents high-specificity theme rules from shrinking group badges.
     const clonedRows=clonedRoot.querySelectorAll("#dashTimeline .dash-row");
     clonedRows.forEach(row=>{
@@ -4310,6 +4275,41 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
       timelineLabel.style.marginLeft="0";
      }
     }
+    // Measure outage labels only after every export-only width, row height and marker
+    // position has been applied. Earlier measurements used the phone layout and drifted
+    // when html2canvas expanded the timeline to 1800px.
+    void clonedRoot.offsetHeight;
+    const exportRootRect=clonedRoot.getBoundingClientRect();
+    clonedRoot.__krrExportTimeLabels=[];
+    clonedRoot.querySelectorAll("#dashTimeline .dash-track").forEach(track=>{
+     const trackRect=track.getBoundingClientRect();
+     const segments=Array.from(track.querySelectorAll(".dash-segment.off"));
+     segments.filter(segment=>!segment.classList.contains("elapsed")).forEach(segment=>{
+      const match=(segment.getAttribute("title")||"").match(/(\\d{2}:\\d{2})\\s*[–-]\\s*(\\d{2}:\\d{2})/);
+      if(!match)return;
+      const segmentRect=segment.getBoundingClientRect();
+      const previous=segment.previousElementSibling;
+      const previousRect=previous?.getBoundingClientRect();
+      const joinsElapsed=!!(
+       previous?.classList.contains("dash-segment")&&
+       previous.classList.contains("off")&&
+       previous.classList.contains("elapsed")&&
+       previousRect&&
+       Math.abs(previousRect.right-segmentRect.left)<3
+      );
+      const fullLeft=joinsElapsed?previousRect.left:segmentRect.left;
+      clonedRoot.__krrExportTimeLabels.push({
+       left:fullLeft-exportRootRect.left,
+       right:segmentRect.right-exportRootRect.left,
+       top:trackRect.top-exportRootRect.top,
+       centerY:trackRect.top-exportRootRect.top+trackRect.height/2,
+       height:trackRect.height,
+       start:match[1],end:match[2]
+      });
+     });
+    });
+    if(clonedRoot.__krrExportTimeLabels)exportTimeLabels.push(...clonedRoot.__krrExportTimeLabels);
+    if(clonedRoot.__krrExportMarker)exportTimeLabels.marker=clonedRoot.__krrExportMarker;
    }
   });
   const context=canvas.getContext("2d");
@@ -4431,82 +4431,53 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
   c.fillStyle=p.sub;c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
-  // Large, high-contrast interval labels. Each label stays centered and clipped to its own outage block.
-  // Hours remain full-size; minutes are raised and smaller (for example: 6⁰⁰–8⁰⁰).
-  // The moving current-time marker is painted later, above these fixed labels.
+  // Draw one measured string per outage. Unicode superscript minutes are measured
+  // exactly as painted, so labels cannot overrun their own red segment.
   if(capture.timeLabels?.length){
    c.save();
    c.fillStyle="#000000";
-   c.shadowColor="transparent";
-   c.shadowBlur=0;
-   c.shadowOffsetX=0;
-   c.shadowOffsetY=0;
+   c.shadowColor="transparent";c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;
+   const superscript=value=>value.replace(/\\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]);
+   const marker=capture.timeLabels.marker;
+   const markerX=marker?marker.left+marker.width/2:null;
    capture.timeLabels.forEach(item=>{
     const segmentWidth=item.right-item.left;
-    if(segmentWidth<24)return;
-    const startParts=item.start.match(/^(\d{1,2}):(\d{2})$/);
-    const endParts=item.end.match(/^(\d{1,2}):(\d{2})$/);
-    if(!startParts||!endParts)return;
-
-    const startHour=String(Number(startParts[1]));
-    const endHour=String(Number(endParts[1]));
-    const startMinute=startParts[2];
-    const endMinute=endParts[2];
-    const gapFor=size=>Math.max(2,Math.round(size*.075));
+    const startParts=item.start.match(/^(\\d{1,2}):(\\d{2})$/);
+    const endParts=item.end.match(/^(\\d{1,2}):(\\d{2})$/);
+    if(!startParts||!endParts||segmentWidth<40)return;
+    const label=String(Number(startParts[1]))+superscript(startParts[2])+"–"+
+      String(Number(endParts[1]))+superscript(endParts[2]);
+    const safeLeft=item.left+7,safeRight=item.right-7;
+    let fontSize=Math.max(14,Math.min(42,Math.floor(item.height*.72)));
     const measure=size=>{
-     const smallSize=Math.max(8,Math.round(size*.56));
      c.font="900 "+size+"px 'IBM Plex Mono',monospace";
-     const startHourWidth=c.measureText(startHour).width;
-     const dashWidth=c.measureText("–").width;
-     const endHourWidth=c.measureText(endHour).width;
-     c.font="900 "+smallSize+"px 'IBM Plex Mono',monospace";
-     const startMinuteWidth=c.measureText(startMinute).width;
-     const endMinuteWidth=c.measureText(endMinute).width;
-     const gap=gapFor(size);
-     return {
-      smallSize,startHourWidth,dashWidth,endHourWidth,startMinuteWidth,endMinuteWidth,gap,
-      totalWidth:startHourWidth+startMinuteWidth+gap+dashWidth+gap+endHourWidth+endMinuteWidth
-     };
+     return c.measureText(label).width;
     };
-
-    // Start from a size that uses almost the full bar height, then fit to its actual width.
-    let fontSize=Math.max(8,Math.min(44,Math.floor(item.height*.9)));
-    let metrics=measure(fontSize);
-    while(fontSize>8&&metrics.totalWidth>segmentWidth-8){
+    let textWidth=measure(fontSize);
+    while(fontSize>14&&textWidth>segmentWidth-14){
      fontSize--;
-     metrics=measure(fontSize);
+     textWidth=measure(fontSize);
     }
-    if(metrics.totalWidth>segmentWidth-4)return;
-
-    const centerX=contentX+(item.left+item.right)/2;
-    const centerY=contentY+item.centerY;
-    let x=-metrics.totalWidth/2;
-    const baseline=fontSize*.27;
-
+    if(textWidth>segmentWidth-14)return;
+    let centerX=(item.left+item.right)/2;
+    // If the current-time line crosses this outage, keep its label on the free side.
+    if(markerX!==null&&markerX>item.left&&markerX<item.right){
+     const gap=12;
+     const rightSpace=safeRight-(markerX+gap);
+     const leftSpace=(markerX-gap)-safeLeft;
+     if(rightSpace>=textWidth)centerX=(markerX+gap+safeRight)/2;
+     else if(leftSpace>=textWidth)centerX=(safeLeft+markerX-gap)/2;
+     else return;
+    }
     c.save();
     c.beginPath();
-    c.rect(contentX+item.left,contentY+item.top,segmentWidth,item.height);
+    c.rect(contentX+safeLeft,contentY+item.top+1,
+      Math.max(0,safeRight-safeLeft),Math.max(0,item.height-2));
     c.clip();
-    c.translate(centerX,centerY);
-    c.textAlign="left";
-    c.textBaseline="alphabetic";
-
     c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
-    c.fillText(startHour,x,baseline);
-    x+=metrics.startHourWidth;
-
-    c.font="900 "+metrics.smallSize+"px 'IBM Plex Mono',monospace";
-    c.fillText(startMinute,x,baseline-fontSize*.34);
-    x+=metrics.startMinuteWidth+metrics.gap;
-
-    c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
-    c.fillText("–",x,baseline);
-    x+=metrics.dashWidth+metrics.gap;
-    c.fillText(endHour,x,baseline);
-    x+=metrics.endHourWidth;
-
-    c.font="900 "+metrics.smallSize+"px 'IBM Plex Mono',monospace";
-    c.fillText(endMinute,x,baseline-fontSize*.34);
+    c.textAlign="center";
+    c.textBaseline="middle";
+    c.fillText(label,contentX+centerX,contentY+item.centerY);
     c.restore();
    });
    c.restore();

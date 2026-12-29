@@ -4001,7 +4001,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   });
   return window.__krrHtml2CanvasPromise;
  }
- async function captureGraph(root){
+ async function captureGraph(root,selectedGroups){
   const render=await loadHtml2Canvas();
   // Rebuild the selected view on a wide export-only canvas. The live page and its data remain untouched.
   const exportWidth=1800;
@@ -4383,6 +4383,47 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
       timelineLabel.style.marginLeft="0";
      }
     }
+    // Filter only the cloned export, never the live schedule.
+    if(Array.isArray(selectedGroups)&&selectedGroups.length<18){
+     const selected=new Set(selectedGroups.map(Number));
+     const groupNumber=value=>{
+      const match=String(value||"").match(/(?:ГРУПА\s*)?(\d{1,2})(?:[.,]\d+)?/i);
+      return match?Number(match[1]):null;
+     };
+     const hideRows=(rowSelector,labelSelector)=>{
+      clonedRoot.querySelectorAll(rowSelector).forEach(row=>{
+       const number=groupNumber(row.querySelector(labelSelector)?.textContent);
+       if(number!==null&&!selected.has(number))row.style.setProperty("display","none","important");
+      });
+     };
+     hideRows(".dash-row[data-timeline-row]",".dash-row-label");
+     hideRows(".dtek18-row",".dtek18-group");
+     hideRows(".daily-group-row",".daily-group-number");
+     clonedRoot.querySelectorAll(".daily-heat-grid").forEach(grid=>{
+      const head=grid.querySelector(".daily-heat-head");if(!head)return;
+      const children=Array.from(head.children),keep=[0];
+      children.slice(1).forEach((child,index)=>{
+       const number=groupNumber(child.textContent);
+       if(number!==null&&selected.has(number))keep.push(index+1);
+       else child.style.setProperty("display","none","important");
+      });
+      const template="190px repeat("+(keep.length-1)+", minmax(0,1fr))";
+      head.style.setProperty("grid-template-columns",template,"important");
+      grid.querySelectorAll(".daily-heat-hour-row").forEach(row=>{
+       Array.from(row.children).forEach((child,index)=>{if(!keep.includes(index))child.style.setProperty("display","none","important")});
+       row.style.setProperty("grid-template-columns",template,"important");
+      });
+     });
+     clonedRoot.querySelectorAll(".daily-interval,.daily-upcoming-event").forEach(card=>{
+      const chips=Array.from(card.querySelectorAll(".daily-interval-group,.daily-upcoming-group"));
+      if(!chips.length)return;
+      chips.forEach(chip=>{
+       const number=groupNumber(chip.textContent);
+       if(number!==null&&!selected.has(number))chip.style.setProperty("display","none","important");
+      });
+      if(!chips.some(chip=>chip.style.display!=="none"))card.style.setProperty("display","none","important");
+     });
+    }
    }
   });
   const context=canvas.getContext("2d");
@@ -4489,8 +4530,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   if(body.classList.contains("krr-daily-intervals-view"))return "ІНТЕРВАЛИ ВІДКЛЮЧЕНЬ";
   return "ГРАФІК НА 24 ГОДИНИ";
  }
- async function makeUniversalBlob(){
-  const root=activeGraph(),capture=await captureGraph(root);
+ async function makeUniversalBlob(selectedGroups){
+  const root=activeGraph(),capture=await captureGraph(root,selectedGroups);
   // captureGraph is already rendered at 2x. Use its CSS-sized dimensions here so the final 2x canvas places source pixels 1:1 instead of enlarging them again.
   const pad=120,contentX=pad,contentY=300,contentW=capture.width/3,contentH=capture.height/3,footer=190,W=contentW+pad*2,H=contentY+contentH+footer;
   if(W>16000||H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");

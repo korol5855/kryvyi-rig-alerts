@@ -4540,14 +4540,39 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   // The Android WebView uses the native share sheet because it does not reliably support Web Share for files.
   if(window.KRAlertsNative&&typeof window.KRAlertsNative.shareImage==="function"){
    try{
-    const base64=await new Promise((resolve,reject)=>{
-     const reader=new FileReader();
-     reader.onload=()=>{const result=String(reader.result||"");const comma=result.indexOf(",");comma<0?reject(new Error("Не вдалося прочитати PNG.")):resolve(result.slice(comma+1))};
-     reader.onerror=()=>reject(new Error("Не вдалося прочитати PNG."));
-     reader.readAsDataURL(file);
-    });
-    const accepted=window.KRAlertsNative.shareImage(base64,filename,"Графік відключень · Кривий Ріг",preparedShareText);
-    if(!accepted)throw new Error("Android не зміг підготувати картинку для поширення.");
+    const native=window.KRAlertsNative;
+    let accepted=false;
+    if(typeof native.beginShareImageChunks==="function"&&typeof native.appendShareImageChunk==="function"&&typeof native.finishShareImageChunks==="function"){
+     // Send the PNG in bounded chunks to avoid the legacy single-argument Base64 size limit.
+     if(!native.beginShareImageChunks(filename,"Графік відключень · Кривий Ріг",preparedShareText)){
+      throw new Error("Android не зміг почати передавання PNG.");
+     }
+     try{
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      const chunkSize=192*1024;
+      for(let offset=0;offset<bytes.length;offset+=chunkSize){
+       const end=Math.min(bytes.length,offset+chunkSize);
+       let binary="";
+       for(let i=offset;i<end;i++)binary+=String.fromCharCode(bytes[i]);
+       if(!native.appendShareImageChunk(btoa(binary))){
+        throw new Error("Android не прийняв частину PNG. Спробуй ще раз.");
+       }
+      }
+      accepted=native.finishShareImageChunks();
+     }catch(error){
+      if(typeof native.cancelShareImageChunks==="function")native.cancelShareImageChunks();
+      throw error;
+     }
+    }else{
+     const base64=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>{const result=String(reader.result||"");const comma=result.indexOf(",");comma<0?reject(new Error("Не вдалося прочитати PNG.")):resolve(result.slice(comma+1))};
+      reader.onerror=()=>reject(new Error("Не вдалося прочитати PNG."));
+      reader.readAsDataURL(file);
+     });
+     accepted=native.shareImage(base64,filename,"Графік відключень · Кривий Ріг",preparedShareText);
+    }
+    if(!accepted)throw new Error("Android не зміг передати PNG у меню поширення.");
     preparedShareFile=null;
     if(status())status().textContent="Відкриваємо системне меню поширення…";
    }catch(e){

@@ -4549,6 +4549,19 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,p.bg0);bg.addColorStop(1,p.bg1);c.fillStyle=bg;c.fillRect(0,0,W,H);
   round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,p.panel0);panel.addColorStop(1,p.panel1);c.fillStyle=panel;c.strokeStyle=p.edge;c.lineWidth=1;c.fill();c.stroke();
+  const title="💡ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",subtitle=shareTimestampText();
+  // Center the full title/date block in the available band above the graph.
+  c.font="900 70px Arial";const titleMetrics=c.measureText(title),titleWidth=titleMetrics.width;
+  c.font="700 40px Arial";const subtitleMetrics=c.measureText(subtitle),subtitleWidth=subtitleMetrics.width;
+  const titleAscent=titleMetrics.actualBoundingBoxAscent||54,titleDescent=titleMetrics.actualBoundingBoxDescent||2;
+  const subtitleAscent=subtitleMetrics.actualBoundingBoxAscent||31,subtitleDescent=subtitleMetrics.actualBoundingBoxDescent||8;
+  const headerTop=24,headerBottom=contentY,baselineGap=80;
+  const titleBaseline=headerTop+(headerBottom-headerTop-(titleAscent+baselineGap+subtitleDescent))/2+titleAscent;
+  const subtitleBaseline=titleBaseline+baselineGap;
+  // Slightly larger emblem, centered in exactly the same header band.
+  const logoSize=Math.min(232,headerBottom-headerTop-12);
+  const logoY=headerTop+(headerBottom-headerTop-logoSize)/2;
+  const logoX=W-pad-logoSize;
   // Watermarks use the regular diagonal staggered lattice from the white reference.
   const watermark="@krrig_alerts";
   const drawWatermarkField=()=>{
@@ -4560,13 +4573,11 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const radius=Math.hypot(W,H),columns=Math.ceil(radius/stepX),rows=Math.ceil(radius/stepY);
    const halfW=(markWidth*cos+fontSize*sin)/2+5;
    const halfH=(markWidth*sin+fontSize*cos)/2+5;
-   c.font="900 70px Arial";const titleWidth=c.measureText(title).width;
-   c.font="700 40px Arial";const subtitleWidth=c.measureText(subtitle).width;
    c.font="800 "+fontSize+"px Arial";
    const protectedAreas=[
-    {x:pad-24,y:66,w:Math.min(titleWidth+48,W-pad*2-logoSize-24),h:92},
-    {x:pad-24,y:166,w:Math.min(subtitleWidth+48,W-pad*2-logoSize-24),h:72},
-    {x:logoX-8,y:30,w:logoSize+16,h:logoSize+16},
+    {x:pad-24,y:titleBaseline-titleAscent-12,w:Math.min(titleWidth+48,W-pad*2-logoSize-24),h:titleAscent+titleDescent+24},
+    {x:pad-24,y:subtitleBaseline-subtitleAscent-10,w:Math.min(subtitleWidth+48,W-pad*2-logoSize-24),h:subtitleAscent+subtitleDescent+20},
+    {x:logoX-8,y:logoY-8,w:logoSize+16,h:logoSize+16},
     {x:contentX,y:contentY,w:contentW,h:contentH}
    ];
    const positions=[];
@@ -4593,17 +4604,14 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    c.globalAlpha=(baseAlpha-overlapAlpha)/(1-overlapAlpha);
    drawPositions();c.restore();
   };
-  const title="💡ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",subtitle=shareTimestampText();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 70px Arial";c.fillText(title,pad,141);
-  c.fillStyle=p.sub;c.font="700 40px Arial";c.fillText(subtitle,pad,221);
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 70px Arial";c.fillText(title,pad,titleBaseline);
+  c.fillStyle=p.sub;c.font="700 40px Arial";c.fillText(subtitle,pad,subtitleBaseline);
   // Use the repository's original high-resolution KR Alerts logo in the header.
   const logo=await new Promise((resolve,reject)=>{
    const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("Не вдалося завантажити оригінальний логотип KR Alerts."));
    image.src=new URL("assets/logo-original.png",document.baseURI).href;
   });
-  const logoSize=Math.min(220,contentY-48);
-  const logoX=W-pad-logoSize;
-  c.save();c.globalAlpha=.98;c.drawImage(logo,logoX,38,logoSize,logoSize);c.restore();
+  c.save();c.globalAlpha=.98;c.drawImage(logo,logoX,logoY,logoSize,logoSize);c.restore();
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
   // Keep the current-time marker above labels, without moving or resizing any outage block.
   const marker=capture.timeLabels?.marker;

@@ -1761,6 +1761,45 @@ html[data-krr-theme="kr-snow"] .snow-setting-panel .animation-toggle[aria-checke
 :root[data-krr-theme="kr-snow"] #dashHero .dayweather-legend i.unknown{background:var(--krr-snow-unknown)!important}
 </style>
 
+<style id="main-timeline-24-hour-tiles">
+/* Main screen > View > Time Scale: 24 individual hour tiles.
+   Only the visual track changes; the existing live-time marker keeps its original ID and position updates. */
+#dashHero[data-view-mode="timeline"] .dash-scale-hours{display:none!important}
+#dashHero[data-view-mode="timeline"] .dash-scale-track{
+ display:grid!important;
+ grid-template-columns:repeat(24,minmax(0,1fr))!important;
+ gap:clamp(1px,.35vw,4px)!important;
+ align-items:stretch!important;
+ height:clamp(28px,5.2vw,40px)!important;
+ min-height:28px!important;
+ margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;background-image:none!important;
+ box-shadow:none!important;
+ position:relative!important;overflow:visible!important;
+ box-sizing:border-box!important;
+}
+#dashHero[data-view-mode="timeline"] .dash-scale-hour{
+ position:relative;z-index:1;
+ display:flex;align-items:center;justify-content:center;
+ min-width:0;width:100%;height:100%;
+ box-sizing:border-box;overflow:hidden;
+ margin:0;padding:0 1px;
+ border:1px solid;border-radius:clamp(3px,.65vw,7px);
+ font-family:"IBM Plex Mono",ui-monospace,monospace;
+ font-size:clamp(7px,2vw,13px);font-weight:800;line-height:1;
+ font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;
+ text-shadow:none;
+ box-shadow:inset 0 1px rgba(255,255,255,.18);
+}
+#dashHero[data-view-mode="timeline"] .dash-scale-now{
+ z-index:10!important;pointer-events:none!important;
+}
+@media(max-width:390px){
+ #dashHero[data-view-mode="timeline"] .dash-scale-track{gap:1px!important;height:28px!important}
+ #dashHero[data-view-mode="timeline"] .dash-scale-hour{font-size:7px;padding:0}
+}
+</style>
 </head>
 <body class="krr-intro-running">
 <div id="krrIntro" role="status" aria-label="KR Alerts — Кривий Ріг Alerts">
@@ -2584,7 +2623,52 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
 
   function agendaMarkup(e,sec){const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60;if(!slots.length)return '<div class="dash-agenda-empty">Немає даних для розкладу на цю добу.</div>';let html='<div class="dash-agenda-countdown"><span id="dashAgendaLabel">До наступної зміни</span><b id="dashAgendaCountdown">--:--:--</b></div>';slots.forEach(x=>{const current=dayKey==='today'&&minute>=x.a&&minute<x.b,past=dayKey==='today'&&x.b<=minute,type=x.type==='on'?'on':x.type==='off'?'off':'unknown',label=type==='on'?'Світло є':type==='off'?'Без світла':'Немає даних';html+='<div class="dash-agenda-row '+type+(past?' past':'')+(current?' current':'')+'"><time>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</time><span>'+label+'</span>'+(current?'<em>ЗАРАЗ</em>':past?'<small>МИНУЛО</small>':'<small>ЗА ГРАФІКОМ</small>')+'</div>';});return html;}
- function scaleMarkup(e,sec){const slots=parts(e),elapsed=dayKey==='today'?Math.max(0,Math.min(1440,sec/60)):0,live=dayKey==='today'?period(e,sec,activeGroup):null;let html='';slots.forEach(x=>{const split=dayKey==='today'?Math.max(x.a,Math.min(x.b,elapsed)):x.a,current=!!live&&live.a===x.a&&live.b===x.b&&live.state===x.type;if(dayKey==='today'&&split>x.a)html+='<i class="dash-scale-segment '+x.type+' elapsed'+(current?' current':'')+'" style="left:'+(x.a/1440*100)+'%;width:'+((split-x.a)/1440*100)+'%" title="'+clockFormat(x.a)+'–'+clockFormat(split)+' · Минув"></i>';if(x.b>split){html+='<i class="dash-scale-segment '+x.type+(current?' current':'')+'" style="left:'+(split/1440*100)+'%;width:'+((x.b-split)/1440*100)+'%" title="'+clockFormat(split)+'–'+clockFormat(x.b)+'"></i>';}});if(dayKey==='today')html+='<i class="dash-scale-now" id="dashScaleNow" style="left:'+(sec/86400*100)+'%"></i>';return html||'<span class="hint">Немає даних для шкали часу</span>';}
+ function scaleMarkup(e,sec){
+  const theme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme')||'kr-original';
+  const palette=theme==='kr-aurora'
+   ?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A',onEdge:'#B7C96A',offEdge:'#D98268',unknownEdge:'#D8D2C9',text:'#fff'}
+   :theme==='kr-snow'
+    ?{on:'#8bc9a8',off:'#e2a0aa',unknown:'#e5dcf2',onEdge:'#70b991',offEdge:'#d48794',unknownEdge:'#c7b1e2',text:'#263b4b'}
+    :{on:'#176c4c',off:'#922f3b',unknown:'#52677e',onEdge:'#43d69a',offEdge:'#f17b8a',unknownEdge:'#91a5b8',text:'#fff'};
+  let slots=[];
+  if(e?.status==='NoOutages')slots=[{a:0,b:1440,type:'on'}];
+  else if(e?.status==='ScheduleApplies')slots=parts(e).sort((a,b)=>a.a-b.a||a.b-b.b);
+  const names={on:'Є світло',off:'Немає світла',unknown:'Немає даних'};
+  const clock=value=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+  const tiles=Array.from({length:24},(_,hour)=>{
+   const from=hour*60,to=from+60,pieces=[];
+   if(!slots.length)pieces.push({a:from,b:to,type:'unknown'});
+   else{
+    let cursor=from;
+    for(const slot of slots){
+     const a=Math.max(from,cursor,slot.a),b=Math.min(to,slot.b);
+     if(b<=a)continue;
+     if(a>cursor)pieces.push({a:cursor,b:a,type:'unknown'});
+     pieces.push({a,b,type:slot.type});
+     cursor=b;
+     if(cursor>=to)break;
+    }
+    if(cursor<to)pieces.push({a:cursor,b:to,type:'unknown'});
+   }
+   const clean=pieces.filter(piece=>piece.b>piece.a);
+   const states=[...new Set(clean.map(piece=>piece.type))];
+   const stateClass=states.length===1?states[0]:'mixed';
+   const stops=[];
+   for(const piece of clean){
+    const left=Math.max(0,Math.min(100,(piece.a-from)/60*100));
+    const right=Math.max(0,Math.min(100,(piece.b-from)/60*100));
+    const color=palette[piece.type]||palette.unknown;
+    stops.push(color+' '+left+'%',color+' '+right+'%');
+   }
+   const fill=states.length===1?palette[states[0]]:'linear-gradient(90deg,'+stops.join(',')+')';
+   const edge=states.length===1?palette[states[0]+'Edge']:palette.unknownEdge;
+   const description=states.length===1?names[states[0]]:'Змішаний стан протягом години';
+   const label=clock(from)+'–'+clock(to)+' · '+description;
+   return '<span class="dash-scale-hour '+stateClass+'" style="background:'+fill+';border-color:'+edge+';color:'+palette.text+'" role="img" aria-label="'+label+'" title="'+label+'">'+hour+'</span>';
+  }).join('');
+  const nowLine=dayKey==='today'?'<i class="dash-scale-now" id="dashScaleNow" style="left:'+(Math.max(0,Math.min(86400,Number(sec)||0))/86400*100)+'%"></i>':'';
+  return tiles+nowLine;
+}
  function statusBulbMarkup(label,state){
   if(state!=='on'&&state!=='off')return label;
   const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',color=state==='on'?'#ffd34e':'#8b98a5';

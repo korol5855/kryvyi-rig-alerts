@@ -4057,9 +4057,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 
      /* Daily forecast: reduce the outer frame and give the 24 hourly tiles more room. */
      #dashTimeline .daily-forecast18-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:start!important}
-     #dashTimeline .dayweather-layout{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:10px!important;border:1px solid #294761!important;border-radius:13px!important;background:#0b1c2c!important;break-inside:avoid!important;box-shadow:none!important}
+     #dashTimeline .dayweather-layout{width:auto!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;break-inside:avoid!important;box-shadow:none!important}
      #dashTimeline .dayweather-group-label{font-size:36px!important;line-height:1.1!important;margin:0 0 10px!important;font-weight:900!important;letter-spacing:0!important}
-     #dashTimeline .dayweather-card{padding:8px!important;border-radius:10px!important}
+     #dashTimeline .dayweather-card{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
      #dashTimeline .dayweather-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important;align-items:stretch!important}
      #dashTimeline .dayweather-hour{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:3px!important;border-radius:9px!important;overflow:visible!important;filter:none!important;opacity:1!important;transform:none!important;text-shadow:none!important}
      #dashTimeline .dayweather-hour b{display:block!important;margin:0!important;color:#ffffff!important;font-family:"IBM Plex Mono",monospace!important;font-size:38px!important;font-weight:900!important;line-height:1!important;letter-spacing:0!important;font-variant-numeric:tabular-nums!important;font-synthesis:none!important;white-space:nowrap!important;text-shadow:none!important;filter:none!important;opacity:1!important}
@@ -4564,9 +4564,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    c.font="700 40px Arial";const subtitleWidth=c.measureText(subtitle).width;
    c.font="800 "+fontSize+"px Arial";
    const protectedAreas=[
-    {x:pad-24,y:65,w:Math.min(titleWidth+48,W-pad*2-logoSize-24),h:92},
-    {x:pad-24,y:165,w:Math.min(subtitleWidth+48,W-pad*2-logoSize-24),h:72},
-    {x:logoX-8,y:40,w:logoSize+16,h:logoSize+16},
+    {x:pad-24,y:55,w:Math.min(titleWidth+48,W-pad*2-logoSize-24),h:92},
+    {x:pad-24,y:155,w:Math.min(subtitleWidth+48,W-pad*2-logoSize-24),h:72},
+    {x:logoX-8,y:24,w:logoSize+16,h:logoSize+16},
     {x:contentX,y:contentY,w:contentW,h:contentH}
    ];
    const positions=[];
@@ -4580,7 +4580,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     }
    }
    const drawPositions=()=>positions.forEach(pos=>c.fillText(watermark,pos.x,pos.y));
-   const baseAlpha=snow?.22:.17,overlapAlpha=snow?.075:.055;
+   const baseAlpha=snow?.22:.17,overlapAlpha=snow?.13:.10;
    // First pass lays a faint copy everywhere, including beneath content.
    c.save();round(28,24,W-56,H-48,30);c.clip();
    c.translate(W/2,H/2);c.rotate(angle);c.globalAlpha=overlapAlpha;drawPositions();c.restore();
@@ -4594,16 +4594,16 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    drawPositions();c.restore();
   };
   const title="💡ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",subtitle=shareTimestampText();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 70px Arial";c.fillText(title,pad,140);
-  c.fillStyle=p.sub;c.font="700 40px Arial";c.fillText(subtitle,pad,220);
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 70px Arial";c.fillText(title,pad,130);
+  c.fillStyle=p.sub;c.font="700 40px Arial";c.fillText(subtitle,pad,210);
   // Use the repository's original high-resolution KR Alerts logo in the header.
   const logo=await new Promise((resolve,reject)=>{
    const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("Не вдалося завантажити оригінальний логотип KR Alerts."));
    image.src=new URL("assets/logo-original.png",document.baseURI).href;
   });
-  const logoSize=Math.min(200,contentY-48);
+  const logoSize=Math.min(220,contentY-48);
   const logoX=W-pad-logoSize;
-  c.save();c.globalAlpha=.98;c.drawImage(logo,logoX,48,logoSize,logoSize);c.restore();
+  c.save();c.globalAlpha=.98;c.drawImage(logo,logoX,32,logoSize,logoSize);c.restore();
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
   // Keep the current-time marker above labels, without moving or resizing any outage block.
   const marker=capture.timeLabels?.marker;

@@ -2487,6 +2487,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const remaining=active?Math.max(0,Math.round((active.b*60-sec))):null;
   const countdown=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(v=>String(v).padStart(2,'0')).join(':');
   const state=active?.type==='off'?'off':active?.type==='on'?'on':'unknown';
+  const selectedTheme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme')||'kr-original';
+  const countdownColor=state==='off'?(selectedTheme==='kr-aurora'?'#D98268':selectedTheme==='kr-snow'?'#b83245':'#ff5a6a'):state==='on'?(selectedTheme==='kr-aurora'?'#B7C96A':selectedTheme==='kr-snow'?'#08734f':'#34e3a4'):(selectedTheme==='kr-aurora'?'#A9A39A':selectedTheme==='kr-snow'?'#60788d':'#91a4ba');
   return '<svg viewBox="0 0 224 224" role="img" aria-label="24-годинний графік групи '+safeText(displayGroup(key))+'">'+
    '<circle cx="112" cy="112" r="'+baseR+'" fill="none" stroke="#26384d" stroke-width="14"/>'+arcs+
    '<circle cx="112" cy="112" r="65" fill="none" stroke="#26384d" stroke-width="1.5"/>'+
@@ -2494,7 +2496,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    '<line class="dash-hand" x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="'+(aurora24?(state==='on'?'#9EAE55':state==='off'?'#C2735D':'#918C84'):'#53d3ff')+'" stroke-width="2.8" stroke-linecap="round"/>'+
    '</svg><div class="dash-dial-center">'+
    '<span class="dash-center-label">'+label+'</span>'+
-   '<b class="dash-center-countdown '+state+'" id="dashCenterCountdown">'+countdown+'</b>'+
+   '<b class="dash-center-countdown '+state+'" id="dashCenterCountdown" style="color:'+countdownColor+'!important;-webkit-text-fill-color:'+countdownColor+'!important">'+countdown+'</b>'+
    '<small class="dash-dial-group">ГРУПА '+safeText(displayGroup(key))+'</small></div>';
  }
  let lastSig='',lastSchedule=null;

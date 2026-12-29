@@ -2891,7 +2891,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
     const label=String(hour).padStart(2,'0');
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
-    const auroraSolid=cls==='on'?'#69CDB9':cls==='off'?'#D88EAE':'#A69BC8',mixedPaint=auroraTheme?'background:linear-gradient(90deg,'+stops+') padding-box!important;border:1px solid rgba(224,213,244,.28)!important;background-origin:padding-box!important;background-clip:padding-box!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;':'background:linear-gradient(90deg,'+stops+') padding-box!important;border:1px solid rgba(38,56,77,.9)!important;background-origin:padding-box!important;background-clip:padding-box!important;box-shadow:none!important;color:'+(snowTheme?'#29485e':'#fff')+'!important;-webkit-text-fill-color:'+(snowTheme?'#29485e':'#fff')+'!important;',paint=auroraTheme&&cls!=='mixed'?'background:'+auroraSolid+'!important;background-image:'+auroraSolid+'!important;':cls==='mixed'?mixedPaint:'background:linear-gradient(90deg,'+stops+')!important';
+    const auroraSolid=cls==='on'?'#69CDB9':cls==='off'?'#D88EAE':'#A69BC8',mixedPaint=auroraTheme?'background:linear-gradient(90deg,'+stops+') padding-box!important;border:1px solid rgba(224,213,244,.28)!important;background-origin:padding-box!important;background-clip:padding-box!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;':'background:linear-gradient(90deg,'+stops+') padding-box!important;border:1px solid '+(snowTheme?'#bdcbd5':'rgba(255,255,255,.16)')+'!important;background-origin:padding-box!important;background-clip:padding-box!important;box-shadow:none!important;color:'+(snowTheme?'#29485e':'#fff')+'!important;-webkit-text-fill-color:'+(snowTheme?'#29485e':'#fff')+'!important;',paint=auroraTheme&&cls!=='mixed'?'background:'+auroraSolid+'!important;background-image:'+auroraSolid+'!important;':cls==='mixed'?mixedPaint:'background:linear-gradient(90deg,'+stops+')!important';
     return '<span class="dtek18-cell '+cls+'" style="'+paint+'" title="'+label+':00 · '+detail+'">'+label+'</span>';
    }).join('');
    const exportRanges=[];let exportCursor=0;
@@ -8787,12 +8787,6 @@ html{
 #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center .dash-center-countdown{font-family:inherit!important;font-size:clamp(22px,5.2vw,28px)!important;font-weight:800!important;line-height:1.08!important;letter-spacing:-.055em!important;font-variant-numeric:tabular-nums!important;font-feature-settings:"tnum" 1!important;}
 </style>
 
-<style id="dtek18-dark-muted-cell-borders">
-/* KR Original dark theme: keep status fills intact, soften only the tile outlines. */
-:root[data-krr-theme="kr-original"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.on{border-color:rgba(71,214,154,.38)!important}
-:root[data-krr-theme="kr-original"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.off{border-color:rgba(239,133,133,.38)!important}
-:root[data-krr-theme="kr-original"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell.unknown{border-color:rgba(113,134,154,.3)!important}
-</style>
 </body>
 
 
@@ -15562,5 +15556,14 @@ body.tomorrow-static #dashTwelveView .twelve-layout{
 }
 body.tomorrow-static #dashTwelveView .twelve-dial-wrap{
  grid-column:1!important;
+}
+</style>
+
+<style id="dtek18-dark-neutral-edges-final">
+/* Final override: DTEK 18-group dark theme uses the same quiet neutral tile edge as the daily forecast. */
+:root[data-krr-selected-theme="kr-original"] body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{
+ border:1px solid rgba(255,255,255,.16)!important;
+ box-shadow:none!important;
+ outline:0!important;
 }
 </style>

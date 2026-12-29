@@ -3796,7 +3796,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 #dailySchedulePage .dash-track{background:var(--daily-tl-track)!important;border:1px solid var(--daily-tl-track-border)!important;border-radius:7px!important;overflow:hidden!important}
 #dailySchedulePage .dash-segment{top:1px!important;bottom:1px!important;border-radius:6px!important;overflow:hidden;box-sizing:border-box}
 #dailySchedulePage .dash-segment.on{background:var(--daily-tl-on)!important;border:1px solid var(--daily-tl-on-border)!important;box-shadow:var(--daily-tl-on-glow)!important;opacity:1!important;filter:none!important}
-#dailySchedulePage .dash-segment.on::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q8 3 16 10 T32 10 T48 10 T64 10 T80 10 T96 10 T112 10 T128 10' fill='none' stroke='%23d9fff0' stroke-width='1.4' opacity='.92'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 0 2px #baffdf);pointer-events:none}
+#dailySchedulePage .dash-segment.on::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q8 3 16 10 T32 10 T48 10 T64 10 T80 10 T96 10 T112 10 T128 10' fill='none' stroke='%23d9fff0' stroke-width='1.4' opacity='.92'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 0 2px #baffdf);pointer-events:none}
 #dailySchedulePage .dash-segment.off{background:var(--daily-tl-off)!important;border:1px solid var(--daily-tl-off-border)!important;box-shadow:var(--daily-tl-off-glow)!important;opacity:1!important;filter:none!important}
 #dailySchedulePage .dash-segment.unknown{background:var(--daily-tl-unknown)!important;border:1px solid var(--daily-tl-unknown-border)!important;box-shadow:inset 0 1px 2px #ffffff40!important}
 #dailySchedulePage .dash-segment.elapsed{opacity:.92!important}
@@ -4156,33 +4156,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      target.style.setProperty("border","0","important");
      target.style.setProperty("outline","none","important");
     });
-    // Collect outage label coordinates from the clone. Text is painted onto the final canvas
-    // after html2canvas finishes, avoiding DOM text effects during its pattern/image renderer.
-    clonedRoot.__krrExportTimeLabels=[];
-    clonedRoot.querySelectorAll("#dashTimeline .dash-track").forEach(track=>{
-     const trackRect=track.getBoundingClientRect();
-     const segments=Array.from(track.querySelectorAll(".dash-segment.off"));
-     segments.filter(segment=>!segment.classList.contains("elapsed")).forEach(segment=>{
-      const match=(segment.getAttribute("title")||"").match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
-      if(!match)return;
-      const segmentRect=segment.getBoundingClientRect();
-      const rootRect=clonedRoot.getBoundingClientRect();
-      clonedRoot.__krrExportTimeLabels.push({
-       left:segmentRect.left-rootRect.left,
-       right:segmentRect.right-rootRect.left,
-       top:trackRect.top-rootRect.top,
-       centerY:trackRect.top-rootRect.top+trackRect.height/2,
-       height:trackRect.height,
-       start:match[1],end:match[2]
-      });
-     });
-    });
     // The pale wave drawn over green intervals is intentionally omitted from the share image.
     const exportStyle=clonedDocument.createElement("style");
-    exportStyle.textContent="#dailySchedulePage #dashTimeline .dash-segment.on::after{display:none!important;content:none!important;background:none!important;filter:none!important}#dailySchedulePage #dashTimeline .dash-now::before,#dailySchedulePage #dashTimeline .dash-now::after{width:13px!important;height:13px!important;background:#ffc451!important;box-shadow:0 0 9px 2px #ffc451aa!important}";
+    exportStyle.textContent="html,body,body::before,body::after{background:none!important;background-image:none!important}.dash-segment.on::before,.dash-segment.on::after,.dash-segment.off::before,.dash-segment.off::after{display:none!important;content:none!important;background:none!important;background-image:none!important;mask:none!important;-webkit-mask:none!important;filter:none!important}#dailySchedulePage .dash-now::before,#dailySchedulePage .dash-now::after{width:13px!important;height:13px!important;background:#ffc451!important;box-shadow:0 0 9px 2px #ffc451aa!important}";
     clonedDocument.head.appendChild(exportStyle);
-    if(clonedRoot.__krrExportTimeLabels)exportTimeLabels.push(...clonedRoot.__krrExportTimeLabels);
-    if(clonedRoot.__krrExportMarker)exportTimeLabels.marker=clonedRoot.__krrExportMarker;
     // Inline important geometry prevents high-specificity theme rules from shrinking group badges.
     const clonedRows=clonedRoot.querySelectorAll("#dashTimeline .dash-row");
     clonedRows.forEach(row=>{
@@ -4298,6 +4275,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
       timelineLabel.style.marginLeft="0";
      }
     }
+    // Keep only the current-time marker metadata. Outage blocks intentionally have no text labels.
+    if(clonedRoot.__krrExportMarker)exportTimeLabels.marker=clonedRoot.__krrExportMarker;
    }
   });
   const context=canvas.getContext("2d");
@@ -4419,86 +4398,6 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
   c.fillStyle=p.sub;c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
-  // Large, high-contrast interval labels. Each label stays centered and clipped to its own outage block.
-  // Hours remain full-size; minutes are raised and smaller (for example: 6⁰⁰–8⁰⁰).
-  // The moving current-time marker is painted later, above these fixed labels.
-  if(capture.timeLabels?.length){
-   c.save();
-   c.fillStyle="#000000";
-   c.shadowColor="transparent";
-   c.shadowBlur=0;
-   c.shadowOffsetX=0;
-   c.shadowOffsetY=0;
-   capture.timeLabels.forEach(item=>{
-    const segmentWidth=item.right-item.left;
-    if(segmentWidth<24)return;
-    const startParts=item.start.match(/^(\d{1,2}):(\d{2})$/);
-    const endParts=item.end.match(/^(\d{1,2}):(\d{2})$/);
-    if(!startParts||!endParts)return;
-
-    const startHour=String(Number(startParts[1]));
-    const endHour=String(Number(endParts[1]));
-    const startMinute=startParts[2];
-    const endMinute=endParts[2];
-    const gapFor=size=>Math.max(2,Math.round(size*.075));
-    const measure=size=>{
-     const smallSize=Math.max(8,Math.round(size*.56));
-     c.font="900 "+size+"px 'IBM Plex Mono',monospace";
-     const startHourWidth=c.measureText(startHour).width;
-     const dashWidth=c.measureText("–").width;
-     const endHourWidth=c.measureText(endHour).width;
-     c.font="900 "+smallSize+"px 'IBM Plex Mono',monospace";
-     const startMinuteWidth=c.measureText(startMinute).width;
-     const endMinuteWidth=c.measureText(endMinute).width;
-     const gap=gapFor(size);
-     return {
-      smallSize,startHourWidth,dashWidth,endHourWidth,startMinuteWidth,endMinuteWidth,gap,
-      totalWidth:startHourWidth+startMinuteWidth+gap+dashWidth+gap+endHourWidth+endMinuteWidth
-     };
-    };
-
-    // Start from a size that uses almost the full bar height, then fit to its actual width.
-    let fontSize=Math.max(8,Math.min(44,Math.floor(item.height*.9)));
-    let metrics=measure(fontSize);
-    while(fontSize>8&&metrics.totalWidth>segmentWidth-8){
-     fontSize--;
-     metrics=measure(fontSize);
-    }
-    if(metrics.totalWidth>segmentWidth-4)return;
-
-    const centerX=contentX+(item.left+item.right)/2;
-    const centerY=contentY+item.centerY;
-    let x=-metrics.totalWidth/2;
-    const baseline=fontSize*.27;
-
-    c.save();
-    c.beginPath();
-    c.rect(contentX+item.left,contentY+item.top,segmentWidth,item.height);
-    c.clip();
-    c.translate(centerX,centerY);
-    c.textAlign="left";
-    c.textBaseline="alphabetic";
-
-    c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
-    c.fillText(startHour,x,baseline);
-    x+=metrics.startHourWidth;
-
-    c.font="900 "+metrics.smallSize+"px 'IBM Plex Mono',monospace";
-    c.fillText(startMinute,x,baseline-fontSize*.34);
-    x+=metrics.startMinuteWidth+metrics.gap;
-
-    c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
-    c.fillText("–",x,baseline);
-    x+=metrics.dashWidth+metrics.gap;
-    c.fillText(endHour,x,baseline);
-    x+=metrics.endHourWidth;
-
-    c.font="900 "+metrics.smallSize+"px 'IBM Plex Mono',monospace";
-    c.fillText(endMinute,x,baseline-fontSize*.34);
-    c.restore();
-   });
-   c.restore();
-  }
   // Keep the current-time marker above labels, without moving or resizing any outage block.
   const marker=capture.timeLabels?.marker;
   if(marker){

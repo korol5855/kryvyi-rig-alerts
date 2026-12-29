@@ -4432,8 +4432,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    capture.timeLabels.forEach(item=>{
     const segmentWidth=item.right-item.left;
     if(segmentWidth<18)return;
-    const startParts=item.start.match(/^(\\d{1,2}):(\\d{2})$/);
-    const endParts=item.end.match(/^(\\d{1,2}):(\\d{2})$/);
+    const startParts=item.start.match(/^(\d{1,2}):(\d{2})$/);
+    const endParts=item.end.match(/^(\d{1,2}):(\d{2})$/);
     if(!startParts||!endParts)return;
     const startHour=String(Number(startParts[1]));
     const endHour=String(Number(endParts[1]));

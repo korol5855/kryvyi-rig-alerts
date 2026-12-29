@@ -4399,7 +4399,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      hideRows(".dash-row[data-timeline-row]",".dash-row-label");
      hideRows(".dtek18-row",".dtek18-group");
      hideRows(".daily-group-row",".daily-group-number");
-     clonedRoot.querySelectorAll(".daily-heat-grid").forEach(grid=>{
+     hideRows(".dayweather-layout",".dayweather-group-label");
+     hideRows(".dtek-grid-row",".dtek-grid-title");
+     clonedRoot.querySelectorAll(".daily-heat-grid-vertical,.daily-heat-grid").forEach(grid=>{
       const head=grid.querySelector(".daily-heat-head");if(!head)return;
       const children=Array.from(head.children),keep=[0];
       children.slice(1).forEach((child,index)=>{

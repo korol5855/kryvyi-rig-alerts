@@ -12626,6 +12626,17 @@ body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{border-color:#ffffff2
 </style>
 
 
+
+<style id="dtek18-dark-crisp-hour-labels">
+/* KR Original dark / DTEK 18: keep hour numerals crisp; remove the legacy light/dark text halo. */
+:root[data-krr-selected-theme="kr-original"] body.krr-schedule-tab-view.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{
+ text-shadow:none!important;
+ -webkit-text-fill-color:#fff!important;
+ filter:none!important;
+ opacity:1!important;
+}
+</style>
+
 <!-- KR DTEK 18 DARK: RESTORE THE PREVIOUS MIXED-CELL PAINTING -->
 <style id="kr-dtek18-dark-uniform-edges">
 :root:not([data-krr-daily-shell="snow"]):not([data-krr-theme="kr-snow"]) body.krr-daily-dtek18-view #dailySchedulePage .dtek18-cell{

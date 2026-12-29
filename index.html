@@ -15875,3 +15875,32 @@ body.tomorrow-static #dashTwelveView .twelve-dial-wrap{
  outline:0!important;
 }
 </style>
+
+<style id="dial-countdown-transition-colors-final">
+/* Final status-color override for the live 24-hour dial countdown.
+   Use the selected theme explicitly and target the rendered countdown node. */
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.off,
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.off {
+  color:#ff5a6a!important;-webkit-text-fill-color:#ff5a6a!important;
+}
+:root[data-krr-selected-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.on,
+:root[data-krr-theme="kr-original"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.on {
+  color:#34e3a4!important;-webkit-text-fill-color:#34e3a4!important;
+}
+:root[data-krr-selected-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.off,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.off {
+  color:#b83245!important;-webkit-text-fill-color:#b83245!important;
+}
+:root[data-krr-selected-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.on,
+:root[data-krr-theme="kr-snow"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.on {
+  color:#08734f!important;-webkit-text-fill-color:#08734f!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.off,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.off {
+  color:#D98268!important;-webkit-text-fill-color:#D98268!important;
+}
+:root[data-krr-selected-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.on,
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="clock"] #dashDial #dashCenterCountdown.on {
+  color:#B7C96A!important;-webkit-text-fill-color:#B7C96A!important;
+}
+</style>

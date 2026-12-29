@@ -4163,9 +4163,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     });
     const originalLabels=root.querySelectorAll("#dashTimeline .dash-row-label");
     const clonedLabels=clonedRoot.querySelectorAll("#dashTimeline .dash-row-label");
+    const originalBaseLabel=Array.from(originalLabels).find(label=>!label.closest(".dash-row.selected"))||originalLabels[0];
     const labelPaint=["background","background-color","background-image","border","border-color","border-width","border-style","border-radius","box-shadow","color","-webkit-text-fill-color","font-family","font-weight","text-shadow"];
-    clonedLabels.forEach((label,index)=>{
-     copyPaint(originalLabels[index],label,labelPaint);
+    clonedLabels.forEach(label=>{
+     copyPaint(originalBaseLabel,label,labelPaint);
      label.style.setProperty("display","flex","important");
      label.style.setProperty("align-items","center","important");
      label.style.setProperty("justify-content","center","important");

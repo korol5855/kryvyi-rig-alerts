@@ -4454,19 +4454,19 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     const segmentWidth=item.right-item.left;
     const startParts=item.start.match(/^(\d{1,2}):(\d{2})$/);
     const endParts=item.end.match(/^(\d{1,2}):(\d{2})$/);
-    if(!startParts||!endParts||segmentWidth<40)return;
+    if(!startParts||!endParts||segmentWidth<22)return;
     const label=String(Number(startParts[1]))+superscript(startParts[2])+"–"+
       String(Number(endParts[1]))+superscript(endParts[2]);
-    const safeLeft=item.left+7,safeRight=item.right-7;
-    let fontSize=Math.max(14,Math.min(42,Math.floor(item.height*.72)));
+    const safeLeft=item.left+1,safeRight=item.right-1;
+    let fontSize=Math.max(7,Math.min(42,Math.floor(item.height*.72)));
     c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
     let textWidth=c.measureText(label).width;
-    while(fontSize>14&&textWidth>segmentWidth-14){
+    while(fontSize>7&&textWidth>segmentWidth-2){
      fontSize--;
      c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
      textWidth=c.measureText(label).width;
     }
-    if(textWidth>segmentWidth-14)return;
+    if(textWidth>segmentWidth-2)return;
     c.save();
     c.beginPath();
     c.rect(contentX+safeLeft,contentY+item.top+1,

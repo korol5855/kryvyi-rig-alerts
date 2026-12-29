@@ -4275,60 +4275,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
       timelineLabel.style.marginLeft="0";
      }
     }
-    // Build outage labels inside the cloned red segments, not as separately
-    // positioned canvas text. This keeps each label centered in its full interval.
-    void clonedRoot.offsetHeight;
-    clonedRoot.__krrExportTimeLabels=[];
-    const compactTime=value=>{
-     const match=String(value||"").match(/^(\\d{1,2}):(\\d{2})$/);
-     if(!match)return "";
-     return String(Number(match[1]))+(match[2]==="00"?"":":"+String(Number(match[2])));
-    };
-    clonedRoot.querySelectorAll("#dashTimeline .dash-track").forEach(track=>{
-     const trackRect=track.getBoundingClientRect();
-     const segments=Array.from(track.querySelectorAll(":scope > .dash-segment.off"));
-     segments.forEach(segment=>{
-      if(segment.dataset.krrTimeLabelDone==="1")return;
-      const previous=segment.previousElementSibling;
-      const next=segment.nextElementSibling;
-      const segmentRect=segment.getBoundingClientRect();
-      const previousRect=previous?.getBoundingClientRect();
-      const nextRect=next?.getBoundingClientRect();
-      const joinsPreviousElapsed=!!(
-       !segment.classList.contains("elapsed")&&
-       previous?.classList.contains("dash-segment")&&previous.classList.contains("off")&&
-       previous.classList.contains("elapsed")&&previousRect&&
-       Math.abs(previousRect.right-segmentRect.left)<3
-      );
-      const continuesIntoFuture=!!(
-       segment.classList.contains("elapsed")&&
-       next?.classList.contains("dash-segment")&&next.classList.contains("off")&&
-       !next.classList.contains("elapsed")&&nextRect&&
-       Math.abs(segmentRect.right-nextRect.left)<3
-      );
-      if(continuesIntoFuture)return;
-      const match=(segment.getAttribute("title")||"").match(/(\\d{2}:\\d{2})\\s*[–-]\\s*(\\d{2}:\\d{2})/);
-      if(!match)return;
-      const fullLeft=joinsPreviousElapsed?previousRect.left:segmentRect.left;
-      const fullRight=segmentRect.right;
-      const width=fullRight-fullLeft;
-      if(width<18)return;
-      const label=document.createElement("span");
-      label.className="krr-export-outage-label";
-      label.textContent=compactTime(match[1])+"–"+compactTime(match[2]);
-      label.style.cssText="position:absolute;z-index:4;top:0;bottom:0;left:"+(fullLeft-trackRect.left)+"px;width:"+width+"px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 2px;overflow:hidden;white-space:nowrap;pointer-events:none;color:#000;font-family:Arial,sans-serif;font-weight:900;letter-spacing:-.035em;text-align:center;";
-      track.appendChild(label);
-      let fontSize=Math.min(32,Math.floor(trackRect.height*.62));
-      label.style.fontSize=fontSize+"px";
-      while(fontSize>8&&label.scrollWidth>width){
-       fontSize--;
-       label.style.fontSize=fontSize+"px";
-      }
-      segment.dataset.krrTimeLabelDone="1";
-      if(joinsPreviousElapsed)previous.dataset.krrTimeLabelDone="1";
-     });
-    });
-    if(clonedRoot.__krrExportTimeLabels)exportTimeLabels.push(...clonedRoot.__krrExportTimeLabels);
+    // Keep only the current-time marker metadata. Outage blocks intentionally have no text labels.
     if(clonedRoot.__krrExportMarker)exportTimeLabels.marker=clonedRoot.__krrExportMarker;
    }
   });

@@ -4284,20 +4284,32 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     clonedRoot.querySelectorAll("#dashTimeline .dash-track").forEach(track=>{
      const trackRect=track.getBoundingClientRect();
      const segments=Array.from(track.querySelectorAll(".dash-segment.off"));
-     segments.filter(segment=>!segment.classList.contains("elapsed")).forEach(segment=>{
-      const match=(segment.getAttribute("title")||"").match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
-      if(!match)return;
-      const segmentRect=segment.getBoundingClientRect();
+     segments.forEach(segment=>{
       const previous=segment.previousElementSibling;
+      const next=segment.nextElementSibling;
+      const segmentRect=segment.getBoundingClientRect();
       const previousRect=previous?.getBoundingClientRect();
-      const joinsElapsed=!!(
+      const nextRect=next?.getBoundingClientRect();
+      const joinsPreviousElapsed=!!(
+       !segment.classList.contains("elapsed")&&
        previous?.classList.contains("dash-segment")&&
        previous.classList.contains("off")&&
        previous.classList.contains("elapsed")&&
-       previousRect&&
-       Math.abs(previousRect.right-segmentRect.left)<3
+       previousRect&&Math.abs(previousRect.right-segmentRect.left)<3
       );
-      const fullLeft=joinsElapsed?previousRect.left:segmentRect.left;
+      const continuesIntoFuture=!!(
+       segment.classList.contains("elapsed")&&
+       next?.classList.contains("dash-segment")&&
+       next.classList.contains("off")&&
+       !next.classList.contains("elapsed")&&
+       nextRect&&Math.abs(segmentRect.right-nextRect.left)<3
+      );
+      // A split outage gets one label, measured across both halves. Fully elapsed
+      // outages still get a label; only the elapsed half of a split pair is skipped.
+      if(continuesIntoFuture)return;
+      const match=(segment.getAttribute("title")||"").match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
+      if(!match)return;
+      const fullLeft=joinsPreviousElapsed?previousRect.left:segmentRect.left;
       clonedRoot.__krrExportTimeLabels.push({
        left:fullLeft-exportRootRect.left,
        right:segmentRect.right-exportRootRect.left,
@@ -4431,15 +4443,13 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
   c.fillStyle=p.sub;c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
-  // Draw one measured string per outage. Unicode superscript minutes are measured
-  // exactly as painted, so labels cannot overrun their own red segment.
+  // Every outage label is centered in its complete red interval. The current-time
+  // marker is painted afterwards, on top of both the red segment and its label.
   if(capture.timeLabels?.length){
    c.save();
    c.fillStyle="#000000";
    c.shadowColor="transparent";c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=0;
    const superscript=value=>value.replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]);
-   const marker=capture.timeLabels.marker;
-   const markerX=marker?marker.left+marker.width/2:null;
    capture.timeLabels.forEach(item=>{
     const segmentWidth=item.right-item.left;
     const startParts=item.start.match(/^(\d{1,2}):(\d{2})$/);
@@ -4449,26 +4459,14 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
       String(Number(endParts[1]))+superscript(endParts[2]);
     const safeLeft=item.left+7,safeRight=item.right-7;
     let fontSize=Math.max(14,Math.min(42,Math.floor(item.height*.72)));
-    const measure=size=>{
-     c.font="900 "+size+"px 'IBM Plex Mono',monospace";
-     return c.measureText(label).width;
-    };
-    let textWidth=measure(fontSize);
+    c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
+    let textWidth=c.measureText(label).width;
     while(fontSize>14&&textWidth>segmentWidth-14){
      fontSize--;
-     textWidth=measure(fontSize);
+     c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
+     textWidth=c.measureText(label).width;
     }
     if(textWidth>segmentWidth-14)return;
-    let centerX=(item.left+item.right)/2;
-    // If the current-time line crosses this outage, keep its label on the free side.
-    if(markerX!==null&&markerX>item.left&&markerX<item.right){
-     const gap=12;
-     const rightSpace=safeRight-(markerX+gap);
-     const leftSpace=(markerX-gap)-safeLeft;
-     if(rightSpace>=textWidth)centerX=(markerX+gap+safeRight)/2;
-     else if(leftSpace>=textWidth)centerX=(safeLeft+markerX-gap)/2;
-     else return;
-    }
     c.save();
     c.beginPath();
     c.rect(contentX+safeLeft,contentY+item.top+1,
@@ -4477,7 +4475,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
     c.textAlign="center";
     c.textBaseline="middle";
-    c.fillText(label,contentX+centerX,contentY+item.centerY);
+    c.fillText(label,contentX+(item.left+item.right)/2,contentY+item.centerY);
     c.restore();
    });
    c.restore();

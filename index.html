@@ -4155,32 +4155,38 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      target.style.setProperty("border","0","important");
      target.style.setProperty("outline","none","important");
     });
-    // Add outage time labels only to the PNG clone; the live mobile timeline stays uncluttered.
-    clonedSegments.forEach(segment=>{
-     if(!segment.classList.contains("off")||segment.classList.contains("elapsed"))return;
-     const match=(segment.getAttribute("title")||"").match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
-     if(!match)return;
-     const width=segment.getBoundingClientRect().width;
-     const text=match[1]+"–"+match[2];
-     // Keep the complete time label inside its red segment. If it cannot fit clearly, omit it.
-     const fontSize=Math.min(22,Math.floor((width-8)/(text.length*.62)));
-     if(fontSize<14)return;
-     const label=clonedDocument.createElement("span");
-     label.className="dash-segment-time-export";
-     label.textContent=text;
-     label.style.cssText=[
-      "position:absolute","inset:0","display:flex","align-items:center","justify-content:center",
-      "box-sizing:border-box","width:100%","max-width:100%","height:100%",
-      "padding:0 2px","overflow:hidden","white-space:nowrap",
-      "color:#160b0e","-webkit-text-fill-color:#160b0e",
-      "font-family:'IBM Plex Mono',monospace","font-size:"+fontSize+"px","font-weight:900",
-      "line-height:1","letter-spacing:-.045em",
-      "text-shadow:0 1px 0 rgba(255,255,255,.28)",
-      "background:transparent","border:0","border-radius:0","box-shadow:none",
-      "pointer-events:none","z-index:3"
-     ].join(";");
-     segment.style.setProperty("overflow","hidden","important");
-     segment.appendChild(label);
+    // Add one crisp two-line time label per complete outage interval in the PNG clone only.
+    // When "today" splits an outage at the current-time marker, span the elapsed + remaining
+    // red pieces together so the label is not squeezed into the tiny remainder.
+    clonedRoot.querySelectorAll("#dashTimeline .dash-track").forEach(track=>{
+     const trackRect=track.getBoundingClientRect();
+     const segments=Array.from(track.querySelectorAll(".dash-segment.off"));
+     segments.filter(segment=>!segment.classList.contains("elapsed")).forEach(segment=>{
+      const match=(segment.getAttribute("title")||"").match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
+      if(!match)return;
+      const segmentRect=segment.getBoundingClientRect();
+      const previous=segment.previousElementSibling;
+      const joinsElapsed=previous?.classList.contains("dash-segment")&&previous.classList.contains("off")&&previous.classList.contains("elapsed");
+      const left=(joinsElapsed?previous.getBoundingClientRect().left:segmentRect.left)-trackRect.left;
+      const right=segmentRect.right;
+      const width=right-(trackRect.left+left);
+      const fontSize=Math.max(11,Math.min(22,Math.floor(width*.28)));
+      const label=clonedDocument.createElement("span");
+      label.className="dash-segment-time-export";
+      label.textContent=match[1]+"\n"+match[2];
+      label.style.cssText=[
+       "position:absolute","left:"+left+"px","top:0","width:"+width+"px","height:100%",
+       "display:flex","flex-direction:column","align-items:center","justify-content:center",
+       "box-sizing:border-box","padding:1px 1px","overflow:hidden","white-space:pre-line",
+       "color:#160b0e","-webkit-text-fill-color:#160b0e",
+       "font-family:Arial,'IBM Plex Mono',monospace","font-size:"+fontSize+"px","font-style:normal","font-weight:900",
+       "line-height:.98","letter-spacing:-.035em","text-align:center",
+       "text-shadow:none","background:transparent","border:0","border-radius:0","box-shadow:none",
+       "pointer-events:none","z-index:8"
+      ].join(";");
+      track.style.setProperty("position","relative","important");
+      track.appendChild(label);
+     });
     });
     // The pale wave drawn over green intervals is intentionally omitted from the share image.
     const exportStyle=clonedDocument.createElement("style");

@@ -4163,15 +4163,18 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      label.className="dash-segment-time-export";
      label.textContent=match[1]+"–"+match[2];
      label.style.cssText=[
-      "position:absolute","inset:0","display:flex","align-items:center","justify-content:center",
-      "box-sizing:border-box","padding:0 2px","overflow:hidden","white-space:nowrap",
-      "color:#fff","-webkit-text-fill-color:#fff",
-      "font-family:'IBM Plex Mono',monospace","font-weight:900",
-      "font-size:"+(width>=170?18:width>=120?15:width>=90?12:9.5)+"px",
-      "line-height:1","letter-spacing:-.055em",
-      "text-shadow:0 1px 2px rgba(35,10,18,.8)",
-      "pointer-events:none","z-index:3"
+      "position:absolute","left:50%","top:50%","transform:translate(-50%,-50%)",
+      "display:flex","align-items:center","justify-content:center",
+      "box-sizing:border-box","width:max-content","max-width:none",
+      "padding:3px 7px","overflow:visible","white-space:nowrap",
+      "color:#17120a","-webkit-text-fill-color:#17120a",
+      "background:rgba(255,245,220,.94)","border-radius:5px",
+      "font-family:'IBM Plex Mono',monospace","font-size:18px","font-weight:900",
+      "line-height:1.1","letter-spacing:-.035em",
+      "text-shadow:none","box-shadow:0 1px 3px rgba(0,0,0,.35)",
+      "pointer-events:none","z-index:10"
      ].join(";");
+     segment.style.setProperty("overflow","visible","important");
      segment.appendChild(label);
     });
     // The pale wave drawn over green intervals is intentionally omitted from the share image.
@@ -4270,7 +4273,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      const progress=(getPart("hour")*3600+getPart("minute")*60+getPart("second"))/86400;
      const markerX=trackRect.left-timelineRect.left+trackRect.width*progress;
      timelineLine.style.left=markerX+"px";
-     timelineLine.style.top="30px";
+     timelineLine.style.top="110px";
      timelineLine.style.width="4px";
      timelineLine.style.background="#ffc451";
      timelineLine.style.boxShadow="0 0 0 1px #10283a,0 0 9px 3px #ffc451aa";

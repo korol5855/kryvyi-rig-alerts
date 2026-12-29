@@ -4016,36 +4016,32 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     clonedRoot.style.cssText+=";display:block!important;overflow:visible!important;width:"+exportWidth+"px!important;min-width:"+exportWidth+"px!important;max-width:none!important;max-height:none!important;height:auto!important;box-sizing:border-box!important;margin:0 auto!important";
     const style=clonedDocument.createElement("style");
     style.textContent=`
-     #dashTimeline{width:1800px!important;min-width:1800px!important;max-width:none!important;overflow:visible!important}
-     /* Timeline: export at full readable scale; retain the original CSS colors without dimming elapsed segments. */
-     #dashTimeline .dash-hours,#dashTimeline .dash-row{display:grid!important;grid-template-columns:140px minmax(0,1fr)!important;gap:16px!important;min-height:76px!important;align-items:center!important}
-     #dashTimeline .dash-row-label{width:128px!important;min-width:128px!important;height:58px!important;font-size:26px!important}
-     #dashTimeline .dash-track{height:54px!important;min-height:54px!important;border-radius:10px!important}
-     #dashTimeline .dash-segment{top:1px!important;bottom:1px!important;filter:none!important;opacity:1!important}
-     #dashTimeline .dash-segment.elapsed{opacity:1!important;filter:none!important}
-     /* Standard timeline export: preserve the live outage red and the gold current-time marker. */
-     #dashTimeline .dash-segment.off{
-      background:repeating-linear-gradient(135deg,#ff586c 0 5px,#c53d51 5px 9px)!important;
-      background-color:#c53d51!important;opacity:1!important;filter:none!important;
+     /* Export geometry only: enlarge the 24-hour chart while inheriting the site's actual palette, borders, gradients and effects. */
+     #dailySchedulePage #dashTimeline{width:1800px!important;min-width:1800px!important;max-width:none!important;overflow:visible!important}
+     #dailySchedulePage #dashTimeline .dash-hours,
+     #dailySchedulePage #dashTimeline .dash-row{
+      display:grid!important;grid-template-columns:140px minmax(0,1fr)!important;
+      gap:16px!important;width:100%!important;align-items:center!important
      }
-     #dashTimeline .dash-segment.on{
-      background:linear-gradient(90deg,#159c76,#43e8ad)!important;opacity:1!important;filter:none!important;
+     #dailySchedulePage #dashTimeline .dash-hours{height:40px!important;min-height:40px!important}
+     #dailySchedulePage #dashTimeline .dash-row{height:76px!important;min-height:76px!important}
+     #dailySchedulePage #dashTimeline .dash-row-label{
+      width:128px!important;min-width:128px!important;height:58px!important;
+      font-size:26px!important
      }
-     #dashTimeline .dash-segment.on::after{
-      content:""!important;display:block!important;position:absolute!important;inset:0!important;
-      background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 20%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 10 Q8 3 16 10 T32 10 T48 10 T64 10 T80 10 T96 10 T112 10 T128 10%27 fill=%27none%27 stroke=%27%23d9fff0%27 stroke-width=%271.4%27 opacity=%27.92%27/%3E%3C/svg%3E")!important;
-      background-size:100% 100%!important;background-repeat:no-repeat!important;pointer-events:none!important;
+     #dailySchedulePage #dashTimeline .dash-track{
+      width:100%!important;min-width:0!important;height:54px!important;min-height:54px!important
      }
-     #dashTimeline .dash-now{
-      display:block!important;width:3px!important;z-index:20!important;
-      background:linear-gradient(180deg,#ffe9a6 0%,#ffd166 18%,#e6a92c 100%)!important;
-      box-shadow:0 0 4px #ffd166,0 0 11px #ffd166,0 0 22px rgba(255,209,102,.6)!important;
+     /* Keep the live theme's cyan/purple current-time marker and badge; enlarge only the badge. */
+     #dailySchedulePage #dashTimeline .dash-now{
+      display:block!important;width:3px!important;
+      background:var(--daily-tl-now)!important;box-shadow:var(--daily-tl-now-glow)!important;z-index:20!important
      }
-     #dashTimeline .dash-now span{
-      display:block!important;background:#ffd166!important;color:#251900!important;
-      white-space:nowrap!important;z-index:21!important;
+     #dailySchedulePage #dashTimeline .dash-now span{
+      font-size:22px!important;line-height:1.2!important;padding:8px 14px!important;
+      white-space:nowrap!important;z-index:21!important
      }
-     #dashTimeline .dash-hour-track span{font-size:19px!important}
+     #dailySchedulePage #dashTimeline .dash-hour-track span{font-size:19px!important}
      /* Heatmap: keep the explanatory heading and legend on the live page, but omit them from the shared PNG. */
      #dashTimeline .daily-heat-intro,#dashTimeline .daily-heat-legend{display:none!important}
      #dashTimeline .daily-heat-grid-vertical{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;gap:9px!important;visibility:visible!important}
@@ -4124,7 +4120,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dailySchedulePage #dashTimeline .daily-heat-head{min-height:80px!important}
      #dailySchedulePage #dashTimeline .daily-heat-hour-row{min-height:70px!important}
      /* Do not recolor, brighten, darken, blend, or fade status tiles in exported artwork. */
-     #dashTimeline .dayweather-hour,#dashTimeline .dtek18-cell,#dashTimeline .daily-heat-cell,#dashTimeline .daily-group-period,#dashTimeline .dash-segment{filter:none!important;mix-blend-mode:normal!important;background-blend-mode:normal!important;opacity:1!important}
+     #dashTimeline .dayweather-hour,#dashTimeline .dtek18-cell,#dashTimeline .daily-heat-cell,#dashTimeline .daily-group-period{filter:none!important;mix-blend-mode:normal!important;background-blend-mode:normal!important;opacity:1!important}
      /* Upcoming changes: enlarge typography and group chips in the PNG clone only. */
      #dashTimeline .daily-upcoming-intro{gap:10px!important;margin:8px 0 16px!important}
      #dashTimeline .daily-upcoming-intro strong{font-size:46px!important;line-height:1.15!important}
@@ -4191,12 +4187,6 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
       timelineLabel.style.right="auto";
       timelineLabel.style.transform="translateX(-50%)";
       timelineLabel.style.marginLeft="0";
-      timelineLabel.style.fontSize="45px";
-      timelineLabel.style.lineHeight="1.1";
-      timelineLabel.style.padding="8px 16px";
-      timelineLabel.style.minHeight="66px";
-      timelineLabel.style.borderRadius="18px";
-      timelineLabel.style.boxSizing="border-box";
      }
     }
    }

@@ -372,9 +372,6 @@ export async function onRequestPost({ request, env }) {
               } else if (kind === "reminder_power") {
                 title = "💡 За 30 хвилин буде світло";
                 body = "Група " + delivery.group + ": відновлення о " + change.time + ".";
-              } else if (kind === "no_outages_today") {
-                title = "🟢 На сьогодні відключень не планується";
-                body = "📅 Очікуйте графік на завтра\n⚠️ Можливі зміни на сьогодні.";
               }
               try {
                 const sent = await sendAndroidFcm(env, row.token, { title, body, kind, group: delivery.group });

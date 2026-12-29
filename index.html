@@ -4537,7 +4537,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  async function makeUniversalBlob(selectedGroups){
   const root=activeGraph(),capture=await captureGraph(root,selectedGroups);
   // captureGraph is rendered at 6x. Divide by 6 to recover CSS dimensions; the final 6x canvas then places source pixels 1:1.
-  const pad=120,contentX=pad,contentY=292,contentW=capture.width/6,contentH=capture.height/6,footer=140,W=contentW+pad*2,H=contentY+contentH+footer;
+  const pad=120,contentX=pad,contentY=272,contentW=capture.width/6,contentH=capture.height/6,footer=140,W=contentW+pad*2,H=contentY+contentH+footer;
   if(W>16000||H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
   // Compose at the same 6x pixel density as the source capture; no second enlargement is performed.
   const outputScale=6,canvas=document.createElement("canvas");canvas.width=W*outputScale;canvas.height=H*outputScale;

@@ -4156,7 +4156,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     // Add outage time labels only to the PNG clone; the live mobile timeline stays uncluttered.
     clonedSegments.forEach(segment=>{
      if(!segment.classList.contains("off")||segment.classList.contains("elapsed"))return;
-     const match=(segment.getAttribute("title")||"").match(/(\\d{2}:\\d{2})\\s*[–-]\\s*(\\d{2}:\\d{2})/);
+     const match=(segment.getAttribute("title")||"").match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
      if(!match)return;
      const width=segment.getBoundingClientRect().width;
      const label=clonedDocument.createElement("span");

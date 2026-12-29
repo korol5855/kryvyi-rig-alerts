@@ -4161,27 +4161,30 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      const match=(segment.getAttribute("title")||"").match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);
      if(!match)return;
      const width=segment.getBoundingClientRect().width;
+     const text=match[1]+"–"+match[2];
+     // Keep the complete time label inside its red segment. If it cannot fit clearly, omit it.
+     const fontSize=Math.min(22,Math.floor((width-8)/(text.length*.62)));
+     if(fontSize<14)return;
      const label=clonedDocument.createElement("span");
      label.className="dash-segment-time-export";
-     label.textContent=match[1]+"–"+match[2];
+     label.textContent=text;
      label.style.cssText=[
-      "position:absolute","left:50%","top:50%","transform:translate(-50%,-50%)",
-      "display:flex","align-items:center","justify-content:center",
-      "box-sizing:border-box","width:max-content","max-width:none",
-      "padding:3px 7px","overflow:visible","white-space:nowrap",
-      "color:#17120a","-webkit-text-fill-color:#17120a",
-      "background:rgba(255,245,220,.94)","border-radius:5px",
-      "font-family:'IBM Plex Mono',monospace","font-size:18px","font-weight:900",
-      "line-height:1.1","letter-spacing:-.035em",
-      "text-shadow:none","box-shadow:0 1px 3px rgba(0,0,0,.35)",
-      "pointer-events:none","z-index:10"
+      "position:absolute","inset:0","display:flex","align-items:center","justify-content:center",
+      "box-sizing:border-box","width:100%","max-width:100%","height:100%",
+      "padding:0 2px","overflow:hidden","white-space:nowrap",
+      "color:#160b0e","-webkit-text-fill-color:#160b0e",
+      "font-family:'IBM Plex Mono',monospace","font-size:"+fontSize+"px","font-weight:900",
+      "line-height:1","letter-spacing:-.045em",
+      "text-shadow:0 1px 0 rgba(255,255,255,.28)",
+      "background:transparent","border:0","border-radius:0","box-shadow:none",
+      "pointer-events:none","z-index:3"
      ].join(";");
-     segment.style.setProperty("overflow","visible","important");
+     segment.style.setProperty("overflow","hidden","important");
      segment.appendChild(label);
     });
     // The pale wave drawn over green intervals is intentionally omitted from the share image.
     const exportStyle=clonedDocument.createElement("style");
-    exportStyle.textContent="#dailySchedulePage #dashTimeline .dash-segment.on::after{display:none!important;content:none!important;background:none!important;filter:none!important}#dailySchedulePage #dashTimeline .dash-now::before,#dailySchedulePage #dashTimeline .dash-now::after{background:#ffc451!important;box-shadow:0 0 9px 2px #ffc451aa!important}";
+    exportStyle.textContent="#dailySchedulePage #dashTimeline .dash-segment.on::after{display:none!important;content:none!important;background:none!important;filter:none!important}#dailySchedulePage #dashTimeline .dash-now::before,#dailySchedulePage #dashTimeline .dash-now::after{width:13px!important;height:13px!important;background:#ffc451!important;box-shadow:0 0 9px 2px #ffc451aa!important}";
     clonedDocument.head.appendChild(exportStyle);
     // Inline important geometry prevents high-specificity theme rules from shrinking group badges.
     const clonedRows=clonedRoot.querySelectorAll("#dashTimeline .dash-row");
@@ -4218,7 +4221,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     // Reuse the established DTEK18 time capsule treatment for the 24-hour timeline.
     const timelineCapsule=clonedRoot.querySelector("#dashTimeline .dash-now span");
     if(timelineCapsule){
-     timelineCapsule.style.setProperty("top","-58px","important");
+     timelineCapsule.style.setProperty("top","-28px","important");
      timelineCapsule.style.setProperty("font","700 45px/1.1 \"IBM Plex Mono\",monospace","important");
      timelineCapsule.style.setProperty("padding","8px 16px","important");
      timelineCapsule.style.setProperty("min-height","66px","important");
@@ -4276,7 +4279,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      const markerX=trackRect.left-timelineRect.left+trackRect.width*progress;
      timelineLine.style.left=markerX+"px";
      timelineLine.style.top="110px";
-     timelineLine.style.width="4px";
+     timelineLine.style.width="7px";
+     timelineLine.style.minWidth="7px";
      timelineLine.style.background="#ffc451";
      timelineLine.style.boxShadow="0 0 0 1px #10283a,0 0 9px 3px #ffc451aa";
      timelineLine.style.setProperty("--daily-tl-now","#ffc451");

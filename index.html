@@ -4414,8 +4414,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.save();round(36,32,W-72,H-64,38);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.075;c.fillStyle="#a9c9df";c.font="800 150px Arial";
   for(let y=-H;y<H;y+=180)for(let x=-W;x<W;x+=560)c.fillText("@krrig_alerts",x,y);
   c.restore();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 44px Arial";c.fillText("💡 ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",pad,78);
-  c.fillStyle=p.sub;c.font="21px Arial";c.fillText(shareTimestampText(),pad,111);
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 44px Arial";c.fillText("💡ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",pad,78);
+  c.fillStyle=p.sub;c.font="700 28px Arial";c.fillText(shareTimestampText(),pad,111);
   const legendY=163,legend=[["#20d99a","СВІТЛО Є"],["#d65a70","БЕЗ СВІТЛА"],["#71869a","НЕМАЄ ДАНИХ"]];
   c.font="700 16px Arial";c.textBaseline="middle";
   legend.forEach((item,i)=>{const x=pad+i*145;round(x,legendY-7,14,14,4);c.fillStyle=item[0];c.fill();c.fillStyle=p.legend;c.fillText(item[1],x+22,legendY)});
@@ -4505,9 +4505,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.045;c.fillStyle=p.watermark;c.font="800 44px Arial";
   for(let y=-H;y<H;y+=250)for(let x=-W;x<W;x+=700)c.fillText("@krrig_alerts",x,y);
   c.restore();
-  const title="💡 ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",subtitle=shareTimestampText();
+  const title="💡ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",subtitle=shareTimestampText();
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 76px Arial";c.fillText(title,pad,112);
-  c.fillStyle=p.sub;c.font="600 34px Arial";c.fillText(subtitle,pad,230);
+  c.fillStyle=p.sub;c.font="700 46px Arial";c.fillText(subtitle,pad,230);
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
   // Keep the current-time marker above labels, without moving or resizing any outage block.
   const marker=capture.timeLabels?.marker;

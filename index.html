@@ -4423,51 +4423,81 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
   c.fillStyle=p.sub;c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
-  // Compact typographic interval labels: large hours with raised, smaller minutes.
-  // This keeps the complete time range on one line inside narrow red outage blocks.
+  // Large, high-contrast interval labels. Each label stays centered and clipped to its own outage block.
+  // Hours remain full-size; minutes are raised and smaller (for example: 6⁰⁰–8⁰⁰).
+  // The moving current-time marker is painted later, above these fixed labels.
   if(capture.timeLabels?.length){
    c.save();
-   c.fillStyle="#080d12";
-   c.shadowColor="rgba(255,255,255,.2)";c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=1;
+   c.fillStyle=snow?"#111923":"#ffffff";
+   c.shadowColor="transparent";
+   c.shadowBlur=0;
+   c.shadowOffsetX=0;
+   c.shadowOffsetY=0;
    capture.timeLabels.forEach(item=>{
     const segmentWidth=item.right-item.left;
-    if(segmentWidth<18)return;
-    const startParts=item.start.match(/^(\d{1,2}):(\d{2})$/);
-    const endParts=item.end.match(/^(\d{1,2}):(\d{2})$/);
+    if(segmentWidth<30)return;
+    const startParts=item.start.match(/^(\\d{1,2}):(\\d{2})$/);
+    const endParts=item.end.match(/^(\\d{1,2}):(\\d{2})$/);
     if(!startParts||!endParts)return;
+
     const startHour=String(Number(startParts[1]));
     const endHour=String(Number(endParts[1]));
-    const startMinute=startParts[2],endMinute=endParts[2];
-    let fontSize=Math.min(27,Math.floor(item.height*.82));
-    const measure=()=>{
-     c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
-     const main=[startHour,endHour,"–"].map(value=>c.measureText(value).width);
-     c.font="900 "+Math.round(fontSize*.58)+"px 'IBM Plex Mono',monospace";
-     const small=[startMinute,endMinute].map(value=>c.measureText(value).width);
-     return main[0]+small[0]+3+main[1]+small[1];
+    const startMinute=startParts[2];
+    const endMinute=endParts[2];
+    const gapFor=size=>Math.max(2,Math.round(size*.075));
+    const measure=size=>{
+     const smallSize=Math.max(8,Math.round(size*.56));
+     c.font="900 "+size+"px 'IBM Plex Mono',monospace";
+     const startHourWidth=c.measureText(startHour).width;
+     const dashWidth=c.measureText("–").width;
+     const endHourWidth=c.measureText(endHour).width;
+     c.font="900 "+smallSize+"px 'IBM Plex Mono',monospace";
+     const startMinuteWidth=c.measureText(startMinute).width;
+     const endMinuteWidth=c.measureText(endMinute).width;
+     const gap=gapFor(size);
+     return {
+      smallSize,startHourWidth,dashWidth,endHourWidth,startMinuteWidth,endMinuteWidth,gap,
+      totalWidth:startHourWidth+startMinuteWidth+gap+dashWidth+gap+endHourWidth+endMinuteWidth
+     };
     };
-    while(fontSize>10&&measure()>segmentWidth-8)fontSize--;
-    if(measure()>segmentWidth-4)return;
-    const smallSize=Math.max(7,Math.round(fontSize*.58));
-    c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
-    const hourWidths=[c.measureText(startHour).width,c.measureText(endHour).width];
-    const dashWidth=c.measureText("–").width;
-    c.font="900 "+smallSize+"px 'IBM Plex Mono',monospace";
-    const minuteWidths=[c.measureText(startMinute).width,c.measureText(endMinute).width];
-    const totalWidth=hourWidths[0]+minuteWidths[0]+3+dashWidth+3+hourWidths[1]+minuteWidths[1];
-    let x=contentX+(item.left+item.right)/2-totalWidth/2;
-    const baseline=contentY+item.centerY+fontSize*.34;
+
+    // Start from a size that uses almost the full bar height, then fit to its actual width.
+    let fontSize=Math.max(10,Math.min(44,Math.floor(item.height*.9)));
+    let metrics=measure(fontSize);
+    while(fontSize>10&&metrics.totalWidth>segmentWidth-8){
+     fontSize--;
+     metrics=measure(fontSize);
+    }
+    if(metrics.totalWidth>segmentWidth-6)return;
+
+    const centerX=contentX+(item.left+item.right)/2;
+    const centerY=contentY+item.centerY;
+    let x=-metrics.totalWidth/2;
+    const baseline=fontSize*.27;
+
     c.save();
-    c.beginPath();c.rect(contentX+item.left,contentY+item.top,segmentWidth,item.height);c.clip();
+    c.beginPath();
+    c.rect(contentX+item.left,contentY+item.top,segmentWidth,item.height);
+    c.clip();
+    c.translate(centerX,centerY);
+    c.textAlign="left";
+    c.textBaseline="alphabetic";
+
     c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
-    c.textAlign="left";c.textBaseline="alphabetic";
-    c.fillText(startHour,x,baseline);x+=hourWidths[0];
-    c.font="900 "+smallSize+"px 'IBM Plex Mono',monospace";
-    c.fillText(startMinute,x,baseline-fontSize*.34);x+=minuteWidths[0]+3;
+    c.fillText(startHour,x,baseline);
+    x+=metrics.startHourWidth;
+
+    c.font="900 "+metrics.smallSize+"px 'IBM Plex Mono',monospace";
+    c.fillText(startMinute,x,baseline-fontSize*.34);
+    x+=metrics.startMinuteWidth+metrics.gap;
+
     c.font="900 "+fontSize+"px 'IBM Plex Mono',monospace";
-    c.fillText("–",x,baseline);x+=dashWidth+3;
-    c.fillText(endHour,x,baseline);x+=hourWidths[1];
-    c.font="900 "+smallSize+"px 'IBM Plex Mono',monospace";
+    c.fillText("–",x,baseline);
+    x+=metrics.dashWidth+metrics.gap;
+    c.fillText(endHour,x,baseline);
+    x+=metrics.endHourWidth;
+
+    c.font="900 "+metrics.smallSize+"px 'IBM Plex Mono',monospace";
     c.fillText(endMinute,x,baseline-fontSize*.34);
     c.restore();
    });

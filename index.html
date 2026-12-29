@@ -4170,10 +4170,13 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
       const joinsElapsed=previous?.classList.contains("dash-segment")&&previous.classList.contains("off")&&previous.classList.contains("elapsed");
       const left=(joinsElapsed?previous.getBoundingClientRect().left:segmentRect.left)-trackRect.left;
       const right=segmentRect.right-trackRect.left;
+      const rootRect=clonedRoot.getBoundingClientRect();
       clonedRoot.__krrExportTimeLabels.push({
-       left:left+(trackRect.left-clonedRoot.getBoundingClientRect().left),
-       right:right+(trackRect.left-clonedRoot.getBoundingClientRect().left),
-       centerY:trackRect.top-clonedRoot.getBoundingClientRect().top+trackRect.height/2,
+       left:(joinsElapsed?previous.getBoundingClientRect().left:segmentRect.left)-rootRect.left,
+       right:segmentRect.right-rootRect.left,
+       top:trackRect.top-rootRect.top,
+       centerY:trackRect.top-rootRect.top+trackRect.height/2,
+       height:trackRect.height,
        start:match[1],end:match[2]
       });
      });
@@ -4292,38 +4295,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     }
    }
   });
-  // Paint crisp labels directly onto the rendered bitmap, not into html2canvas's cloned DOM.
-  if(exportTimeLabels.length){
-   const labelContext=canvas.getContext("2d");
-   if(labelContext){
-    const scale=canvas.width/exportWidth;
-    labelContext.save();
-    labelContext.textAlign="center";
-    labelContext.textBaseline="middle";
-    labelContext.fillStyle="#160b0e";
-    labelContext.shadowColor="rgba(255,255,255,.28)";
-    labelContext.shadowBlur=0;
-    labelContext.shadowOffsetX=0;
-    labelContext.shadowOffsetY=1;
-    exportTimeLabels.forEach(item=>{
-     const width=item.right-item.left;
-     const fontSize=Math.max(11,Math.min(22,Math.floor(width*.28)));
-     labelContext.font="900 "+(fontSize*scale)+"px Arial, sans-serif";
-     const x=(item.left+item.right)/2*scale;
-     const y=item.centerY*scale;
-     const lineHeight=fontSize*1.02*scale;
-     labelContext.fillText(item.start,x,y-lineHeight*.48,width*scale-2);
-     labelContext.fillText(item.end,x,y+lineHeight*.48,width*scale-2);
-    });
-    labelContext.restore();
-   }
-  }
   const context=canvas.getContext("2d");
   if(!context)throw new Error("Не вдалося створити полотно для активного графіка.");
   try{context.getImageData(0,0,1,1)}catch(error){throw new Error("Браузер заблокував зображення через зовнішній ресурс. Онови сторінку й повтори спробу.")}
   if(!canvas.width||!canvas.height)throw new Error("Не вдалося перемалювати вибраний вигляд.");
   if(canvas.width>32000||canvas.height>32000)throw new Error("Зображення перевищує технічний ліміт браузера. Розклад не обрізано — потрібно розбити його на кілька частин.");
-  return {canvas,width:canvas.width,height:canvas.height};
+  return {canvas,width:canvas.width,height:canvas.height,timeLabels:exportTimeLabels};
  }
  function makeLegacyTimelineBlob(list){
   if(!list.length)throw new Error("Таблиця графіка ще не відображена.");
@@ -4437,6 +4414,24 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 76px Arial";c.fillText(title,pad,112,W-pad*2);
   c.fillStyle=p.sub;c.font="600 34px Arial";c.fillText(subtitle,pad,230,W-pad*2);
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
+  // Draw each outage interval once, centered and clipped strictly to its own red segment.
+  if(capture.timeLabels?.length){
+   c.save();
+   c.textAlign="center";c.textBaseline="middle";c.fillStyle="#120b0d";
+   c.shadowColor="rgba(255,255,255,.22)";c.shadowBlur=0;c.shadowOffsetX=0;c.shadowOffsetY=1;
+   capture.timeLabels.forEach(item=>{
+    const segmentWidth=item.right-item.left;
+    if(segmentWidth<18)return;
+    const label=item.start+"–"+item.end;
+    const fontSize=Math.max(8,Math.min(20,Math.floor(segmentWidth/6.1),Math.floor(item.height*.48)));
+    c.font="900 "+fontSize+"px Arial,sans-serif";
+    c.save();
+    c.beginPath();c.rect(contentX+item.left,contentY+item.top,segmentWidth,item.height);c.clip();
+    c.fillText(label,contentX+(item.left+item.right)/2,contentY+item.centerY,Math.max(1,segmentWidth-6));
+    c.restore();
+   });
+   c.restore();
+  }
   const footerY=H-100;c.strokeStyle=p.footerLine;c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-54);c.lineTo(W-pad,footerY-54);c.stroke();
   c.textBaseline="middle";c.fillStyle=p.footer;c.font="600 30px Arial";c.textAlign="left";c.fillText("Оперативна інформація · Кривий Ріг Alerts",pad,footerY,(W-pad*2)*.58);
   c.fillStyle=p.link;c.font="800 30px Arial";c.textAlign="right";c.fillText("svitlo.krrigalerts.pp.ua",W-pad,footerY,(W-pad*2)*.38);

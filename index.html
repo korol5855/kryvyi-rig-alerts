@@ -4031,6 +4031,11 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline .dash-segment.on{
       background:linear-gradient(90deg,#159c76,#43e8ad)!important;opacity:1!important;filter:none!important;
      }
+     #dashTimeline .dash-segment.on::after{
+      content:""!important;display:block!important;position:absolute!important;inset:0!important;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 20%27 preserveAspectRatio=%27none%27%3E%3Cpath d=%27M0 10 Q8 3 16 10 T32 10 T48 10 T64 10 T80 10 T96 10 T112 10 T128 10%27 fill=%27none%27 stroke=%27%23d9fff0%27 stroke-width=%271.4%27 opacity=%27.92%27/%3E%3C/svg%3E")!important;
+      background-size:100% 100%!important;background-repeat:no-repeat!important;pointer-events:none!important;
+     }
      #dashTimeline .dash-now{
       display:block!important;width:3px!important;z-index:20!important;
       background:linear-gradient(180deg,#ffe9a6 0%,#ffd166 18%,#e6a92c 100%)!important;
@@ -4169,8 +4174,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      }
     }
     // Standard 24-hour timeline: recalculate its marker after the export-only 1800px layout.
-    const timelineLine=clonedRoot.querySelector("#dashTimeline .dash-now");
-    const timelineTrack=clonedRoot.querySelector("#dashTimeline .dash-track");
+    const timelineLine=clonedRoot.matches("#dashTimeline")?clonedRoot.querySelector(".dash-now"):clonedRoot.querySelector("#dashTimeline .dash-now");
+    const timelineTrack=clonedRoot.matches("#dashTimeline")?clonedRoot.querySelector(".dash-track"):clonedRoot.querySelector("#dashTimeline .dash-track");
     if(timelineLine&&timelineTrack&&!clonedDocument.body.classList.contains("tomorrow-static")){
      const timelineRect=clonedRoot.getBoundingClientRect();
      const trackRect=timelineTrack.getBoundingClientRect();

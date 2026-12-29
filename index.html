@@ -4579,11 +4579,26 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не вдалося сформувати PNG.")),"image/png"));
  }
  let preparedShareFile=null,preparedShareText="";
+ let selectedShareGroups=Array.from({length:18},(_,i)=>i+1),shareSelectionConfirmed=false;
+ const groupPicker=document.createElement("dialog");
+ groupPicker.id="krrShareGroupPicker";
+ groupPicker.innerHTML='<form method="dialog" class="krr-share-picker"><div class="krr-share-picker-head"><strong>Які черги відправити?</strong><button type="button" data-picker-close aria-label="Закрити">×</button></div><p>За замовчуванням вибрані всі 18 черг.</p><div class="krr-share-picker-actions"><button type="button" data-picker-all>Усі 18</button><button type="button" data-picker-none>Очистити</button></div><div class="krr-share-picker-grid">'+Array.from({length:18},(_,i)=>'<label><input type="checkbox" value="'+(i+1)+'" checked><span>'+(i+1)+'</span></label>').join("")+'</div><div class="krr-share-picker-footer"><span data-picker-count>Вибрано: 18 із 18</span><button type="button" data-picker-confirm>Підготувати графік</button></div></form>';
+ const pickerStyle=document.createElement("style");
+ pickerStyle.textContent='#krrShareGroupPicker{width:min(420px,calc(100% - 28px));max-width:420px;padding:0;border:1px solid #31536d;border-radius:18px;background:#102b40;color:#edf7ff;box-shadow:0 18px 55px #0009}#krrShareGroupPicker::backdrop{background:#061321bb;backdrop-filter:blur(3px)}#krrShareGroupPicker .krr-share-picker{padding:18px;margin:0}#krrShareGroupPicker .krr-share-picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px;font-weight:850}#krrShareGroupPicker button{border:1px solid #365a73;border-radius:10px;background:#17384f;color:#d8f2ff;padding:9px 12px;font:700 13px system-ui}#krrShareGroupPicker [data-picker-close]{width:34px;height:34px;padding:0;font-size:23px}#krrShareGroupPicker p{margin:8px 0 14px;color:#a9bdce;font-size:13px}#krrShareGroupPicker .krr-share-picker-actions{display:flex;gap:8px;margin-bottom:12px}#krrShareGroupPicker .krr-share-picker-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#krrShareGroupPicker .krr-share-picker-grid label{display:flex;align-items:center;justify-content:center;gap:4px;min-height:42px;border:1px solid #31516a;border-radius:10px;background:#142f45;font-weight:800}#krrShareGroupPicker .krr-share-picker-grid input{width:17px;height:17px;accent-color:#39c9f0}#krrShareGroupPicker .krr-share-picker-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}#krrShareGroupPicker [data-picker-count]{font-size:12px;color:#b8cbd9}#krrShareGroupPicker [data-picker-confirm]{background:linear-gradient(135deg,#1a7698,#14516f);border-color:#52c9ed;color:#fff;padding:11px 14px}:root[data-krr-theme="kr-snow"] #krrShareGroupPicker{background:#fff;color:#1b3044;border-color:#c3d5e2}:root[data-krr-theme="kr-snow"] #krrShareGroupPicker p,:root[data-krr-theme="kr-snow"] #krrShareGroupPicker [data-picker-count]{color:#60788d}:root[data-krr-theme="kr-snow"] #krrShareGroupPicker button{background:#eaf2f7;color:#28516c;border-color:#bfd1df}:root[data-krr-theme="kr-snow"] #krrShareGroupPicker [data-picker-confirm]{background:#dcecf5;border-color:#75a9c7;color:#155d83}@media(max-width:360px){#krrShareGroupPicker .krr-share-picker{padding:14px}#krrShareGroupPicker .krr-share-picker-grid{gap:6px}#krrShareGroupPicker .krr-share-picker-grid label{min-height:38px}}';
+ document.head.appendChild(pickerStyle);document.body.appendChild(groupPicker);
+ const pickerChecks=()=>Array.from(groupPicker.querySelectorAll('.krr-share-picker-grid input'));
+ const updatePickerCount=()=>{const count=pickerChecks().filter(input=>input.checked).length;groupPicker.querySelector("[data-picker-count]").textContent="Вибрано: "+count+" із 18";};
+ const openGroupPicker=()=>{pickerChecks().forEach(input=>input.checked=selectedShareGroups.includes(Number(input.value)));updatePickerCount();if(groupPicker.showModal)groupPicker.showModal();else groupPicker.setAttribute("open","");};
+ groupPicker.querySelector("[data-picker-close]").addEventListener("click",()=>groupPicker.close());
+ groupPicker.querySelector("[data-picker-all]").addEventListener("click",()=>{pickerChecks().forEach(input=>input.checked=true);updatePickerCount()});
+ groupPicker.querySelector("[data-picker-none]").addEventListener("click",()=>{pickerChecks().forEach(input=>input.checked=false);updatePickerCount()});
+ pickerChecks().forEach(input=>input.addEventListener("change",updatePickerCount));
+ groupPicker.querySelector("[data-picker-confirm]").addEventListener("click",()=>{const chosen=pickerChecks().filter(input=>input.checked).map(input=>Number(input.value));if(!chosen.length){groupPicker.querySelector("[data-picker-count]").textContent="Вибери хоча б одну чергу";return;}selectedShareGroups=chosen;shareSelectionConfirmed=true;groupPicker.close();handleShare();});
  // Discard an already prepared image if its date, view, or selected group changes.
  document.addEventListener("click",event=>{
   const control=event.target?.closest?.('#dailySchedulePage [data-day],#dailySchedulePage [data-daily-view],#dailySchedulePage [data-dash-group],#dailySchedulePage .dash-row-label,#dailySchedulePage .daily-heat-group,#dailySchedulePage .daily-group-number,#dailySchedulePage .dtek18-group');
   if(!control||!preparedShareFile)return;
-  preparedShareFile=null;preparedShareText="";
+  preparedShareFile=null;preparedShareText="";shareSelectionConfirmed=false;
   button.textContent="Підготувати";
   if(status())status().textContent="Графік змінився. Підготуй зображення ще раз.";
  },true);
@@ -4591,7 +4606,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   if(!preparedShareFile){
    const original=button.textContent;button.disabled=true;button.textContent="Готуємо…";
    try{
-    const blob=await makeUniversalBlob();preparedShareFile=new File([blob],filename,{type:"image/png"});preparedShareText=shareText();
+    const blob=await makeUniversalBlob(selectedShareGroups);preparedShareFile=new File([blob],filename,{type:"image/png"});preparedShareText=shareText();
     button.textContent="Відправити";
     if(status())status().textContent="Графік підготовлено. Натисни «Відправити», щоб відкрити меню поширення.";
    }catch(e){
@@ -4636,7 +4651,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      accepted=native.shareImage(base64,filename,"Графік відключень · Кривий Ріг",preparedShareText);
     }
     if(!accepted)throw new Error("Android не зміг передати PNG у меню поширення.");
-    preparedShareFile=null;
+    preparedShareFile=null;shareSelectionConfirmed=false;
     if(status())status().textContent="Відкриваємо системне меню поширення…";
    }catch(e){
     if(status())status().textContent=e?.message||"Не вдалося відкрити поширення.";
@@ -4645,16 +4660,16 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   }
   // Browser version keeps the native Web Share API.
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   try{const pending=navigator.share({title:"Графік відключень · Кривий Ріг",text:preparedShareText,files:[file]});preparedShareFile=null;await pending;if(status())status().textContent="Графік передано у вікно поширення."}
+   try{const pending=navigator.share({title:"Графік відключень · Кривий Ріг",text:preparedShareText,files:[file]});preparedShareFile=null;shareSelectionConfirmed=false;await pending;if(status())status().textContent="Графік передано у вікно поширення."}
    catch(e){if(e?.name==="AbortError"){if(status())status().textContent="Поширення скасовано."}else{if(status())status().textContent=e?.message||"Не вдалося відкрити поширення."}}
    return;
   }
   const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
-  preparedShareFile=null;
+  preparedShareFile=null;shareSelectionConfirmed=false;
   try{await navigator.clipboard.writeText(preparedShareText);if(status())status().textContent="PNG завантажено, текст графіка скопійовано — встав його в Telegram."}
   catch(e){if(status())status().textContent="PNG завантажено. Буфер обміну недоступний у цьому браузері."}
  }
- button.addEventListener("click",handleShare);
+ button.addEventListener("click",()=>{if(!preparedShareFile&&!shareSelectionConfirmed){openGroupPicker();return;}handleShare();});
 })();
 </script>
 <script id="unique-visitor-counter-script">

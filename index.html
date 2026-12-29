@@ -4164,9 +4164,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      dtekLine.style.left=markerX+"px";
      if(dtekLabel){
       dtekLabel.style.left=markerX+"px";
-      const showRight=progress<=0.5;
-      dtekLabel.style.transform=showRight?"translateX(0)":"translateX(-100%)";
-      dtekLabel.style.marginLeft=showRight?"5px":"-5px";
+      dtekLabel.style.transform="translateX(-50%)";
+      dtekLabel.style.marginLeft="0";
      }
     }
     // Standard 24-hour timeline: recalculate its marker after the export-only 1800px layout.

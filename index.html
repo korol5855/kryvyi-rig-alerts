@@ -4561,9 +4561,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const radius=Math.hypot(W,H),columns=Math.ceil(radius/stepX),rows=Math.ceil(radius/stepY);
    const halfW=(markWidth*cos+fontSize*sin)/2+5;
    const halfH=(markWidth*sin+fontSize*cos)/2+5;
+   c.font="900 70px Arial";const titleWidth=c.measureText(title).width;
+   c.font="700 40px Arial";const subtitleWidth=c.measureText(subtitle).width;
+   c.font="800 "+fontSize+"px Arial";
    const protectedAreas=[
-    {x:pad-24,y:25,w:Math.min(c.measureText(title).width+48,W-pad*2-logoSize-24),h:92},
-    {x:pad-24,y:125,w:Math.min(c.measureText(subtitle).width+48,W-pad*2-logoSize-24),h:72},
+    {x:pad-24,y:25,w:Math.min(titleWidth+48,W-pad*2-logoSize-24),h:92},
+    {x:pad-24,y:125,w:Math.min(subtitleWidth+48,W-pad*2-logoSize-24),h:72},
     {x:logoX-8,y:16,w:logoSize+16,h:logoSize+16},
     {x:contentX,y:contentY,w:contentW,h:contentH}
    ];

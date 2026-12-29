@@ -2922,11 +2922,11 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    label.textContent=time;
    label.style.setProperty('left',x+'px','important');
    label.style.display='block';
-   label.style.top='5px';
-   label.style.fontSize='9px';
+   label.style.top='0px';
+   label.style.fontSize='12px';
    label.style.lineHeight='1.2';
-   label.style.padding='3px 7px';
-   label.style.minHeight='17px';
+   label.style.padding='5px 10px';
+   label.style.minHeight='23px';
    label.style.boxSizing='border-box';
    const showRight=progress<=0.5;
    label.style.setProperty('transform',showRight?'translateX(0)':'translateX(-100%)','important');
@@ -3886,7 +3886,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
 <style id="daily-dtek18-grid-style">
  body.krr-daily-dtek18-view #dailySchedulePage .dash-timeline-scroll{overflow:hidden!important;padding:5px 2px 8px!important}
  body.krr-daily-dtek18-view #dailySchedulePage .dash-timeline{width:100%!important;min-width:0!important;padding:0!important}
- .dtek18-grid{position:relative;width:100%;max-width:980px;margin:0 auto;padding-top:30px;box-sizing:border-box;overflow:hidden}
+ .dtek18-grid{position:relative;width:100%;max-width:980px;margin:0 auto;padding-top:40px;box-sizing:border-box;overflow:hidden}
  .dtek18-now-label{display:none;position:absolute;z-index:7;top:0;left:0;transform:translateX(-100%);margin-left:-5px;padding:3px 6px;border:1px solid #ffe08a;border-radius:8px;background:linear-gradient(180deg,#ffe18a,#ffc247);color:#302000;font:700 9px/1.1 "IBM Plex Mono",monospace;white-space:nowrap;box-shadow:0 0 8px #ffc45199,0 2px 5px #0005;pointer-events:none}
  .dtek18-rows{display:flex;flex-direction:column;gap:3px}
  .dtek18-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;align-items:stretch;min-width:0}
@@ -3898,7 +3898,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  .dtek18-cell.on{border-color:#61efbd}
  .dtek18-cell.off{border-color:#f17b8a;color:#fff;text-shadow:0 1px 2px #4b1520}
  .dtek18-cell.unknown{border-color:#71869a;color:#e2ebf4;text-shadow:0 1px 2px #172434}
- .dtek18-now{position:absolute;z-index:5;top:22px;bottom:0;width:2px;pointer-events:none;background:#ffc451;box-shadow:0 0 5px #ffc451,0 0 11px #ffb52a99}
+ .dtek18-now{position:absolute;z-index:5;top:32px;bottom:0;width:2px;pointer-events:none;background:#ffc451;box-shadow:0 0 5px #ffc451,0 0 11px #ffb52a99}
  body.tomorrow-static .dtek18-now{display:none!important}
  @media(max-width:390px){
   .dtek18-row{grid-template-columns:19px minmax(0,1fr);gap:3px}
@@ -4064,15 +4064,15 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline .dayweather-hour i{font-size:18px!important;line-height:1!important;font-weight:900!important;padding:4px 6px!important;opacity:1!important;text-shadow:none!important}
      #dashTimeline .dayweather-weather em{font-size:16px!important;font-weight:850!important;color:#ffffff!important;text-shadow:none!important;filter:none!important;opacity:1!important}
      /* DTEK 18: preserve the native DTEK chart — one group per row and all 24 hours left-to-right. */
-     #dashTimeline .dtek18-grid{width:100%!important;max-width:none!important;margin:0!important;padding-top:32px!important;box-sizing:border-box!important;overflow:visible!important}
+     #dashTimeline .dtek18-grid{width:100%!important;max-width:none!important;margin:0!important;padding-top:60px!important;box-sizing:border-box!important;overflow:visible!important}
      #dashTimeline .dtek18-rows{display:flex!important;flex-direction:column!important;gap:7px!important;align-items:stretch!important}
      #dashTimeline .dtek18-row{display:grid!important;grid-template-columns:132px minmax(0,1fr)!important;flex-direction:initial!important;align-items:stretch!important;gap:10px!important;margin:0!important;padding:6px!important;min-height:90px!important;border:1px solid #31516d!important;border-radius:11px!important;background:#102b40!important;break-inside:avoid!important}
      #dashTimeline .dtek18-row.selected{margin:0!important;padding:6px!important;border:1px solid rgba(107,220,255,.8)!important;border-radius:11px!important}
      #dashTimeline .dtek18-group{align-self:stretch!important;min-width:0!important;min-height:74px!important;padding:0 12px!important;border-radius:8px!important;font-size:30px!important}
      #dashTimeline .dtek18-hours{display:grid!important;grid-template-columns:repeat(24,minmax(0,1fr))!important;gap:3px!important;min-width:0!important}
      #dashTimeline .dtek18-cell{min-width:0!important;min-height:74px!important;padding:0!important;border-radius:6px!important;font-size:27px!important;letter-spacing:0!important;overflow:visible!important}
-     #dashTimeline .dtek18-now{top:36px!important;bottom:0!important;width:3px!important}
-     #dashTimeline .dtek18-now-label{display:block!important;top:0!important;font-size:17px!important;padding:6px 10px!important;border-radius:8px!important}
+     #dashTimeline .dtek18-now{top:52px!important;bottom:0!important;width:3px!important}
+     #dashTimeline .dtek18-now-label{display:block!important;top:0!important;font-size:26px!important;padding:9px 16px!important;min-height:44px!important;border-radius:11px!important}
      /* Heatmap: one legible cell for every hour/group pair, without color overlays or filters. */
      #dashTimeline .daily-heat-grid-vertical{gap:9px!important}
      #dashTimeline .daily-heat-head,#dashTimeline .daily-heat-hour-row{grid-template-columns:112px repeat(var(--heat-groups),minmax(0,1fr))!important;gap:6px!important}

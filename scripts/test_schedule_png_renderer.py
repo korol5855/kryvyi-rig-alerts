@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from schedule_to_png import prepare_groups, render_schedule, ukrainian_date
+from schedule_to_png import compact_interval_label, prepare_groups, render_schedule, ukrainian_date
 
 
 def make_entry(outages, date="2026-12-07T00:00:00+02:00"):
@@ -73,6 +73,33 @@ class SchedulePngRendererTests(unittest.TestCase):
             self.assertIn("Четвер · 10 грудня 2026", rendered_text)
             self.assertNotIn("Середа · 9 грудня 2026", rendered_text)
 
+
+    def test_compact_interval_labels_use_superscript_minutes(self):
+        cases = {
+            "06:00–15:00": "6⁰⁰–15⁰⁰",
+            "11:30–15:00": "11³⁰–15⁰⁰",
+            "15:00–19:30": "15⁰⁰–19³⁰",
+            "00:00–24:00": "0⁰⁰–24⁰⁰",
+        }
+        for source, expected in cases.items():
+            with self.subTest(source=source):
+                self.assertEqual(compact_interval_label(source), expected)
+
+    def test_png_draws_compact_labels_for_current_and_changed_intervals(self):
+        current = make_entry([(540, 1020)])
+        previous = make_entry([(600, 780)])
+        schedule = full_schedule(current)
+        previous_schedule = {"1.1": {"today": previous}}
+        with tempfile.TemporaryDirectory() as tmp:
+            template_path = Path(tmp) / "template.png"
+            output_path = Path(tmp) / "schedule.png"
+            Image.new("RGBA", (1729, 3072), (17, 39, 61, 255)).save(template_path)
+            with patch.object(schedule_to_png, "TEMPLATE_PATH", template_path):
+                with patch.object(schedule_to_png, "_fit_font", wraps=schedule_to_png._fit_font) as fit:
+                    render_schedule(schedule, previous_schedule, "today", output_path=output_path)
+            rendered_text = [call.args[1] for call in fit.call_args_list]
+            self.assertIn("9⁰⁰–17⁰⁰", rendered_text)
+            self.assertIn("10⁰⁰–13⁰⁰", rendered_text)
 
     def test_parser_interval_values_are_preserved_without_recalculation(self):
         source = make_entry([(0, 90), (240, 420), (720, 1440)])

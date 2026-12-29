@@ -4014,6 +4014,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     const clonedRoot=root.id?clonedDocument.getElementById(root.id):clonedDocument.querySelector("#dailySchedulePage #dashTimeline");
     if(!clonedRoot)return;
     clonedRoot.style.cssText+=";display:block!important;overflow:visible!important;width:"+exportWidth+"px!important;min-width:"+exportWidth+"px!important;max-width:none!important;max-height:none!important;height:auto!important;box-sizing:border-box!important;margin:0 auto!important";
+    // Reserve a clear header lane for the enlarged current-time capsule in the PNG.
+    clonedRoot.style.setProperty("padding-top","80px","important");
     const style=clonedDocument.createElement("style");
     style.textContent=`
      /* Export geometry only: enlarge the 24-hour chart while inheriting the site's actual palette, borders, gradients and effects. */

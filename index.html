@@ -4132,6 +4132,72 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      #dashTimeline *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     `;
     clonedDocument.head.appendChild(style);
+    // Match the 24-hour export paint to the live DOM, while keeping export-only geometry.
+    const copyPaint=(source,target,properties)=>{
+     if(!source||!target)return;
+     const computed=window.getComputedStyle(source);
+     for(const property of properties){
+      const value=computed.getPropertyValue(property);
+      if(value)target.style.setProperty(property,value,"important");
+     }
+    };
+    const originalTracks=root.querySelectorAll(".dash-track");
+    const clonedTracks=clonedRoot.querySelectorAll(".dash-track");
+    const paintProperties=["background","background-color","background-image","border","border-color","border-width","border-style","border-radius","box-shadow","opacity","filter"];
+    clonedTracks.forEach((target,index)=>copyPaint(originalTracks[index],target,paintProperties));
+    const originalSegments=root.querySelectorAll(".dash-segment");
+    const clonedSegments=clonedRoot.querySelectorAll(".dash-segment");
+    clonedSegments.forEach((target,index)=>copyPaint(originalSegments[index],target,paintProperties));
+    // The pale wave drawn over green intervals is intentionally omitted from the share image.
+    const exportStyle=clonedDocument.createElement("style");
+    exportStyle.textContent="#dailySchedulePage #dashTimeline .dash-segment.on::after{display:none!important;content:none!important;background:none!important;filter:none!important}";
+    clonedDocument.head.appendChild(exportStyle);
+    // Inline important geometry prevents high-specificity theme rules from shrinking group badges.
+    const clonedRows=clonedRoot.querySelectorAll("#dashTimeline .dash-row");
+    clonedRows.forEach(row=>{
+     row.style.setProperty("grid-template-columns","140px minmax(0,1fr)","important");
+     row.style.setProperty("gap","16px","important");
+     row.style.setProperty("height","76px","important");
+     row.style.setProperty("min-height","76px","important");
+     row.style.setProperty("width","100%","important");
+    });
+    const originalLabels=root.querySelectorAll("#dashTimeline .dash-row-label");
+    const clonedLabels=clonedRoot.querySelectorAll("#dashTimeline .dash-row-label");
+    const labelPaint=["background","background-color","background-image","border","border-color","border-width","border-style","border-radius","box-shadow","color","-webkit-text-fill-color","font-family","font-weight","text-shadow"];
+    clonedLabels.forEach((label,index)=>{
+     copyPaint(originalLabels[index],label,labelPaint);
+     label.style.setProperty("display","flex","important");
+     label.style.setProperty("align-items","center","important");
+     label.style.setProperty("justify-content","center","important");
+     label.style.setProperty("box-sizing","border-box","important");
+     label.style.setProperty("width","128px","important");
+     label.style.setProperty("min-width","128px","important");
+     label.style.setProperty("height","58px","important");
+     label.style.setProperty("font-size","30px","important");
+     label.style.setProperty("line-height","1","important");
+    });
+    const clonedHours=clonedRoot.querySelector("#dashTimeline .dash-hours");
+    if(clonedHours){
+     clonedHours.style.setProperty("grid-template-columns","140px minmax(0,1fr)","important");
+     clonedHours.style.setProperty("gap","16px","important");
+     clonedHours.style.setProperty("height","40px","important");
+     clonedHours.style.setProperty("min-height","40px","important");
+    }
+    // Reuse the established DTEK18 time capsule treatment for the 24-hour timeline.
+    const timelineCapsule=clonedRoot.querySelector("#dashTimeline .dash-now span");
+    if(timelineCapsule){
+     timelineCapsule.style.setProperty("font","700 45px/1.1 \"IBM Plex Mono\",monospace","important");
+     timelineCapsule.style.setProperty("padding","8px 16px","important");
+     timelineCapsule.style.setProperty("min-height","66px","important");
+     timelineCapsule.style.setProperty("box-sizing","border-box","important");
+     timelineCapsule.style.setProperty("border-radius","18px","important");
+     timelineCapsule.style.setProperty("background","linear-gradient(180deg,#ffe18a,#ffc247)","important");
+     timelineCapsule.style.setProperty("border","1px solid #ffe08a","important");
+     timelineCapsule.style.setProperty("color","#302000","important");
+     timelineCapsule.style.setProperty("-webkit-text-fill-color","#302000","important");
+     timelineCapsule.style.setProperty("box-shadow","0 0 8px #ffc45199,0 2px 5px #0005","important");
+     timelineCapsule.style.setProperty("text-shadow","none","important");
+    }
     // Always remove selected-group emphasis from the PNG clone only.
     // Preserve inline styles because they contain the real hourly state fills and split intervals.
     const selectionSelector=".selected,.selected-col,.selected-group,.selected-group-card";

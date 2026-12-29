@@ -4535,7 +4535,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  async function makeUniversalBlob(selectedGroups){
   const root=activeGraph(),capture=await captureGraph(root,selectedGroups);
   // captureGraph is already rendered at 2x. Use its CSS-sized dimensions here so the final 2x canvas places source pixels 1:1 instead of enlarging them again.
-  const pad=120,contentX=pad,contentY=300,contentW=capture.width/3,contentH=capture.height/3,footer=190,W=contentW+pad*2,H=contentY+contentH+footer;
+  const pad=120,contentX=pad,contentY=245,contentW=capture.width/3,contentH=capture.height/3,footer=140,W=contentW+pad*2,H=contentY+contentH+footer;
   if(W>16000||H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
   // Render the complete composition at 6x CSS size (2x the previous export) for higher detail after Telegram photo compression.
   const outputScale=6,canvas=document.createElement("canvas");canvas.width=W*outputScale;canvas.height=H*outputScale;
@@ -4547,12 +4547,19 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,p.bg0);bg.addColorStop(1,p.bg1);c.fillStyle=bg;c.fillRect(0,0,W,H);
   round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,p.panel0);panel.addColorStop(1,p.panel1);c.fillStyle=panel;c.strokeStyle=p.edge;c.lineWidth=1;c.fill();c.stroke();
-  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.045;c.fillStyle=p.watermark;c.font="800 44px Arial";
+  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.065;c.fillStyle=p.watermark;c.font="800 44px Arial";
   for(let y=-H;y<H;y+=250)for(let x=-W;x<W;x+=700)c.fillText("@krrig_alerts",x,y);
   c.restore();
   const title="💡ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",subtitle=shareTimestampText();
-  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 76px Arial";c.fillText(title,pad,112);
-  c.fillStyle=p.sub;c.font="700 46px Arial";c.fillText(subtitle,pad,230);
+  c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 70px Arial";c.fillText(title,pad,100);
+  c.fillStyle=p.sub;c.font="700 40px Arial";c.fillText(subtitle,pad,180);
+  // Use the repository's original high-resolution KR Alerts logo in the header.
+  const logo=await new Promise((resolve,reject)=>{
+   const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("Не вдалося завантажити оригінальний логотип KR Alerts."));
+   image.src=new URL("assets/logo-original.png",document.baseURI).href;
+  });
+  const logoSize=112;
+  c.save();c.globalAlpha=.98;c.drawImage(logo,W-pad-logoSize,34,logoSize,logoSize);c.restore();
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
   // Keep the current-time marker above labels, without moving or resizing any outage block.
   const marker=capture.timeLabels?.marker;
@@ -4561,7 +4568,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    c.fillRect(contentX+marker.left,contentY+marker.top,Math.max(7,marker.width),marker.height);
    c.restore();
   }
-  const footerY=H-100;c.strokeStyle=p.footerLine;c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-54);c.lineTo(W-pad,footerY-54);c.stroke();
+  const footerY=H-70;c.strokeStyle=p.footerLine;c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-34);c.lineTo(W-pad,footerY-34);c.stroke();
   c.textBaseline="middle";
   // Fit footer text by selecting a real font size; never use fillText(maxWidth),
   // which horizontally squeezes glyphs and makes the small footer look blurred.

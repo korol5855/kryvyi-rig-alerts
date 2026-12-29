@@ -4549,19 +4549,26 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,p.bg0);bg.addColorStop(1,p.bg1);c.fillStyle=bg;c.fillRect(0,0,W,H);
   round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,p.panel0);panel.addColorStop(1,p.panel1);c.fillStyle=panel;c.strokeStyle=p.edge;c.lineWidth=1;c.fill();c.stroke();
-  // Dense staggered watermark field across the full base, underneath the title, emblem and graph.
-  c.save();round(28,24,W-56,H-48,30);c.clip();
-  c.globalAlpha=snow?.22:.17;c.fillStyle=p.watermark;c.font="800 29px Arial";
-  c.textAlign="center";c.textBaseline="middle";
-  const watermark="@krrig_alerts",markWidth=c.measureText(watermark).width;
-  const markStepX=Math.max(255,Math.ceil(markWidth+105)),markStepY=145;
-  for(let y=70,row=0;y<H-75;y+=markStepY,row++){
-   const offset=(row%2)*Math.round(markStepX/2);
-   for(let x=55+markWidth/2+offset;x<=W-55-markWidth/2;x+=markStepX){
-    c.fillText(watermark,x,y);
+  // Scatter watermarks across the base with a deterministic low-discrepancy pattern.
+  // This avoids visible horizontal rows while keeping coverage even from corner to corner.
+  const watermark="@krrig_alerts";
+  const drawWatermarkField=(x,y,w,h,count,alpha,fontSize,seed)=>{
+   c.save();round(x,y,w,h,12);c.clip();
+   c.globalAlpha=alpha;c.fillStyle=p.watermark;c.font="800 "+fontSize+"px Arial";
+   c.textAlign="center";c.textBaseline="middle";
+   const markWidth=c.measureText(watermark).width;
+   const goldenA=0.61803398875,goldenB=0.75487766625;
+   for(let i=0;i<count;i++){
+    const ux=(.07+((i+seed)*goldenA)%1*.86);
+    const uy=(.06+((i+seed)*goldenB)%1*.88);
+    const px=x+markWidth/2+ux*Math.max(1,w-markWidth);
+    const py=y+uy*h;
+    c.fillText(watermark,px,py);
    }
-  }
-  c.restore();
+   c.restore();
+  };
+  // Base: denser, visible watermark pattern. Header and emblem are drawn afterwards.
+  drawWatermarkField(36,32,W-72,H-64,42,snow?.22:.17,29,3);
 
   const title="💡ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",subtitle=shareTimestampText();
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 70px Arial";c.fillText(title,pad,100);
@@ -4575,6 +4582,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const logoX=W-pad-logoSize;
   c.save();c.globalAlpha=.98;c.drawImage(logo,logoX,24,logoSize,logoSize);c.restore();
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
+  // A very light watermark overlay is also applied to the chart itself; its low alpha preserves label readability.
+  drawWatermarkField(contentX,contentY,contentW,contentH,34,snow?.075:.055,25,19);
   // Keep the current-time marker above labels, without moving or resizing any outage block.
   const marker=capture.timeLabels?.marker;
   if(marker){

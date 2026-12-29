@@ -4556,11 +4556,11 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const titleAscent=titleMetrics.actualBoundingBoxAscent||54,titleDescent=titleMetrics.actualBoundingBoxDescent||2;
   const subtitleAscent=subtitleMetrics.actualBoundingBoxAscent||31,subtitleDescent=subtitleMetrics.actualBoundingBoxDescent||8;
   const headerTop=24,headerBottom=contentY,baselineGap=80;
-  const titleBaseline=headerTop+(headerBottom-headerTop-(titleAscent+baselineGap+subtitleDescent))/2+titleAscent;
+  const titleBaseline=headerTop+(headerBottom-headerTop-(titleAscent+baselineGap+subtitleDescent))/2+titleAscent+10;
   const subtitleBaseline=titleBaseline+baselineGap;
   // Slightly larger emblem, centered in exactly the same header band.
   const logoSize=Math.min(232,headerBottom-headerTop-12);
-  const logoY=headerTop+(headerBottom-headerTop-logoSize)/2;
+  const logoY=headerTop+(headerBottom-headerTop-logoSize)/2+10;
   const logoX=W-pad-logoSize;
   // Watermarks use the regular diagonal staggered lattice from the white reference.
   const watermark="@krrig_alerts";

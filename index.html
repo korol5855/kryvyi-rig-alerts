@@ -4547,9 +4547,10 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,p.bg0);bg.addColorStop(1,p.bg1);c.fillStyle=bg;c.fillRect(0,0,W,H);
   round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,p.panel0);panel.addColorStop(1,p.panel1);c.fillStyle=panel;c.strokeStyle=p.edge;c.lineWidth=1;c.fill();c.stroke();
-  c.save();round(28,24,W-56,H-48,30);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.065;c.fillStyle=p.watermark;c.font="800 30px Arial";
-    for(let y=-H;y<H;y+=175)for(let x=-W;x<W;x+=430)c.fillText("@krrig_alerts",x,y);
-  c.restore();
+  c.save();c.beginPath();c.rect(28,205,W-56,H-305);c.clip();c.translate(W*.52,H*.48);c.rotate(-Math.PI/10);c.globalAlpha=.065;c.fillStyle=p.watermark;c.font="800 30px Arial";
+     for(let y=-H;y<H;y+=175)for(let x=-W;x<W;x+=430)c.fillText("@krrig_alerts",x,y);
+   c.restore();
+
   const title="💡ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",subtitle=shareTimestampText();
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 70px Arial";c.fillText(title,pad,100);
   c.fillStyle=p.sub;c.font="700 40px Arial";c.fillText(subtitle,pad,180);
@@ -4558,8 +4559,8 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("Не вдалося завантажити оригінальний логотип KR Alerts."));
    image.src=new URL("assets/logo-original.png",document.baseURI).href;
   });
-  const logoSize=112;
-  c.save();c.globalAlpha=.98;c.drawImage(logo,W-pad-logoSize,34,logoSize,logoSize);c.restore();
+  const logoSize=168;
+   c.save();c.globalAlpha=.98;c.drawImage(logo,W-pad-logoSize,22,logoSize,logoSize);c.restore();
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.fillStyle=p.panel0;c.fillRect(contentX,contentY,contentW,contentH);c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
   // Keep the current-time marker above labels, without moving or resizing any outage block.
   const marker=capture.timeLabels?.marker;

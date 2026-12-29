@@ -4191,7 +4191,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
     });
     // The pale wave drawn over green intervals is intentionally omitted from the share image.
     const exportStyle=clonedDocument.createElement("style");
-    exportStyle.textContent="html,body,body::before,body::after{background:none!important;background-image:none!important}#dailySchedulePage,.dash-timeline,.dash-track{background-image:none!important} .dash-segment.on::before,.dash-segment.on::after,.dash-segment.off::before,.dash-segment.off::after{display:none!important;content:none!important;background:none!important;background-image:none!important;mask:none!important;-webkit-mask:none!important;filter:none!important}#dailySchedulePage .dash-now::before,#dailySchedulePage .dash-now::after{width:13px!important;height:13px!important;background:#ffc451!important;box-shadow:0 0 9px 2px #ffc451aa!important}";
+    exportStyle.textContent="html,body,body::before,body::after{background:none!important;background-image:none!important}.dash-segment.on::before,.dash-segment.on::after,.dash-segment.off::before,.dash-segment.off::after{display:none!important;content:none!important;background:none!important;background-image:none!important;mask:none!important;-webkit-mask:none!important;filter:none!important}#dailySchedulePage .dash-now::before,#dailySchedulePage .dash-now::after{width:13px!important;height:13px!important;background:#ffc451!important;box-shadow:0 0 9px 2px #ffc451aa!important}";
     clonedDocument.head.appendChild(exportStyle);
     if(clonedRoot.__krrExportTimeLabels)exportTimeLabels.push(...clonedRoot.__krrExportTimeLabels);
     if(clonedRoot.__krrExportMarker)exportTimeLabels.marker=clonedRoot.__krrExportMarker;

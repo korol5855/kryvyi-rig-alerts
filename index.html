@@ -4156,6 +4156,119 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      target.style.setProperty("border","0","important");
      target.style.setProperty("outline","none","important");
     });
+    // Rebuild complete day intervals in the PNG clone only.
+    // The live timeline splits today's intervals at the current time; merge those
+    // adjacent pieces here so every red outage bar spans its original full range.
+    const sourceTimelineRows=root.querySelectorAll(".dash-row[data-timeline-row]");
+    const exportTimelineRows=clonedRoot.querySelectorAll(".dash-row[data-timeline-row]");
+    if(sourceTimelineRows.length&&sourceTimelineRows.length===exportTimelineRows.length){
+     const superscriptDigits="⁰¹²³⁴⁵⁶⁷⁸⁹";
+     const formatExportTime=value=>{
+      const minutes=Math.max(0,Math.min(1440,Math.round(value)));
+      const hour=Math.floor(minutes/60);
+      const minute=String(minutes%60).padStart(2,"0").replace(/[0-9]/g,d=>superscriptDigits[Number(d)]);
+      return String(hour)+minute;
+     };
+     const copyCloneBarPaint=(source,target)=>{
+      const view=clonedDocument.defaultView;
+      if(!source||!view)return;
+      const computed=view.getComputedStyle(source);
+      ["background","background-color","background-image","box-shadow","border-radius"].forEach(property=>{
+       const value=computed.getPropertyValue(property);
+       if(value)target.style.setProperty(property,value,"important");
+      });
+     };
+     const measureCanvas=clonedDocument.createElement("canvas");
+     const measureContext=measureCanvas.getContext("2d");
+     sourceTimelineRows.forEach((sourceRow,rowIndex)=>{
+      const sourceTrack=sourceRow.querySelector(".dash-track");
+      const targetTrack=exportTimelineRows[rowIndex]?.querySelector(".dash-track");
+      if(!sourceTrack||!targetTrack)return;
+      const intervals=[...sourceTrack.querySelectorAll(".dash-segment")].map(segment=>{
+       const type=["on","off","unknown"].find(name=>segment.classList.contains(name));
+       const left=Number.parseFloat(segment.style.left);
+       const width=Number.parseFloat(segment.style.width);
+       if(!type||!Number.isFinite(left)||!Number.isFinite(width)||width<=0)return null;
+       const start=Math.max(0,Math.min(1440,Math.round(left*14.4)));
+       const end=Math.max(0,Math.min(1440,Math.round((left+width)*14.4)));
+       return end>start?{type,start,end}:null;
+      }).filter(Boolean).sort((a,b)=>a.start-b.start);
+      const fullIntervals=[];
+      intervals.forEach(interval=>{
+       const previous=fullIntervals[fullIntervals.length-1];
+       if(previous&&previous.type===interval.type&&Math.abs(previous.end-interval.start)<=1){
+        previous.end=Math.max(previous.end,interval.end);
+       }else fullIntervals.push({...interval});
+      });
+      const samples={};
+      targetTrack.querySelectorAll(".dash-segment").forEach(segment=>{
+       const type=["on","off","unknown"].find(name=>segment.classList.contains(name));
+       if(!type)return;
+       if(!samples[type]||(samples[type].classList.contains("elapsed")&&!segment.classList.contains("elapsed")))samples[type]=segment;
+      });
+      const paints={};
+      Object.entries(samples).forEach(([type,sample])=>{
+       sample.classList.remove("elapsed");
+       ["background","background-color","background-image","box-shadow","opacity","filter"].forEach(property=>sample.style.removeProperty(property));
+       const view=clonedDocument.defaultView;
+       if(!view)return;
+       const computed=view.getComputedStyle(sample);
+       paints[type]={};
+       ["background","background-color","background-image","box-shadow","border-radius"].forEach(property=>{
+        const value=computed.getPropertyValue(property);
+        if(value)paints[type][property]=value;
+       });
+      });
+      targetTrack.querySelectorAll(".dash-segment").forEach(segment=>segment.remove());
+      const trackWidth=targetTrack.getBoundingClientRect().width||(exportWidth-156);
+      fullIntervals.forEach(interval=>{
+       const bar=clonedDocument.createElement("i");
+       bar.className="dash-segment "+interval.type;
+       Object.entries(paints[interval.type]||{}).forEach(([property,value])=>bar.style.setProperty(property,value,"important"));
+       bar.style.setProperty("left",(interval.start/1440*100)+"%","important");
+       bar.style.setProperty("width",((interval.end-interval.start)/1440*100)+"%","important");
+       bar.style.setProperty("opacity","1","important");
+       bar.style.setProperty("filter","none","important");
+       bar.style.setProperty("border","0","important");
+       bar.style.setProperty("outline","none","important");
+       bar.style.setProperty("z-index","1","important");
+       if(interval.type==="off"){
+        const labelText=formatExportTime(interval.start)+"–"+formatExportTime(interval.end);
+        const barWidth=trackWidth*((interval.end-interval.start)/1440);
+        let fontSize=16;
+        if(measureContext){
+         measureContext.font='900 18px "IBM Plex Mono",monospace';
+         const measured=Math.max(1,measureContext.measureText(labelText).width);
+         fontSize=Math.max(6,Math.min(20,18*Math.max(0,barWidth-6)/measured));
+        }
+        const label=clonedDocument.createElement("span");
+        label.className="dash-segment-time";
+        label.textContent=labelText;
+        label.style.setProperty("position","absolute","important");
+        label.style.setProperty("inset","0","important");
+        label.style.setProperty("display","flex","important");
+        label.style.setProperty("align-items","center","important");
+        label.style.setProperty("justify-content","center","important");
+        label.style.setProperty("box-sizing","border-box","important");
+        label.style.setProperty("padding","0 2px","important");
+        label.style.setProperty("overflow","hidden","important");
+        label.style.setProperty("white-space","nowrap","important");
+        label.style.setProperty("font-family",'"IBM Plex Mono",monospace',"important");
+        label.style.setProperty("font-size",fontSize+"px","important");
+        label.style.setProperty("font-weight","900","important");
+        label.style.setProperty("line-height","1","important");
+        label.style.setProperty("letter-spacing","-0.04em","important");
+        label.style.setProperty("color","#000000","important");
+        label.style.setProperty("-webkit-text-fill-color","#000000","important");
+        label.style.setProperty("text-shadow","none","important");
+        label.style.setProperty("z-index","2","important");
+        label.style.setProperty("pointer-events","none","important");
+        bar.appendChild(label);
+       }
+       targetTrack.appendChild(bar);
+      });
+     });
+    }
     // The pale wave drawn over green intervals is intentionally omitted from the share image.
     const exportStyle=clonedDocument.createElement("style");
     exportStyle.textContent="#dailySchedulePage #dashTimeline .dash-segment.on::after{display:none!important;content:none!important;background:none!important;filter:none!important}#dailySchedulePage #dashTimeline .dash-now::before,#dailySchedulePage #dashTimeline .dash-now::after{width:13px!important;height:13px!important;background:#ffc451!important;box-shadow:0 0 9px 2px #ffc451aa!important}";

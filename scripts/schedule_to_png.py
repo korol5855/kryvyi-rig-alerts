@@ -19,23 +19,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 from schedule_diff import build_diff_items
 
-
-_SUPERSCRIPT_DIGITS = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
-_INTERVAL_LABEL_RE = re.compile(r"(?<!\d)(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})(?!\d)")
-
-
-def compact_interval_label(value: str) -> str:
-    """Format outage ranges for the Telegram image without changing schedule data."""
-    def replace(match):
-        start_hour, start_minute, end_hour, end_minute = match.groups()
-        return (
-            f"{int(start_hour)}{start_minute.translate(_SUPERSCRIPT_DIGITS)}"
-            f"–{int(end_hour)}{end_minute.translate(_SUPERSCRIPT_DIGITS)}"
-        )
-
-    return _INTERVAL_LABEL_RE.sub(replace, str(value))
-
-
 TZ = ZoneInfo("Europe/Kyiv")
 ICE = "#9cecff"
 WHITE = "#f1f8ff"
@@ -290,11 +273,11 @@ def render_schedule(schedule: dict, previous_schedule: dict, day_key: str = "tod
 
         for line_index, line in enumerate(lines):
             if item["diff"]:
-                label = compact_interval_label(str(line["text"]))
+                label = str(line["text"])
                 color = str(line["color"])  # Semantic diff colors must not be overridden by stale editor settings.
                 strike = bool(line["strike"])
             else:
-                label = compact_interval_label(str(line))
+                label = str(line)
                 color = str(settings.get("timeColor", WHITE))
                 strike = False
 

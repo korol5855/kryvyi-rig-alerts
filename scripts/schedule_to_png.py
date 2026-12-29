@@ -21,7 +21,7 @@ from schedule_diff import build_diff_items
 
 
 _SUPERSCRIPT_DIGITS = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
-_INTERVAL_LABEL_RE = re.compile(r"(?<!\\d)(\\d{1,2}):(\\d{2})\\s*[–-]\\s*(\\d{1,2}):(\\d{2})(?!\\d)")
+_INTERVAL_LABEL_RE = re.compile(r"(?<!\d)(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})(?!\d)")
 
 
 def compact_interval_label(value: str) -> str:

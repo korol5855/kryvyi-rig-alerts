@@ -4571,11 +4571,12 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   }
   // Even, unrotated watermark grid across the complete poster. Every mark stays fully inside the rounded frame.
   c.save();round(28,24,W-56,H-48,30);c.clip();
-  c.globalAlpha=.038;c.fillStyle=p.watermark;c.font="800 24px Arial";
+  // Start lower below the heading; use a visible staggered grid over the full poster.
+  c.globalAlpha=.085;c.fillStyle=p.watermark;c.font="800 27px Arial";
   c.textAlign="center";c.textBaseline="middle";
   const watermark="@krrig_alerts",markWidth=c.measureText(watermark).width;
-  const markStepX=Math.max(270,Math.ceil(markWidth+115)),markStepY=155;
-  for(let y=105,row=0;y<H-85;y+=markStepY,row++){
+  const markStepX=Math.max(300,Math.ceil(markWidth+145)),markStepY=190;
+  for(let y=160,row=0;y<H-95;y+=markStepY,row++){
    const offset=(row%2)*Math.round(markStepX/2);
    for(let x=pad+offset+markWidth/2;x<=W-pad-markWidth/2;x+=markStepX){
     c.fillText(watermark,x,y);

@@ -4537,7 +4537,7 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
  async function makeUniversalBlob(selectedGroups){
   const root=activeGraph(),capture=await captureGraph(root,selectedGroups);
   // captureGraph is rendered at 6x. Divide by 6 to recover CSS dimensions; the final 6x canvas then places source pixels 1:1.
-  const pad=120,contentX=pad,contentY=245,contentW=capture.width/6,contentH=capture.height/6,footer=140,W=contentW+pad*2,H=contentY+contentH+footer;
+  const pad=120,contentX=pad,contentY=270,contentW=capture.width/6,contentH=capture.height/6,footer=140,W=contentW+pad*2,H=contentY+contentH+footer;
   if(W>16000||H>16000)throw new Error("Зображення перевищує технічний ліміт браузера. Дані не обрізано.");
   // Compose at the same 6x pixel density as the source capture; no second enlargement is performed.
   const outputScale=6,canvas=document.createElement("canvas");canvas.width=W*outputScale;canvas.height=H*outputScale;
@@ -4549,7 +4549,19 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
   const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,p.bg0);bg.addColorStop(1,p.bg1);c.fillStyle=bg;c.fillRect(0,0,W,H);
   round(28,24,W-56,H-48,30);const panel=c.createLinearGradient(0,24,0,H-24);panel.addColorStop(0,p.panel0);panel.addColorStop(1,p.panel1);c.fillStyle=panel;c.strokeStyle=p.edge;c.lineWidth=1;c.fill();c.stroke();
-  // Watermarks are applied once to the completed poster below, avoiding clipped rotated tiles.
+  // Dense staggered watermark field across the full base, underneath the title, emblem and graph.
+  c.save();round(28,24,W-56,H-48,30);c.clip();
+  c.globalAlpha=snow?.22:.17;c.fillStyle=p.watermark;c.font="800 29px Arial";
+  c.textAlign="center";c.textBaseline="middle";
+  const watermark="@krrig_alerts",markWidth=c.measureText(watermark).width;
+  const markStepX=Math.max(255,Math.ceil(markWidth+105)),markStepY=145;
+  for(let y=70,row=0;y<H-75;y+=markStepY,row++){
+   const offset=(row%2)*Math.round(markStepX/2);
+   for(let x=55+markWidth/2+offset;x<=W-55-markWidth/2;x+=markStepX){
+    c.fillText(watermark,x,y);
+   }
+  }
+  c.restore();
 
   const title="💡ГРАФІК ВІДКЛЮЧЕННЯ СВІТЛА",subtitle=shareTimestampText();
   c.textAlign="left";c.textBaseline="alphabetic";c.fillStyle=p.title;c.font="900 70px Arial";c.fillText(title,pad,100);
@@ -4559,9 +4571,9 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("Не вдалося завантажити оригінальний логотип KR Alerts."));
    image.src=new URL("assets/logo-original.png",document.baseURI).href;
   });
-  const logoSize=Math.min(220,contentY-24);
+  const logoSize=Math.min(240,contentY-30);
   const logoX=W-pad-logoSize;
-  c.save();c.globalAlpha=.98;c.drawImage(logo,logoX,14,logoSize,logoSize);c.restore();
+  c.save();c.globalAlpha=.98;c.drawImage(logo,logoX,24,logoSize,logoSize);c.restore();
   c.save();round(contentX,contentY,contentW,contentH,12);c.clip();c.drawImage(capture.canvas,contentX,contentY,contentW,contentH);c.restore();
   // Keep the current-time marker above labels, without moving or resizing any outage block.
   const marker=capture.timeLabels?.marker;
@@ -4570,20 +4582,6 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
    c.fillRect(contentX+marker.left,contentY+marker.top,Math.max(7,marker.width),marker.height);
    c.restore();
   }
-  // Even, unrotated watermark grid across the complete poster. Every mark stays fully inside the rounded frame.
-  c.save();round(28,24,W-56,H-48,30);c.clip();
-  // Start lower below the heading; use a visible staggered grid over the full poster.
-  c.globalAlpha=.085;c.fillStyle=p.watermark;c.font="800 27px Arial";
-  c.textAlign="center";c.textBaseline="middle";
-  const watermark="@krrig_alerts",markWidth=c.measureText(watermark).width;
-  const markStepX=Math.max(300,Math.ceil(markWidth+145)),markStepY=190;
-  for(let y=160,row=0;y<H-95;y+=markStepY,row++){
-   const offset=(row%2)*Math.round(markStepX/2);
-   for(let x=pad+offset+markWidth/2;x<=W-pad-markWidth/2;x+=markStepX){
-    c.fillText(watermark,x,y);
-   }
-  }
-  c.restore();
   const footerY=H-70;c.strokeStyle=p.footerLine;c.lineWidth=2;c.beginPath();c.moveTo(pad,footerY-34);c.lineTo(W-pad,footerY-34);c.stroke();
   c.textBaseline="middle";
   // Fit footer text by selecting a real font size; never use fillText(maxWidth),

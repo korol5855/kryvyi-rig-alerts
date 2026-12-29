@@ -4182,10 +4182,16 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
      timelineLine.style.top="30px";
      const timelineLabel=timelineLine.querySelector("span");
      if(timelineLabel){
-      timelineLabel.style.left=progress<=0.5?"4px":"-4px";
+      timelineLabel.style.left="50%";
       timelineLabel.style.right="auto";
-      timelineLabel.style.transform=progress<=0.5?"translateX(0)":"translateX(-100%)";
+      timelineLabel.style.transform="translateX(-50%)";
       timelineLabel.style.marginLeft="0";
+      timelineLabel.style.fontSize="45px";
+      timelineLabel.style.lineHeight="1.1";
+      timelineLabel.style.padding="8px 16px";
+      timelineLabel.style.minHeight="66px";
+      timelineLabel.style.borderRadius="18px";
+      timelineLabel.style.boxSizing="border-box";
      }
     }
    }

@@ -4169,15 +4169,6 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
       const minute=String(minutes%60).padStart(2,"0").replace(/[0-9]/g,d=>superscriptDigits[Number(d)]);
       return String(hour)+minute;
      };
-     const copyCloneBarPaint=(source,target)=>{
-      const view=clonedDocument.defaultView;
-      if(!source||!view)return;
-      const computed=view.getComputedStyle(source);
-      ["background","background-color","background-image","box-shadow","border-radius"].forEach(property=>{
-       const value=computed.getPropertyValue(property);
-       if(value)target.style.setProperty(property,value,"important");
-      });
-     };
      const measureCanvas=clonedDocument.createElement("canvas");
      const measureContext=measureCanvas.getContext("2d");
      sourceTimelineRows.forEach((sourceRow,rowIndex)=>{

@@ -38,6 +38,37 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
  outline:none!important;
  box-shadow:none!important;
 }
+
+/* Emergency outage controls */
+body.admin-active .card{width:min(100%,680px);align-self:start;margin:14px auto}
+#emergencyAdminPanel{margin-top:18px}
+#emergencyAdminPanel .status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#emergencyAdminPanel .status-item{background:#091321}
+#emergencyAdminPanel .emergency-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#emergencyAdminPanel .emergency-field{min-width:0;margin-top:12px}
+#emergencyAdminPanel label{margin:0 0 6px}
+#emergencyAdminPanel input:not([type=checkbox]),#emergencyAdminPanel select,#emergencyAdminPanel textarea{
+ display:block;width:100%;max-width:100%;padding:10px 11px;border:1px solid #344a61;border-radius:9px;
+ background:#091321;color:var(--text);font:13px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;
+}
+#emergencyAdminPanel textarea{min-height:82px;resize:vertical}
+#emergencyAdminPanel .check-row{display:flex;align-items:center;gap:9px;margin-top:12px;font-weight:500}
+#emergencyAdminPanel .check-row input{width:18px;height:18px;flex:0 0 18px;margin:0}
+#emergencyAdminPanel .emergency-buttons{display:flex;gap:9px;flex-wrap:wrap}
+#emergencyAdminPanel .emergency-buttons button{flex:1 1 180px}
+#emergencyAdminPanel #emergencyAutoReset{background:#182b21;border-color:#426b51;color:#bfe0c2}
+#emergencyAdminPanel .emergency-hint{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.4}
+#emergencyAdminPanel .emergency-snippet{margin-top:10px;padding:10px;border:1px solid #263d52;border-radius:9px;background:#091321;color:#b8c8d8;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#emergencyAdminPanel .emergency-source{display:inline-block;margin-top:8px;color:#8fdcf3;font-size:12px;text-decoration:none}
+#emergencyAdminPanel .emergency-status-line{margin:10px 0 0;min-height:21px;color:var(--muted);font-size:12px}
+#emergencyAdminPanel .emergency-status-line.error{color:var(--red)}
+#emergencyAdminPanel .emergency-status-line.ok{color:#49e0a7}
+@media(max-width:520px){
+ body.admin-active{place-items:start center}
+ body.admin-active .card{padding:16px}
+ #emergencyAdminPanel .status-grid,#emergencyAdminPanel .emergency-form-grid{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -59,6 +90,76 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
   <a class="link" href="./diagnostics.html">Відкрити центр діагностики</a>
   <a class="link" href="./appearance.html">Редактор оформлення сайту</a>
   <a class="link" href="../export-studio.html">Відкрити Export Studio</a>
+  <section class="status-panel" id="emergencyAdminPanel" aria-labelledby="emergencyAdminTitle">
+   <div class="status-head">
+    <h2 id="emergencyAdminTitle">Екстрені відключення · Кривий Ріг</h2>
+    <button id="emergencyRefresh" type="button">Оновити статус</button>
+   </div>
+   <div class="status-grid">
+    <div class="status-item"><span>Автоматичне визначення</span><strong id="emergencyAutoStatus" class="warn">Перевіряємо…</strong><small id="emergencyAutoInfo">Офіційний канал ДТЕК</small></div>
+    <div class="status-item"><span>Територія повідомлення</span><strong id="emergencyScopeInfo">—</strong><small id="emergencySourceInfo">Джерело: @dtek_ua</small></div>
+    <div class="status-item"><span>Ручне керування</span><strong id="emergencyManualStatus">Автоматично</strong><small id="emergencyManualInfo">Ручне перевизначення не активне</small></div>
+    <div class="status-item"><span>Фактичний результат</span><strong id="emergencyEffectiveStatus">Не визначено</strong><small id="emergencyEffectiveInfo">Попередження для Кривого Рогу</small></div>
+   </div>
+   <div class="emergency-field">
+    <label for="emergencyMode">Режим керування</label>
+    <select id="emergencyMode">
+     <option value="auto">Автоматично з офіційного каналу ДТЕК</option>
+     <option value="active">Примусово увімкнути попередження</option>
+     <option value="inactive">Примусово вимкнути попередження</option>
+    </select>
+    <small class="emergency-hint">Ручний режим має пріоритет над автоматичним. Після завершення ручного терміну керування система повернеться до автоматичного режиму.</small>
+   </div>
+   <div id="emergencyManualFields" hidden>
+    <div class="emergency-form-grid">
+     <div class="emergency-field">
+      <label for="emergencyScope">На яку територію поширюється повідомлення</label>
+      <select id="emergencyScope">
+       <option value="region">Уся Дніпропетровська область</option>
+       <option value="kryvyi_rih">Тільки Кривий Ріг / район</option>
+       <option value="cities">Перелік окремих міст / районів</option>
+      </select>
+     </div>
+     <div class="emergency-field">
+      <label for="emergencyExpiry">Термін ручного режиму</label>
+      <select id="emergencyExpiry">
+       <option value="2">2 години</option>
+       <option value="6">6 годин</option>
+       <option value="12">12 годин</option>
+       <option value="24" selected>24 години</option>
+       <option value="48">48 годин</option>
+       <option value="72">72 години</option>
+       <option value="0">Без автоматичного завершення</option>
+      </select>
+     </div>
+    </div>
+    <div class="emergency-field" id="emergencyCitiesField" hidden>
+     <label for="emergencyCities">Міста та райони в повідомленні</label>
+     <input id="emergencyCities" type="text" maxlength="500" placeholder="Дніпро, Самар, Павлоград, Кам'янське…">
+     <label class="check-row"><input id="emergencyIncludesKr" type="checkbox"> Кривий Ріг / Криворізький район входить до переліку</label>
+     <small class="emergency-hint">Для сайту важливо явно вказати, чи є Кривий Ріг у списку. Якщо прапорець вимкнений, попередження на сайт не виводиться.</small>
+    </div>
+    <div class="emergency-field">
+     <label for="emergencyTitle">Заголовок попередження</label>
+     <input id="emergencyTitle" type="text" maxlength="120" value="Увага! Екстрені відключення">
+    </div>
+    <div class="emergency-field">
+     <label for="emergencyMessage">Текст повідомлення</label>
+     <textarea id="emergencyMessage" maxlength="600">Графік відключень тимчасово не діє. Можливі відключення поза опублікованим графіком.</textarea>
+    </div>
+    <div class="emergency-field">
+     <label for="emergencySourceUrl">Посилання на офіційне повідомлення (необов'язково)</label>
+     <input id="emergencySourceUrl" type="url" maxlength="500" placeholder="https://t.me/dtek_ua/…">
+    </div>
+   </div>
+   <div class="emergency-buttons">
+    <button id="emergencySave" type="button">Зберегти керування</button>
+    <button id="emergencyAutoReset" type="button">Повернути автоматичний режим</button>
+   </div>
+   <p class="emergency-status-line" id="emergencyAdminStatusLine" role="status" aria-live="polite"></p>
+   <div class="emergency-snippet" id="emergencyAutoSnippet" hidden></div>
+   <a class="emergency-source" id="emergencyAutoLink" href="https://t.me/s/dtek_ua" target="_blank" rel="noopener noreferrer">Відкрити офіційний канал ДТЕК</a>
+  </section>
   <button id="logout" type="button">Вийти з адміністрації</button>
   <p class="status" id="toolStatus" role="status"></p>
  </section>

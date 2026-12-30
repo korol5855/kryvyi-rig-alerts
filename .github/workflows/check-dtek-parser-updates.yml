@@ -115,7 +115,7 @@ jobs:
           path = Path(".github/workflows/update-schedule.yml")
           content = path.read_text(encoding="utf-8")
           updated, count = re.subn(
-              r"(ukraine-energy-monitor\.git@)v?[0-9][^"\'\s]*",
+              r"(ukraine-energy-monitor\\.git@)v?[0-9][A-Za-z0-9.+-]*",
               lambda match: match.group(1) + os.environ["PARSER_TAG"],
               content,
               count=1,

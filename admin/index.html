@@ -169,7 +169,7 @@ body.admin-active .card{width:min(100%,680px);align-self:start;margin:14px auto}
 const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
 
 async function checkSession(){
- try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block"}}
+ try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";document.body.classList.add("admin-active");loadEmergencyAdmin(false)}}
  catch{}
 }
 document.getElementById("loginForm").addEventListener("submit",async event=>{
@@ -178,12 +178,12 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
   const r=await fetch("../api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({password:document.getElementById("password").value,remember:document.getElementById("remember").checked})});
   const d=await r.json();
   if(!r.ok||!d.ok){throw new Error(r.status===503?"Адміністративний доступ ще не налаштовано на сервері.":r.status===401?"Неправильний пароль.":"Не вдалося виконати вхід.");}
-  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";
+  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";document.body.classList.add("admin-active");loadEmergencyAdmin(false);
  }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
  finally{submit.disabled=false}
 });
 document.getElementById("logout").addEventListener("click",async()=>{
- await fetch("../api/admin/logout",{method:"POST",credentials:"include"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
+ await fetch("../api/admin/logout",{method:"POST",credentials:"include"});tools.style.display="none";login.style.display="block";document.body.classList.remove("admin-active");document.getElementById("toolStatus").textContent="Сесію завершено.";
 });
 document.getElementById("checkSystem")?.addEventListener("click",runSystemCheck);
 document.getElementById("checkWorkflows")?.addEventListener("click",runWorkflowCheck);
@@ -261,6 +261,120 @@ async function runSystemCheck(){
  if(btn)btn.disabled=false;
  runWorkflowCheck();
 }
+
+function setEmergencyText(id,value,className){
+ const node=document.getElementById(id);
+ if(!node)return;
+ node.textContent=value||"—";
+ if(className)node.className=className;
+}
+function setEmergencyFormVisibility(){
+ const mode=document.getElementById("emergencyMode")?.value||"auto";
+ const fields=document.getElementById("emergencyManualFields");
+ const cities=document.getElementById("emergencyCitiesField");
+ const scope=document.getElementById("emergencyScope")?.value||"kryvyi_rih";
+ if(fields)fields.hidden=mode!=="active";
+ if(cities)cities.hidden=scope!=="cities";
+}
+function renderEmergencyAdmin(data){
+ const a=data.automatic||{},m=data.manual,e=data.effective||{};
+ let autoLabel="Немає свіжого підтвердження",autoClass="warn";
+ if(a.sourceHealth==="error"){autoLabel="Джерело тимчасово недоступне";autoClass="warn"}
+ else if(a.status==="active"&&a.appliesToKryvyiRih===true){autoLabel="Екстрені діють для Кривого Рогу";autoClass="bad"}
+ else if(a.status==="active"&&a.appliesToKryvyiRih===false){autoLabel="У повідомленні інші міста, без Кривого Рогу";autoClass="ok"}
+ else if(a.status==="inactive"){autoLabel=a.scope==="other_cities"?"Останнє повідомлення не охоплює Кривий Ріг":"Екстрені відключення скасовано / не діють";autoClass="ok"}
+ setEmergencyText("emergencyAutoStatus",autoLabel,""+autoClass);
+ setEmergencyText("emergencyAutoInfo",a.reason||"Джерело: @dtek_ua");
+ setEmergencyText("emergencyScopeInfo",a.scopeLabel||"—");
+ setEmergencyText("emergencySourceInfo",a.eventAt?"Повідомлення: "+new Date(a.eventAt).toLocaleString("uk-UA"):"Джерело: @dtek_ua");
+ setEmergencyText("emergencyManualStatus",m?(m.mode==="active"?"Примусово увімкнено":"Примусово вимкнено"):"Автоматично",m?"warn":"ok");
+ setEmergencyText("emergencyManualInfo",m?(m.expiresAt?"До "+new Date(m.expiresAt).toLocaleString("uk-UA"):"Без автоматичного завершення"):"Ручне перевизначення не активне");
+ setEmergencyText("emergencyEffectiveStatus",e.active?"ПОПЕРЕДЖЕННЯ ПОКАЗУЄТЬСЯ":"Попередження не показується",e.active?"bad":"ok");
+ setEmergencyText("emergencyEffectiveInfo",e.scopeLabel||e.source||"—");
+ const snippet=document.getElementById("emergencyAutoSnippet");
+ if(snippet){snippet.hidden=!a.snippet;snippet.textContent=a.snippet||""}
+ const source=document.getElementById("emergencyAutoLink");
+ if(source){
+  const url=typeof a.sourceUrl==="string"&&/^https:\/\//i.test(a.sourceUrl)?a.sourceUrl:"https://t.me/s/dtek_ua";
+  source.href=url;
+ }
+ const mode=document.getElementById("emergencyMode");
+ if(mode)mode.value=m?.mode||"auto";
+ if(m){
+  const set=(id,value)=>{const node=document.getElementById(id);if(node&&value!==undefined&&value!==null)node.value=String(value)};
+  set("emergencyScope",m.scope||"kryvyi_rih");
+  set("emergencyExpiry",m.expiresInHours??24);
+  set("emergencyCities",m.cities||"");
+  set("emergencyTitle",m.title||"Увага! Екстрені відключення");
+  set("emergencyMessage",m.message||"Графік відключень тимчасово не діє. Можливі відключення поза опублікованим графіком.");
+  set("emergencySourceUrl",m.sourceUrl||"");
+  const include=document.getElementById("emergencyIncludesKr");
+  if(include)include.checked=m.includesKryvyiRih===true;
+ }else{
+  const include=document.getElementById("emergencyIncludesKr");
+  if(include)include.checked=false;
+ }
+ setEmergencyFormVisibility();
+}
+async function loadEmergencyAdmin(force){
+ const status=document.getElementById("emergencyAdminStatusLine");
+ const refresh=document.getElementById("emergencyRefresh");
+ if(refresh)refresh.disabled=true;
+ if(status){status.className="emergency-status-line";status.textContent="Перевіряємо офіційне джерело…"}
+ try{
+  const url="../api/admin/emergency-status"+(force?"?refresh=1":"");
+  const response=await fetch(url,{cache:"no-store",credentials:"include"});
+  const data=await response.json();
+  if(!response.ok){
+   const message=response.status===503?"У Cloudflare Pages не знайдено KV-прив'язку SITE_SETTINGS. Перевір її для Production і Preview.":response.status===401?"Адміністративна сесія завершилася. Увійдіть знову.":"Не вдалося завантажити статус ("+response.status+").";
+   throw new Error(message);
+  }
+  renderEmergencyAdmin(data);
+  if(status){status.className="emergency-status-line";status.textContent=data.storageReady===false?"Немає SITE_SETTINGS — ручне керування недоступне.":"Статус оновлено: "+new Date().toLocaleTimeString("uk-UA")}
+ }catch(error){
+  if(status){status.className="emergency-status-line error";status.textContent=error.message||"Помилка завантаження"}
+ }
+ if(refresh)refresh.disabled=false;
+}
+async function saveEmergencyAdmin(forceAuto){
+ const button=document.getElementById("emergencySave");
+ const status=document.getElementById("emergencyAdminStatusLine");
+ const mode=forceAuto?"auto":(document.getElementById("emergencyMode")?.value||"auto");
+ const payload={mode};
+ if(mode==="active"){
+  payload.scope=document.getElementById("emergencyScope").value;
+  payload.expiresInHours=Number(document.getElementById("emergencyExpiry").value);
+  payload.cities=document.getElementById("emergencyCities").value;
+  payload.includesKryvyiRih=document.getElementById("emergencyIncludesKr").checked;
+  payload.title=document.getElementById("emergencyTitle").value;
+  payload.message=document.getElementById("emergencyMessage").value;
+  payload.sourceUrl=document.getElementById("emergencySourceUrl").value;
+ }
+ if(button)button.disabled=true;
+ if(status){status.className="emergency-status-line";status.textContent="Зберігаємо налаштування…"}
+ try{
+  const response=await fetch("../api/admin/emergency-status",{
+   method:"PUT",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)
+  });
+  const data=await response.json();
+  if(!response.ok){
+   const message=data.error==="SITE_SETTINGS_binding_missing"?"Не налаштована KV-прив'язка SITE_SETTINGS у Cloudflare Pages.":
+    data.error==="invalid_source_url"?"Посилання на джерело має починатися з https://":"Не вдалося зберегти налаштування ("+response.status+").";
+   throw new Error(message);
+  }
+  renderEmergencyAdmin(data);
+  if(status){status.className="emergency-status-line ok";status.textContent=forceAuto||mode==="auto"?"Автоматичне керування відновлено.":"Ручне керування збережено."}
+ }catch(error){
+  if(status){status.className="emergency-status-line error";status.textContent=error.message||"Помилка збереження"}
+ }
+ if(button)button.disabled=false;
+}
+document.getElementById("emergencyMode")?.addEventListener("change",setEmergencyFormVisibility);
+document.getElementById("emergencyScope")?.addEventListener("change",setEmergencyFormVisibility);
+document.getElementById("emergencyRefresh")?.addEventListener("click",()=>loadEmergencyAdmin(true));
+document.getElementById("emergencySave")?.addEventListener("click",()=>saveEmergencyAdmin(false));
+document.getElementById("emergencyAutoReset")?.addEventListener("click",()=>{document.getElementById("emergencyMode").value="auto";setEmergencyFormVisibility();saveEmergencyAdmin(true)});
+
 checkSession();
 // Автооновлення вимкнено: перевірка лише під час входу або вручну.
 </script>

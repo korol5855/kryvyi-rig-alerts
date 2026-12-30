@@ -102,6 +102,30 @@ jobs:
           PY
           node --check /tmp/krr-inline.js
 
+      - name: Prepare the tested parser pin change
+        if: steps.version.outputs.update_available == 'true'
+        env:
+          PARSER_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          path = Path(".github/workflows/update-schedule.yml")
+          content = path.read_text(encoding="utf-8")
+          updated, count = re.subn(
+              r"(ukraine-energy-monitor\\.git@)v?[0-9][^\\\"'\\s]*",
+              lambda match: match.group(1) + os.environ["PARSER_TAG"],
+              content,
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit("Expected exactly one DTEK parser pin; refusing to create an ambiguous update.")
+          path.write_text(updated, encoding="utf-8")
+          print(f"Prepared production parser pin: {os.environ['PARSER_TAG']}")
+          PY
+
       - name: Update parser pin in a pull request
         if: steps.version.outputs.update_available == 'true'
         uses: peter-evans/create-pull-request@v7

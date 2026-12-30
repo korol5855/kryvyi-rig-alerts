@@ -1705,7 +1705,7 @@ body::before,body::after{
 <link rel="preload" as="image" href="/assets/kr-aurora-bg.svg" media="(min-width: 701px)">
 <link rel="preload" as="image" href="/assets/kr-aurora-bg-mobile.svg" media="(max-width: 700px)">
 <style id="krr-snowfall-style">
-#krrSnowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;pointer-events:none;opacity:.9}
+#krrSnowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:2147483647;display:none;pointer-events:none;opacity:.9}
 html.krr-snow-enabled #krrSnowCanvas{display:block}
 .snow-setting-panel .push-settings-main{grid-template-columns:42px minmax(0,1fr) 52px}
 .snow-setting-panel .push-settings-symbol{display:grid;place-items:center;font-size:22px;color:#a9dcf4}
@@ -8464,8 +8464,6 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 <script id="krr-snowfall-controller">
 (function(){
  const KEY='krr_alerts_snow_enabled_v1';
- const routePath=(window.location.pathname||'/').replace(/\/+$/,'')||'/';
- if(routePath==='/admin'||routePath.startsWith('/admin/'))return;
  const toggle=document.getElementById('snowToggle');
  const label=document.getElementById('snowToggleLabel');
  if(!toggle||!label)return;
@@ -8481,50 +8479,18 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  let width=0,height=0,dpr=1,lastTime=0,frameId=0,flakes=[],lastPaint=0;
  const reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const random=(min,max)=>Math.random()*(max-min)+min;
- function applyDepthProfile(flake){
-  const depth=Math.max(0,Math.min(1,Number(flake.depth)||0));
-  // Three distinct depth planes: dense fast micro-snow in the distance, fewer slower flakes closer to the viewer.
-  if(depth<.72){
-   flake.layer='far';flake.kind=Math.random()<.66?'dot':'flake';
-   flake.radius=random(.20,.52);
-   flake.speed=random(58,82);
-   flake.drift=random(-2.8,2.8);
-   flake.opacity=random(.48,.70);
-   flake.spin=random(-.025,.025);
-   flake.swayAmplitude=random(.35,1.0);
-   flake.swayFrequency=random(.0010,.0017);
-  }else if(depth<.94){
-   flake.layer='mid';flake.kind='flake';
-   flake.radius=random(.82,1.42);
-   flake.speed=random(43,58);
-   flake.drift=random(-4.8,4.8);
-   flake.opacity=random(.62,.84);
-   flake.spin=random(-.08,.08);
-   flake.swayAmplitude=random(1.4,3.2);
-   flake.swayFrequency=random(.00055,.00095);
-  }else{
-   flake.layer='near';flake.kind='flake';
-   flake.radius=random(1.75,2.70);
-   flake.speed=random(33,45);
-   flake.drift=random(-6.0,6.0);
-   flake.opacity=random(.76,.96);
-   flake.spin=random(-.16,.16);
-   flake.swayAmplitude=random(3.0,6.0);
-   flake.swayFrequency=random(.00032,.00062);
-  }
-  return flake;
- }
- const createFlake=(fromTop)=>{
-  const flake={
-   x:random(0,width||window.innerWidth),
-   y:fromTop?random(-height,0):random(-40,height||window.innerHeight),
-   phase:random(0,Math.PI*2),
-   depth:random(0,1),
-   rotation:random(0,Math.PI*2),
-   spin:random(-.10,.10)
-  };
-  return applyDepthProfile(flake);
- };
+ const createFlake=(fromTop)=>({
+  x:random(0,width||window.innerWidth),
+  y:fromTop?random(-height,0):random(-40,height||window.innerHeight),
+  radius:random(.85,2.35),
+  speed:random(17,56),
+  drift:random(-8,8),
+  phase:random(0,Math.PI*2),
+  opacity:random(.30,.82),
+  depth:random(0,1),
+  rotation:random(0,Math.PI*2),
+  spin:random(-.22,.22)
+ });
  const STATE_KEY='krr_alerts_snow_session_state_v1';
  const navigation=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
  try{if(!navigation||navigation.type!=='reload')sessionStorage.removeItem(STATE_KEY)}catch(error){}
@@ -8549,7 +8515,6 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
       Math.cos((Number(f.phase)||0)+elapsed*.00038));
     f.x=((f.x+drift+sway+8)%(width+16))-8;
     f.rotation=(Number(f.rotation)||0)+(Number(f.spin)||0)*elapsed;
-    applyDepthProfile(f);
    }
   }catch(error){console.warn('[KRR snow] Could not restore motion state.',error)}
  }
@@ -8568,33 +8533,22 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   canvas.style.width=width+'px';
   canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(650,Math.max(420,Math.round(width*height/850)));
-  if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(false))}
+  const count=Math.min(110,Math.max(44,Math.round(width*height/13000)));
+  if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(true))}
   else if(flakes.length>count)flakes.length=count;
  }
- function drawSnowDot(flake,color){
-  // Distant snow: many tiny luminous points form the deep background layer.
-  ctx.save();
-  ctx.globalAlpha=1;
-  ctx.fillStyle=color;
-  ctx.shadowColor=color;
-  ctx.shadowBlur=.4;
-  ctx.beginPath();
-  ctx.arc(flake.x,flake.y,Math.max(.24,flake.radius),0,Math.PI*2);
-  ctx.fill();
-  ctx.restore();
- }
- function drawSnowflake(flake,color,auroraTheme,lightTheme){
+ function drawSnowflake(flake,color,auroraTheme){
   const r=flake.radius;
   ctx.save();
   ctx.translate(flake.x,flake.y);
   ctx.rotate(flake.rotation);
   ctx.lineCap='round';
-  // Foreground snow catches a soft depth glow; on the light theme use a cool shadow.
-  ctx.shadowColor=auroraTheme?'rgba(30,20,48,.48)':lightTheme?'rgba(35,83,116,.30)':'rgba(255,255,255,.34)';
-  ctx.shadowBlur=Math.max(.65,r*.72);
-  ctx.shadowOffsetX=0;
-  ctx.shadowOffsetY=0;
+  if(auroraTheme){
+   ctx.shadowColor='rgba(30,20,48,.58)';
+   ctx.shadowBlur=Math.max(1.1,r*1.05);
+   ctx.shadowOffsetX=0;
+   ctx.shadowOffsetY=0;
+  }
   ctx.beginPath();
   for(let arm=0;arm<6;arm++){
    const angle=arm*Math.PI/3;
@@ -8619,9 +8573,6 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   const delta=lastTime?Math.min((time-lastTime)/1000,.05):0;
   lastTime=time;lastPaint=time;
   ctx.clearRect(0,0,width,height);
-  const selectedTheme=document.documentElement.dataset.krrSelectedTheme||document.documentElement.dataset.krrTheme||'kr-original';
-  const lightTheme=selectedTheme==='kr-snow';
-  const auroraTheme=selectedTheme==='kr-aurora';
   // One viewport-wide snowfall layer for every public in-app screen.
   // Collect UI surfaces dynamically so page changes automatically update the snow mask.
   // Admin lives on /admin/ as a separate page and is excluded at controller startup.
@@ -8683,41 +8634,25 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
    const right=Math.min(width,rect.right),bottom=Math.min(height,rect.bottom);
    if(right>left&&bottom>top)protectedRects.push({left,top,right,bottom});
   }
+
+  const selectedTheme=document.documentElement.dataset.krrSelectedTheme||document.documentElement.dataset.krrTheme||'kr-original';
+  const lightTheme=selectedTheme==='kr-snow';
+  const auroraTheme=selectedTheme==='kr-aurora';
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
-   const swayAmplitude=Number(flake.swayAmplitude)||1.5;
-   const swayFrequency=Number(flake.swayFrequency)||.0007;
-   flake.x+=(flake.drift+Math.sin(time*swayFrequency+flake.phase)*swayAmplitude)*delta;
+   flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*5)*delta;
    flake.rotation+=flake.spin*delta;
-   if(flake.y>height+10){Object.assign(flake,createFlake(true));flake.y=-10}
-   if(flake.x>width+10)flake.x=-10;
-   else if(flake.x<-10)flake.x=width+10;
-  }
-  // Paint far -> mid -> near so foreground flakes visibly sit in front of distant dots.
-  flakes.sort((a,b)=>a.depth-b.depth);
-  for(const flake of flakes){
-   const depthAlpha=flake.depth<.72?.92:flake.depth<.94?.98:1;
+   if(flake.y>height+8){Object.assign(flake,createFlake(true));flake.y=-8}
+   if(flake.x>width+8)flake.x=-8;
+   else if(flake.x<-8)flake.x=width+8;
+   const depthAlpha=flake.depth<.33?.46:flake.depth<.66?.68:1;
    const alpha=flake.opacity*depthAlpha;
    const color=lightTheme
     ?'rgba(48,137,195,'+Math.min(.95,alpha*1.25)+')'
     :auroraTheme
-     ?'rgba(255,255,255,'+Math.min(.98,alpha*1.25)+')'
-     :'rgba(255,255,255,'+Math.min(.99,alpha*1.10)+')';
-   if(flake.depth>=.94){
-    // A short soft trail makes the nearest flakes read as moving through real space.
-    ctx.save();
-    ctx.globalAlpha=alpha*.22;
-    ctx.strokeStyle=color;
-    ctx.lineWidth=Math.max(.6,flake.radius*.38);
-    ctx.lineCap='round';
-    ctx.beginPath();
-    ctx.moveTo(flake.x-flake.drift*.022,flake.y-flake.speed*.035);
-    ctx.lineTo(flake.x,flake.y);
-    ctx.stroke();
-    ctx.restore();
-   }
-   if(flake.kind==='dot')drawSnowDot(flake,color);
-   else drawSnowflake(flake,color,auroraTheme,lightTheme);
+     ?'rgba(255,255,255,'+Math.min(.96,alpha*1.25)+')'
+     :'rgba(255,255,255,'+Math.min(.98,alpha*1.10)+')';
+   drawSnowflake(flake,color,auroraTheme);
   }
   // Remove snow from UI surfaces with destination-out. Unlike the old even-odd
   // clip path, overlapping cards/buttons stay fully protected instead of cancelling holes.
@@ -9699,31 +9634,6 @@ body.krr-schedule-tab-view:not(.krr-daily-forecast18-view):not(.krr-daily-dtek18
 
 
 
-<style id="krr-snowfall-behind-dashboard-panels">
-/* Snow stays behind the masthead, buttons and dashboard card.
-   Opaque card surfaces prevent flakes from showing through the glass blur. */
-#dashHero{
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero{
-  background:linear-gradient(145deg,#0d1b2c 0%,#0b1726 58%,#0e1b2b 100%)!important;
-  background-color:#0b1726!important;
-}
-:root[data-krr-theme="kr-snow"] #dashHero{
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-:root[data-krr-theme="kr-aurora"] #dashHero{
-  background-image:var(--a-nebula)!important;
-  background-color:#3299a7!important;
-  background-size:220vw 220vh!important;
-  background-position:center center!important;
-  background-attachment:fixed!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-</style>
 </html>
 
 

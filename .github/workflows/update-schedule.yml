@@ -237,7 +237,12 @@ jobs:
           key: playwright-chromium-${{ runner.os }}-1.66.1
 
       - name: Install Playwright Chromium
-        run: python -m playwright install chromium
+        run: |
+          if python -c "import playwright" 2>/dev/null; then
+            python -m playwright install chromium
+          else
+            echo "::warning::Playwright is unavailable; direct DTEK fetch and YASNO fallback remain active."
+          fi
 
       - name: Test multi-source schedule selection
         if: github.event_name != 'schedule' && github.event_name != 'repository_dispatch'

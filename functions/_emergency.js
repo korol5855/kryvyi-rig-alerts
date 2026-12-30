@@ -54,8 +54,8 @@ function classifyEmergencyPost(post) {
   const krMention = /крив(?:ий|ого|ому|им)\s*р(?:іг|огу|озі|огом)|криворізьк.{0,35}(?:район|громад|територ|област|міст)?/.test(text);
   const emergencyMention = /екстрен[а-яіїєґ]{0,24}\s+відключ|відключ[а-яіїєґ]{0,24}\s+екстрен/.test(text);
   const cancellation = /екстрен[а-яіїєґ]{0,24}\s+відключ[а-яіїєґ]{0,30}\s+(?:скасован|не застосов|припинен|відмінен)|(?:екстрен[а-яіїєґ]{0,24}\s+)?відключенн[а-яіїєґ]*\s+(?:скасовано|скасовані|припинено|відмінено)|(?:повертаємось|повертаємося|повернення)\s+до\s+(?:(?:індивідуальн|стабілізаційн|звичайн)[а-яіїєґ]*\s+)?графік|графіки\s+(?:знову\s+)?діють/.test(text);
-  const activation = emergencyMention && !cancellation &&
-    /(?:застосован|запроваджен|введен|діють|тривають|продовжують|вимушено застосов|змушені застосов|не діють)/.test(text);
+  const explanatory = /що\s+таке|що\s+означають|пояснюємо|чому\s+(?:застосовують|діють|є)\s+екстрен/.test(text);
+  const activation = emergencyMention && !cancellation && !explanatory;
   if (!regionMention && !krMention) return null;
   if (!emergencyMention && !cancellation) return null;
 

@@ -161,7 +161,7 @@ async def fetch_fallback():
     # Missing/broken parser dependencies must never block a valid primary schedule.
     from ua_outages import Fetcher, now_kyiv, operator
     from ua_outages.http import new_session
-    from ua_outages.providers.dtek import DtekPage, MIRROR_URL, OutageDataUa, parse_mirror
+    from ua_outages.providers.dtek import DtekPage, MIRROR_URL, OutageDataUa, parse_mirror, parse_page
 
     op = operator("dtek-dnem")
     if not op:
@@ -267,33 +267,112 @@ async def fetch_fallback():
             print(f"{source.name}: {type(exc).__name__}: {exc}")
             return []
 
+    async def query_dtek_page(session, source):
+        """Fetch the official DTEK page once; use Chromium only if direct HTTP is blocked."""
+        result = None
+        try:
+            http = Fetcher(session, source.hosts, timeout=25)
+            result = await source.fetch(http, now)
+            print(f"{source.name}: official page fetched by direct HTTP")
+        except Exception as direct_error:
+            print(
+                f"{source.name}: direct HTTP failed ({type(direct_error).__name__}: "
+                f"{direct_error}); retrying the same official page in Chromium"
+            )
+            try:
+                from playwright.async_api import async_playwright
+
+                async with async_playwright() as playwright:
+                    browser = await playwright.chromium.launch(headless=True)
+                    try:
+                        context = await browser.new_context(locale="uk-UA")
+                        page = await context.new_page()
+                        response = await page.goto(
+                            source.url,
+                            wait_until="domcontentloaded",
+                            timeout=20_000,
+                        )
+                        status = response.status if response is not None else 0
+                        html = await page.content()
+                        lowered = html.lower()
+                        blocked_markers = (
+                            "incapsula",
+                            "_incapsula_resource",
+                            "request unsuccessful",
+                            "cf-chl-",
+                            "just a moment",
+                        )
+                        if status >= 400:
+                            raise RuntimeError(f"official page returned HTTP {status}")
+                        if any(marker in lowered for marker in blocked_markers):
+                            raise RuntimeError("official page returned a bot-protection challenge")
+                        if "DisconSchedule.fact" not in html:
+                            await page.wait_for_timeout(1_000)
+                            html = await page.content()
+                        if "DisconSchedule.fact" not in html:
+                            raise RuntimeError("official page contains no DisconSchedule.fact")
+                        lowered = html.lower()
+                        if any(marker in lowered for marker in blocked_markers):
+                            raise RuntimeError("official page returned a bot-protection challenge")
+                        result = await asyncio.to_thread(parse_page, html, source.groups)
+                        print(f"{source.name}: official page fetched successfully in Chromium")
+                    finally:
+                        await browser.close()
+            except Exception as browser_error:
+                print(
+                    f"{source.name}: Chromium fallback failed — "
+                    f"{type(browser_error).__name__}: {browser_error}"
+                )
+                return []
+
+        if not isinstance(result, dict):
+            print(f"{source.name}: unexpected response type")
+            return []
+
+        found = []
+        for day, day_schedule in result.items():
+            if day not in wanted:
+                continue
+            complete, reason = day_is_complete(day_schedule)
+            if not complete:
+                print(f"{source.name}: {day} rejected — {reason}")
+                continue
+            if getattr(day_schedule, "day", day) != day:
+                print(f"{source.name}: {day} rejected — payload date does not match its key")
+                continue
+            found.append((day, day_schedule))
+            print(
+                f"{source.name}: complete candidate for {day}, "
+                f"updated {day_schedule.updated_at.isoformat()}"
+            )
+        return found
+
     async def query(session, priority, source):
-        """Fetch DTEK providers; the mirror returns its current day map in one response."""
+        """Fetch DTEK providers; one official-page request covers both calendar days."""
         if isinstance(source, OutageDataUa):
             found = await query_mirror(session, source)
-            return [
-                (day, (day_schedule.updated_at, -priority, source.name, day_schedule))
-                for day, day_schedule in found
+        elif isinstance(source, DtekPage):
+            found = await query_dtek_page(session, source)
+        else:
+            # Keep any future non-mirror source isolated to its own day requests.
+            anchors = [
+                datetime.combine(day, time.min, TZ) if day != now.date() else now
+                for day in sorted(wanted)
             ]
+            results = await asyncio.gather(
+                *(query_anchor(session, source, anchor) for anchor in anchors)
+            )
+            newest = {}
+            for result in results:
+                for day, day_schedule in result:
+                    previous = newest.get(day)
+                    if previous is None or day_schedule.updated_at > previous.updated_at:
+                        newest[day] = day_schedule
+            found = list(newest.items())
 
-        # The official page can expose today and tomorrow on separate request anchors.
-        anchors = [
-            datetime.combine(day, time.min, TZ) if day != now.date() else now
-            for day in sorted(wanted)
-        ]
-        results = await asyncio.gather(
-            *(query_anchor(session, source, anchor) for anchor in anchors)
-        )
-        # A source can return the same day from both requests; keep its newest snapshot.
-        newest = {}
-        for result in results:
-            for day, day_schedule in result:
-                previous = newest.get(day)
-                if previous is None or day_schedule.updated_at > previous.updated_at:
-                    newest[day] = day_schedule
         return [
             (day, (day_schedule.updated_at, -priority, source.name, day_schedule))
-            for day, day_schedule in newest.items()
+            for day, day_schedule in found
         ]
 
     async with new_session() as session:

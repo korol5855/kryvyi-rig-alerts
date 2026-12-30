@@ -8464,6 +8464,8 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
 <script id="krr-snowfall-controller">
 (function(){
  const KEY='krr_alerts_snow_enabled_v1';
+ const routePath=(window.location.pathname||'/').replace(/\/+$/,'')||'/';
+ if(routePath==='/admin'||routePath.startsWith('/admin/'))return;
  const toggle=document.getElementById('snowToggle');
  const label=document.getElementById('snowToggleLabel');
  if(!toggle||!label)return;
@@ -8611,30 +8613,67 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   const selectedTheme=document.documentElement.dataset.krrSelectedTheme||document.documentElement.dataset.krrTheme||'kr-original';
   const lightTheme=selectedTheme==='kr-snow';
   const auroraTheme=selectedTheme==='kr-aurora';
-  // Snow covers the full viewport, including the masthead. Cut transparent
-  // windows over the main dashboard and controls so flakes pass BEHIND them.
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0,0,width,height);
-  const protectedElements=document.querySelectorAll(
-   '#dashHero, .tab, .btn, button, .dash-view-button, .dash-group-tab, '+
-   '.dash-group-switch, .secondary-action-button, .header-theme-button, '+
-   '.header-settings-button, .header-schedule-button, .group-choice, '+
-   '.group-remove-btn, .daily-back-button, .daily-share-button, '+
-   '.daily-hide-groups-button, .app-page-tab'
-  );
+  // One viewport-wide snowfall layer for every public in-app screen.
+  // Collect UI surfaces dynamically so page changes automatically update the snow mask.
+  // Admin lives on /admin/ as a separate page and is excluded at controller startup.
+  const protectedRects=[];
+  const protectedSelector=[
+   /* Main dashboard: clock, status, chart, controls and group switch. */
+   '#dashHero','.main-daytabs','.dash-view-tools','.app-page-nav',
+   /* Detailed daily schedule: timeline/chart area, all alternate graph layouts and cards. */
+   '#dailySchedulePage .daily-view-tools',
+   '#dailySchedulePage .dash-timeline-scroll',
+   '#dailySchedulePage #dashTimeline',
+   '#dailySchedulePage .daily-current-count',
+   '#dailySchedulePage .daily-heatmap',
+   '#dailySchedulePage .daily-heatmap-grid',
+   '#dailySchedulePage .daily-heat-grid-vertical',
+   '#dailySchedulePage .daily-group-card',
+   '#dailySchedulePage .daily-group-row',
+   '#dailySchedulePage .daily-group-item',
+   '#dailySchedulePage .daily-interval',
+   '#dailySchedulePage .daily-upcoming-event',
+   '#dailySchedulePage .daily-interval-group',
+   '#dailySchedulePage .daily-upcoming-group',
+   '#dailySchedulePage .daily-groups-panel',
+   '#dailySchedulePage .dtek18-grid',
+   '#dailySchedulePage .dtek18-rows',
+   '#dailySchedulePage .dtek-grid-layout',
+   '#dailySchedulePage .dtek-grid-card',
+   '#dailySchedulePage .dayweather-layout',
+   '#dailySchedulePage .dayweather-card',
+   /* Settings and secondary screens. */
+   '#secondaryInfoPage .push-settings-panel',
+   '#secondaryInfoPage .settings-community',
+   '#secondaryInfoPage .settings-community-links',
+   '#secondaryInfoPage .settings-community-link',
+   '#secondaryInfoPage .secondary-actions',
+   '#secondaryInfoPage .secondary-action-button',
+   '#secondaryInfoPage .push-settings-status-row',
+   '#infoPage .info-card',
+   '#infoPage .info-warning',
+   '#infoPage .info-toolbar',
+   /* Controls on every in-app page. */
+   '.tab','.btn','button','input','select','textarea','summary',
+   '[role="button"]','[role="switch"]',
+   '.dash-view-button','.dash-group-tab','.dash-group-switch',
+   '.secondary-action-button','.header-theme-button',
+   '.header-settings-button','.header-schedule-button',
+   '.group-choice','.group-remove-btn','.daily-back-button',
+   '.daily-share-button','.daily-hide-groups-button',
+   '.app-page-tab','.animation-toggle',
+   '.push-settings-controls','.dash-view-menu',
+   '.daily-view-tools','.timeline-toolbar'
+  ].join(',');
+  const protectedElements=document.querySelectorAll(protectedSelector);
   for(const element of protectedElements){
    if(!element||!element.getClientRects().length)continue;
    const rect=element.getBoundingClientRect();
-   if(rect.width<1||rect.height<1||rect.bottom<0||rect.top>height||rect.right<0||rect.left>width)continue;
-   ctx.rect(
-    Math.max(0,rect.left),
-    Math.max(0,rect.top),
-    Math.min(width,rect.right)-Math.max(0,rect.left),
-    Math.min(height,rect.bottom)-Math.max(0,rect.top)
-   );
+   if(rect.width<1||rect.height<1||rect.bottom<=0||rect.top>=height||rect.right<=0||rect.left>=width)continue;
+   const left=Math.max(0,rect.left),top=Math.max(0,rect.top);
+   const right=Math.min(width,rect.right),bottom=Math.min(height,rect.bottom);
+   if(right>left&&bottom>top)protectedRects.push({left,top,right,bottom});
   }
-  ctx.clip('evenodd');
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
    const swayAmplitude=flake.depth<.48?1.8:flake.depth<.82?5.4:10.5;
@@ -8669,6 +8708,15 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
    }
    if(flake.kind==='dot'||flake.depth<.48)drawSnowDot(flake,color);
    else drawSnowflake(flake,color,auroraTheme,lightTheme);
+  }
+  // Remove snow from UI surfaces with destination-out. Unlike the old even-odd
+  // clip path, overlapping cards/buttons stay fully protected instead of cancelling holes.
+  ctx.save();
+  ctx.globalCompositeOperation='destination-out';
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#000';
+  for(const rect of protectedRects){
+   ctx.fillRect(rect.left,rect.top,rect.right-rect.left,rect.bottom-rect.top);
   }
   ctx.restore();
   frameId=window.requestAnimationFrame(draw);

@@ -17210,3 +17210,248 @@ body.tomorrow-static #dashTwelveView .twelve-dial-wrap{
 }
 </style>
 
+
+
+<style id="kr-forest-fine-detail-pass-v4">
+/* KR Forest fine-detail pass — remove residual dark-theme underlays and harmonize state accents.
+   Colors only: no geometry, spacing, dimensions, layout, calculations, or interactions. */
+:root[data-krr-selected-theme="kr-forest"]{
+ --forest-surface:#1B3B2D;
+ --forest-surface-raised:#234532;
+ --forest-surface-deep:#142F24;
+ --forest-outline:#49634F;
+ --forest-on:#B8CDA0;
+ --forest-off:#30483A;
+ --forest-unknown:#586F60;
+ --forest-on-edge:#8DA77C;
+ --forest-off-edge:#627768;
+ --forest-unknown-edge:#718779;
+ --forest-current:#D7C45A;
+ --forest-text:#E4EDDF;
+ --forest-muted:#AABDAD;
+ --forest-off-text:#D8C1B7;
+}
+
+/* Back navigation and header action buttons — including the settings/info back buttons. */
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ #krSettingsBackButton,#krScheduleBackButton,.page-back-row .daily-back-button,
+ .info-toolbar .daily-back-button,.daily-back-button,.main-detail-schedule-button,
+ .support-link,.header-settings-button,.header-theme-button,.header-schedule-button
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border:1px solid #55765E!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ box-shadow:none!important;filter:none!important;text-shadow:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ #krSettingsBackButton:hover,#krScheduleBackButton:hover,.daily-back-button:hover,
+ .main-detail-schedule-button:hover,.support-link:hover
+){
+ background:#294D38!important;background-color:#294D38!important;background-image:none!important;
+ border-color:#78906B!important;color:#F0F4E9!important;-webkit-text-fill-color:#F0F4E9!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ #krSettingsBackButton:active,#krScheduleBackButton:active,.daily-back-button:active
+){background:#304F3A!important;background-image:none!important;box-shadow:none!important}
+
+/* Remove glass/drop shadows from Forest controls; keep the palette visible and matte. */
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ button,.btn,.tab,[role="button"],a[role="button"],.dash-view-button,.daily-back-button,
+ .daily-share-button,.daily-hide-groups-button,.daily-entry-button,.group-choice,
+ .daily-group-number,.daily-heat-group,.daily-interval-group,.daily-upcoming-group,
+ .app-page-nav button,.animation-toggle
+){
+ box-shadow:none!important;filter:none!important;text-shadow:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ .daily-view-tools .dash-view-menu,.dash-view-menu,.group-picker-summary,
+ .group-mode-switch,.schedule-details,.schedule-details>summary
+){
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#405F4C!important;box-shadow:none!important;color:#E4EDDF!important;
+}
+
+/* Inner countdowns and timer panels: same Forest surfaces, never black/navy plates. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .twelve-current,.twelve-countdown,.twelve-totals>div,.twelve-intervals,
+ .dash-alt-countdown,.dash-agenda-countdown,.dash-minimal-countdown,
+ .dash-alt-details,.dash-event,.dash-minimal-event,.dash-compare-card,
+ .dtek-grid-status,.dtek-grid-card,.dayweather-total,.dayweather-card
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .twelve-current,.twelve-countdown,.twelve-totals>div,.twelve-intervals,
+ .dash-alt-countdown,.dash-agenda-countdown,.dash-minimal-countdown,
+ .dash-alt-details,.dtek-grid-card,.dayweather-card
+){background:#183628!important;background-color:#183628!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .twelve-current.on,.dayweather-total.on,.dtek-grid-status.on,.dash-minimal-event.on,.dash-event.on
+){background:#263F30!important;border-color:#8DA77C!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .twelve-current.off,.dayweather-total.off,.dtek-grid-status.off,.dash-minimal-event.off,.dash-event.off
+){background:#30483A!important;border-color:#627768!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .dash-scale-track,.dash-track,.dash-hour-track,.dash-progress,.dash-agenda-progress
+){background:#142F24!important;background-image:none!important;border-color:#405F4C!important;box-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .dash-alt-countdown b,.dash-agenda-countdown b,.dash-minimal-countdown,
+ .twelve-countdown b
+){background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .dash-alt-countdown,.dash-agenda-countdown,.dash-minimal-countdown
+){border:0!important;}
+
+/* Detailed schedule: all graph backplates use the same green family or reveal the parent surface. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-timeline-scroll,.dash-timeline,.dash-timeline-section,.dash-track,.dash-hour-track,
+ .daily-heatmap,.daily-heat-grid-vertical,.daily-heat-head,.daily-heat-hour-row,
+ .daily-groups-list,.daily-group-periods,.daily-intervals-list,.daily-upcoming-list,
+ .dtek18-grid,.dtek18-rows,.dtek18-hours,.daily-forecast18-list,
+ .dayweather-layout,.dayweather-grid,.dash-timeline-card
+){
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border-color:#405F4C!important;box-shadow:none!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval,.daily-upcoming-event,.daily-intervals-empty,.daily-upcoming-empty,
+ .daily-group-row,.dtek18-row,.dtek-grid-card,.dayweather-card
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#49634F!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval,.daily-upcoming-event
+){border-left:1px solid #49634F!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval.is-current{
+ background:#213C2D!important;border-color:#D7C45A!important;
+ box-shadow:inset 0 0 0 1px rgba(215,196,90,.22)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on{
+ background:#1B3B2D!important;border-left:3px solid #8DA77C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off{
+ background:#1B3B2D!important;border-left:3px solid #9A766A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval-groups,.daily-upcoming-groups,.daily-group-periods
+){background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval-group,.daily-upcoming-group,.daily-group-number,.daily-heat-group
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border:1px solid #49634F!important;color:#DCE8D5!important;-webkit-text-fill-color:#DCE8D5!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval-group.selected-group,.daily-upcoming-group.selected-group,
+ .daily-group-row.selected .daily-group-number,.daily-heat-group.selected,
+ .dtek18-row.selected .dtek18-group
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border-color:#D7C45A!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ box-shadow:inset 0 0 0 1px rgba(215,196,90,.18)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval-top strong,.daily-upcoming-event-head strong
+){color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-top small{
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-top em{
+ background:#D7C45A!important;background-color:#D7C45A!important;background-image:none!important;
+ border:1px solid #E8D985!important;color:#263322!important;-webkit-text-fill-color:#263322!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event-head span{
+ color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off .daily-upcoming-event-head span{
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on .daily-upcoming-event-head span{
+ color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important;
+}
+
+/* State surfaces: precise, consistent Forest values in every graph family. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-cell.on,.daily-group-period.on,.dtek18-cell.on,.dayweather-hour.on,
+ .dash-segment.on,.dash-scale-segment.on,.daily-upcoming-event.on,.daily-interval.on
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#8DA77C!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-cell.off,.daily-group-period.off,.dtek18-cell.off,.dayweather-hour.off,
+ .dash-segment.off,.dash-scale-segment.off
+){
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border-color:#627768!important;color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-cell.unknown,.daily-group-period.unknown,.dtek18-cell.unknown,
+ .dayweather-hour.unknown,.dash-segment.unknown,.dash-scale-segment.unknown
+){
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#718779!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.elapsed,.dash-scale-segment.elapsed
+){opacity:.56!important;filter:none!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-now span,.dtek18-now-label,.daily-heat-hour-label.current-time-hour,
+ .dayweather-hour i,.dtek-grid-hour i
+){
+ background:#D7C45A!important;background-color:#D7C45A!important;background-image:none!important;
+ border-color:#E8D985!important;color:#263322!important;-webkit-text-fill-color:#263322!important;
+ box-shadow:none!important;text-shadow:none!important;
+}
+
+/* Page-wide totals/legend and any nested chart header must not retain navy/black backing. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#49634F!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-legend,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dtek-grid-legend{
+ background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+ color:#AABDAD!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-legend i.on,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dtek-grid-legend i.on{background:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-legend i.off,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dtek-grid-legend i.off{background:#9A766A!important}
+
+/* Page 1/other status tiles and group selection cards follow the same Forest scale. */
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="on"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#8DA77C!important;color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="off"]{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border-color:#627768!important;color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="unknown"]{
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#718779!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+ outline:2px solid #D7C45A!important;outline-offset:2px!important;
+ box-shadow:0 0 0 3px rgba(215,196,90,.12)!important;
+}
+
+/* Information and settings page backplates: flat Forest, no surviving black gradient. */
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(
+ .push-settings-panel,.settings-community,.settings-community-links,.settings-community-link,
+ .secondary-actions,.secondary-action-button,.animation-setting-panel,.snow-setting-panel,
+ .info-card,.info-warning
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+</style>
+

@@ -2661,10 +2661,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     stops.push(color+' '+left+'%',color+' '+right+'%');
    }
    const fill=states.length===1?palette[states[0]]:'linear-gradient(90deg,'+stops.join(',')+')';
-   const edge=states.length===1?palette[states[0]+'Edge']:palette.unknownEdge;
+   const edge=theme==='kr-snow'
+    ?(states.length===1?palette[states[0]+'Edge']:palette.unknownEdge)
+    :theme==='kr-aurora'?'rgba(255,255,255,.24)':'rgba(255,255,255,.16)';
    const description=states.length===1?names[states[0]]:'Змішаний стан протягом години';
    const label=clock(from)+'–'+clock(to)+' · '+description;
-   return '<span class="dash-scale-hour '+stateClass+'" style="background:'+fill+';border-color:'+edge+';color:'+palette.text+'" role="img" aria-label="'+label+'" title="'+label+'">'+hour+'</span>';
+   return '<span class="dash-scale-hour '+stateClass+'" style="background:'+fill+' !important;border-color:'+edge+' !important;color:'+palette.text+' !important;-webkit-text-fill-color:'+palette.text+' !important" role="img" aria-label="'+label+'" title="'+label+'">'+hour+'</span>';
   }).join('');
   const nowLine=dayKey==='today'?'<i class="dash-scale-now" id="dashScaleNow" style="left:'+(Math.max(0,Math.min(86400,Number(sec)||0))/86400*100)+'%"></i>':'';
   return tiles+nowLine;
@@ -9288,6 +9290,24 @@ body.krr-schedule-tab-view:not(.krr-daily-forecast18-view):not(.krr-daily-dtek18
 <style id="dial-countdown-transition-colors">
 #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center .dash-center-countdown.off{color:var(--red)!important;-webkit-text-fill-color:var(--red)!important;}
 #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center .dash-center-countdown.on{color:var(--green)!important;-webkit-text-fill-color:var(--green)!important;}
+</style>
+<style id="main-timeline-final-tile-contrast">
+/* Final visual corrections for the 24-hour tile row only. */
+#dashHero[data-view-mode="timeline"] .dash-scale-track{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;
+}
+#dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour{
+ box-shadow:none!important;outline:0!important;filter:none!important;opacity:1!important;
+ position:relative;z-index:1;
+}
+#dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.mixed{
+ background-blend-mode:normal!important;background-size:100% 100%!important;
+}
+#dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour{
+ isolation:isolate;
+}
+#dashHero[data-view-mode="timeline"] .dash-scale-now{z-index:10!important}
 </style>
 </body>
 

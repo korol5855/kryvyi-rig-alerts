@@ -6,7 +6,8 @@ from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from merge_dtek_fallback import (
-    GROUPS, day_is_complete, mirror_source_timestamp, parse_source_time, should_replace_day,
+    GROUPS, day_is_complete, mirror_attention_text, mirror_source_timestamp,
+    parse_source_time, should_replace_day,
 )
 
 TZ = ZoneInfo("Europe/Kyiv")
@@ -159,6 +160,18 @@ class MultiSourceSelectionTests(unittest.TestCase):
             },
         })
         self.assertIsNotNone(timestamp)
+
+    def test_mirror_attention_banner_is_preserved_for_logs(self):
+        message = "Повідомлено про аварію або масові відключення. Графік може не діяти."
+        self.assertEqual(
+            mirror_attention_text({"attention": {"text": message}}),
+            message,
+        )
+        self.assertEqual(
+            mirror_attention_text({"attention": message}),
+            message,
+        )
+        self.assertEqual(mirror_attention_text({"attention": None}), "")
 
     def test_incomplete_dtek_groups_are_rejected(self):
         class Fake:

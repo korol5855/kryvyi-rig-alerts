@@ -43,6 +43,18 @@ def mirror_source_timestamp(payload):
     return parse_source_time(status.get("at")) or parse_source_time(payload.get("lastUpdated"))
 
 
+def mirror_attention_text(payload):
+    """Return an operator attention banner even when upstream cannot classify its wording."""
+    if not isinstance(payload, dict):
+        return ""
+    attention = payload.get("attention")
+    if isinstance(attention, dict):
+        attention = attention.get("text")
+    if not isinstance(attention, str):
+        return ""
+    return " ".join(attention.split())[:500]
+
+
 def current_source_time(group_data, entry):
     """YASNO stores its update timestamp on the group; DTEK stores it on the day entry."""
     return parse_source_time(entry.get("sourceUpdatedOn") or group_data.get("updatedOn"))
@@ -214,7 +226,12 @@ async def fetch_fallback():
                 return []
 
             # v0.7.16 validates the mirror by fact.today rollover (not by file age)
-            # and carries DTEK attention banners into DaySchedule.notes/unknown.
+            # and classifies known DTEK banners. Also log the raw operator warning:
+            # some current wording ("аварію або масові відключення; графік може не діяти")
+            # is deliberately not promoted to a confirmed network-wide emergency.
+            notice = mirror_attention_text(payload)
+            if notice:
+                print(f"{source.name}: operator attention: {notice}")
             schedules = parse_mirror(payload, now, source.groups)
             found = []
             for day, day_schedule in schedules.items():

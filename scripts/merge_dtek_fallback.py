@@ -268,84 +268,103 @@ async def fetch_fallback():
             return []
 
     async def query_dtek_page(session, source):
-        """Fetch the official DTEK page once; use Chromium only if direct HTTP is blocked."""
-        result = None
+        """Fetch the official DTEK page with a Chrome-matched TLS/client fingerprint."""
         try:
-            http = Fetcher(session, source.hosts, timeout=25)
-            result = await source.fetch(http, now)
-            print(f"{source.name}: official page fetched by direct HTTP")
-        except Exception as direct_error:
+            from curl_cffi.requests import AsyncSession
+            from curl_cffi import BrowserType
+            import re
+
+            supported = {
+                str(browser.value)
+                for browser in BrowserType
+                if re.fullmatch(r"chrome\\d+", str(browser.value))
+            }
+            preferred = ("chrome136", "chrome131", "chrome124", "chrome120")
+            target = next((item for item in preferred if item in supported), "chrome120")
+            http = AsyncSession(impersonate=target)
+        except Exception as exc:
             print(
-                f"{source.name}: direct HTTP failed ({type(direct_error).__name__}: "
-                f"{direct_error}); retrying the same official page in Chromium"
+                f"{source.name}: Chrome-impersonating transport unavailable — "
+                f"{type(exc).__name__}: {exc}"
             )
-            try:
-                from playwright.async_api import async_playwright
-
-                async with async_playwright() as playwright:
-                    browser = await playwright.chromium.launch(headless=True)
-                    try:
-                        context = await browser.new_context(locale="uk-UA")
-                        page = await context.new_page()
-                        response = await page.goto(
-                            source.url,
-                            wait_until="domcontentloaded",
-                            timeout=20_000,
-                        )
-                        status = response.status if response is not None else 0
-                        html = await page.content()
-                        lowered = html.lower()
-                        blocked_markers = (
-                            "incapsula",
-                            "_incapsula_resource",
-                            "request unsuccessful",
-                            "cf-chl-",
-                            "just a moment",
-                        )
-                        if status >= 400:
-                            raise RuntimeError(f"official page returned HTTP {status}")
-                        if any(marker in lowered for marker in blocked_markers):
-                            raise RuntimeError("official page returned a bot-protection challenge")
-                        if "DisconSchedule.fact" not in html:
-                            await page.wait_for_timeout(1_000)
-                            html = await page.content()
-                        if "DisconSchedule.fact" not in html:
-                            raise RuntimeError("official page contains no DisconSchedule.fact")
-                        lowered = html.lower()
-                        if any(marker in lowered for marker in blocked_markers):
-                            raise RuntimeError("official page returned a bot-protection challenge")
-                        result = await asyncio.to_thread(parse_page, html, source.groups)
-                        print(f"{source.name}: official page fetched successfully in Chromium")
-                    finally:
-                        await browser.close()
-            except Exception as browser_error:
-                print(
-                    f"{source.name}: Chromium fallback failed — "
-                    f"{type(browser_error).__name__}: {browser_error}"
-                )
-                return []
-
-        if not isinstance(result, dict):
-            print(f"{source.name}: unexpected response type")
             return []
 
-        found = []
-        for day, day_schedule in result.items():
-            if day not in wanted:
-                continue
-            complete, reason = day_is_complete(day_schedule)
-            if not complete:
-                print(f"{source.name}: {day} rejected — {reason}")
-                continue
-            if getattr(day_schedule, "day", day) != day:
-                print(f"{source.name}: {day} rejected — payload date does not match its key")
-                continue
-            found.append((day, day_schedule))
+        try:
+            delays = (0, 2, 8)
+            last_reason = "unknown response"
+            for attempt, delay in enumerate(delays, start=1):
+                if delay:
+                    await asyncio.sleep(delay)
+                try:
+                    response = await http.get(
+                        source.url,
+                        headers={
+                            "Accept-Language": "uk-UA,uk;q=0.9,en-US;q=0.8,en;q=0.7",
+                            **({"Referer": source.url, "Sec-Fetch-Site": "same-origin"} if attempt > 1 else {}),
+                        },
+                        timeout=15,
+                        allow_redirects=True,
+                    )
+                    html = response.text or ""
+                    status = response.status_code
+                    # A real DTEK page can include _Incapsula_Resource. The decisive
+                    # signal is whether the expected schedule object is present.
+                    if status == 200 and "DisconSchedule.fact" in html:
+                        result = await asyncio.to_thread(parse_page, html, source.groups)
+                        print(
+                            f"{source.name}: official page fetched with {target} "
+                            f"(attempt {attempt}/{len(delays)})"
+                        )
+                        found = []
+                        for day, day_schedule in result.items():
+                            if day not in wanted:
+                                continue
+                            complete, reason = day_is_complete(day_schedule)
+                            if not complete:
+                                print(f"{source.name}: {day} rejected — {reason}")
+                                continue
+                            if getattr(day_schedule, "day", day) != day:
+                                print(f"{source.name}: {day} rejected — payload date does not match its key")
+                                continue
+                            found.append((day, day_schedule))
+                            print(
+                                f"{source.name}: complete candidate for {day}, "
+                                f"updated {day_schedule.updated_at.isoformat()}"
+                            )
+                        return found
+
+                    if status in (200, 403):
+                        last_reason = (
+                            f"HTTP {status} without DisconSchedule.fact "
+                            f"(HTML length {len(html)})"
+                        )
+                        print(
+                            f"{source.name}: DTEK protection/interstitial on "
+                            f"{target}, attempt {attempt}/{len(delays)}; "
+                            "retrying same browser session"
+                        )
+                        continue
+
+                    last_reason = f"HTTP {status} (HTML length {len(html)})"
+                    if status == 429 or status >= 500:
+                        print(f"{source.name}: temporary official-page response {last_reason}")
+                        continue
+                    print(f"{source.name}: official page rejected — {last_reason}")
+                    return []
+                except Exception as exc:
+                    last_reason = f"{type(exc).__name__}: {exc}"
+                    print(
+                        f"{source.name}: Chrome transport attempt "
+                        f"{attempt}/{len(delays)} failed — {last_reason}"
+                    )
+
             print(
-                f"{source.name}: complete candidate for {day}, "
-                f"updated {day_schedule.updated_at.isoformat()}"
+                f"{source.name}: official DTEK page unavailable after "
+                f"{len(delays)} Chrome-matched attempts — {last_reason}"
             )
-        return found
+            return []
+        finally:
+            await http.close()
 
     async def query(session, priority, source):
         """Fetch DTEK providers; one official-page request covers both calendar days."""

@@ -8482,24 +8482,24 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  function applyDepthProfile(flake){
   const depth=Math.max(0,Math.min(1,Number(flake.depth)||0));
   // Perspective layers: far particles are tiny and slow, foreground flakes are larger and faster.
-  if(depth<.64){
+  if(depth<.48){
    flake.layer='far';flake.kind='dot';
-   flake.radius=random(.34,.72);
-   flake.speed=random(6,14);
-   flake.drift=random(-2.6,2.6);
-   flake.opacity=random(.46,.72);
-  }else if(depth<.91){
+   flake.radius=random(.38,.90);
+   flake.speed=random(5,12);
+   flake.drift=random(-2.8,2.8);
+   flake.opacity=random(.48,.76);
+  }else if(depth<.82){
    flake.layer='mid';flake.kind='flake';
-   flake.radius=random(1.05,1.75);
-   flake.speed=random(16,33);
-   flake.drift=random(-5.5,5.5);
-   flake.opacity=random(.48,.70);
+   flake.radius=random(1.35,2.35);
+   flake.speed=random(17,38);
+   flake.drift=random(-6.5,6.5);
+   flake.opacity=random(.54,.78);
   }else{
    flake.layer='near';flake.kind='flake';
-   flake.radius=random(2.2,3.8);
-   flake.speed=random(34,62);
-   flake.drift=random(-11,11);
-   flake.opacity=random(.72,.94);
+   flake.radius=random(2.8,5.0);
+   flake.speed=random(48,86);
+   flake.drift=random(-13,13);
+   flake.opacity=random(.72,.98);
   }
   return flake;
  }
@@ -8557,7 +8557,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   canvas.style.width=width+'px';
   canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(280,Math.max(170,Math.round(width*height/2300)));
+  const count=Math.min(420,Math.max(260,Math.round(width*height/1400)));
   if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(true))}
   else if(flakes.length>count)flakes.length=count;
  }
@@ -8611,24 +8611,51 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   const selectedTheme=document.documentElement.dataset.krrSelectedTheme||document.documentElement.dataset.krrTheme||'kr-original';
   const lightTheme=selectedTheme==='kr-snow';
   const auroraTheme=selectedTheme==='kr-aurora';
+  // Keep the masthead clear. Snow starts immediately below the real header edge,
+  // then continues through the open space around the dashboard and below it.
+  const masthead=document.querySelector('.top');
+  const mastheadBottom=masthead?masthead.getBoundingClientRect().bottom:0;
+  const snowStart=Math.max(0,Math.min(height,mastheadBottom));
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0,snowStart,width,Math.max(0,height-snowStart));
+  ctx.clip();
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
-   const swayAmplitude=flake.depth<.64?1.8:flake.depth<.91?4.6:8.2;
+   const swayAmplitude=flake.depth<.48?1.8:flake.depth<.82?5.4:10.5;
    flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*swayAmplitude)*delta;
    flake.rotation+=flake.spin*delta;
-   if(flake.y>height+8){Object.assign(flake,createFlake(true));flake.y=-8}
-   if(flake.x>width+8)flake.x=-8;
-   else if(flake.x<-8)flake.x=width+8;
-   const depthAlpha=flake.depth<.64?.78:flake.depth<.91?.91:1;
+   if(flake.y>height+10){Object.assign(flake,createFlake(true));flake.y=-10}
+   if(flake.x>width+10)flake.x=-10;
+   else if(flake.x<-10)flake.x=width+10;
+  }
+  // Paint far -> mid -> near so foreground flakes visibly sit in front of distant dots.
+  flakes.sort((a,b)=>a.depth-b.depth);
+  for(const flake of flakes){
+   const depthAlpha=flake.depth<.48?.80:flake.depth<.82?.92:1;
    const alpha=flake.opacity*depthAlpha;
    const color=lightTheme
     ?'rgba(48,137,195,'+Math.min(.95,alpha*1.25)+')'
     :auroraTheme
-     ?'rgba(255,255,255,'+Math.min(.96,alpha*1.25)+')'
-     :'rgba(255,255,255,'+Math.min(.98,alpha*1.10)+')';
-   if(flake.kind==='dot'||flake.depth<.38)drawSnowDot(flake,color);
+     ?'rgba(255,255,255,'+Math.min(.98,alpha*1.25)+')'
+     :'rgba(255,255,255,'+Math.min(.99,alpha*1.10)+')';
+   if(flake.depth>=.82){
+    // A short soft trail makes the nearest flakes read as moving through real space.
+    ctx.save();
+    ctx.globalAlpha=alpha*.22;
+    ctx.strokeStyle=color;
+    ctx.lineWidth=Math.max(.6,flake.radius*.38);
+    ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(flake.x-flake.drift*.035,flake.y-flake.speed*.055);
+    ctx.lineTo(flake.x,flake.y);
+    ctx.stroke();
+    ctx.restore();
+   }
+   if(flake.kind==='dot'||flake.depth<.48)drawSnowDot(flake,color);
    else drawSnowflake(flake,color,auroraTheme,lightTheme);
   }
+  ctx.restore();
   frameId=window.requestAnimationFrame(draw);
  }
  function start(){
@@ -9599,6 +9626,31 @@ body.krr-schedule-tab-view:not(.krr-daily-forecast18-view):not(.krr-daily-dtek18
 
 
 
+<style id="krr-snowfall-behind-dashboard-panels">
+/* Snow stays behind the masthead, buttons and dashboard card.
+   Opaque card surfaces prevent flakes from showing through the glass blur. */
+#dashHero{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+:root:not([data-krr-theme="kr-snow"]):not([data-krr-theme="kr-aurora"]) #dashHero{
+  background:linear-gradient(145deg,#0d1b2c 0%,#0b1726 58%,#0e1b2b 100%)!important;
+  background-color:#0b1726!important;
+}
+:root[data-krr-theme="kr-snow"] #dashHero{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero{
+  background-image:var(--a-nebula)!important;
+  background-color:#3299a7!important;
+  background-size:220vw 220vh!important;
+  background-position:center center!important;
+  background-attachment:fixed!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+</style>
 </html>
 
 

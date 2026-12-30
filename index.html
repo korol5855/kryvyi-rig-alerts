@@ -2626,10 +2626,15 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  function scaleMarkup(e,sec){
   const theme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme')||'kr-original';
   const palette=theme==='kr-aurora'
-   ?{on:'#B7C96A',off:'#D98268',unknown:'#A9A39A',onEdge:'#B7C96A',offEdge:'#D98268',unknownEdge:'#D8D2C9',text:'#fff'}
+   ?{
+     on:'linear-gradient(120deg,#42BCA9 0%,#69CDB9 48%,#77B8D0 100%)',
+     off:'linear-gradient(120deg,#C778A1 0%,#D88EAE 48%,#B58BC6 100%)',
+     unknown:'linear-gradient(120deg,#9188B1 0%,#A59BC5 52%,#8CAABD 100%)',
+     edge:'rgba(255,255,255,.22)',text:'#fffaff'
+    }
    :theme==='kr-snow'
-    ?{on:'#8bc9a8',off:'#e2a0aa',unknown:'#e5dcf2',onEdge:'#70b991',offEdge:'#d48794',unknownEdge:'#c7b1e2',text:'#263b4b'}
-    :{on:'#176c4c',off:'#922f3b',unknown:'#52677e',onEdge:'#43d69a',offEdge:'#f17b8a',unknownEdge:'#91a5b8',text:'#fff'};
+    ?{on:'#8bc9a8',off:'#e2a0aa',unknown:'#e5dcf2',edge:'rgba(89,132,111,.34)',text:'#263b4b'}
+    :{on:'#176c4c',off:'#922f3b',unknown:'#52677e',edge:'rgba(255,255,255,.14)',text:'#fff'};
   let slots=[];
   if(e?.status==='NoOutages')slots=[{a:0,b:1440,type:'on'}];
   else if(e?.status==='ScheduleApplies')slots=parts(e).sort((a,b)=>a.a-b.a||a.b-b.b);
@@ -2653,20 +2658,15 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const clean=pieces.filter(piece=>piece.b>piece.a);
    const states=[...new Set(clean.map(piece=>piece.type))];
    const stateClass=states.length===1?states[0]:'mixed';
-   const stops=[];
-   for(const piece of clean){
+   const segments=clean.map(piece=>{
     const left=Math.max(0,Math.min(100,(piece.a-from)/60*100));
     const right=Math.max(0,Math.min(100,(piece.b-from)/60*100));
-    const color=palette[piece.type]||palette.unknown;
-    stops.push(color+' '+left+'%',color+' '+right+'%');
-   }
-   const fill=states.length===1?palette[states[0]]:'linear-gradient(90deg,'+stops.join(',')+')';
-   const edge=theme==='kr-snow'
-    ?(states.length===1?palette[states[0]+'Edge']:palette.unknownEdge)
-    :theme==='kr-aurora'?'rgba(255,255,255,.24)':'rgba(255,255,255,.16)';
+    const fill=palette[piece.type]||palette.unknown;
+    return '<i class="dash-scale-piece" aria-hidden="true" style="left:'+left+'%;width:'+(right-left)+'%;background:'+fill+' !important"></i>';
+   }).join('');
    const description=states.length===1?names[states[0]]:'Змішаний стан протягом години';
    const label=clock(from)+'–'+clock(to)+' · '+description;
-   return '<span class="dash-scale-hour '+stateClass+'" style="background:'+fill+' !important;border-color:'+edge+' !important;color:'+palette.text+' !important;-webkit-text-fill-color:'+palette.text+' !important" role="img" aria-label="'+label+'" title="'+label+'">'+hour+'</span>';
+   return '<span class="dash-scale-hour '+stateClass+'" style="border-color:'+palette.edge+' !important;color:'+palette.text+' !important;-webkit-text-fill-color:'+palette.text+' !important" role="img" aria-label="'+label+'" title="'+label+'">'+segments+'<b class="dash-scale-number">'+hour+'</b></span>';
   }).join('');
   const nowLine=dayKey==='today'?'<i class="dash-scale-now" id="dashScaleNow" style="left:'+(Math.max(0,Math.min(86400,Number(sec)||0))/86400*100)+'%"></i>':'';
   return tiles+nowLine;
@@ -9292,22 +9292,36 @@ body.krr-schedule-tab-view:not(.krr-daily-forecast18-view):not(.krr-daily-dtek18
 #dashHero[data-view-mode="clock"] #dashDial .dash-dial-center .dash-center-countdown.on{color:var(--green)!important;-webkit-text-fill-color:var(--green)!important;}
 </style>
 <style id="main-timeline-final-tile-contrast">
-/* Final visual corrections for the 24-hour tile row only. */
+/* Each hour is a frame; its individual status pieces paint only their exact time span. */
 #dashHero[data-view-mode="timeline"] .dash-scale-track{
  background:transparent!important;background-color:transparent!important;background-image:none!important;
  border:0!important;box-shadow:none!important;
 }
 #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour{
+ position:relative!important;isolation:isolate;overflow:hidden!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
  box-shadow:none!important;outline:0!important;filter:none!important;opacity:1!important;
- position:relative;z-index:1;
 }
-#dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.mixed{
- background-blend-mode:normal!important;background-size:100% 100%!important;
+#dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour > .dash-scale-piece{
+ position:absolute!important;display:block!important;top:0!important;bottom:0!important;
+ z-index:0!important;height:auto!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ pointer-events:none!important;
 }
-#dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour{
- isolation:isolate;
+#dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour > .dash-scale-number{
+ position:relative!important;z-index:2!important;display:block!important;
+ color:inherit!important;-webkit-text-fill-color:inherit!important;
 }
 #dashHero[data-view-mode="timeline"] .dash-scale-now{z-index:10!important}
+/* Aurora's legacy charcoal strip must not sit behind the tiles. */
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale,
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-track{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;outline:0!important;box-shadow:none!important;
+}
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-piece{
+ background-blend-mode:normal!important;filter:none!important;opacity:1!important;
+}
 </style>
 </body>
 

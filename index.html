@@ -2627,9 +2627,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const theme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme')||'kr-original';
   const palette=theme==='kr-aurora'
    ?{
-     on:'linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)',
-     off:'linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)',
-     unknown:'linear-gradient(120deg,#9188B1 0%,#A59BC5 52%,#8CAABD 100%)',
+     on:'#B7C96A',
+     off:'#D98268',
+     unknown:'#A9A39A',
      edge:'rgba(255,255,255,.22)',text:'#fffaff'
     }
    :theme==='kr-snow'
@@ -2662,7 +2662,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const left=Math.max(0,Math.min(100,(piece.a-from)/60*100));
     const right=Math.max(0,Math.min(100,(piece.b-from)/60*100));
     const fill=palette[piece.type]||palette.unknown;
-    return '<i class="dash-scale-piece" aria-hidden="true" style="left:'+left+'%;width:'+(right-left)+'%;background:'+fill+' !important"></i>';
+    const pieceClass='dash-scale-piece dash-scale-segment '+piece.type;
+    const bgStyle=theme==='kr-aurora'?'':'background:'+fill+' !important;';
+    return '<i class="'+pieceClass+'" aria-hidden="true" style="left:'+left+'%;width:'+(right-left)+'%;'+bgStyle+'"></i>';
    }).join('');
    const description=states.length===1?names[states[0]]:'Змішаний стан протягом години';
    const label=clock(from)+'–'+clock(to)+' · '+description;
@@ -16147,52 +16149,48 @@ body.tomorrow-static #dashTwelveView .twelve-dial-wrap{
 </style>
 
 <style id="kr-aurora-timeline-state-palette-final">
-/* Aurora-only correction: remove the legacy charcoal rail and restore the approved
-   mint/teal on-state and dusty-rose off-state throughout this timeline scale. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale,
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  outline:0!important;
-  box-shadow:none!important;
+/* Aurora main-screen timeline: reuse the exact Daily Forecast state palette.
+   Powered #B7C96A, outage #D98268, unknown #A9A39A. */
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale,
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-track{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
 }
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
 }
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-piece{
-  opacity:1!important;
-  filter:none!important;
-  background-blend-mode:normal!important;
+/* The exact same solid state fills used by dayWeatherMarkup(). */
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-piece.on{
+  background:#B7C96A!important;background-color:#B7C96A!important;background-image:none!important;
+  opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
 }
-/* Upcoming events use the same Aurora state colors as the timeline itself:
-   outage = dusty rose, restoration = teal/mint. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.off{
-  background:linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)!important;
-  background-color:#D88EAE!important;
-  background-image:linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)!important;
-  border-color:rgba(255,226,241,.62)!important;
-  color:#fff5fa!important;-webkit-text-fill-color:#fff5fa!important;
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-piece.off{
+  background:#D98268!important;background-color:#D98268!important;background-image:none!important;
+  opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
 }
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.on{
-  background:linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)!important;
-  background-color:#69CDB9!important;
-  background-image:linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)!important;
-  border-color:rgba(205,255,239,.62)!important;
-  color:#f5fffb!important;-webkit-text-fill-color:#f5fffb!important;
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-piece.unknown{
+  background:#A9A39A!important;background-color:#A9A39A!important;background-image:none!important;
+  opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
 }
-
-/* Match the daily forecast's exact state-colored tile edges as well as its fills. */
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.on{
-  border-color:#77B8D0!important;
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.on{
+  border-color:rgba(183,201,106,.88)!important;
 }
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.off{
-  border-color:#B58BC6!important;
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.off{
+  border-color:rgba(217,130,104,.90)!important;
 }
-:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.mixed{
-  border-color:rgba(224,213,244,.78)!important;
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.mixed{
+  border-color:rgba(224,213,244,.48)!important;
+}
+/* Upcoming event cards use the same exact solid Aurora colors as the Daily Forecast. */
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.off{
+  background:#D98268!important;background-color:#D98268!important;background-image:none!important;
+  border-color:rgba(217,130,104,.90)!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.on{
+  background:#B7C96A!important;background-color:#B7C96A!important;background-image:none!important;
+  border-color:rgba(183,201,106,.90)!important;color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
+}
+:root:is([data-krr-theme="kr-aurora"],[data-krr-selected-theme="kr-aurora"]) #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event :is(b,span){
+  color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
 }
 </style>

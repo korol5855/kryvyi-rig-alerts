@@ -8484,24 +8484,33 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  function applyDepthProfile(flake){
   const depth=Math.max(0,Math.min(1,Number(flake.depth)||0));
   // Perspective layers: far particles are tiny and slow, foreground flakes are larger and faster.
-  if(depth<.60){
+  if(depth<.42){
    flake.layer='far';flake.kind='dot';
-   flake.radius=random(.24,.56);
-   flake.speed=random(3.5,7.5);
-   flake.drift=random(-1.5,1.5);
-   flake.opacity=random(.32,.56);
-  }else if(depth<.84){
+   flake.radius=random(.58,1.02);
+   flake.speed=random(18,28);
+   flake.drift=random(-2.8,2.8);
+   flake.opacity=random(.52,.78);
+   flake.spin=random(-.015,.015);
+   flake.swayAmplitude=random(.35,1.1);
+   flake.swayFrequency=random(.0012,.0020);
+  }else if(depth<.78){
    flake.layer='mid';flake.kind='flake';
-   flake.radius=random(1.05,1.75);
-   flake.speed=random(9,17);
-   flake.drift=random(-3.2,3.2);
-   flake.opacity=random(.48,.72);
+   flake.radius=random(1.10,2.05);
+   flake.speed=random(11,18);
+   flake.drift=random(-4.2,4.2);
+   flake.opacity=random(.58,.80);
+   flake.spin=random(-.11,.11);
+   flake.swayAmplitude=random(1.4,3.4);
+   flake.swayFrequency=random(.0007,.0012);
   }else{
    flake.layer='near';flake.kind='flake';
-   flake.radius=random(2.0,3.5);
-   flake.speed=random(19,31);
-   flake.drift=random(-5,5);
-   flake.opacity=random(.66,.90);
+   flake.radius=random(2.15,3.75);
+   flake.speed=random(7,12.5);
+   flake.drift=random(-5.5,5.5);
+   flake.opacity=random(.72,.96);
+   flake.spin=random(-.19,.19);
+   flake.swayAmplitude=random(3.5,7.5);
+   flake.swayFrequency=random(.00025,.00060);
   }
   return flake;
  }
@@ -8559,7 +8568,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   canvas.style.width=width+'px';
   canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(420,Math.max(260,Math.round(width*height/1400)));
+  const count=Math.min(500,Math.max(320,Math.round(width*height/1250)));
   if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(true))}
   else if(flakes.length>count)flakes.length=count;
  }
@@ -8569,9 +8578,9 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   ctx.globalAlpha=1;
   ctx.fillStyle=color;
   ctx.shadowColor=color;
-  ctx.shadowBlur=.65;
+  ctx.shadowBlur=1.0;
   ctx.beginPath();
-  ctx.arc(flake.x,flake.y,Math.max(.30,flake.radius),0,Math.PI*2);
+  ctx.arc(flake.x,flake.y,Math.max(.58,flake.radius),0,Math.PI*2);
   ctx.fill();
   ctx.restore();
  }
@@ -8676,8 +8685,9 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   }
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
-   const swayAmplitude=flake.depth<.60?.8:flake.depth<.84?2.0:3.4;
-   flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*swayAmplitude)*delta;
+   const swayAmplitude=Number(flake.swayAmplitude)||1.5;
+   const swayFrequency=Number(flake.swayFrequency)||.0007;
+   flake.x+=(flake.drift+Math.sin(time*swayFrequency+flake.phase)*swayAmplitude)*delta;
    flake.rotation+=flake.spin*delta;
    if(flake.y>height+10){Object.assign(flake,createFlake(true));flake.y=-10}
    if(flake.x>width+10)flake.x=-10;
@@ -8686,7 +8696,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   // Paint far -> mid -> near so foreground flakes visibly sit in front of distant dots.
   flakes.sort((a,b)=>a.depth-b.depth);
   for(const flake of flakes){
-   const depthAlpha=flake.depth<.48?.80:flake.depth<.82?.92:1;
+   const depthAlpha=flake.depth<.42?.96:flake.depth<.78?.98:1;
    const alpha=flake.opacity*depthAlpha;
    const color=lightTheme
     ?'rgba(48,137,195,'+Math.min(.95,alpha*1.25)+')'
@@ -8701,7 +8711,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
     ctx.lineWidth=Math.max(.6,flake.radius*.38);
     ctx.lineCap='round';
     ctx.beginPath();
-    ctx.moveTo(flake.x-flake.drift*.018,flake.y-flake.speed*.022);
+    ctx.moveTo(flake.x-flake.drift*.022,flake.y-flake.speed*.035);
     ctx.lineTo(flake.x,flake.y);
     ctx.stroke();
     ctx.restore();

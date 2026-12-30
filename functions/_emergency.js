@@ -59,7 +59,7 @@ function classifyEmergencyPost(post) {
   if (!regionMention && !krMention) return null;
   if (!emergencyMention && !cancellation) return null;
 
-  const wholeRegion = /по\s+всій\s+(?:(?:дніпропетровській|дніпропетровщині)\s+)?област|на\s+всій\s+території\s+(?:дніпропетровської\s+)?област/.test(text);
+  const wholeRegion = /по\s+всій\s+(?:(?:дніпропетровській\s+)?област|дніпропетровщин)|на\s+всій\s+території\s+(?:дніпропетровської\s+)?област/.test(text);
   const partialPhrase = /(?:у|в)\s+частин[іи]\s+(?:дніпропетровщин|дніпропетровськ.{0,25}област)|частков(?:о|і)\s+(?:у|в)?\s*(?:крив|дніпропетров)/.test(text);
   const otherCityMention = /(?:^|[^а-яіїєґ])(?:дніпрі|дніпро(?!петров))|дніпровськ[а-яіїєґ]*\s+район|самар[а-яіїєґ]*|павлоград[а-яіїєґ]*|кам'янськ[а-яіїєґ]*|камянськ[а-яіїєґ]*|нікопол[а-яіїєґ]*|марган[а-яіїєґ]*|покров[а-яіїєґ]*|жовті\s+води|синельник[а-яіїєґ]*|тернівк[а-яіїєґ]*|верхньодніпровськ[а-яіїєґ]*/.test(text);
   const isPartialList = partialPhrase || (!wholeRegion && otherCityMention && !krMention);

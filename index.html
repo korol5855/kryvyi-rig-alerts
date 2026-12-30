@@ -8484,23 +8484,23 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  function applyDepthProfile(flake){
   const depth=Math.max(0,Math.min(1,Number(flake.depth)||0));
   // Perspective layers: far particles are tiny and slow, foreground flakes are larger and faster.
-  if(depth<.48){
+  if(depth<.60){
    flake.layer='far';flake.kind='dot';
-   flake.radius=random(.32,.72);
-   flake.speed=random(2.5,5.5);
-   flake.drift=random(-1.2,1.2);
-   flake.opacity=random(.42,.68);
-  }else if(depth<.82){
+   flake.radius=random(.24,.56);
+   flake.speed=random(3.5,7.5);
+   flake.drift=random(-1.5,1.5);
+   flake.opacity=random(.32,.56);
+  }else if(depth<.84){
    flake.layer='mid';flake.kind='flake';
    flake.radius=random(1.05,1.75);
-   flake.speed=random(7,14);
-   flake.drift=random(-2.8,2.8);
+   flake.speed=random(9,17);
+   flake.drift=random(-3.2,3.2);
    flake.opacity=random(.48,.72);
   }else{
    flake.layer='near';flake.kind='flake';
    flake.radius=random(2.0,3.5);
-   flake.speed=random(14,24);
-   flake.drift=random(-4.5,4.5);
+   flake.speed=random(19,31);
+   flake.drift=random(-5,5);
    flake.opacity=random(.66,.90);
   }
   return flake;
@@ -8676,7 +8676,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   }
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
-   const swayAmplitude=flake.depth<.48?.7:flake.depth<.82?1.8:3.2;
+   const swayAmplitude=flake.depth<.60?.8:flake.depth<.84?2.0:3.4;
    flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*swayAmplitude)*delta;
    flake.rotation+=flake.spin*delta;
    if(flake.y>height+10){Object.assign(flake,createFlake(true));flake.y=-10}

@@ -2627,8 +2627,8 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const theme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme')||'kr-original';
   const palette=theme==='kr-aurora'
    ?{
-     on:'linear-gradient(120deg,#42BCA9 0%,#69CDB9 48%,#77B8D0 100%)',
-     off:'linear-gradient(120deg,#C778A1 0%,#D88EAE 48%,#B58BC6 100%)',
+     on:'linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)',
+     off:'linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)',
      unknown:'linear-gradient(120deg,#9188B1 0%,#A59BC5 52%,#8CAABD 100%)',
      edge:'rgba(255,255,255,.22)',text:'#fffaff'
     }
@@ -16171,17 +16171,28 @@ body.tomorrow-static #dashTwelveView .twelve-dial-wrap{
 /* Upcoming events use the same Aurora state colors as the timeline itself:
    outage = dusty rose, restoration = teal/mint. */
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.off{
-  background:linear-gradient(120deg,#C778A1 0%,#D88EAE 48%,#B58BC6 100%)!important;
+  background:linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)!important;
   background-color:#D88EAE!important;
-  background-image:linear-gradient(120deg,#C778A1 0%,#D88EAE 48%,#B58BC6 100%)!important;
+  background-image:linear-gradient(120deg,#C778A1 0%,#D88EAE 52%,#B58BC6 100%)!important;
   border-color:rgba(255,226,241,.62)!important;
   color:#fff5fa!important;-webkit-text-fill-color:#fff5fa!important;
 }
 :root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-alt-details .dash-event.on{
-  background:linear-gradient(120deg,#42BCA9 0%,#69CDB9 48%,#77B8D0 100%)!important;
+  background:linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)!important;
   background-color:#69CDB9!important;
-  background-image:linear-gradient(120deg,#42BCA9 0%,#69CDB9 48%,#77B8D0 100%)!important;
+  background-image:linear-gradient(120deg,#42BCA9 0%,#69CDB9 52%,#77B8D0 100%)!important;
   border-color:rgba(205,255,239,.62)!important;
   color:#f5fffb!important;-webkit-text-fill-color:#f5fffb!important;
+}
+
+/* Match the daily forecast's exact state-colored tile edges as well as its fills. */
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.on{
+  border-color:#77B8D0!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.off{
+  border-color:#B58BC6!important;
+}
+:root[data-krr-theme="kr-aurora"] #dashHero[data-view-mode="timeline"] .dash-scale-track > .dash-scale-hour.mixed{
+  border-color:rgba(224,213,244,.78)!important;
 }
 </style>

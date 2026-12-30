@@ -57,6 +57,7 @@ concurrency:
 
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -224,7 +225,7 @@ jobs:
       - name: Install DTEK primary parser
         run: |
           set -uo pipefail
-          if python -m pip install --disable-pip-version-check "git+https://github.com/fastiuk/ukraine-energy-monitor.git@v0.7.16"; then
+          if python -m pip install --disable-pip-version-check "git+https://github.com/fastiuk/ukraine-energy-monitor.git@v0.7.2"; then
             echo "DTEK primary parser installed."
           else
             echo "::warning::DTEK primary parser could not be installed; YASNO fallback will continue."

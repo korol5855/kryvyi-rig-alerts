@@ -8486,22 +8486,22 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   // Perspective layers: far particles are tiny and slow, foreground flakes are larger and faster.
   if(depth<.48){
    flake.layer='far';flake.kind='dot';
-   flake.radius=random(.38,.90);
-   flake.speed=random(5,12);
-   flake.drift=random(-2.8,2.8);
-   flake.opacity=random(.48,.76);
+   flake.radius=random(.32,.72);
+   flake.speed=random(2.5,5.5);
+   flake.drift=random(-1.2,1.2);
+   flake.opacity=random(.42,.68);
   }else if(depth<.82){
    flake.layer='mid';flake.kind='flake';
-   flake.radius=random(1.35,2.35);
-   flake.speed=random(17,38);
-   flake.drift=random(-6.5,6.5);
-   flake.opacity=random(.54,.78);
+   flake.radius=random(1.05,1.75);
+   flake.speed=random(7,14);
+   flake.drift=random(-2.8,2.8);
+   flake.opacity=random(.48,.72);
   }else{
    flake.layer='near';flake.kind='flake';
-   flake.radius=random(2.8,5.0);
-   flake.speed=random(48,86);
-   flake.drift=random(-13,13);
-   flake.opacity=random(.72,.98);
+   flake.radius=random(2.0,3.5);
+   flake.speed=random(14,24);
+   flake.drift=random(-4.5,4.5);
+   flake.opacity=random(.66,.90);
   }
   return flake;
  }
@@ -8512,7 +8512,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
    phase:random(0,Math.PI*2),
    depth:random(0,1),
    rotation:random(0,Math.PI*2),
-   spin:random(-.22,.22)
+   spin:random(-.10,.10)
   };
   return applyDepthProfile(flake);
  };
@@ -8676,7 +8676,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   }
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
-   const swayAmplitude=flake.depth<.48?1.8:flake.depth<.82?5.4:10.5;
+   const swayAmplitude=flake.depth<.48?.7:flake.depth<.82?1.8:3.2;
    flake.x+=(flake.drift+Math.sin(time*.00038+flake.phase)*swayAmplitude)*delta;
    flake.rotation+=flake.spin*delta;
    if(flake.y>height+10){Object.assign(flake,createFlake(true));flake.y=-10}
@@ -8701,7 +8701,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
     ctx.lineWidth=Math.max(.6,flake.radius*.38);
     ctx.lineCap='round';
     ctx.beginPath();
-    ctx.moveTo(flake.x-flake.drift*.035,flake.y-flake.speed*.055);
+    ctx.moveTo(flake.x-flake.drift*.018,flake.y-flake.speed*.022);
     ctx.lineTo(flake.x,flake.y);
     ctx.stroke();
     ctx.restore();

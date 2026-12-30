@@ -16707,3 +16707,506 @@ body.tomorrow-static #dashTwelveView .twelve-dial-wrap{
 }
 </style>
 
+
+
+<style id="kr-forest-audit-pass-v3">
+/* KR Forest — full visual consistency audit.
+   Deliberately limited to colors, fills, borders, shadows and text contrast.
+   No layout, spacing, sizing, positioning, animation timing, data or interaction rules. */
+:root[data-krr-selected-theme="kr-forest"]{
+ color-scheme:dark;
+ --bg:#10271F;--panel:#1B3B2D;--line:#405F4C;--cyan:#C5D9A6;
+ --text:#E4EDDF;--muted:#AABDAD;--green:#B8CDA0;--red:#C58D86;--gold:#D7C45A;
+ --kr-bg:#10271F;--kr-panel:#1B3B2D;--kr-panel-deep:#142F24;--kr-line:#405F4C;
+ --kr-accent:#C5D9A6;--kr-text:#E4EDDF;--kr-muted:#AABDAD;
+ --kr-on:#B8CDA0;--kr-off:#30483A;--kr-warning:#D7C45A;
+ --glass:rgba(27,59,45,.72);--glass-strong:rgba(27,59,45,.92);
+ --glass-stroke:rgba(157,184,148,.22);--glass-highlight:rgba(228,237,223,.07);
+}
+:root[data-krr-selected-theme="kr-forest"] body{
+ background:#10271F!important;background-image:radial-gradient(ellipse at 48% -18%,rgba(74,116,79,.16),transparent 48%)!important;
+ background-color:#10271F!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body:before{display:none!important;background:none!important;opacity:0!important}
+:root[data-krr-selected-theme="kr-forest"] body:after{
+ background:linear-gradient(180deg,rgba(16,39,31,.04),rgba(12,32,24,.12) 55%,rgba(10,27,20,.20))!important;
+}
+:root[data-krr-selected-theme="kr-forest"] :is(h1,h2,h3,h4,h5,p,label,summary,strong,b,small,li,dt,dd){
+ text-shadow:none;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.sub,.hint,.muted,.foot,.dash-eyebrow,.dash-caption,
+ .dash-center-label,.dash-dial-center small,.dash-alt-countdown span,.dash-alt-countdown small,
+ .dash-agenda-row small,.dash-minimal-label,.dash-minimal-next,.daily-page-title p,.dash-section-head p,
+ .daily-heat-intro span,.daily-groups-intro span,.dayweather-note,.dayweather-legend span,
+ .dtek-grid-title span,.push-settings-copy p,.animation-setting-note,.secondary-action-copy small,
+ .settings-community-link small,.push-settings-status,.unique-visitor-counter small){
+ color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important;
+}
+
+/* All structural surfaces: matte forest/sage instead of inherited navy/black gradients. */
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ .top,.utility-bar,.panel,.card,.settings-card,.schedule-card,.dash-section,.dash-status-card,
+ .dash-timeline-section,.dash-timeline-card,.dash-events,.dash-event,.dash-status-grid,
+ .dash-compare-card,.dash-compare-grid,.dash-view-tools,.dash-view-menu,.dash-agenda-view,
+ .dash-agenda-row,.dash-minimal-view,.dash-minimal-event,.dash-alt-view,.dash-alt-details,
+ .group-picker-section,.group-picker-summary,.group-mode-switch
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.12)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.dash-hero,#dashHero){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;
+ background-image:linear-gradient(145deg,#1D402F 0%,#193829 55%,#1B3B2D 100%)!important;
+ border:1px solid #496B54!important;color:#E4EDDF!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.16)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.wrap,.main,.app-page-nav,.app-page-tabs){
+ color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.top,.utility-bar){background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] body #appInfo{color:#91A797!important}
+:root[data-krr-selected-theme="kr-forest"] body :is(.notice,.warning,#dashNoOutagesNotice,.dash-schedule-pending){
+ background:#263D2D!important;background-color:#263D2D!important;background-image:none!important;
+ border-color:#9A925B!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.error,.alert-error){
+ background:#3B302B!important;background-color:#3B302B!important;background-image:none!important;
+ border-color:#9A766A!important;color:#E8D9D1!important;
+}
+
+/* Every button and selector control uses the same calm Forest surface. */
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ button,.btn,.tab,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
+ input[type="reset"],.view-toggle,.dash-view-button,.header-settings-button,.header-theme-button,
+ .header-schedule-button,.dash-group-tab,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.daily-entry-button,.main-detail-schedule-button,.support-link,
+ .show-all-btn,.group-choice-actions>.btn,.group-remove-btn,.group-mode-switch button,
+ .app-page-nav button
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ border-color:#55765E!important;box-shadow:none!important;filter:none!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ button:hover,.btn:hover,.tab:hover,[role="button"]:hover,.dash-view-button:hover,
+ .daily-back-button:hover,.daily-share-button:hover,.daily-hide-groups-button:hover,
+ .app-page-nav button:hover,.secondary-action-button:hover
+){
+ background:#294D38!important;background-color:#294D38!important;background-image:none!important;
+ border-color:#78906B!important;color:#F0F4E9!important;-webkit-text-fill-color:#F0F4E9!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ button:active,.btn:active,.tab:active,[role="button"]:active,.dash-view-button:active,
+ .daily-back-button:active,.daily-share-button:active,.app-page-nav button:active
+){
+ background:#304F3A!important;background-color:#304F3A!important;background-image:none!important;
+ border-color:#8DA77C!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.16)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ .tab.active,.daytabs .tab.active,.dash-view-menu button[aria-checked="true"],
+ .daily-view-tools button[aria-pressed="true"],.dash-group-tab[aria-pressed="true"],
+ .group-mode-switch button[aria-pressed="true"],.app-page-nav button[aria-current="page"],
+ .kr-theme-choice[aria-pressed="true"]
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#D1DEBC!important;color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(input,select,textarea,.group-select){
+ background:#142F24!important;background-color:#142F24!important;background-image:none!important;
+ border-color:#496B54!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :focus-visible{outline-color:#D7C45A!important}
+
+/* Page 2: detailed schedule controls were inheriting fixed dark-theme and Snow/Aurora rules.
+   Give every control a deliberate Forest treatment, including opened menus. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage{
+ background:#173729!important;background-color:#173729!important;
+ background-image:linear-gradient(145deg,#193A2B,#142F24)!important;
+ border:1px solid #496B54!important;color:#E4EDDF!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.17)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .timeline-toolbar,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border-color:#405F4C!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-view-tools>.dash-view-button,.daily-view-tools .daytabs>.tab,
+ .daily-view-tools>.daily-share-button,.daily-view-tools button,
+ .daily-back-button,.daily-share-button,.daily-hide-groups-button
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border:1px solid #55765E!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ box-shadow:none!important;filter:none!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-view-tools .daytabs>.tab.active,
+ .daily-view-tools .dash-view-button[aria-expanded="true"],
+ .daily-view-tools button[aria-checked="true"],
+ .daily-view-tools button[aria-pressed="true"]
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#D1DEBC!important;color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border:1px solid #55765E!important;box-shadow:0 12px 28px rgba(0,0,0,.28)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu>button{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;color:#DCE8D5!important;-webkit-text-fill-color:#DCE8D5!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu>button[aria-checked="true"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;
+ color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-page-title :is(h2,p){
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend{
+ color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important;
+}
+
+/* Main group picker: the old global dark-state green/red gradients must not leak into Forest. */
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border:1px solid #49634F!important;color:#E4EDDF!important;
+ box-shadow:inset 0 1px 0 rgba(228,237,223,.05),0 2px 6px rgba(0,0,0,.12)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="on"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#8DA77C!important;color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="off"]{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border-color:#627768!important;color:#E2D8D0!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="unknown"]{
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#718779!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice :is(strong,small,.choice-current){
+ color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+ outline:2px solid #D7C45A!important;outline-offset:2px!important;
+ box-shadow:0 0 0 4px rgba(215,196,90,.14)!important;
+}
+
+/* Main dashboard states: keep status meanings but remove legacy black/red fills and neon glow. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-on{--dash-state:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-off{--dash-state:#C58D86!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-unknown{--dash-state:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-state.state-on,.dash-center-countdown.on,
+ .dash-timer.on,.dash-alt-state.on,.dash-alt-countdown b.on,.dash-agenda-countdown b.on,
+ .dash-minimal-state.on){color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-state.state-off,.dash-center-countdown.off,
+ .dash-timer.off,.dash-alt-state.off,.dash-alt-countdown b.off,.dash-agenda-countdown b.off,
+ .dash-minimal-state.off){color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-progress,.dash-agenda-progress){
+ background:#30483A!important;background-color:#30483A!important;border-color:#49634F!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-progress i,.dash-agenda-progress i){background:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-alt-state{
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border-color:#55765E!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-alt-state.off{
+ background:#30483A!important;border-color:#8F7169!important;color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-alt-state.on{
+ background:#B8CDA0!important;border-color:#8DA77C!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row.on{
+ background:#B8CDA0!important;border-color:#8DA77C!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row.off{
+ background:#30483A!important;border-color:#8F7169!important;color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row.current{
+ border-color:#D7C45A!important;box-shadow:inset 0 0 0 1px rgba(215,196,90,.22)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row :is(time,span,small,em){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+
+/* All clock variants and inline status panels. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.twelve-current,.twelve-countdown,.twelve-totals>div,
+ .dtek-grid-status,.dayweather-total,.dayweather-card){
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current.on,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-total.on,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.on{
+ background:#253F2F!important;border-color:#8DA77C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current.off,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-total.off,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.off{
+ background:#30483A!important;border-color:#8F7169!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.twelve-current.off strong,.dayweather-total.off strong,
+ .dtek-grid-status.off #dtekGridCountdown,.dtek-grid-status.off .dtek-grid-timer b){
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.twelve-current.on strong,.dayweather-total.on strong,
+ .dtek-grid-status.on #dtekGridCountdown,.dtek-grid-status.on .dtek-grid-timer b){
+ color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.twelve-current span,.twelve-countdown small,
+ .twelve-countdown em,.dayweather-total small){color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour{
+ border-color:#49634F!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.on{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.off{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.unknown{
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour :is(span,b){color:#1D3024!important;-webkit-text-fill-color:#1D3024!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour:is(.off,.unknown) :is(span,b){
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour:before{background:none!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour{
+ border-color:#49634F!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.on{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.off{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.unknown{
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour:after{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.04))!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dayweather-hour b,.dayweather-hour span,.dtek-grid-hour span,.dtek-grid-hour b){
+ text-shadow:none!important;
+}
+
+/* Detailed schedule: every mode, row, chip and state tile inherits Forest colors, not Original dark. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-timeline-scroll,.dash-timeline,.daily-heatmap,.daily-groups-list,.daily-intervals-list,
+ .daily-upcoming-list,.dtek18-grid,.dtek18-rows,.dtek-grid-layout,.dtek-grid-card,
+ .dayweather-layout,.dayweather-card,.daily-summary-card,.daily-section-card,.daily-count-card,
+ .daily-group-card,.daily-groups-panel,.daily-groups-block
+){
+ background-color:transparent!important;background-image:none!important;border-color:#405F4C!important;
+ color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-group-row,.daily-interval,.daily-upcoming-event,.daily-intervals-empty,.daily-upcoming-empty,
+ .dtek18-row,.daily-group-period,.daily-interval-group,.daily-upcoming-group
+){
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-section-head h2,.daily-page-title h2,.daily-heat-intro strong,.daily-groups-intro strong,
+ .dtek-grid-title,.dtek18-group,.daily-interval-top,.daily-upcoming-event-head strong
+){color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-page-title p,.dash-section-head p,.dash-timeline-legend,.daily-heat-legend,
+ .dtek-grid-legend,.daily-groups-intro span,.daily-intervals-intro span
+){color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border:1px solid #496B54!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on{
+ color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off{
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-row-label,.daily-group-number,.daily-heat-group,.daily-interval-group,.daily-upcoming-group,.dtek18-group
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border-color:#49634F!important;color:#DCE8D5!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-row-label.selected,.daily-group-number.selected,.daily-heat-group.selected,.daily-upcoming-group.selected
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#D1DEBC!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dash-track{
+ background:#142F24!important;background-color:#142F24!important;background-image:none!important;border-color:#405F4C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.on,.dash-scale-segment.on,.daily-group-period.on,.daily-interval.on,
+ .daily-upcoming-event.on,.dtek18-cell.on,.daily-heat-cell.on,.dayweather-hour.on
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#8DA77C!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+ filter:none!important;opacity:1!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.off,.dash-scale-segment.off,.daily-group-period.off,.daily-interval.off,
+ .daily-upcoming-event.off,.dtek18-cell.off,.daily-heat-cell.off,.dayweather-hour.off
+){
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border-color:#627768!important;color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+ filter:none!important;opacity:1!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.unknown,.dash-scale-segment.unknown,.daily-heat-cell.unknown,
+ .dtek18-cell.unknown,.daily-group-period.unknown,.daily-interval.unknown
+){
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#718779!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ filter:none!important;opacity:1!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.elapsed,.dash-scale-segment.elapsed
+){filter:none!important;opacity:.54!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(.dash-now,.dtek18-now){
+ background:#D7C45A!important;box-shadow:0 0 6px rgba(215,196,90,.42)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(.dash-now span,.dtek18-now-label,
+ .daily-heat-hour-label.current-time-hour,.dayweather-hour i,.dtek-grid-hour i){
+ background:#D7C45A!important;background-color:#D7C45A!important;background-image:none!important;
+ border-color:#E8D985!important;color:#263322!important;-webkit-text-fill-color:#263322!important;
+ text-shadow:none!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval.is-current{
+ border-color:#D7C45A!important;box-shadow:inset 0 0 0 1px rgba(215,196,90,.30)!important;
+}
+
+/* Settings page: remove the old navy cards, blue buttons and black section gradients. */
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage{
+ background:transparent!important;background-image:none!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(
+ .push-settings-panel,.animation-setting-panel,.snow-setting-panel,.settings-community,
+ .settings-community-links,.settings-community-link,.secondary-actions,.secondary-action-button,
+ .unique-visitor-counter,.dtek-address-panel,.info-card,.info-toolbar,.info-warning
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .push-settings-panel{
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-links{
+ background:#142F24!important;border-color:#405F4C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-link{
+ background:#19392A!important;border-color:#49634F!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-link:hover,
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-link:active{
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-heading{
+ background:transparent!important;color:#C5D9A6!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-heading span{
+ background:#55765E!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(
+ .push-settings-copy h2,.secondary-action-copy strong,.settings-community-link strong,
+ .settings-community-heading,.unique-visitor-counter strong
+){color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(
+ .push-settings-copy p,.animation-setting-note,.secondary-action-copy small,
+ .settings-community-link small,.push-settings-status,.unique-visitor-counter small
+){color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(.push-settings-symbol,.secondary-action-icon,.community-link-icon:not(.telegram-brand-icon)){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border:1px solid #55765E!important;color:#D7C45A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border:1px solid #627768!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle[aria-checked="true"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;border-color:#D1DEBC!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle .animation-toggle-knob{
+ background:#DCE8D5!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle[aria-checked="true"] .animation-toggle-knob{
+ background:#30483A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(.secondary-action-arrow,.community-link-arrow){
+ color:#D7C45A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .push-settings-status{border-color:#405F4C!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .push-settings-audience{border-color:#49634F!important;color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .push-settings-audience strong{color:#B8CDA0!important}
+
+/* Information page and legal dialogs are full pages too; they must not fall back to navy. */
+:root[data-krr-selected-theme="kr-forest"] .info-page{
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:0 10px 26px rgba(0,0,0,.15)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page :is(h2,h3,p,.info-disclaimer){
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page :is(.info-card,.info-toolbar,.info-warning){
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#49634F!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page .info-card-icon{
+ background:#234532!important;border-color:#55765E!important;color:#D7C45A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page .info-warning{
+ background:#263D2D!important;border-color:#9A925B!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page a,
+:root[data-krr-selected-theme="kr-forest"] .info-page .legal-links button{
+ color:#C5D9A6!important;-webkit-text-fill-color:#C5D9A6!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-dialog{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#55765E!important;color:#E4EDDF!important;box-shadow:0 20px 60px rgba(0,0,0,.42)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-dialog-head{
+ background:#1B3B2D!important;background-image:none!important;border-color:#405F4C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-dialog-head h2,
+:root[data-krr-selected-theme="kr-forest"] .legal-content,
+:root[data-krr-selected-theme="kr-forest"] .legal-content h3,
+:root[data-krr-selected-theme="kr-forest"] .legal-updated{
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-close{
+ background:#234532!important;border-color:#55765E!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-dialog::backdrop{background:rgba(4,15,10,.72)!important}
+
+/* Picker card and page navigation: same matte forest surfaces. */
+:root[data-krr-selected-theme="kr-forest"] .kr-theme-picker{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#55765E!important;color:#E4EDDF!important;box-shadow:0 14px 32px rgba(0,0,0,.32)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .kr-theme-picker .kr-theme-choice{
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border-color:#49634F!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .kr-theme-picker .kr-theme-choice[aria-pressed="true"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;border-color:#D1DEBC!important;
+ color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+}
+:root[data-krr-selected-theme="kr-forest"] :is(.app-page-nav,.app-page-tabs,#appPageNav){
+ background:#142F24!important;background-color:#142F24!important;background-image:none!important;
+ border-color:#405F4C!important;color:#DCE8D5!important;box-shadow:none!important;
+}
+</style>
+

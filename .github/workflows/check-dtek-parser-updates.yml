@@ -42,6 +42,7 @@ jobs:
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json
           import re
+          import sys
           import urllib.request
           from pathlib import Path
           from packaging.version import Version, InvalidVersion
@@ -79,7 +80,7 @@ jobs:
           print(f"latest={latest}")
           print(f"tag={latest_tag}")
           print("update_available=" + ("true" if latest > current else "false"))
-          print(f"::notice::Installed parser pin: v{current}; newest stable upstream tag: {latest_tag}")
+          print(f"::notice::Installed parser pin: v{current}; newest stable upstream tag: {latest_tag}", file=sys.stderr)
           PY
 
       - name: Stop when parser is already current

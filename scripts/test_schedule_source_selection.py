@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Tests for timestamp-aware multi-source schedule selection."""
 import unittest
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
-from merge_dtek_fallback import GROUPS, day_is_complete, parse_source_time, should_replace_day
+from merge_dtek_fallback import (
+    GROUPS, day_is_complete, mirror_source_timestamp, parse_source_time, should_replace_day,
+)
 
 TZ = ZoneInfo("Europe/Kyiv")
 DATE = "2026-12-08"
@@ -98,6 +101,64 @@ class MultiSourceSelectionTests(unittest.TestCase):
     def test_timestamp_must_have_timezone(self):
         self.assertIsNone(parse_source_time("2026-12-07T10:00:00"))
         self.assertIsNotNone(parse_source_time("2026-12-07T10:00:00+02:00"))
+
+    def test_mirror_uses_successful_status_timestamp_when_fact_update_is_null(self):
+        payload = {
+            "lastUpdated": "2026-12-30T09:11:18.360Z",
+            "lastUpdateStatus": {
+                "ok": True,
+                "code": 200,
+                "at": "2026-12-30T09:11:18.360Z",
+            },
+            "fact": {"update": None},
+        }
+        timestamp = mirror_source_timestamp(payload)
+        self.assertEqual(
+            timestamp,
+            datetime(2026, 12, 30, 9, 11, 18, 360000, tzinfo=timezone.utc),
+        )
+        candidate = SimpleNamespace(
+            groups={group: () for group in GROUPS},
+            unknown={},
+            updated_at=timestamp,
+            outages=lambda _group: (),
+        )
+        self.assertTrue(day_is_complete(candidate)[0])
+
+    def test_mirror_rejects_failed_or_unverified_update_status(self):
+        self.assertIsNone(mirror_source_timestamp({
+            "lastUpdated": "2026-12-30T09:11:18Z",
+            "lastUpdateStatus": {"ok": False, "code": 403},
+        }))
+        self.assertIsNone(mirror_source_timestamp({
+            "lastUpdated": "2026-12-30T09:11:18Z",
+            "lastUpdateStatus": {"ok": True, "code": 503},
+        }))
+        self.assertIsNone(mirror_source_timestamp({
+            "lastUpdated": "2026-12-30T09:11:18Z",
+        }))
+
+    def test_mirror_falls_back_to_last_updated_when_status_time_is_invalid(self):
+        self.assertEqual(
+            mirror_source_timestamp({
+                "lastUpdated": "2026-12-30T09:11:18+00:00",
+                "lastUpdateStatus": {"ok": True, "code": 200, "at": "invalid"},
+            }),
+            datetime.fromisoformat("2026-12-30T09:11:18+00:00"),
+        )
+
+    def test_mirror_version_timestamp_is_not_rejected_solely_for_age(self):
+        # v0.7.16 checks fact.today rollover for freshness. lastUpdated is a
+        # schedule-version time and can be older when the graph has not changed.
+        timestamp = mirror_source_timestamp({
+            "lastUpdated": "2026-12-29T11:11:18+00:00",
+            "lastUpdateStatus": {
+                "ok": True,
+                "code": 200,
+                "at": "2026-12-29T11:11:18+00:00",
+            },
+        })
+        self.assertIsNotNone(timestamp)
 
     def test_incomplete_dtek_groups_are_rejected(self):
         class Fake:

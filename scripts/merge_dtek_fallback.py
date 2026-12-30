@@ -2,6 +2,7 @@
 """Fetch and select complete primary DTEK schedules for today and tomorrow."""
 import asyncio
 import json
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 import os
@@ -30,6 +31,16 @@ def parse_source_time(value):
     if parsed.tzinfo is None:
         return None
     return parsed
+
+
+def mirror_source_timestamp(payload):
+    """Use a successful mirror snapshot timestamp; the file's age is not a freshness test."""
+    if not isinstance(payload, dict):
+        return None
+    status = payload.get("lastUpdateStatus")
+    if not isinstance(status, dict) or status.get("ok") is not True or status.get("code") != 200:
+        return None
+    return parse_source_time(status.get("at")) or parse_source_time(payload.get("lastUpdated"))
 
 
 def current_source_time(group_data, entry):
@@ -138,9 +149,19 @@ async def fetch_fallback():
     # Missing/broken parser dependencies must never block a valid primary schedule.
     from ua_outages import Fetcher, now_kyiv, operator
     from ua_outages.http import new_session
+    from ua_outages.providers.dtek import DtekPage, MIRROR_URL, OutageDataUa, parse_mirror
 
     op = operator("dtek-dnem")
-    if not op or len(op.sources) < 2:
+    if not op:
+        print("No DTEK operator configuration is available.")
+        return {}
+    # Do not rely on a positional assumption that YASNO is always sources[0].
+    # This fallback intentionally runs only DTEK's official page and its DTEK mirror.
+    dtek_sources = [
+        source for source in op.sources
+        if isinstance(source, (DtekPage, OutageDataUa))
+    ]
+    if not dtek_sources:
         print("No independent DTEK fallback sources are configured.")
         return {}
 
@@ -178,8 +199,67 @@ async def fetch_fallback():
             print(f"{source.name} ({anchor.date()}): {type(exc).__name__}: {exc}")
             return []
 
+    async def query_mirror(session, source):
+        """Fetch the DTEK mirror once and retain its schedule-version timestamp."""
+        try:
+            http = Fetcher(session, source.hosts, timeout=25)
+            response = await http.get(MIRROR_URL.format(region=source.region))
+            payload = response.json()
+            mirror_timestamp = mirror_source_timestamp(payload)
+            if mirror_timestamp is None:
+                print(
+                    f"{source.name}: rejected — mirror update status/timestamp "
+                    "is missing or unsuccessful"
+                )
+                return []
+
+            # v0.7.16 validates the mirror by fact.today rollover (not by file age)
+            # and carries DTEK attention banners into DaySchedule.notes/unknown.
+            schedules = parse_mirror(payload, now, source.groups)
+            found = []
+            for day, day_schedule in schedules.items():
+                if day not in wanted:
+                    continue
+                # fact.update is the schedule's own timestamp when present. The mirror's
+                # successful lastUpdateStatus/lastUpdated is the fallback for fact.update=null.
+                source_timestamp = (
+                    parse_source_time(getattr(day_schedule, "updated_at", None))
+                    or mirror_timestamp
+                )
+                day_schedule = replace(day_schedule, updated_at=source_timestamp)
+
+                if day_schedule.notes:
+                    print(
+                        f"{source.name}: notice for {day}: "
+                        + " | ".join(day_schedule.notes)
+                    )
+                complete, reason = day_is_complete(day_schedule)
+                if not complete:
+                    print(f"{source.name}: {day} rejected — {reason}")
+                    continue
+                if day_schedule.day != day:
+                    print(f"{source.name}: {day} rejected — payload date does not match its key")
+                    continue
+                found.append((day, day_schedule))
+                print(
+                    f"{source.name}: complete candidate for {day}, "
+                    f"updated {source_timestamp.isoformat()}"
+                )
+            return found
+        except Exception as exc:
+            print(f"{source.name}: {type(exc).__name__}: {exc}")
+            return []
+
     async def query(session, priority, source):
-        """Fetch both today and tomorrow separately; isolate each source/day failure."""
+        """Fetch DTEK providers; the mirror returns its current day map in one response."""
+        if isinstance(source, OutageDataUa):
+            found = await query_mirror(session, source)
+            return [
+                (day, (day_schedule.updated_at, -priority, source.name, day_schedule))
+                for day, day_schedule in found
+            ]
+
+        # The official page can expose today and tomorrow on separate request anchors.
         anchors = [
             datetime.combine(day, time.min, TZ) if day != now.date() else now
             for day in sorted(wanted)
@@ -204,7 +284,7 @@ async def fetch_fallback():
         # days concurrently. Passing tomorrow's date explicitly is essential for parsers
         # whose default fetch window contains only the current day.
         results = await asyncio.gather(
-            *(query(session, priority, source) for priority, source in enumerate(op.sources[1:]))
+            *(query(session, priority, source) for priority, source in enumerate(dtek_sources))
         )
     for found in results:
         for day, candidate in found:

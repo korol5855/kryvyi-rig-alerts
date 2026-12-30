@@ -142,7 +142,7 @@ jobs:
 
             The candidate parser was installed in an isolated GitHub Actions runner and the existing KR Alerts regression suite, source-selection tests, Python compilation, and website JavaScript syntax checks passed.
 
-            This PR changes only the pinned parser version in `.github/workflows/update-schedule.yml`. It does not run schedule ingestion, publish Telegram messages, modify schedule data, or alter the production refresh cadence.
+            This PR changes only the pinned parser version in `.github/workflows/update-schedule.yml`. Opening the PR does not run schedule ingestion or publish anything. When the PR is merged, the existing production workflow will perform one normal refresh because that workflow file is already a push trigger; Telegram publication still depends on the existing schedule-change checks. The one-minute production refresh cadence is unchanged.
 
             Please review and merge to activate the new parser in production. If any test fails, this PR is not created and the current production pin remains unchanged.
           add-paths: .github/workflows/update-schedule.yml

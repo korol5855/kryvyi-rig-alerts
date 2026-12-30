@@ -8611,15 +8611,30 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   const selectedTheme=document.documentElement.dataset.krrSelectedTheme||document.documentElement.dataset.krrTheme||'kr-original';
   const lightTheme=selectedTheme==='kr-snow';
   const auroraTheme=selectedTheme==='kr-aurora';
-  // Keep the masthead clear. Snow starts immediately below the real header edge,
-  // then continues through the open space around the dashboard and below it.
-  const masthead=document.querySelector('.top');
-  const mastheadBottom=masthead?masthead.getBoundingClientRect().bottom:0;
-  const snowStart=Math.max(0,Math.min(height,mastheadBottom));
+  // Snow covers the full viewport, including the masthead. Cut transparent
+  // windows over the main dashboard and controls so flakes pass BEHIND them.
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0,snowStart,width,Math.max(0,height-snowStart));
-  ctx.clip();
+  ctx.rect(0,0,width,height);
+  const protectedElements=document.querySelectorAll(
+   '#dashHero, .tab, .btn, button, .dash-view-button, .dash-group-tab, '+
+   '.dash-group-switch, .secondary-action-button, .header-theme-button, '+
+   '.header-settings-button, .header-schedule-button, .group-choice, '+
+   '.group-remove-btn, .daily-back-button, .daily-share-button, '+
+   '.daily-hide-groups-button, .app-page-tab'
+  );
+  for(const element of protectedElements){
+   if(!element||!element.getClientRects().length)continue;
+   const rect=element.getBoundingClientRect();
+   if(rect.width<1||rect.height<1||rect.bottom<0||rect.top>height||rect.right<0||rect.left>width)continue;
+   ctx.rect(
+    Math.max(0,rect.left),
+    Math.max(0,rect.top),
+    Math.min(width,rect.right)-Math.max(0,rect.left),
+    Math.min(height,rect.bottom)-Math.max(0,rect.top)
+   );
+  }
+  ctx.clip('evenodd');
   for(const flake of flakes){
    flake.y+=flake.speed*delta;
    const swayAmplitude=flake.depth<.48?1.8:flake.depth<.82?5.4:10.5;

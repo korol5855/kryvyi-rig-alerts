@@ -6883,7 +6883,7 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
   const effective=scheduleLightBase?'kr-original':chosen;
   root.setAttribute('data-krr-selected-theme',chosen);
   if(root.getAttribute('data-krr-theme')!==effective)root.setAttribute('data-krr-theme',effective);
-  if(scheduleLightBase)root.setAttribute('data-krr-daily-shell','snow');
+  if(scheduleLightBase&&(chosen==='kr-snow'||chosen==='kr-aurora'))root.setAttribute('data-krr-daily-shell','snow');
   else root.removeAttribute('data-krr-daily-shell');
  }
  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class','data-krr-theme']});

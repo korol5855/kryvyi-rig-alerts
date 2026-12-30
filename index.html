@@ -1874,7 +1874,37 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
 <div class="main-heading-row"><div class="main-heading-copy"><h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p></div><button type="button" class="main-detail-schedule-button" data-app-page="schedule" aria-label="Відкрити детальний розклад">Детальний розклад</button></div>
 <style id="main-heading-detail-button">.wrap>.top{margin-bottom:8px}.main-heading-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 8px}.main-heading-copy{min-width:0}.main-heading-copy h1{margin:0 0 8px}.main-heading-copy .sub{margin:0 0 20px}.main-detail-schedule-button{flex:0 0 auto;align-self:flex-start;transform:translateY(4px);min-height:38px;padding:0 15px;border:1px solid rgba(145,180,210,.25);border-radius:10px;background:rgba(25,43,62,.9);color:#c9d8e8;font:750 13px/1 Manrope,system-ui,sans-serif;cursor:pointer}.main-detail-schedule-button:hover,.main-detail-schedule-button[aria-current="page"]{border-color:rgba(83,211,255,.55);background:rgba(24,91,121,.30);color:#9bcbdc}@media(max-width:600px){.main-heading-row{gap:8px}.main-detail-schedule-button{min-height:36px;padding:0 10px;font-size:11px;white-space:nowrap}.main-heading-copy h1{font-size:clamp(21px,6vw,30px)}}</style>
 
-<div class="daytabs main-daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><div class="dash-schedule-pending tomorrow-pending-notice" id="mainTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
+<div class="daytabs main-daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><div class="emergency-outage-notice" data-emergency-notice hidden role="alert" aria-live="assertive">
+ <div class="emergency-outage-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.7 17.1A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16.5h.01"/></svg></div>
+ <div class="emergency-outage-copy">
+  <strong data-emergency-title>Увага! Екстрені відключення</strong>
+  <p data-emergency-message>Графік відключень тимчасово не діє. Можливі відключення поза опублікованим графіком.</p>
+  <small data-emergency-meta></small>
+  <a data-emergency-source target="_blank" rel="noopener noreferrer" hidden>Офіційне повідомлення</a>
+ </div>
+</div><div class="dash-schedule-pending tomorrow-pending-notice" id="mainTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
+
+<style id="emergency-outage-notice-style">
+.emergency-outage-notice{
+ display:grid;grid-template-columns:38px minmax(0,1fr);align-items:start;gap:10px;
+ margin:10px 0 13px;padding:13px 14px;
+ border:1px solid rgba(218,184,79,.56);border-radius:14px;
+ background:rgba(130,104,37,.14);color:var(--kr-text,#edf5ff);
+ box-shadow:none;
+}
+.emergency-outage-notice[hidden]{display:none!important}
+.emergency-outage-mark{
+ display:grid;place-items:center;width:36px;height:36px;border-radius:10px;
+ background:rgba(218,184,79,.13);color:#e1c45a;
+}
+.emergency-outage-copy{min-width:0}
+.emergency-outage-copy strong{display:block;color:#e5c95e;font-size:14px;font-weight:850;line-height:1.35}
+.emergency-outage-copy p{margin:4px 0 0;color:var(--kr-text,#edf5ff);font-size:12px;line-height:1.45}
+.emergency-outage-copy small{display:block;margin-top:5px;color:var(--kr-muted,#a8b7c5);font-size:10px;line-height:1.4}
+.emergency-outage-copy a{display:inline-flex;margin-top:6px;color:#e5c95e;font-size:11px;font-weight:750;text-decoration:none}
+.emergency-outage-copy a[hidden]{display:none!important}
+@media(max-width:480px){.emergency-outage-notice{grid-template-columns:32px minmax(0,1fr);gap:8px;padding:11px}.emergency-outage-mark{width:32px;height:32px}}
+</style>
 <style id="dash-no-outages-notice-style">
 #dashNoOutagesNotice{margin:0 0 12px;padding:13px 16px;border:1px solid var(--kr-line);border-radius:13px;background:var(--kr-panel);color:var(--kr-text);box-shadow:0 6px 20px rgba(0,0,0,.08)}
 :root[data-krr-theme="kr-snow"] #dashNoOutagesNotice{background:linear-gradient(135deg,#f5f0fb,#eee7f7)!important;border-color:#7650a8!important;}
@@ -1986,7 +2016,15 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
   <div class="daily-page-title"><h2>Графік на добу</h2><p id="dashTimelineDate">Розклад за даними ДТЕК</p></div>
   <div class="dash-schedule-pending tomorrow-pending-notice" id="dailyTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
  </div>
- <div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-unknown"></i>Немає даних</span><span><i class="tl-off"></i>Без світла</span></div></div>
+ <div class="emergency-outage-notice" data-emergency-notice hidden role="alert" aria-live="assertive">
+ <div class="emergency-outage-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.7 17.1A2 2 0 0 0 4.4 20h15.2a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 16.5h.01"/></svg></div>
+ <div class="emergency-outage-copy">
+  <strong data-emergency-title>Увага! Екстрені відключення</strong>
+  <p data-emergency-message>Графік відключень тимчасово не діє. Можливі відключення поза опублікованим графіком.</p>
+  <small data-emergency-meta></small>
+  <a data-emergency-source target="_blank" rel="noopener noreferrer" hidden>Офіційне повідомлення</a>
+ </div>
+</div><div class="dash-section-head"><div class="dash-timeline-legend"><span><i class="tl-on"></i>Світло є</span><span><i class="tl-unknown"></i>Немає даних</span><span><i class="tl-off"></i>Без світла</span></div></div>
  <div class="daily-current-count" id="dailyAllGroupsCount" aria-live="polite"><span class="daily-count-on"><i class="daily-count-dot"></i>— зі світлом</span><span class="daily-count-off">— без світла<i class="daily-count-dot"></i></span></div>
  <div class="dash-view-tools daily-view-tools"><div class="daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><button type="button" class="dash-view-button" id="dailyViewButton" aria-expanded="false">Вигляд</button><button type="button" class="dash-view-button daily-share-button" id="dailyShareButton" title="Підготувати графік для відправлення">Підготувати</button><div class="dash-view-menu" id="dailyViewMenu" hidden><button type="button" data-daily-view="timeline" role="menuitemradio" aria-checked="true">Шкала</button><button type="button" data-daily-view="intervals" role="menuitemradio" aria-checked="false">Інтервали відключень</button><button type="button" data-daily-view="upcoming" role="menuitemradio" aria-checked="false">Найближчі зміни</button><button type="button" data-daily-view="heatmap" role="menuitemradio" aria-checked="false">Теплова карта</button><button type="button" data-daily-view="groups" role="menuitemradio" aria-checked="false">Розклад по групах</button><button type="button" data-daily-view="dtek18" role="menuitemradio" aria-checked="false">DTEK · 18 груп</button><button type="button" data-daily-view="forecast18" role="menuitemradio" aria-checked="false">Добовий прогноз · 18 груп</button></div></div>
  <div class="dash-timeline-scroll"><div id="dashTimeline" class="dash-timeline"></div></div>
@@ -9397,6 +9435,51 @@ body.krr-schedule-tab-view:not(.krr-daily-forecast18-view):not(.krr-daily-dtek18
  background-blend-mode:normal!important;filter:none!important;opacity:1!important;
 }
 </style>
+
+<script id="emergency-outage-live-status">
+(function(){
+ const nodes=Array.from(document.querySelectorAll('[data-emergency-notice]'));
+ if(!nodes.length)return;
+ function render(data){
+  const active=data&&data.active===true;
+  nodes.forEach(node=>{
+   node.hidden=!active;
+   if(!active)return;
+   const title=node.querySelector('[data-emergency-title]');
+   const message=node.querySelector('[data-emergency-message]');
+   const meta=node.querySelector('[data-emergency-meta]');
+   const source=node.querySelector('[data-emergency-source]');
+   if(title)title.textContent=data.title||'Увага! Екстрені відключення';
+   if(message)message.textContent=data.message||'Графік відключень тимчасово не діє. Можливі відключення поза графіком.';
+   if(meta){
+    const parts=[];
+    if(data.scopeLabel)parts.push(data.scopeLabel);
+    if(data.checkedAt){const date=new Date(data.checkedAt);if(!Number.isNaN(date.getTime()))parts.push('Перевірено '+date.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}))}
+    meta.textContent=parts.join(' · ');
+   }
+   if(source){
+    const safeUrl=typeof data.sourceUrl==='string'&&/^https:\/\//i.test(data.sourceUrl);
+    source.hidden=!safeUrl;
+    if(safeUrl)source.href=data.sourceUrl;
+    else source.removeAttribute('href');
+    source.textContent=data.mode==='manual'?'Джерело / повідомлення':'Офіційне повідомлення ДТЕК';
+   }
+  });
+ }
+ async function refresh(){
+  if(document.hidden)return;
+  try{
+   const response=await fetch('/api/emergency-status?ts='+Date.now(),{cache:'no-store',credentials:'same-origin'});
+   if(!response.ok)return;
+   const data=await response.json();
+   render(data);
+  }catch{}
+ }
+ refresh();
+ window.setInterval(refresh,120000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+})();
+</script>
 </body>
 
 

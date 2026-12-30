@@ -1,6 +1,12 @@
 name: Check DTEK parser updates
 
 on:
+  push:
+    branches:
+      - test/parser-auto-update-2026-12-30
+    paths:
+      - ".github/workflows/check-dtek-parser-updates.yml"
+      - ".github/workflows/update-schedule.yml"
   schedule:
     - cron: "23 7 * * *"
   workflow_dispatch:
@@ -10,7 +16,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: dtek-parser-maintenance
+  group: dtek-parser-maintenance-test
   cancel-in-progress: false
 
 jobs:
@@ -131,8 +137,9 @@ jobs:
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          branch: automation/update-dtek-parser
+          branch: automation/test-update-dtek-parser
           delete-branch: true
+          base: test/parser-auto-update-2026-12-30
           commit-message: "chore: update DTEK parser to ${{ steps.version.outputs.tag }}"
           title: "chore: update DTEK parser to ${{ steps.version.outputs.tag }}"
           body: |

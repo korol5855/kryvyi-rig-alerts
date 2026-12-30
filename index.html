@@ -8483,34 +8483,34 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
  const random=(min,max)=>Math.random()*(max-min)+min;
  function applyDepthProfile(flake){
   const depth=Math.max(0,Math.min(1,Number(flake.depth)||0));
-  // Perspective layers: far particles are tiny and slow, foreground flakes are larger and faster.
-  if(depth<.42){
-   flake.layer='far';flake.kind='dot';
-   flake.radius=random(.58,1.02);
-   flake.speed=random(18,28);
+  // Three distinct depth planes: dense fast micro-snow in the distance, fewer slower flakes closer to the viewer.
+  if(depth<.72){
+   flake.layer='far';flake.kind=Math.random()<.66?'dot':'flake';
+   flake.radius=random(.20,.52);
+   flake.speed=random(58,82);
    flake.drift=random(-2.8,2.8);
-   flake.opacity=random(.52,.78);
-   flake.spin=random(-.015,.015);
-   flake.swayAmplitude=random(.35,1.1);
-   flake.swayFrequency=random(.0012,.0020);
-  }else if(depth<.78){
+   flake.opacity=random(.48,.70);
+   flake.spin=random(-.025,.025);
+   flake.swayAmplitude=random(.35,1.0);
+   flake.swayFrequency=random(.0010,.0017);
+  }else if(depth<.94){
    flake.layer='mid';flake.kind='flake';
-   flake.radius=random(1.10,2.05);
-   flake.speed=random(11,18);
-   flake.drift=random(-4.2,4.2);
-   flake.opacity=random(.58,.80);
-   flake.spin=random(-.11,.11);
-   flake.swayAmplitude=random(1.4,3.4);
-   flake.swayFrequency=random(.0007,.0012);
+   flake.radius=random(.82,1.42);
+   flake.speed=random(43,58);
+   flake.drift=random(-4.8,4.8);
+   flake.opacity=random(.62,.84);
+   flake.spin=random(-.08,.08);
+   flake.swayAmplitude=random(1.4,3.2);
+   flake.swayFrequency=random(.00055,.00095);
   }else{
    flake.layer='near';flake.kind='flake';
-   flake.radius=random(2.15,3.75);
-   flake.speed=random(7,12.5);
-   flake.drift=random(-5.5,5.5);
-   flake.opacity=random(.72,.96);
-   flake.spin=random(-.19,.19);
-   flake.swayAmplitude=random(3.5,7.5);
-   flake.swayFrequency=random(.00025,.00060);
+   flake.radius=random(1.75,2.70);
+   flake.speed=random(33,45);
+   flake.drift=random(-6.0,6.0);
+   flake.opacity=random(.76,.96);
+   flake.spin=random(-.16,.16);
+   flake.swayAmplitude=random(3.0,6.0);
+   flake.swayFrequency=random(.00032,.00062);
   }
   return flake;
  }
@@ -8568,8 +8568,8 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   canvas.style.width=width+'px';
   canvas.style.height=height+'px';
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(500,Math.max(320,Math.round(width*height/1250)));
-  if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(true))}
+  const count=Math.min(650,Math.max(420,Math.round(width*height/850)));
+  if(flakes.length<count){while(flakes.length<count)flakes.push(createFlake(false))}
   else if(flakes.length>count)flakes.length=count;
  }
  function drawSnowDot(flake,color){
@@ -8578,9 +8578,9 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   ctx.globalAlpha=1;
   ctx.fillStyle=color;
   ctx.shadowColor=color;
-  ctx.shadowBlur=1.0;
+  ctx.shadowBlur=.4;
   ctx.beginPath();
-  ctx.arc(flake.x,flake.y,Math.max(.58,flake.radius),0,Math.PI*2);
+  ctx.arc(flake.x,flake.y,Math.max(.24,flake.radius),0,Math.PI*2);
   ctx.fill();
   ctx.restore();
  }
@@ -8592,7 +8592,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   ctx.lineCap='round';
   // Foreground snow catches a soft depth glow; on the light theme use a cool shadow.
   ctx.shadowColor=auroraTheme?'rgba(30,20,48,.48)':lightTheme?'rgba(35,83,116,.30)':'rgba(255,255,255,.34)';
-  ctx.shadowBlur=Math.max(1.2,r*.88);
+  ctx.shadowBlur=Math.max(.65,r*.72);
   ctx.shadowOffsetX=0;
   ctx.shadowOffsetY=0;
   ctx.beginPath();
@@ -8696,14 +8696,14 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
   // Paint far -> mid -> near so foreground flakes visibly sit in front of distant dots.
   flakes.sort((a,b)=>a.depth-b.depth);
   for(const flake of flakes){
-   const depthAlpha=flake.depth<.42?.96:flake.depth<.78?.98:1;
+   const depthAlpha=flake.depth<.72?.92:flake.depth<.94?.98:1;
    const alpha=flake.opacity*depthAlpha;
    const color=lightTheme
     ?'rgba(48,137,195,'+Math.min(.95,alpha*1.25)+')'
     :auroraTheme
      ?'rgba(255,255,255,'+Math.min(.98,alpha*1.25)+')'
      :'rgba(255,255,255,'+Math.min(.99,alpha*1.10)+')';
-   if(flake.depth>=.82){
+   if(flake.depth>=.94){
     // A short soft trail makes the nearest flakes read as moving through real space.
     ctx.save();
     ctx.globalAlpha=alpha*.22;
@@ -8716,7 +8716,7 @@ body.krr-schedule-tab-view #dashTimeline .dash-row:not(.selected) .dash-row-labe
     ctx.stroke();
     ctx.restore();
    }
-   if(flake.kind==='dot'||flake.depth<.48)drawSnowDot(flake,color);
+   if(flake.kind==='dot')drawSnowDot(flake,color);
    else drawSnowflake(flake,color,auroraTheme,lightTheme);
   }
   // Remove snow from UI surfaces with destination-out. Unlike the old even-odd

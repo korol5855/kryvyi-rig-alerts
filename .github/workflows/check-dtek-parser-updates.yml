@@ -1,0 +1,124 @@
+name: Check DTEK parser updates
+
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dtek-parser-maintenance
+  cancel-in-progress: false
+
+jobs:
+  check-parser:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Find newest stable parser tag
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import re
+          import urllib.request
+          from pathlib import Path
+          from packaging.version import Version, InvalidVersion
+
+          workflow = Path(".github/workflows/update-schedule.yml").read_text(encoding="utf-8")
+          match = re.search(r"ukraine-energy-monitor\.git@v?([0-9][^\"'\s]*)", workflow)
+          if not match:
+              raise SystemExit("Could not identify the currently pinned DTEK parser version.")
+          current_text = match.group(1).lstrip("v")
+          current = Version(current_text)
+
+          request = urllib.request.Request(
+              "https://api.github.com/repos/fastiuk/ukraine-energy-monitor/tags?per_page=100",
+              headers={"Accept": "application/vnd.github+json", "User-Agent": "KR-Alerts-parser-update-check"}
+          )
+          with urllib.request.urlopen(request, timeout=30) as response:
+              tags = json.load(response)
+
+          candidates = []
+          for item in tags:
+              name = str(item.get("name", "")).strip()
+              raw = name.lstrip("v")
+              try:
+                  version = Version(raw)
+              except InvalidVersion:
+                  continue
+              if version.is_prerelease or version.is_devrelease:
+                  continue
+              candidates.append((version, name))
+
+          if not candidates:
+              raise SystemExit("No stable semantic-version tags were found upstream.")
+          latest, latest_tag = max(candidates, key=lambda item: item[0])
+          print(f"current={current}")
+          print(f"latest={latest}")
+          print(f"tag={latest_tag}")
+          print("update_available=" + ("true" if latest > current else "false"))
+          print(f"::notice::Installed parser pin: v{current}; newest stable upstream tag: {latest_tag}")
+          PY
+
+      - name: Stop when parser is already current
+        if: steps.version.outputs.update_available != 'true'
+        run: echo "The production parser pin is already at the newest stable upstream tag."
+
+      - name: Install candidate parser and test it
+        if: steps.version.outputs.update_available == 'true'
+        env:
+          PARSER_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check "git+https://github.com/fastiuk/ukraine-energy-monitor.git@${PARSER_TAG}"
+          python -m pip install --disable-pip-version-check Pillow
+          cd scripts
+          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_publication.py test_schedule_commit_needed.py test_build_push_payload.py
+          python -m unittest -v test_schedule_source_selection.py test_yasno_schedule_merge.py
+          cd ..
+          python -m py_compile scripts/*.py
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", html, flags=re.I | re.S)
+          Path("/tmp/krr-inline.js").write_text("\\n;\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/krr-inline.js
+
+      - name: Update parser pin in a pull request
+        if: steps.version.outputs.update_available == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/update-dtek-parser
+          delete-branch: true
+          commit-message: "chore: update DTEK parser to ${{ steps.version.outputs.tag }}"
+          title: "chore: update DTEK parser to ${{ steps.version.outputs.tag }}"
+          body: |
+            ## Automated DTEK parser update
+
+            Upstream published stable tag **${{ steps.version.outputs.tag }}**.
+
+            The candidate parser was installed in an isolated GitHub Actions runner and the existing KR Alerts regression suite, source-selection tests, Python compilation, and website JavaScript syntax checks passed.
+
+            This PR changes only the pinned parser version in `.github/workflows/update-schedule.yml`. It does not run schedule ingestion, publish Telegram messages, modify schedule data, or alter the production refresh cadence.
+
+            Please review and merge to activate the new parser in production. If any test fails, this PR is not created and the current production pin remains unchanged.
+          add-paths: .github/workflows/update-schedule.yml
+          labels: |
+            dependencies
+            automated

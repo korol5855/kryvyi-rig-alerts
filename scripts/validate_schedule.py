@@ -84,7 +84,7 @@ def validate(path, mode):
                 fail(f"{label}: missing day entry")
             actual_date = parse_date(entry.get("date"), label)
             dates_by_day[day_key].add(actual_date)
-            if mode == "incoming" and actual_date != expected[day_key]:
+            if mode in {"incoming", "current"} and actual_date != expected[day_key]:
                 fail(f"{label}: expected {expected[day_key]}, got {actual_date}")
             status = entry.get("status")
             if not isinstance(status, str) or not status.strip():
@@ -104,7 +104,7 @@ def validate(path, mode):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--file", default="schedule.json")
-    parser.add_argument("--mode", choices=("structural", "incoming"), default="structural")
+    parser.add_argument("--mode", choices=("structural", "incoming", "current"), default="structural")
     args = parser.parse_args()
     try:
         groups, slots = validate(Path(args.file), args.mode)

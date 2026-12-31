@@ -218,6 +218,52 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
     )
 
 
+SOURCE_TIE_PRIORITY = {
+    # For an identical provider publication timestamp prefer the operator's own
+    # DTEK page, then the independent mirror of DTEK, then YASNO.
+    "DTEK DNEM": 30,
+    "outage-data-ua dnipro": 20,
+    "YASNO 3/301": 10,
+}
+
+
+def select_latest_candidates(source_results):
+    """Select the newest confirmed candidate independently for each calendar day.
+
+    Every configured provider is queried in the same cycle. Provider tuple order
+    must not decide the winner: a source that publishes later must not be hidden
+    merely because an earlier source in the registry already has a schedule.
+    """
+    selected = {}
+    for _source, found in source_results:
+        for day, candidate in found.items():
+            schedule, source_name, _emergency = candidate
+            candidate_time = parse_source_time(getattr(schedule, "updated_at", None))
+            if candidate_time is None:
+                continue
+
+            previous = selected.get(day)
+            if previous is None:
+                selected[day] = candidate
+                continue
+
+            previous_schedule, previous_name, _previous_emergency = previous
+            previous_time = parse_source_time(
+                getattr(previous_schedule, "updated_at", None)
+            )
+            if previous_time is None or (
+                candidate_time,
+                SOURCE_TIE_PRIORITY.get(source_name, 0),
+                source_name,
+            ) > (
+                previous_time,
+                SOURCE_TIE_PRIORITY.get(previous_name, 0),
+                previous_name,
+            ):
+                selected[day] = candidate
+    return selected
+
+
 def source_label(source_name):
     name = str(source_name).strip().lower()
     if name.startswith("yasno"):
@@ -412,32 +458,40 @@ async def fetch_fallback():
         return found
 
     async with new_session() as session:
-        # The operator registry defines the maintained upstream order:
-        # YASNO public API -> official DTEK page -> outage-data-ua mirror.
-        for source in op.sources:
-            if wanted.issubset(selected):
-                break
+        async def collect_source(source):
             interval_seconds = source_poll_interval(source)
             if not source_poll_due(event_name, scheduled_at, interval_seconds):
                 print(
                     f"{source.name}: polling skipped; this source's minimum interval is "
-                    f"{interval_seconds // 60} minutes. Other sources keep their own cadence."
+                    f"{interval_seconds // 60} minutes."
                 )
-                continue
+                return source, {}
             try:
+                # A blocked or slow DTEK page must not hold up YASNO or the
+                # independent DTEK mirror. Each channel has its own Fetcher.
                 found = await query_provider(session, source)
+                if not found:
+                    print(f"{source.name}: no complete confirmed candidate for today/tomorrow.")
+                return source, found
             except Exception as exc:
-                print(f"{source.name}: {type(exc).__name__}: {exc}")
-                continue
+                print(f"{source.name}: unavailable — {type(exc).__name__}: {exc}")
+                return source, {}
 
-            for day, candidate in found.items():
-                # Higher-priority sources win. A later source is only used to fill a
-                # day the earlier source did not provide as a complete confirmed result.
-                if day not in selected:
-                    selected[day] = candidate
-                    schedule, source_name, emergency = candidate
-                    kind = "emergency state" if emergency else "complete schedule"
-                    print(f"Selected {source_name} for {day}: {kind} ({schedule.updated_at.isoformat()})")
+        # Query YASNO, the official DTEK page, and the DTEK mirror concurrently.
+        # Do not stop after the first source returns a schedule: compare every
+        # fresh candidate independently for today and tomorrow.
+        source_results = await asyncio.gather(
+            *(collect_source(source) for source in op.sources)
+        )
+        selected = select_latest_candidates(source_results)
+
+        for day, candidate in sorted(selected.items(), key=lambda item: item[0]):
+            schedule, source_name, emergency = candidate
+            kind = "emergency state" if emergency else "complete schedule"
+            print(
+                f"Selected newest confirmed source for {day}: {source_name}; "
+                f"{kind}; publication timestamp {schedule.updated_at.isoformat()}."
+            )
 
     return {day.isoformat(): value for day, value in selected.items()}
 

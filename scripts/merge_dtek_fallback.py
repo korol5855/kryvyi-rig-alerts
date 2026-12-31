@@ -19,6 +19,16 @@ PATH = Path("schedule.json")
 GROUPS = [f"{number}.1" for number in range(1, 19)]
 PUBLISHED_STATUSES = {"ScheduleApplies", "NoOutages", "EmergencyShutdowns"}
 
+KR_ALERTS_USER_AGENT = "KR-Alerts/1.0 (+https://github.com/korol5855/kryvyi-rig-alerts)"
+
+
+def configure_source_user_agent(http, source):
+    """Identify the official DTEK DnEM request as KR Alerts, not as the parser library."""
+    if getattr(source, "name", None) == "DTEK DNEM":
+        http.set_user_agent(KR_ALERTS_USER_AGENT)
+        return True
+    return False
+
 
 def parse_source_time(value):
     """Return an aware timestamp, or None when the source did not provide one."""
@@ -318,6 +328,9 @@ async def fetch_fallback():
         http = Fetcher(session, source.hosts, timeout=25)
         if isinstance(source, OutageDataUa):
             return await query_mirror(session, source)
+
+        if configure_source_user_agent(http, source):
+            print(f"{source.name}: using the KR-Alerts HTTP User-Agent")
 
         result = await source.fetch(http, now)
         if not isinstance(result, dict):

@@ -27,6 +27,7 @@ jobs:
         run: node --check cloudflare-scheduler/src/index.js
 
       - name: Deploy Cloudflare Worker with adaptive schedule trigger
+        id: deploy_worker
         uses: cloudflare/wrangler-action@v3
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -37,15 +38,34 @@ jobs:
           workingDirectory: cloudflare-scheduler
           command: deploy
 
-      - name: Diagnose direct DTEK access from Cloudflare edge
+      - name: Diagnose direct DTEK access from the exact deployed Worker version
         shell: bash
+        env:
+          WRANGLER_OUTPUT: ${{ steps.deploy_worker.outputs.command-output }}
         run: |
           set -euo pipefail
-          # Allow the newly uploaded Worker version to propagate before probing it.
-          sleep 8
-          endpoint="https://kryvyi-rig-alerts-scheduler.korolvictor9.workers.dev/?probe=dtek"
-          if ! curl --silent --show-error --fail --max-time 30 -D /tmp/dtek-edge-diagnostic-headers.txt "$endpoint" -o /tmp/dtek-edge-diagnostic.json; then
-            echo "::warning::Cloudflare Worker diagnostic endpoint could not be reached."
+          python - <<'PY' > /tmp/dtek-diagnostic-endpoint.txt
+          import os
+          import re
+
+          output = os.environ.get("WRANGLER_OUTPUT", "")
+          version_url = re.search(r"Version Preview URL:\s*(https://[^\s]+)", output)
+          if version_url:
+              base = version_url.group(1).rstrip("/")
+          else:
+              version_id = re.search(r"Current Version ID:\s*([0-9a-f-]+)", output, re.IGNORECASE)
+              if version_id:
+                  prefix = version_id.group(1).split("-")[0]
+                  base = f"https://{prefix}-kryvyi-rig-alerts-scheduler.korolvictor9.workers.dev"
+              else:
+                  raise SystemExit("Wrangler output did not include a Version Preview URL or version ID.")
+          print(base + "/dtek-diagnostic")
+          PY
+
+          endpoint="$(cat /tmp/dtek-diagnostic-endpoint.txt)"
+          echo "Probing exact deployed Worker version: $endpoint"
+          if ! curl --silent --show-error --fail --max-time 30 -H "Cache-Control: no-cache" -D /tmp/dtek-edge-diagnostic-headers.txt "$endpoint" -o /tmp/dtek-edge-diagnostic.json; then
+            echo "::warning::The exact-version Cloudflare Worker diagnostic endpoint could not be reached."
             exit 0
           fi
           python - <<'PY'
@@ -55,10 +75,10 @@ jobs:
           result = json.loads(Path("/tmp/dtek-edge-diagnostic.json").read_text(encoding="utf-8"))
           headers = Path("/tmp/dtek-edge-diagnostic-headers.txt").read_text(encoding="utf-8", errors="replace")
           print("Cloudflare Worker build header: " + next((line.strip() for line in headers.splitlines() if line.lower().startswith("x-kr-worker-build:")), "missing"))
-          print("Direct DTEK origin diagnostic through the Cloudflare Worker:")
+          print("Direct DTEK origin diagnostic through the exact Cloudflare Worker version:")
           print(json.dumps(result, ensure_ascii=False, indent=2))
           if result.get("probe") != "direct-dtek-origin":
-              print("::warning::The diagnostic route has not propagated; response was not the expected probe.")
+              print("::warning::The exact-version URL did not return the expected DTEK diagnostic.")
               raise SystemExit(0)
           page = result.get("page") or {}
           ajax = result.get("ajax") or {}

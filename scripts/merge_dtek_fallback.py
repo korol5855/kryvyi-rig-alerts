@@ -100,20 +100,8 @@ def is_global_emergency(day_schedule):
         return True
 
     notes = getattr(day_schedule, "notes", ()) or ()
-    text = " ".join(str(note) for note in notes).casefold()
-    emergency = "екстрен" in text or "аварійн" in text or "emergency" in text
-    schedule_suspended = any(
-        phrase in text
-        for phrase in (
-            "графік не діє",
-            "графіки не діють",
-            "графік не застосовується",
-            "графіки не застосовуються",
-            "плановий графік не діє",
-            "планові графіки не діють",
-        )
-    )
-    return emergency and schedule_suspended
+    text = " ".join(str(note) for note in notes)
+    return is_global_emergency_notice(text)
 
 
 def day_is_complete(day_schedule):

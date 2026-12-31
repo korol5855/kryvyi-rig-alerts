@@ -104,13 +104,17 @@ def source_poll_interval(source):
 
 
 def source_poll_due(event_name, scheduled_at, interval_seconds):
-    """Run each provider on its own configured cadence, not on every dispatch tick."""
+    """Run each provider on its own cadence, aligned to the scheduler's minute tick."""
     if event_name != "repository_dispatch":
         return True
     scheduled = parse_source_time(scheduled_at)
     if scheduled is None or interval_seconds <= 0:
         return False
-    return int(scheduled.timestamp()) % interval_seconds == 0
+    # The dispatch arrives a few seconds after the scheduled minute (for example,
+    # 01:24:38). All configured provider intervals are whole minutes, so align the
+    # timestamp to that minute before checking the cadence boundary.
+    scheduled_minute = int(scheduled.timestamp()) - scheduled.second - scheduled.microsecond
+    return scheduled_minute % interval_seconds == 0
 
 
 def is_global_emergency_notice(text):

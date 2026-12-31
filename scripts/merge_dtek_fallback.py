@@ -83,9 +83,9 @@ def is_global_emergency_notice(text):
         normalized,
     ))
     local_scope = bool(re.search(
-        r"(?:у|в)\\s+(?:м\\.?|місті|районі|районах|громаді|громадах|частині|окремій)\\b",
+        r"(?:у|в|для)\\s+(?:м\\.|міст[оаі]|район[іа]|громад[аиі]|частин[аиі]|окремій)\\s",
         normalized,
-    ))
+    )) or bool(re.search(r"(?:^|\\s)м\\.\\s|район[іа]\\b|громад[аиі]\\b", normalized))
     return emergency and suspended and not local_scope
 
 

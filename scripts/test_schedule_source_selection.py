@@ -9,6 +9,7 @@ from merge_dtek_fallback import (
     GROUPS,
     KR_ALERTS_USER_AGENT,
     configure_source_user_agent,
+    dtek_response_diagnostics,
     day_is_complete,
     is_global_emergency,
     mirror_attention_text,
@@ -83,6 +84,44 @@ class SourceUserAgentTests(unittest.TestCase):
 
         self.assertFalse(configured)
         self.assertIsNone(http.user_agent)
+
+    def test_dtek_403_diagnostics_identify_imperva_without_logging_cookies(self):
+        class FakeResponse:
+            status = 403
+            url = "https://www.dtek-dnem.com.ua/ua/shutdowns"
+            body = b"<html>Request unsuccessful. Incapsula incident ID</html>"
+            headers = {
+                "Server": "Imperva",
+                "Content-Type": "text/html",
+                "Set-Cookie": "private-session=do-not-log",
+            }
+
+            def text(self):
+                return self.body.decode("utf-8")
+
+        summary = dtek_response_diagnostics(FakeResponse())
+
+        self.assertIn("status=403", summary)
+        self.assertIn("body_markers=imperva", summary)
+        self.assertIn("server=Imperva", summary)
+        self.assertNotIn("Set-Cookie", summary)
+        self.assertNotIn("private-session", summary)
+
+    def test_dtek_403_diagnostics_do_not_guess_a_blocking_vendor(self):
+        class FakeResponse:
+            status = 403
+            url = "https://www.dtek-dnem.com.ua/ua/shutdowns"
+            body = b"<html>Forbidden</html>"
+            headers = {"Content-Type": "text/html"}
+
+            def text(self):
+                return self.body.decode("utf-8")
+
+        summary = dtek_response_diagnostics(FakeResponse())
+
+        self.assertIn("body_markers=access-denied", summary)
+        self.assertNotIn("imperva", summary)
+        self.assertNotIn("cloudflare", summary)
 
 
 class MultiSourceSelectionTests(unittest.TestCase):

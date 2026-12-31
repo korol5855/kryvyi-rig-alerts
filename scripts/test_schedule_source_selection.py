@@ -82,6 +82,16 @@ class MultiSourceSelectionTests(unittest.TestCase):
         )
         self.assertTrue(replace)
 
+    def test_confirmed_schedule_can_clear_legacy_emergency_without_timestamp(self):
+        schedule = sample_schedule(status="EmergencyShutdowns")
+        for group in GROUPS:
+            schedule[group]["tomorrow"].pop("sourceUpdatedOn")
+            schedule[group].pop("updatedOn")
+        replace, _ = should_replace_day(
+            schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00"
+        )
+        self.assertTrue(replace)
+
     def test_stale_calendar_entry_does_not_block_current_date_candidate(self):
         schedule = sample_schedule(date_text="2026-12-07")
         replace, reason = should_replace_day(

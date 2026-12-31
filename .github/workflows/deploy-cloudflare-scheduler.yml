@@ -23,6 +23,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check Cloudflare Worker JavaScript syntax
+        run: node --check cloudflare-scheduler/src/index.js
+
       - name: Deploy Cloudflare Worker with adaptive schedule trigger
         uses: cloudflare/wrangler-action@v3
         env:
@@ -33,3 +36,27 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: cloudflare-scheduler
           command: deploy
+
+      - name: Diagnose direct DTEK access from Cloudflare edge
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="https://kryvyi-rig-alerts-scheduler.korolvictor9.workers.dev/dtek-diagnostic"
+          if ! curl --silent --show-error --fail --max-time 30 "$endpoint" -o /tmp/dtek-edge-diagnostic.json; then
+            echo "::warning::Cloudflare Worker diagnostic endpoint could not be reached."
+            exit 0
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          result = json.loads(Path("/tmp/dtek-edge-diagnostic.json").read_text(encoding="utf-8"))
+          print("Direct DTEK origin diagnostic through the Cloudflare Worker:")
+          print(json.dumps(result, ensure_ascii=False, indent=2))
+          page = result.get("page") or {}
+          ajax = result.get("ajax") or {}
+          if not page.get("accessible") and not ajax.get("accessible"):
+              print("::warning::DTEK rejected requests from the Cloudflare Worker too; no anti-bot challenge was bypassed.")
+          else:
+              print("DTEK accepted at least one direct request from the Cloudflare Worker.")
+          PY

@@ -98,8 +98,13 @@ def current_source_time(group_data, entry):
     return parse_source_time(entry.get("sourceUpdatedOn") or group_data.get("updatedOn"))
 
 
+def source_poll_interval(source):
+    """Return this provider's own minimum polling interval, independent of its fallbacks."""
+    return max(int(getattr(source, "min_interval", 0) or 0), 1)
+
+
 def source_poll_due(event_name, scheduled_at, interval_seconds):
-    """Run provider polling on the configured operator cadence, not on every dispatch tick."""
+    """Run each provider on its own configured cadence, not on every dispatch tick."""
     if event_name != "repository_dispatch":
         return True
     scheduled = parse_source_time(scheduled_at)
@@ -263,15 +268,8 @@ async def fetch_fallback():
     if not op.sources:
         raise RuntimeError("DTEK Dnipro has no configured schedule sources.")
 
-    interval_seconds = max(int(getattr(op, "poll_interval", 0) or 0), 1)
     event_name = os.getenv("GITHUB_EVENT_NAME", "")
     scheduled_at = os.getenv("SCHEDULED_AT", "").strip()
-    if not source_poll_due(event_name, scheduled_at, interval_seconds):
-        print(
-            f"{op.name}: source polling skipped; the upstream provider cadence is "
-            f"every {interval_seconds // 60} minutes. The one-minute scheduler remains active."
-        )
-        return {}
 
     now = now_kyiv()
     wanted = {now.date(), now.date() + timedelta(days=1)}
@@ -409,6 +407,13 @@ async def fetch_fallback():
         for source in op.sources:
             if wanted.issubset(selected):
                 break
+            interval_seconds = source_poll_interval(source)
+            if not source_poll_due(event_name, scheduled_at, interval_seconds):
+                print(
+                    f"{source.name}: polling skipped; this source's minimum interval is "
+                    f"{interval_seconds // 60} minutes. Other sources keep their own cadence."
+                )
+                continue
             try:
                 found = await query_provider(session, source)
             except Exception as exc:

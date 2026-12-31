@@ -6,6 +6,7 @@ from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 import os
+import re
 import tempfile
 from zoneinfo import ZoneInfo
 
@@ -15,6 +16,19 @@ PATH = Path("schedule.json")
 GROUPS = [f"{number}.1" for number in range(1, 19)]
 PUBLISHED_STATUSES = {"ScheduleApplies", "NoOutages"}
 PROTECTED_STATUSES = {"EmergencyShutdowns"}
+
+
+def preferred_curl_browser_target(browser_types):
+    """Pick a Chrome profile supported by the installed curl_cffi version."""
+    supported = {
+        str(browser.value)
+        for browser in browser_types
+        if re.fullmatch(r"chrome\\d+", str(browser.value))
+    }
+    return next(
+        (target for target in ("chrome136", "chrome131", "chrome124", "chrome120") if target in supported),
+        "chrome120",
+    )
 
 
 def parse_source_time(value):
@@ -271,16 +285,12 @@ async def fetch_fallback():
         """Fetch the official DTEK page with a Chrome-matched TLS/client fingerprint."""
         try:
             from curl_cffi.requests import AsyncSession
-            from curl_cffi import BrowserType
-            import re
+            try:
+                from curl_cffi import BrowserType
+            except ImportError:
+                from curl_cffi.requests import BrowserType
 
-            supported = {
-                str(browser.value)
-                for browser in BrowserType
-                if re.fullmatch(r"chrome\\d+", str(browser.value))
-            }
-            preferred = ("chrome136", "chrome131", "chrome124", "chrome120")
-            target = next((item for item in preferred if item in supported), "chrome120")
+            target = preferred_curl_browser_target(BrowserType)
             http = AsyncSession(impersonate=target)
         except Exception as exc:
             print(

@@ -89,3 +89,28 @@ jobs:
           else:
               print("DTEK accepted at least one direct request from the Cloudflare Worker.")
           PY
+
+      - name: Verify direct DTEK access through the production Worker route
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="https://kryvyi-rig-alerts-scheduler.korolvictor9.workers.dev/dtek-diagnostic"
+          if ! curl --silent --show-error --fail --max-time 30 -H "Cache-Control: no-cache" -D /tmp/dtek-production-headers.txt "$endpoint" -o /tmp/dtek-production-diagnostic.json; then
+            echo "::warning::Production Worker diagnostic endpoint could not be reached."
+            exit 0
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          headers = Path("/tmp/dtek-production-headers.txt").read_text(encoding="utf-8", errors="replace")
+          result = json.loads(Path("/tmp/dtek-production-diagnostic.json").read_text(encoding="utf-8"))
+          print("Production Worker Cloudflare placement: " + next((line.strip() for line in headers.splitlines() if line.lower().startswith("cf-placement:")), "header missing"))
+          print("Production Worker build: " + str(result.get("build", "unknown")))
+          print("Production Worker ingress colo: " + str(result.get("cloudflare_edge", "unknown")))
+          print("Production DTEK status: " + json.dumps({
+              "page": (result.get("page") or {}).get("status"),
+              "ajax": (result.get("ajax") or {}).get("status"),
+              "direct_access_available": result.get("direct_access_available"),
+          }, ensure_ascii=False))
+          PY

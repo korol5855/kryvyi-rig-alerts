@@ -52,6 +52,17 @@ class ScheduleValidationTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.validate_data(data)
 
+    def test_current_mode_rejects_stale_tomorrow_date(self):
+        data = sample_schedule()
+        data["1.1"]["tomorrow"]["date"] = "2026-12-30"
+        with self.assertRaises(ValidationError):
+            self.validate_data(data, mode="current")
+
+    def test_current_mode_accepts_waiting_for_tomorrow_on_correct_date(self):
+        data = sample_schedule()
+        groups, _ = self.validate_data(data, mode="current")
+        self.assertEqual(groups, 18)
+
     def test_rejects_gap_or_overlap(self):
         data = sample_schedule()
         data["2.1"]["today"]["slots"][0]["end"] = 600

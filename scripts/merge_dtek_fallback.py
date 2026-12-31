@@ -525,6 +525,147 @@ async def fetch_fallback():
                 )
             return response
 
+    class UkraineDtekProxyFetcher(DtekDiagnosticFetcher):
+        """Route only the official DTEK page through a public Ukrainian HTTP proxy."""
+
+        def __init__(self, *args, proxy_url, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.proxy_url = proxy_url
+
+        async def _open(self, method, target, **options):
+            if getattr(target, "host", None) == "www.dtek-dnem.com.ua":
+                options["proxy"] = self.proxy_url
+            return await super()._open(method, target, **options)
+
+    def ukraine_proxy_retry_due():
+        """The free proxy-list API allows six exports per hour per source IP."""
+        if event_name != "repository_dispatch":
+            return True
+        scheduled = parse_source_time(scheduled_at)
+        if scheduled is None:
+            return False
+        return (int(scheduled.timestamp()) // 60) % 10 == 0
+
+    async def query_dtek_via_ukraine_proxy(session, source):
+        """Try a small, bounded set of Ukrainian HTTP proxies after an Imperva block.
+
+        Only public DTEK schedule pages are sent through these third-party proxies.
+        TLS certificate verification remains enabled by Fetcher.
+        """
+        if not ukraine_proxy_retry_due():
+            print(
+                "DTEK DNEM: Ukrainian proxy retry skipped; free proxy discovery "
+                "is limited to one check every 10 minutes."
+            )
+            return {}
+
+        import aiohttp
+        from yarl import URL
+
+        export_url = (
+            "https://proxycheck.app/api/v1/public-proxies/export"
+            "?format=txt&country=UA"
+        )
+        try:
+            async with session.get(
+                export_url,
+                timeout=aiohttp.ClientTimeout(total=8),
+                allow_redirects=True,
+            ) as response:
+                if response.status != 200:
+                    print(
+                        f"DTEK DNEM: Ukrainian proxy list unavailable "
+                        f"(HTTP {response.status})."
+                    )
+                    return {}
+                raw_list = await response.text(errors="replace")
+        except Exception as exc:
+            print(
+                "DTEK DNEM: Ukrainian proxy list unavailable — "
+                f"{type(exc).__name__}."
+            )
+            return {}
+
+        proxies = []
+        for line in raw_list.splitlines():
+            candidate = line.strip().strip('"')
+            if not candidate:
+                continue
+            try:
+                parsed = URL(candidate)
+            except Exception:
+                continue
+            # aiohttp supports HTTP CONNECT proxies without adding another dependency.
+            # SOCKS entries are deliberately skipped rather than silently misused.
+            if (
+                parsed.scheme != "http"
+                or not parsed.host
+                or parsed.port is None
+                or parsed.user is not None
+                or parsed.password is not None
+            ):
+                continue
+            proxy_url = str(parsed)
+            if proxy_url not in proxies:
+                proxies.append(proxy_url)
+            if len(proxies) >= 3:
+                break
+
+        if not proxies:
+            print("DTEK DNEM: no Ukrainian HTTP proxies are currently listed.")
+            return {}
+
+        print(
+            f"DTEK DNEM: testing {len(proxies)} Ukrainian HTTP proxy "
+            "candidate(s) after the official page was blocked."
+        )
+        for proxy_url in proxies:
+            parsed = URL(proxy_url)
+            label = f"{parsed.host}:{parsed.port}"
+            try:
+                http = UkraineDtekProxyFetcher(
+                    session,
+                    source.hosts,
+                    timeout=8,
+                    source_name=source.name,
+                    proxy_url=proxy_url,
+                )
+                configure_source_user_agent(http, source)
+                result = await asyncio.wait_for(source.fetch(http, now), timeout=10)
+            except Exception as exc:
+                print(
+                    f"DTEK DNEM: Ukrainian proxy {label} failed — "
+                    f"{type(exc).__name__}."
+                )
+                continue
+
+            if not isinstance(result, dict):
+                print(f"DTEK DNEM: Ukrainian proxy {label} returned an unexpected response.")
+                continue
+
+            complete = {
+                day: day_schedule
+                for day, day_schedule in result.items()
+                if day in wanted and (
+                    is_global_emergency(day_schedule) or day_is_complete(day_schedule)[0]
+                )
+            }
+            if complete:
+                days = ", ".join(day.isoformat() for day in sorted(complete))
+                print(
+                    f"DTEK DNEM: official schedule page reached through Ukrainian "
+                    f"proxy {label}; complete confirmed data for {days}."
+                )
+                return complete
+
+            print(
+                f"DTEK DNEM: Ukrainian proxy {label} connected, but the page "
+                "did not contain a complete confirmed schedule for today/tomorrow."
+            )
+
+        print("DTEK DNEM: no tested Ukrainian HTTP proxy produced a complete schedule.")
+        return {}
+
     async def query_mirror(session, source):
         """Fetch the DTEK mirror once and preserve its successful fetch timestamp."""
         http = Fetcher(session, source.hosts, timeout=25)
@@ -608,7 +749,20 @@ async def fetch_fallback():
         if configure_source_user_agent(http, source):
             print(f"{source.name}: using the KR-Alerts HTTP User-Agent")
 
-        result = await source.fetch(http, now)
+        try:
+            result = await source.fetch(http, now)
+        except Exception as exc:
+            from ua_outages.http import SourceBlocked
+
+            if source.name != "DTEK DNEM" or not isinstance(exc, SourceBlocked):
+                raise
+            print(
+                "DTEK DNEM: direct GitHub-runner request was blocked; "
+                "trying the bounded Ukrainian-proxy fallback."
+            )
+            result = await query_dtek_via_ukraine_proxy(session, source)
+            if not result:
+                return {}
         if not isinstance(result, dict):
             print(f"{source.name}: unexpected response type")
             return {}

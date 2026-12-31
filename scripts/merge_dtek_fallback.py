@@ -152,7 +152,14 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
         entry = group_data.get(day_key)
         if not isinstance(entry, dict) or str(entry.get("date", ""))[:10] != date_text:
             continue
-        if entry.get("status") in PUBLISHED_STATUSES:
+        status = entry.get("status")
+        if status == "EmergencyShutdowns":
+            source_time = current_source_time(group_data, entry)
+            # Older emergency placeholders sometimes had no source timestamp. A fresh,
+            # fully confirmed provider snapshot is allowed to clear that legacy state.
+            if source_time is not None:
+                published.append((group, source_time))
+        elif status in {"ScheduleApplies", "NoOutages"}:
             source_time = current_source_time(group_data, entry)
             if source_time is None:
                 return False, f"{group} has published data but no comparable source timestamp"

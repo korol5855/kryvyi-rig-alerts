@@ -69,7 +69,7 @@ def normalize_schedule(data: dict, today: date | None = None) -> tuple[dict, lis
 def write_atomic(path: Path, data: dict) -> None:
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as tmp:
         json.dump(data, tmp, ensure_ascii=False, separators=(",", ":"))
-        tmp.write("\\n")
+        tmp.write("\n")
         temp_name = tmp.name
     os.replace(temp_name, path)
 

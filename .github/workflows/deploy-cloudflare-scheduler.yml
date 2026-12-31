@@ -23,6 +23,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check Cloudflare Worker JavaScript syntax
+        run: node --check cloudflare-scheduler/src/index.js
+
       - name: Deploy Cloudflare Worker with adaptive schedule trigger
         uses: cloudflare/wrangler-action@v3
         env:

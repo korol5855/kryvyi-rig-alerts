@@ -148,6 +148,8 @@ async function dtekDiagnostic(request) {
 
   const result = {
     service: "kryvyi-rig-alerts-scheduler",
+    build: "dtek-diagnostic-2026-12-31",
+    request_path: new URL(request.url).pathname,
     probe: "direct-dtek-origin",
     checked_at: new Date().toISOString(),
     cloudflare_edge: request.cf?.colo || null,
@@ -159,6 +161,7 @@ async function dtekDiagnostic(request) {
   const response = Response.json(result, {
     headers: {
       "Cache-Control": "public, max-age=55",
+      "X-KR-Worker-Build": "dtek-diagnostic-2026-12-31",
     },
   });
   await cache.put(cacheKey, response.clone());
@@ -187,7 +190,8 @@ export default {
       return new Response("Method not allowed", { status: 405 });
     }
 
-    if (url.pathname === "/dtek-diagnostic") {
+    const normalizedPath = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
+    if (normalizedPath === "/dtek-diagnostic" || (normalizedPath === "/" && url.searchParams.get("probe") === "dtek")) {
       return dtekDiagnostic(request);
     }
 
@@ -200,6 +204,8 @@ export default {
       configured: Boolean(env.GITHUB_TOKEN),
       cron: "* * * * *",
       dispatch_schedule_kyiv: "every minute, 24/7",
+      build: "dtek-diagnostic-2026-12-31",
+      request_path: url.pathname,
     });
   },
 };

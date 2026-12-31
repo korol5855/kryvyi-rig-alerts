@@ -104,7 +104,7 @@ def source_poll_interval(source):
     # once per minute so new today/tomorrow publications are not held behind
     # the upstream library's conservative three-minute default. Keep the DTEK
     # page and GitHub mirror on their documented five-minute refresh/cache.
-    if getattr(source, "name", None) == "YASNO 3/301":
+    if getattr(source, "name", None) in {"YASNO 3/301", "DTEK DNEM AJAX"}:
         return 60
     return max(int(getattr(source, "min_interval", 0) or 0), 1)
 
@@ -219,12 +219,100 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
 
 
 SOURCE_TIE_PRIORITY = {
-    # For an identical provider publication timestamp prefer the operator's own
-    # DTEK page, then the independent mirror of DTEK, then YASNO.
-    "DTEK DNEM": 30,
+    # For an identical provider publication timestamp prefer DTEK's own sources.
+    "DTEK DNEM": 40,
+    "DTEK DNEM AJAX": 35,
     "outage-data-ua dnipro": 20,
     "YASNO 3/301": 10,
 }
+
+
+def dtek_ajax_fact_payload(fact):
+    """Convert dtek-blackout-client's typed fact model to ua_outages' parser shape."""
+    if fact is None:
+        return None
+    raw_days = getattr(fact, "days", None)
+    if not isinstance(raw_days, dict) or not raw_days:
+        return None
+
+    days = {}
+    for stamp, groups in raw_days.items():
+        if not isinstance(groups, dict):
+            continue
+        converted_groups = {}
+        for group, hours in groups.items():
+            if not isinstance(hours, dict):
+                continue
+            converted_hours = {}
+            for hour, status in hours.items():
+                value = getattr(status, "value", status)
+                if isinstance(value, str):
+                    converted_hours[str(hour)] = value
+            if converted_hours:
+                converted_groups[str(group)] = converted_hours
+        if converted_groups:
+            days[str(stamp)] = converted_groups
+
+    if not days:
+        return None
+    return {
+        "today": getattr(fact, "today_ts", None),
+        "update": getattr(fact, "update", None),
+        "data": days,
+    }
+
+
+async def query_dtek_ajax(now, wanted):
+    """Read DTEK's own Yii2 AJAX fact endpoint, independently of its blocked HTML page."""
+    from dtek_client import DtekClient
+    from ua_outages.providers.dtek import parse_fact
+
+    async with DtekClient("dnem", timeout=20, retry_attempts=1) as client:
+        streets_by_city = await client.get_all_streets()
+        choices = [
+            (city, streets)
+            for city, streets in streets_by_city.items()
+            if isinstance(city, str) and isinstance(streets, list) and streets
+        ]
+        if not choices:
+            raise RuntimeError("DTEK AJAX returned no public city/street directory.")
+
+        # The schedule fact is operator-wide. Any real DnEM street is sufficient
+        # to request the same global fact block; prefer Dnipro city when available.
+        choices.sort(key=lambda item: (
+            0 if item[0].strip().casefold() in {"м. дніпро", "дніпро"} else 1,
+            item[0].casefold(),
+        ))
+        city, streets = choices[0]
+        street = str(streets[0]).strip()
+        if not street:
+            raise RuntimeError("DTEK AJAX city directory contains no usable street.")
+
+        response = await client.get_home_num(city, street)
+        payload = dtek_ajax_fact_payload(response.fact)
+        if payload is None:
+            raise RuntimeError("DTEK AJAX getHomeNum response has no confirmed fact schedule.")
+
+        schedules = parse_fact(payload)
+        found = {}
+        for day, day_schedule in schedules.items():
+            if day not in wanted:
+                continue
+            complete, reason = day_is_complete(day_schedule)
+            if not complete:
+                print(f"DTEK DNEM AJAX: {day} rejected — {reason}")
+                continue
+            found[day] = (day_schedule, "DTEK DNEM AJAX", False)
+            print(
+                f"DTEK DNEM AJAX: complete candidate for {day}, "
+                f"updated {day_schedule.updated_at.isoformat()}."
+            )
+        if not found:
+            print(
+                "DTEK DNEM AJAX: fact was retrieved, but it contains no complete "
+                "confirmed schedule for today or tomorrow."
+            )
+        return found
 
 
 def select_latest_candidates(source_results):
@@ -458,6 +546,8 @@ async def fetch_fallback():
         return found
 
     async with new_session() as session:
+        ajax_source = SimpleNamespace(name="DTEK DNEM AJAX", min_interval=60)
+
         async def collect_source(source):
             interval_seconds = source_poll_interval(source)
             if not source_poll_due(event_name, scheduled_at, interval_seconds):
@@ -467,9 +557,12 @@ async def fetch_fallback():
                 )
                 return source, {}
             try:
-                # A blocked or slow DTEK page must not hold up YASNO or the
-                # independent DTEK mirror. Each channel has its own Fetcher.
-                found = await query_provider(session, source)
+                # All four feeds are isolated: a blocked page cannot stall either
+                # DTEK's AJAX fact endpoint, the mirror, or YASNO.
+                if source.name == "DTEK DNEM AJAX":
+                    found = await query_dtek_ajax(now, wanted)
+                else:
+                    found = await query_provider(session, source)
                 if not found:
                     print(f"{source.name}: no complete confirmed candidate for today/tomorrow.")
                 return source, found
@@ -477,11 +570,10 @@ async def fetch_fallback():
                 print(f"{source.name}: unavailable — {type(exc).__name__}: {exc}")
                 return source, {}
 
-        # Query YASNO, the official DTEK page, and the DTEK mirror concurrently.
-        # Do not stop after the first source returns a schedule: compare every
-        # fresh candidate independently for today and tomorrow.
+        # Query DTEK's official AJAX fact endpoint, its HTML page, the DTEK
+        # mirror, and YASNO concurrently. Compare timestamps per calendar day.
         source_results = await asyncio.gather(
-            *(collect_source(source) for source in op.sources)
+            *(collect_source(source) for source in (*op.sources, ajax_source))
         )
         selected = select_latest_candidates(source_results)
 

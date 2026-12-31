@@ -11,6 +11,7 @@ from merge_dtek_fallback import (
     configure_source_user_agent,
     dtek_response_diagnostics,
     day_is_complete,
+    dtek_ajax_fact_payload,
     is_global_emergency,
     mirror_attention_text,
     mirror_source_timestamp,
@@ -269,6 +270,51 @@ class MultiSourceSelectionTests(unittest.TestCase):
         three_minutes = "1970-01-01T00:03:00+00:00"
         self.assertTrue(source_poll_due("repository_dispatch", three_minutes, 180))
         self.assertFalse(source_poll_due("repository_dispatch", three_minutes, 300))
+
+    def test_dtek_ajax_is_polled_every_minute(self):
+        source = SimpleNamespace(name="DTEK DNEM AJAX", min_interval=60)
+        self.assertEqual(source_poll_interval(source), 60)
+        self.assertTrue(source_poll_due(
+            "repository_dispatch",
+            "2026-12-31T01:41:38+00:00",
+            source_poll_interval(source),
+        ))
+
+    def test_dtek_ajax_fact_is_converted_for_existing_dtek_parser(self):
+        fact = SimpleNamespace(
+            today_ts=1798677600,
+            update="31.12.2026 02:45",
+            days={
+                "1798677600": {
+                    "GPV1.1": {
+                        "1": SimpleNamespace(value="yes"),
+                        "2": SimpleNamespace(value="first"),
+                    }
+                }
+            },
+        )
+        payload = dtek_ajax_fact_payload(fact)
+        self.assertEqual(payload["today"], 1798677600)
+        self.assertEqual(payload["update"], "31.12.2026 02:45")
+        self.assertEqual(
+            payload["data"]["1798677600"]["GPV1.1"],
+            {"1": "yes", "2": "first"},
+        )
+
+    def test_dtek_official_html_wins_timestamp_tie_over_its_ajax_and_mirror(self):
+        stamp = "2026-12-07T10:04:00+02:00"
+        selected = select_latest_candidates([
+            (SimpleNamespace(name="DTEK DNEM AJAX"), {
+                DATE: (FakeDay(updated_at=parse_source_time(stamp)), "DTEK DNEM AJAX", False),
+            }),
+            (SimpleNamespace(name="outage-data-ua dnipro"), {
+                DATE: (FakeDay(updated_at=parse_source_time(stamp)), "outage-data-ua dnipro", False),
+            }),
+            (SimpleNamespace(name="DTEK DNEM"), {
+                DATE: (FakeDay(updated_at=parse_source_time(stamp)), "DTEK DNEM", False),
+            }),
+        ])
+        self.assertEqual(selected[DATE][1], "DTEK DNEM")
 
     def test_dnipro_yasno_public_api_is_polled_every_minute(self):
         yasno = SimpleNamespace(name="YASNO 3/301", min_interval=180)

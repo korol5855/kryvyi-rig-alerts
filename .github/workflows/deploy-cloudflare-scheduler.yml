@@ -35,6 +35,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.177.0"
           workingDirectory: cloudflare-scheduler
           command: deploy
 
@@ -75,6 +76,7 @@ jobs:
           result = json.loads(Path("/tmp/dtek-edge-diagnostic.json").read_text(encoding="utf-8"))
           headers = Path("/tmp/dtek-edge-diagnostic-headers.txt").read_text(encoding="utf-8", errors="replace")
           print("Cloudflare Worker build header: " + next((line.strip() for line in headers.splitlines() if line.lower().startswith("x-kr-worker-build:")), "missing"))
+          print("Cloudflare execution placement: " + next((line.strip() for line in headers.splitlines() if line.lower().startswith("cf-placement:")), "header missing"))
           print("Direct DTEK origin diagnostic through the exact Cloudflare Worker version:")
           print(json.dumps(result, ensure_ascii=False, indent=2))
           if result.get("probe") != "direct-dtek-origin":

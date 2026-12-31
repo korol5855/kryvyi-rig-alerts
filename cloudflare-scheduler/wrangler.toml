@@ -7,4 +7,5 @@ preview_urls = true
 crons = ["* * * * *"]
 
 [placement]
+mode = "targeted"
 hostname = "www.dtek-dnem.com.ua"

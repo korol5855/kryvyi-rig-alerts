@@ -220,7 +220,7 @@ async def fetch_fallback():
     """Try YASNO, the official DTEK page, then the DTEK mirror — once per source."""
     from ua_outages import EMERGENCY, Fetcher, now_kyiv, operator
     from ua_outages.http import new_session
-    from ua_outages.providers.dtek import OutageDataUa, MIRROR_URL, parse_mirror
+    from ua_outages.providers.dtek import OutageDataUa
 
     op = operator("dtek-dnem")
     if not op:
@@ -245,8 +245,9 @@ async def fetch_fallback():
     async def query_mirror(session, source):
         """Fetch the DTEK mirror once and preserve its successful fetch timestamp."""
         http = Fetcher(session, source.hosts, timeout=25)
-        response = await http.get(MIRROR_URL.format(region=source.region))
-        payload = response.json()
+        # Use the provider's own read/classification path so its reserve-based
+        # emergency handling stays in sync with the maintained upstream parser.
+        payload, schedules = await source._read(http, now)
         mirror_timestamp = mirror_source_timestamp(payload)
         if mirror_timestamp is None:
             print(
@@ -258,9 +259,11 @@ async def fetch_fallback():
         notice = mirror_attention_text(payload)
         if notice:
             print(f"{source.name}: operator attention: {notice}")
-        schedules = parse_mirror(payload, now, source.groups)
         found = {}
-        global_emergency = is_global_emergency_notice(notice)
+        global_emergency = (
+            source._in_emergency(payload, now)
+            or is_global_emergency_notice(notice)
+        )
         if global_emergency:
             # The mirror banner is the operator's raw warning. Its wording can be split
             # across sentences before the upstream parser classifies it. Preserve that

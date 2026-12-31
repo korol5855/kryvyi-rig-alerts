@@ -30,6 +30,31 @@ def configure_source_user_agent(http, source):
     return False
 
 
+
+def dtek_response_diagnostics(response):
+    """Summarize a blocked response without logging cookies or its full body."""
+    headers = getattr(response, "headers", {}) or {}
+    body = response.text()[:250_000].casefold()
+    markers = (
+        ("imperva", ("incapsula", "_incapsula_resource", "imperva")),
+        ("cloudflare", ("cf-chl-", "challenge-platform", "cloudflare")),
+        ("captcha", ("captcha", "verify you are human", "robot check")),
+        ("access-denied", ("access denied", "request rejected", "forbidden")),
+    )
+    found = [name for name, phrases in markers if any(phrase in body for phrase in phrases)]
+    parts = [
+        f"status={getattr(response, 'status', 'unknown')}",
+        f"url={str(getattr(response, 'url', '')).split('?')[0]}",
+        f"body_bytes={len(getattr(response, 'body', b''))}",
+        f"body_markers={','.join(found) if found else 'none'}",
+    ]
+    for name in ("Server", "Via", "CF-Ray", "CF-Mitigated", "X-Iinfo", "X-CDN", "Content-Type"):
+        value = headers.get(name)
+        if value:
+            parts.append(f"{name.lower()}={str(value)[:160]}")
+    return "; ".join(parts)
+
+
 def parse_source_time(value):
     """Return an aware timestamp, or None when the source did not provide one."""
     if isinstance(value, datetime):
@@ -252,6 +277,22 @@ async def fetch_fallback():
     wanted = {now.date(), now.date() + timedelta(days=1)}
     selected = {}
 
+    class DtekDiagnosticFetcher(Fetcher):
+        """Capture safe response metadata from the existing DTEK request; never retry it."""
+
+        def __init__(self, *args, source_name, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.source_name = source_name
+
+        async def get(self, url, *, params=None, headers=None, answers=()):
+            response = await super().get(url, params=params, headers=headers, answers=answers)
+            if response.status == 403:
+                print(
+                    f"{self.source_name}: HTTP 403 response details: "
+                    f"{dtek_response_diagnostics(response)}"
+                )
+            return response
+
     async def query_mirror(session, source):
         """Fetch the DTEK mirror once and preserve its successful fetch timestamp."""
         http = Fetcher(session, source.hosts, timeout=25)
@@ -325,7 +366,10 @@ async def fetch_fallback():
         return found
 
     async def query_provider(session, source):
-        http = Fetcher(session, source.hosts, timeout=25)
+        if getattr(source, "name", None) == "DTEK DNEM":
+            http = DtekDiagnosticFetcher(session, source.hosts, timeout=25, source_name=source.name)
+        else:
+            http = Fetcher(session, source.hosts, timeout=25)
         if isinstance(source, OutageDataUa):
             return await query_mirror(session, source)
 

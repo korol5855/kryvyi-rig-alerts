@@ -39,7 +39,7 @@
   var scheduleLightBase=(theme==="kr-snow"||theme==="kr-aurora")&&savedPage==="schedule";
   document.documentElement.setAttribute("data-krr-theme",scheduleLightBase?"kr-original":theme);
   document.documentElement.setAttribute("data-krr-selected-theme",theme);
-  if(scheduleLightBase) document.documentElement.setAttribute("data-krr-daily-shell","snow");
+  if(scheduleLightBase&&(theme==="kr-snow"||theme==="kr-aurora")) document.documentElement.setAttribute("data-krr-daily-shell","snow");
 })();
 </script>
 <style id="krr-theme-tokens">
@@ -2483,14 +2483,15 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const circumference=2*Math.PI*r;
    const arcClass=elapsedType?'dash-arc dash-arc-elapsed dash-arc-elapsed-'+elapsedType:(current?'dash-arc-current':'dash-arc');
    const auroraElapsed=elapsedType&&(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';
+   const forestElapsed=elapsedType&&(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-forest';
    const originalElapsed=elapsedType&&(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-original';
-   const arcStroke=auroraElapsed?(elapsedType==='on'?'#65713A':elapsedType==='off'?'#804B3C':'#625F59'):originalElapsed?(elapsedType==='on'?'#15513D':elapsedType==='off'?'#63313A':'#414D59'):color;
+   const arcStroke=forestElapsed?(elapsedType==='on'?'#738B60':elapsedType==='off'?'#304B3A':'#52675A'):auroraElapsed?(elapsedType==='on'?'#65713A':elapsedType==='off'?'#804B3C':'#625F59'):originalElapsed?(elapsedType==='on'?'#15513D':elapsedType==='off'?'#63313A':'#414D59'):color;
    arcs+='<circle class="'+arcClass+'" cx="112" cy="112" r="'+r+'" fill="none" stroke="'+arcStroke+'" stroke-opacity="'+opacity+'" stroke-width="'+w+'" stroke-linecap="butt" stroke-dasharray="'+arcLen+' '+(circumference-arcLen)+'" stroke-dashoffset="'+(-a/1440*circumference)+'" transform="rotate(-90 112 112)"/>';
   }
   for(const p of schedule){
-   const current=!!active&&active.a===p.a&&active.b===p.b&&active.type===p.type,aurora24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snow24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow';
-   const baseColor=aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):snow24?(p.type==='on'?'#8bc9a8':p.type==='off'?'#e2a0aa':'#e5dcf2'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
-   const currentColor=aurora24||snow24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
+   const current=!!active&&active.a===p.a&&active.b===p.b&&active.type===p.type,aurora24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snow24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow',forest24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-forest';
+   const baseColor=forest24?(p.type==='on'?'#B8CDA0':p.type==='off'?'#30483A':'#586F60'):aurora24?(p.type==='on'?'#B7C96A':p.type==='off'?'#D98268':'#A9A39A'):snow24?(p.type==='on'?'#8bc9a8':p.type==='off'?'#e2a0aa':'#e5dcf2'):(p.type==='off'?'#8f4652':p.type==='on'?'#287e68':'#64748b');
+   const currentColor=forest24||aurora24||snow24?baseColor:(p.type==='off'?'#d96a77':p.type==='on'?'#48cba2':'#aab8c8');
    const split=showElapsed?Math.max(p.a,Math.min(p.b,elapsedMinute)):p.a;
    const currentState=showElapsed&&!!livePeriod&&livePeriod.a===p.a&&livePeriod.b>=p.b&&livePeriod.state===p.type;
    // Center the live arc on the base track and make it wide enough to cover the track beneath it.
@@ -2501,7 +2502,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    if(p.b>split)addArc(split,p.b,currentState?currentColor:baseColor,arcRadius,arcWidth,currentState);
   }
   let ticks='',labels='';
-  const aurora24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';
+  const aurora24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',forest24=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-forest';
   for(let h=0;h<24;h++){
    const angle=h/24*Math.PI*2-Math.PI/2;
    // Enlarge only the hour labels belonging to the currently active interval.
@@ -2514,10 +2515,10 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    const elapsedHour=showElapsed&&h*60<emphasizedBoundary&&!inActive;
    const hourPeriod=schedule.find(p=>h*60>=p.a&&h*60<p.b);
    const hourState=hourPeriod?.type||'unknown';
-   const hourColor=hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A';
+   const hourColor=forest24?(hourState==='on'?'#D9E8C3':hourState==='off'?'#9CB09D':'#718678'):hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A';
    const p1=polar(inActive?95:96,angle),p2=polar(inActive?100:99,angle),pt=polar(inActive?108:105,angle);
-   const tickColor=elapsedHour?'#71839a':aurora24?hourColor:(inActive?'#ffffff':'#61758c');
-   const labelColor=aurora24?hourColor:(inActive?'#ffffff':elapsedHour?'#8495a9':'#b8c8d9');
+   const tickColor=elapsedHour?(forest24?'#667A6C':'#71839a'):(aurora24||forest24)?hourColor:(inActive?'#ffffff':'#61758c');
+   const labelColor=(aurora24||forest24)?hourColor:(inActive?'#ffffff':elapsedHour?'#8495a9':'#b8c8d9');
    ticks+='<line class="dial-hour-tick '+(elapsedHour?'past':inActive?'current':'future')+'" x1="'+p1.x.toFixed(2)+'" y1="'+p1.y.toFixed(2)+'" x2="'+p2.x.toFixed(2)+'" y2="'+p2.y.toFixed(2)+'" stroke="'+tickColor+'" stroke-opacity="'+(elapsedHour?'.48':'1')+'" stroke-width="'+(inActive?'2':'1')+'" stroke-linecap="round"/>';
    labels+='<text class="dial-hour-label '+(inActive?'current':elapsedHour?'past':'future')+'" x="'+pt.x.toFixed(2)+'" y="'+(pt.y+2.8).toFixed(2)+'" text-anchor="middle" font-size="'+(inActive?'8.4':'6.5')+'" font-weight="'+(inActive?'750':'500')+'" fill="'+labelColor+'" fill-opacity="1">'+String(h).padStart(2,'0')+'</text>';
   }
@@ -2527,12 +2528,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const countdown=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(v=>String(v).padStart(2,'0')).join(':');
   const state=active?.type==='off'?'off':active?.type==='on'?'on':'unknown';
   const selectedTheme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme')||'kr-original';
-  const countdownColor=state==='off'?(selectedTheme==='kr-aurora'?'#D98268':selectedTheme==='kr-snow'?'#b83245':'#ff5a6a'):state==='on'?(selectedTheme==='kr-aurora'?'#B7C96A':selectedTheme==='kr-snow'?'#08734f':'#34e3a4'):(selectedTheme==='kr-aurora'?'#A9A39A':selectedTheme==='kr-snow'?'#60788d':'#91a4ba');
+  const countdownColor=state==='off'?(selectedTheme==='kr-forest'?'#D8C1B7':selectedTheme==='kr-aurora'?'#D98268':selectedTheme==='kr-snow'?'#b83245':'#ff5a6a'):state==='on'?(selectedTheme==='kr-forest'?'#B8CDA0':selectedTheme==='kr-aurora'?'#B7C96A':selectedTheme==='kr-snow'?'#08734f':'#34e3a4'):(selectedTheme==='kr-forest'?'#9DB1A1':selectedTheme==='kr-aurora'?'#A9A39A':selectedTheme==='kr-snow'?'#60788d':'#91a4ba');
   return '<svg viewBox="0 0 224 224" role="img" aria-label="24-годинний графік групи '+safeText(displayGroup(key))+'">'+
    '<circle cx="112" cy="112" r="'+baseR+'" fill="none" stroke="#26384d" stroke-width="14"/>'+arcs+
    '<circle cx="112" cy="112" r="65" fill="none" stroke="#26384d" stroke-width="1.5"/>'+
    ticks+labels+
-   '<line class="dash-hand" x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="'+(aurora24?(state==='on'?'#9EAE55':state==='off'?'#C2735D':'#918C84'):'#53d3ff')+'" stroke-width="2.8" stroke-linecap="round"/>'+
+   '<line class="dash-hand" x1="'+inner.x.toFixed(2)+'" y1="'+inner.y.toFixed(2)+'" x2="'+outer.x.toFixed(2)+'" y2="'+outer.y.toFixed(2)+'" stroke="'+(forest24?'#D7C45A':aurora24?(state==='on'?'#9EAE55':state==='off'?'#C2735D':'#918C84'):'#53d3ff')+'" stroke-width="2.8" stroke-linecap="round"/>'+
    '</svg><div class="dash-dial-center">'+
    '<span class="dash-center-label">'+label+'</span>'+
    '<b class="dash-center-countdown '+state+'" id="dashCenterCountdown" style="color:'+countdownColor+'!important;-webkit-text-fill-color:'+countdownColor+'!important">'+countdown+'</b>'+
@@ -2560,18 +2561,18 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    return svg('cloud',cloud);
   }
   function dayWeatherMarkup(e,sec,key){
-   const slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow',temps=(window.krrHourlyTemps&&window.krrHourlyTemps[dayKey])||[],codes=(window.krrHourlyCodes&&window.krrHourlyCodes[dayKey])||[],days=(window.krrHourlyIsDay&&window.krrHourlyIsDay[dayKey])||[],segments=[];let on=0,off=0,unknown=0;
+   const slots=parts(e).sort((a,b)=>a.a-b.a),valid=['ScheduleApplies','NoOutages'].includes(e?.status),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow',forestTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-forest',temps=(window.krrHourlyTemps&&window.krrHourlyTemps[dayKey])||[],codes=(window.krrHourlyCodes&&window.krrHourlyCodes[dayKey])||[],days=(window.krrHourlyIsDay&&window.krrHourlyIsDay[dayKey])||[],segments=[];let on=0,off=0,unknown=0;
    if(e?.status==='NoOutages'){on=1440;for(let h=0;h<24;h++)segments.push({type:'on',from:0,to:60})}
    else if(valid){let cursor=0;slots.forEach(x=>{if(x.a>cursor){on+=x.a-cursor;segments.push({from:cursor,to:x.a,type:'on'})}const a=Math.max(cursor,x.a),b=Math.min(1440,x.b);if(b>a){if(x.type==='off')off+=b-a;else if(x.type==='on')on+=b-a;else unknown+=b-a;segments.push({from:a,to:b,type:x.type})}cursor=Math.max(cursor,b)});if(cursor<1440){on+=1440-cursor;segments.push({from:cursor,to:1440,type:'on'})}}
    else unknown=1440;
    const total=(m)=>Math.floor(m/60)+' год '+(m%60)+' хв',summary='<div class="dayweather-summary"><div class="dayweather-total on"><small>Зі світлом</small><strong>'+(valid?total(on):'—')+'</strong></div><div class="dayweather-total off"><small>Відключень</small><strong>'+(valid?total(off):'—')+'</strong></div></div>';
-   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#176c4c'):x.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;const states=[...new Set(inside.map(x=>x.type))],stateClass=states.length>1?' mixed':((snowTheme||auroraTheme)?(states.length===0?' unknown':states.length===1?' '+states[0]:''):'');return '<div class="dayweather-hour'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'!important">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
+   const tiles=Array.from({length:24},(_,h)=>{const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[];inside.forEach(x=>{const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,c=x.type==='on'?(forestTheme?'#B8CDA0':auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#176c4c'):x.type==='off'?(forestTheme?'#30483A':auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#922f3b'):(forestTheme?'#586F60':auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');colors.push(c+' '+left+'%',c+' '+right+'%')});const bg=colors.length?'linear-gradient(90deg,'+colors.join(',')+')':(forestTheme?'#586F60':auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#344456'),t=temps[h],temp=Number.isFinite(Number(t))?Math.round(Number(t))+'°':'—',icon=dayWeatherIcon(codes[h],days[h]),current=dayKey==='today'&&Math.floor(sec/3600)===h;const states=[...new Set(inside.map(x=>x.type))],stateClass=states.length>1?' mixed':((snowTheme||auroraTheme||forestTheme)?(states.length===0?' unknown':states.length===1?' '+states[0]:''):'');return '<div class="dayweather-hour'+stateClass+' '+(current?'current':'')+'" style="background:'+bg+'!important">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b><span class="dayweather-weather">'+icon+'<em>'+temp+'</em></span></div>'}).join('');
    return '<div class="dayweather-layout '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div><div class="dayweather-legend"><span><i class="on"></i>Є світло</span><span><i class="off"></i>Відключення</span><span><i class="unknown"></i>Немає даних</span></div></div>'+summary+'<p class="dayweather-note">Температура — погодинний прогноз. Графік — для групи '+safeText(displayGroup(key))+'.</p></div>';
   }
 
   function dailyForecast18Markup(keys,sec){
    const cards=keys.map(key=>{
-    const e=entryFor(key),slots=normalizedDailySlots(e),valid=['ScheduleApplies','NoOutages'].includes(e?.status),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),segments=[];
+    const e=entryFor(key),slots=normalizedDailySlots(e),valid=['ScheduleApplies','NoOutages'].includes(e?.status),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',forestTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-forest',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})(),segments=[];
     let on=0,off=0;
     if(e?.status==='NoOutages'){on=1440;segments.push({from:0,to:1440,type:'on'})}
     else if(valid){
@@ -2591,12 +2592,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const tiles=Array.from({length:24},(_,h)=>{
      const a=h*60,b=a+60,inside=segments.filter(x=>x.to>a&&x.from<b),colors=[],borderColors=[];
      inside.forEach(x=>{
-      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(auroraTheme?'#69CDB9':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(auroraTheme?'#D88EAE':snowTheme?'#f0c4cb':'#922f3b'):(auroraTheme?'#A69BC8':snowTheme?'#e5dcf2':'#52677e'),borderColor=x.type==='on'?(auroraTheme?'#42BCA9':snowTheme?'#70b991':color):x.type==='off'?(auroraTheme?'#C778A1':snowTheme?'#d48794':color):(auroraTheme?'#8EABC4':snowTheme?'#c7b1e2':color);
+      const left=(Math.max(a,x.from)-a)/60*100,right=(Math.min(b,x.to)-a)/60*100,color=x.type==='on'?(forestTheme?'#B8CDA0':auroraTheme?'#69CDB9':snowTheme?'#bfe5d0':'#176c4c'):x.type==='off'?(forestTheme?'#30483A':auroraTheme?'#D88EAE':snowTheme?'#f0c4cb':'#922f3b'):(forestTheme?'#586F60':auroraTheme?'#A69BC8':snowTheme?'#e5dcf2':'#52677e'),borderColor=x.type==='on'?(forestTheme?'#8DA77C':auroraTheme?'#42BCA9':snowTheme?'#70b991':color):x.type==='off'?(forestTheme?'#627768':auroraTheme?'#C778A1':snowTheme?'#d48794':color):(forestTheme?'#718779':auroraTheme?'#8EABC4':snowTheme?'#c7b1e2':color);
       colors.push(color+' '+left+'%',color+' '+right+'%');
       borderColors.push(borderColor+' '+left+'%',borderColor+' '+right+'%');
      });
-     const states=[...new Set(inside.map(x=>x.type))],auroraUniform=states.length===1?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}[states[0]]:states.length===0?'#A69BC8':null,bg=auroraTheme?(auroraUniform||(colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)')):colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456';
-     const current=dayKey==='today'&&Math.floor(sec/3600)===h,stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed',mixedSnow=snowTheme&&!auroraTheme&&states.length>1,tileStyle=mixedSnow?'background:'+bg+'!important;background-image:'+bg+'!important;border:1px solid #bdcbd5!important;':'background:'+bg+((auroraTheme||(snowTheme&&states.length>1))?'!important':'');
+     const states=[...new Set(inside.map(x=>x.type))],forestUniform=states.length===1?{on:'#B8CDA0',off:'#30483A',unknown:'#586F60'}[states[0]]:states.length===0?'#586F60':null,auroraUniform=states.length===1?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}[states[0]]:states.length===0?'#A69BC8':null,bg=forestTheme?(forestUniform||(colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#586F60')):auroraTheme?(auroraUniform||(colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'linear-gradient(120deg,#948AB5 0%,#A69BC8 52%,#8EABC4 100%)')):colors.length?'linear-gradient(90deg,'+colors.join(',')+')':'#344456';
+     const current=dayKey==='today'&&Math.floor(sec/3600)===h,stateClass=states.length===0?' unknown':states.length===1?' '+states[0]:' mixed',mixedSnow=snowTheme&&!auroraTheme&&states.length>1,mixedForest=forestTheme&&states.length>1,tileStyle=mixedForest?'background:'+bg+'!important;background-image:'+bg+'!important;border:1px solid #627768!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;':mixedSnow?'background:'+bg+'!important;background-image:'+bg+'!important;border:1px solid #bdcbd5!important;':'background:'+bg+((auroraTheme||(snowTheme&&states.length>1)||forestTheme)?'!important':'');
      return '<div class="dayweather-hour no-weather'+stateClass+' '+(current?'current':'')+'" style="'+tileStyle+'">'+(current?'<i>ЗАРАЗ</i>':'')+'<b>'+pad2(h)+'<sup>00</sup></b></div>';
     }).join('');
     return '<div class="dayweather-layout dayweather-no-weather '+(isPinnedGroup(key)?'selected-group-card':'')+'"><div class="dayweather-group-label">ГРУПА '+safeText(displayGroup(key))+'</div><div class="dayweather-card"><div class="dayweather-grid">'+tiles+'</div></div></div>';
@@ -2605,15 +2606,15 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   }
 
   function dtekGridMarkup(e,sec,key){
-   const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=document.documentElement.getAttribute('data-krr-selected-theme')==='kr-snow',minute=dayKey==='today'?sec/60:0;
+   const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=document.documentElement.getAttribute('data-krr-selected-theme')==='kr-snow',forestTheme=document.documentElement.getAttribute('data-krr-selected-theme')==='kr-forest',minute=dayKey==='today'?sec/60:0;
    const tiles=Array.from({length:24},(_,hour)=>{
     const from=hour*60,to=from+60,partsInHour=[];let cursor=from;
     slots.forEach(x=>{const a=Math.max(from,x.a),b=Math.min(to,x.b);if(b<=a)return;if(a>cursor)partsInHour.push({a:cursor,b:a,type:'unknown'});partsInHour.push({a,b,type:x.type==='on'?'on':x.type==='off'?'off':'unknown'});cursor=Math.max(cursor,b)});
     if(cursor<to)partsInHour.push({a:cursor,b:to,type:'unknown'});
-    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#176c4c'):p.type==='off'?(auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#922f3b'):(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
+    const stops=[];partsInHour.forEach(p=>{const c=p.type==='on'?(forestTheme?'#B8CDA0':auroraTheme?'#B7C96A':snowTheme?'#8bc9a8':'#176c4c'):p.type==='off'?(forestTheme?'#30483A':auroraTheme?'#D98268':snowTheme?'#e2a0aa':'#922f3b'):(forestTheme?'#586F60':auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');stops.push(c+' '+(((p.a-from)/60)*100).toFixed(2)+'%',c+' '+(((p.b-from)/60)*100).toFixed(2)+'%')});
     const current=dayKey==='today'&&hour===Math.floor(minute/60),secondHalf=minute%60>=30;
     const states=[...new Set(partsInHour.map(p=>p.type))],tileState=states.length>1?'mixed':(states[0]||'unknown');
-    const fill=stops.length?'linear-gradient(90deg,'+stops.join(',')+')':(auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');
+    const fill=stops.length?'linear-gradient(90deg,'+stops.join(',')+')':(forestTheme?'#586F60':auroraTheme?'#A9A39A':snowTheme?'#e5dcf2':'#52677e');
     const snowSegments=snowTheme?partsInHour.map(p=>{const c=p.type==='on'?'#8bc9a8':p.type==='off'?'#e2a0aa':'#e5dcf2';return '<div class="dtek-grid-snow-segment" style="left:'+(((p.a-from)/60)*100).toFixed(3)+'%;width:'+(((p.b-p.a)/60)*100).toFixed(3)+'%;background:'+c+'"></div>'}).join(''):'';
     const title=partsInHour.map(p=>clockFormat(p.a)+'–'+clockFormat(p.b)+' '+(p.type==='on'?'Світло':p.type==='off'?'Відключення':'Немає даних')).join(' · ');
     return '<div class="dtek-grid-hour '+tileState+(current?' current'+(secondHalf?' second-half':''):'')+'" style="--hour-fill:'+fill+';background:'+(snowTheme?'transparent':fill)+'" title="'+title.replace(/"/g,'&quot;')+'">'+snowSegments+'<span>'+pad2(hour)+':00</span><b>'+(hour===23?'24:00':pad2(hour+1)+':00')+'</b>'+(current?'<i>ЗАРАЗ</i>':'')+'</div>';
@@ -2625,7 +2626,9 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   function agendaMarkup(e,sec){const slots=parts(e).sort((a,b)=>a.a-b.a),minute=sec/60;if(!slots.length)return '<div class="dash-agenda-empty">Немає даних для розкладу на цю добу.</div>';let html='<div class="dash-agenda-countdown"><span id="dashAgendaLabel">До наступної зміни</span><b id="dashAgendaCountdown">--:--:--</b></div>';slots.forEach(x=>{const current=dayKey==='today'&&minute>=x.a&&minute<x.b,past=dayKey==='today'&&x.b<=minute,type=x.type==='on'?'on':x.type==='off'?'off':'unknown',label=type==='on'?'Світло є':type==='off'?'Без світла':'Немає даних';html+='<div class="dash-agenda-row '+type+(past?' past':'')+(current?' current':'')+'"><time>'+clockFormat(x.a)+'–'+clockFormat(x.b)+'</time><span>'+label+'</span>'+(current?'<em>ЗАРАЗ</em>':past?'<small>МИНУЛО</small>':'<small>ЗА ГРАФІКОМ</small>')+'</div>';});return html;}
  function scaleMarkup(e,sec){
   const theme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme')||'kr-original';
-  const palette=theme==='kr-aurora'
+  const palette=theme==='kr-forest'
+   ?{on:'#B8CDA0',off:'#30483A',unknown:'#586F60',edge:'rgba(190,214,154,.38)',text:'#E4EDDF'}
+   :theme==='kr-aurora'
    ?{
      on:'#B7C96A',
      off:'#D98268',
@@ -2675,7 +2678,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
 }
  function statusBulbMarkup(label,state){
   if(state!=='on'&&state!=='off')return label;
-  const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',color=state==='on'?'#ffd34e':'#8b98a5';
+  const selectedTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme')),auroraTheme=selectedTheme==='kr-aurora',color=state==='on'?(selectedTheme==='kr-forest'?'#D7C45A':'#ffd34e'):(selectedTheme==='kr-forest'?'#92A397':'#8b98a5');
   return '<span class="status-bulb-wrap"><svg class="status-bulb '+state+'" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M-8-2a8 8 0 1 1 16 0c0 3-2 5-4 7-1 1-1 2-1 3h-6c0-1 0-2-1-3-2-2-4-4-4-7ZM-2 12h4M-1 16h2M-12-2h-3M12-2h3M0-14v-3M-10-11l-2-2M10-11l2-2" fill="none" stroke="'+color+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'+'</svg><span>'+label+'</span></span>';
  }
   function smoothColorStops(stops){
@@ -2695,7 +2698,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  // Per-second path: only the clock, countdown and progress bar change between minutes.
  function tickOne(key,suffix,sec){
   if(!key)return;
-  const e=entryFor(key),p=e?period(e,sec,key):null,idleNotice=noOutagesNoticeFor(key,sec),hero=$('dashHero'),noticeNode=$('dashNoOutagesNotice'),auroraClock=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';
+  const e=entryFor(key),p=e?period(e,sec,key):null,idleNotice=noOutagesNoticeFor(key,sec),hero=$('dashHero'),noticeNode=$('dashNoOutagesNotice'),auroraClock=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-forest';
   if(hero){hero.classList.toggle('dash-no-outages',Boolean(idleNotice));if(auroraClock){hero.classList.toggle('clock-state-on',p?.state==='on');hero.classList.toggle('clock-state-off',p?.state==='off');hero.classList.toggle('clock-state-unknown',!p||!['on','off'].includes(p.state));}}
   if(noticeNode){noticeNode.hidden=!idleNotice;if(idleNotice){const title=noticeNode.querySelector('[data-no-outages-title]'),detail=noticeNode.querySelector('[data-no-outages-detail]');if(title)title.textContent=idleNotice.title||'На сьогодні відключень не планується';if(detail)detail.textContent=idleNotice.detail;}}
   center=$('dashCenterCountdown'+suffix),centerLabel=center?.parentElement?.querySelector('.dash-center-label'),dtekGridCountdown=$('dtekGridCountdown'),altCenter=$('dashAltCountdown'),altLabel=$('dashAltLabel'),altNext=$('dashAltNext'),agendaCenter=$('dashAgendaCountdown'),agendaLabel=$('dashAgendaLabel'),agendaNext=$('dashAgendaNext'),minimalCenter=$('dashMinimalCountdown'),minimalLabel=$('dashMinimalLabel'),minimalNext=$('dashMinimalNext'),scaleNow=$('dashScaleNow');
@@ -2836,14 +2839,14 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     const label=klass==='on'?'Світло є':klass==='off'?'Без світла':klass==='mixed'?'Змішаний період':'Немає даних';
     const currentClass=h===currentHour&&(key===selectedGroup||key===selectedGroup2)?' selected-col':'';
     let mixedStyle='';
-    const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
+    const selectedTheme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'),auroraTheme=selectedTheme==='kr-aurora',forestTheme=selectedTheme==='kr-forest',snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||selectedTheme==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
     if(klass==='on'||klass==='off'){
-     const fill=auroraTheme?(klass==='on'?'#69CDB9':'#D88EAE'):snowTheme?(klass==='on'?'#79c99a':'#e88f9c'):(klass==='on'?'#176c4c':'#922f3b');
-     const edge=auroraTheme?(klass==='on'?'#42BCA9':'#C778A1'):snowTheme?(klass==='on'?'#65b98c':'#d87988'):fill;
+     const fill=forestTheme?(klass==='on'?'#B8CDA0':'#30483A'):auroraTheme?(klass==='on'?'#69CDB9':'#D88EAE'):snowTheme?(klass==='on'?'#79c99a':'#e88f9c'):(klass==='on'?'#176c4c':'#922f3b');
+     const edge=forestTheme?(klass==='on'?'#8DA77C':'#49634F'):auroraTheme?(klass==='on'?'#42BCA9':'#C778A1'):snowTheme?(klass==='on'?'#65b98c':'#d87988'):fill;
      mixedStyle=auroraTheme?' style="background:'+fill+'!important;background-color:'+fill+'!important;background-image:none!important;border-color:'+edge+'!important" ':' style="background:'+fill+'!important;background-color:'+fill+'!important;background-image:none!important;border-color:'+edge+'!important" ';
     }
     if(klass==='mixed'){
-     const colors=auroraTheme?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}:snowTheme?{on:'#79c99a',off:'#e88f9c',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
+     const colors=forestTheme?{on:'#B8CDA0',off:'#30483A',unknown:'#586F60'}:auroraTheme?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}:snowTheme?{on:'#79c99a',off:'#e88f9c',unknown:'#e5dcf2'}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'},segments=slots.map(slot=>({a:Math.max(start,slot.a),b:Math.min(end,slot.b),type:slot.type})).filter(slot=>slot.b>slot.a).sort((a,b)=>a.a-b.a||a.b-b.b);
      const stops=[];let cursor=start;
      segments.forEach(segment=>{
       const a=Math.max(cursor,segment.a),b=segment.b;
@@ -2879,12 +2882,12 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
  }
  function durationLabel(minutes){const h=Math.floor(minutes/60),m=Math.round(minutes%60),n=h%10,word=n===1&&h%100!==11?'година':n>=2&&n<=4&&(h%100<12||h%100>14)?'години':'годин';return h+' '+word+(m?' '+m+' хв':'');}
  function twelveMarkup(e,sec,key){
-  const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow',minute=sec/60,half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
+  const slots=parts(e).sort((a,b)=>a.a-b.a),auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',snowTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow',forestTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-forest',minute=sec/60,half=dayKey==='today'&&minute>=720?720:0,halfEnd=half+720,elapsed=dayKey==='today'?Math.max(half,Math.min(halfEnd,minute)):half;
   const active=dayKey==='today'?slots.find(x=>minute>=x.a&&minute<x.b):null,state=active?.type||'unknown';
   const polar=(r,a)=>({x:150+r*Math.cos(a),y:150+r*Math.sin(a)}),radius=101,circ=2*Math.PI*radius;
   let arcs='';
   const point=(m,r)=>{const a=((m-half)/720)*Math.PI*2-Math.PI/2;return {x:150+r*Math.cos(a),y:150+r*Math.sin(a)}};
-  const visibleSlots=slots.map(x=>({slot:x,start:Math.max(half,x.a),end:Math.min(halfEnd,x.b),color:auroraTheme?(x.type==='on'?'#B7C96A':x.type==='off'?'#D98268':'#A9A39A'):snowTheme?(x.type==='on'?'#8bc9a8':x.type==='off'?'#e2a0aa':'#e5dcf2'):(x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd'),current:dayKey==='today'&&!!active&&active.a===x.a&&active.b===x.b&&active.type===x.type,r:radius})).filter(x=>x.end>x.start);
+  const visibleSlots=slots.map(x=>({slot:x,start:Math.max(half,x.a),end:Math.min(halfEnd,x.b),color:forestTheme?(x.type==='on'?'#B8CDA0':x.type==='off'?'#30483A':'#586F60'):auroraTheme?(x.type==='on'?'#B7C96A':x.type==='off'?'#D98268':'#A9A39A'):snowTheme?(x.type==='on'?'#8bc9a8':x.type==='off'?'#e2a0aa':'#e5dcf2'):(x.type==='off'?'#ff596b':x.type==='on'?'#35dfa0':'#9aaabd'),current:dayKey==='today'&&!!active&&active.a===x.a&&active.b===x.b&&active.type===x.type,r:radius})).filter(x=>x.end>x.start);
   visibleSlots.forEach(({slot:x,start,end,color,current,r:ringRadius})=>{
    const ringCirc=2*Math.PI*ringRadius;
    const drawPart=(a,b,opacity,strokeColor=color,partClass='',strokeWidth=17)=>{
@@ -2894,7 +2897,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
    };
    const split=dayKey==='today'?Math.max(start,Math.min(end,minute)):start;
    const originalTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-original';
-   const elapsedColor=auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):snowTheme?(x.type==='on'?'#5F987A':x.type==='off'?'#A86F79':'#9180AA'):originalTheme?(x.type==='on'?'#15513D':x.type==='off'?'#63313A':'#414D59'):color;
+   const elapsedColor=forestTheme?(x.type==='on'?'#738B60':x.type==='off'?'#304B3A':'#52675A'):auroraTheme?(x.type==='on'?'#65713A':x.type==='off'?'#804B3C':'#625F59'):snowTheme?(x.type==='on'?'#5F987A':x.type==='off'?'#A86F79':'#9180AA'):originalTheme?(x.type==='on'?'#15513D':x.type==='off'?'#63313A':'#414D59'):color;
    if(split>start)drawPart(start,split,'1',elapsedColor,'elapsed');
    if(end>split){
     drawPart(split,end,'1',color,current?'':(auroraTheme?'remaining':''),current?25:17);
@@ -2904,13 +2907,13 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   let labels='',ticks='';
   for(let h=1;h<=11;h++){
    const a=h/12*Math.PI*2-Math.PI/2,hourMinute=half+h*60,hourSlot=slots.find(x=>hourMinute>=x.a&&hourMinute<x.b),hourState=hourSlot?.type||'unknown';
-   const hourColor=auroraTheme?(hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A'):'#526779';
+   const hourColor=forestTheme?(hourState==='on'?'#D9E8C3':hourState==='off'?'#9CB09D':'#718678'):auroraTheme?(hourState==='on'?'#B7C96A':hourState==='off'?'#D98268':'#A9A39A'):'#526779';
    const emphasizedFrom=Math.floor(minute/60)+(minute%60>=30?1:0);
    const emphasizedBoundary=emphasizedFrom*60;
    const inActive=dayKey==='today'&&!!active&&hourMinute>=emphasizedBoundary&&hourMinute>=active.a&&hourMinute<=active.b;
    const elapsedHour=dayKey==='today'&&hourMinute<emphasizedBoundary&&!inActive;
-   const labelColor=auroraTheme?hourColor:inActive?'#ffffff':elapsedHour?'#71839a':'#b8c8d9';
-   const tickColor=elapsedHour?'#71839a':auroraTheme?hourColor:snowTheme?'#9db2c1':'#71839a';
+   const labelColor=(auroraTheme||forestTheme)?hourColor:inActive?'#ffffff':elapsedHour?'#71839a':'#b8c8d9';
+   const tickColor=elapsedHour?(forestTheme?'#667A6C':'#71839a'):(auroraTheme||forestTheme)?hourColor:snowTheme?'#9db2c1':'#71839a';
    const p=polar(inActive?139:127,a),p1=polar(inActive?120:113,a),p2=polar(inActive?129:119,a);
    labels+='<text class="twelve-hour-label '+(inActive?'current':elapsedHour?'past':'future')+'" x="'+p.x.toFixed(1)+'" y="'+(p.y+4).toFixed(1)+'" text-anchor="middle" font-size="'+(inActive?'11':'9')+'" font-weight="'+(inActive?'900':'600')+'" fill="'+labelColor+'" fill-opacity="1">'+String(h).padStart(2,'0')+'</text>';
    ticks+='<line class="twelve-hour-tick '+(elapsedHour?'past':inActive?'current':'future')+'" x1="'+p1.x.toFixed(1)+'" y1="'+p1.y.toFixed(1)+'" x2="'+p2.x.toFixed(1)+'" y2="'+p2.y.toFixed(1)+'" stroke="'+tickColor+'" stroke-opacity="'+(elapsedHour?'.48':'1')+'" stroke-width="1"/>';
@@ -2919,7 +2922,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const emphasizedBoundary=emphasizedFrom*60;
   const topActive=dayKey==='today'&&!!active&&((half>=emphasizedBoundary&&half>=active.a&&half<=active.b)||(halfEnd>=emphasizedBoundary&&halfEnd>=active.a&&halfEnd<=active.b));
   const topPast=dayKey==='today'&&half<emphasizedBoundary&&!topActive;
-  const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),handColor=auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):snowTheme?'#9874c7':'#f4c36a',status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
+  const handAngle=((minute-half)/720)*Math.PI*2-Math.PI/2,handEnd=polar(112,handAngle),handStart=polar(42,handAngle),handColor=forestTheme?'#D7C45A':auroraTheme?(state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A'):snowTheme?'#9874c7':'#f4c36a',status=dayKey==='tomorrow'?'Графік на завтра':state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено';
   const remaining=active?Math.max(0,Math.round(active.b*60-(dayKey==='today'?sec:0))):null,count=remaining===null?'--:--:--':[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60].map(pad2).join(':');
   let off=0,on=0;slots.forEach(x=>{const overlap=Math.max(0,Math.min(1440,x.b)-Math.max(0,x.a));if(x.type==='off')off+=overlap;else if(x.type==='on')on+=overlap});
   const merged=[];slots.filter(x=>x.type==='off').forEach(x=>{const a=Math.max(half,x.a),b=Math.min(halfEnd,x.b);if(b<=a)return;const last=merged[merged.length-1];if(last&&last.b===a)last.b=b;else merged.push({a,b})});
@@ -2931,7 +2934,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   const e=activeGroup?entryFor(activeGroup):null;if(!e)return;
   const minute=sec/60,half=minute>=720?720:0,angle=((minute-half)/720)*Math.PI*2-Math.PI/2;
   const p=period(e,sec,activeGroup),state=p?.state||'unknown';
-  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),aurora=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora){const handColor=state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A';hand.setAttribute('stroke',handColor);hand.style.setProperty('stroke',handColor,'important');const dot=$('twelveHandDot');if(dot){dot.setAttribute('fill',handColor);dot.setAttribute('stroke',handColor);dot.style.setProperty('fill',handColor,'important');dot.style.setProperty('stroke',handColor,'important')}}}
+  const hand=$('twelveHand');if(hand){const x1=150+42*Math.cos(angle),y1=150+42*Math.sin(angle),x2=150+112*Math.cos(angle),y2=150+112*Math.sin(angle),selectedTheme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'),aurora=selectedTheme==='kr-aurora',forest=selectedTheme==='kr-forest';hand.setAttribute('x1',x1.toFixed(1));hand.setAttribute('y1',y1.toFixed(1));hand.setAttribute('x2',x2.toFixed(1));hand.setAttribute('y2',y2.toFixed(1));if(aurora||forest){const handColor=forest?'#D7C45A':state==='on'?'#B7C96A':state==='off'?'#D98268':'#A9A39A';hand.setAttribute('stroke',handColor);hand.style.setProperty('stroke',handColor,'important');const dot=$('twelveHandDot');if(dot){dot.setAttribute('fill',handColor);dot.setAttribute('stroke',handColor);dot.style.setProperty('fill',handColor,'important');dot.style.setProperty('stroke',handColor,'important')}}}
   const hasFutureOff=parts(e).some(slot=>slot.type==='off'&&slot.a>=minute),showTimer=Boolean(p&&(p.state==='off'||hasFutureOff)),rem=showTimer?Math.max(0,Math.round(p.b*60-sec)):null,status=$('twelveStatus'),timer=$('twelveCountdown'),label=$('twelveCountdownLabel'),next=$('twelveNext'),card=document.querySelector('.twelve-current');
   if(status){status.innerHTML=statusBulbMarkup(state==='off'?'Світла немає':state==='on'?'Світло є':'Стан не визначено',state);if(card)card.className='twelve-current '+state}
   if(timer)timer.textContent=rem===null?'--:--:--':[Math.floor(rem/3600),Math.floor(rem/60)%60,rem%60].map(pad2).join(':');
@@ -2955,6 +2958,7 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
   });
  }
  function dailyDtek18Markup(keys,minute){
+  const selectedTheme=document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'),forestTheme=selectedTheme==='kr-forest';
   const snowTheme=document.documentElement.dataset.krrDailyShell==='snow'||(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-snow'||(()=>{try{return localStorage.getItem('krr_alerts_theme_v1')==='kr-snow'}catch(e){return false}})();
   if(!keys.length)return '<div class="daily-upcoming-empty">Очікуємо графік ДТЕК для відображення.</div>';
   const rows=keys.map(key=>{
@@ -2974,14 +2978,14 @@ renderGroups();loadSchedule();setInterval(()=>{if(!document.hidden)loadSchedule(
     });
     if(cursor<60)ranges.push({a:cursor,b:60,type:'unknown'});
     if(!ranges.length)ranges.push({a:0,b:60,type:'unknown'});
-    const auroraTheme=(document.documentElement.getAttribute('data-krr-selected-theme')||document.documentElement.getAttribute('data-krr-theme'))==='kr-aurora',color=auroraTheme?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
-    const edgeColor=auroraTheme?{on:'#42BCA9',off:'#C778A1',unknown:'#8EABC4'}:snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'rgba(67,214,154,.42)',off:'rgba(241,123,138,.42)',unknown:'rgba(113,134,154,.32)'};
+    const auroraTheme=selectedTheme==='kr-aurora',color=forestTheme?{on:'#B8CDA0',off:'#30483A',unknown:'#586F60'}:auroraTheme?{on:'#69CDB9',off:'#D88EAE',unknown:'#A69BC8'}:snowTheme?{on:'#bfe5d0',off:'#f0c4cb',unknown:(dayKey==='tomorrow'?'#e5dcf2':'#e5edf2')}:{on:'#176c4c',off:'#922f3b',unknown:'#52677e'};
+    const edgeColor=forestTheme?{on:'#8DA77C',off:'#49634F',unknown:'#627768'}:auroraTheme?{on:'#42BCA9',off:'#C778A1',unknown:'#8EABC4'}:snowTheme?{on:'#65b98c',off:'#d87988',unknown:(dayKey==='tomorrow'?'#b99bdc':'#a8bac7')}:{on:'rgba(67,214,154,.42)',off:'rgba(241,123,138,.42)',unknown:'rgba(113,134,154,.32)'};
     const stopsRaw=ranges.flatMap(x=>[color[x.type]+' '+(x.a/60*100).toFixed(2)+'%',color[x.type]+' '+(x.b/60*100).toFixed(2)+'%']),stops=stopsRaw.join(',');
     const edgeStopsRaw=ranges.flatMap(x=>[edgeColor[x.type]+' '+(x.a/60*100).toFixed(2)+'%',edgeColor[x.type]+' '+(x.b/60*100).toFixed(2)+'%']),edgeStops=edgeStopsRaw.join(',');
     const types=[...new Set(ranges.map(x=>x.type))],cls=types.length>1?'mixed':types[0];
     const label=String(hour).padStart(2,'0');
     const detail=ranges.map(x=>clockFormat(x.a+start)+'–'+clockFormat(x.b+start)+' '+(x.type==='on'?'світло':x.type==='off'?'відключення':'немає даних')).join('; ');
-    const auroraSolid=cls==='on'?'#69CDB9':cls==='off'?'#D88EAE':'#A69BC8',mixedPaint=auroraTheme?'background:linear-gradient(90deg,'+stops+') padding-box!important;border:1px solid rgba(224,213,244,.28)!important;background-origin:padding-box!important;background-clip:padding-box!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;':'background:linear-gradient(90deg,'+stops+') padding-box!important;border:1px solid '+(snowTheme?'#bdcbd5':'rgba(255,255,255,.16)')+'!important;background-origin:padding-box!important;background-clip:padding-box!important;box-shadow:none!important;color:'+(snowTheme?'#29485e':'#fff')+'!important;-webkit-text-fill-color:'+(snowTheme?'#29485e':'#fff')+'!important;',paint=auroraTheme&&cls!=='mixed'?'background:'+auroraSolid+'!important;background-image:'+auroraSolid+'!important;':cls==='mixed'?mixedPaint:snowTheme?'background:linear-gradient(90deg,'+stops+')!important':'background:linear-gradient(90deg,'+stops+')!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important';
+    const auroraSolid=cls==='on'?'#69CDB9':cls==='off'?'#D88EAE':'#A69BC8',forestSolid=cls==='on'?'#B8CDA0':cls==='off'?'#30483A':'#586F60',mixedPaint=forestTheme?'background:linear-gradient(90deg,'+stops+') padding-box!important;border:1px solid rgba(83,112,91,.48)!important;background-origin:padding-box!important;background-clip:padding-box!important;box-shadow:none!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;':auroraTheme?'background:linear-gradient(90deg,'+stops+') padding-box!important;border:1px solid rgba(224,213,244,.28)!important;background-origin:padding-box!important;background-clip:padding-box!important;box-shadow:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;':'background:linear-gradient(90deg,'+stops+') padding-box!important;border:1px solid '+(snowTheme?'#bdcbd5':'rgba(255,255,255,.16)')+'!important;background-origin:padding-box!important;background-clip:padding-box!important;box-shadow:none!important;color:'+(snowTheme?'#29485e':'#fff')+'!important;-webkit-text-fill-color:'+(snowTheme?'#29485e':'#fff')+'!important;',paint=forestTheme&&cls!=='mixed'?'background:'+forestSolid+'!important;background-image:'+forestSolid+'!important;':auroraTheme&&cls!=='mixed'?'background:'+auroraSolid+'!important;background-image:'+auroraSolid+'!important;':cls==='mixed'?mixedPaint:snowTheme?'background:linear-gradient(90deg,'+stops+')!important':'background:linear-gradient(90deg,'+stops+')!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important';
     return '<span class="dtek18-cell '+cls+'" style="'+paint+'" title="'+label+':00 · '+detail+'">'+label+'</span>';
    }).join('');
    const exportRanges=[];let exportCursor=0;
@@ -3122,7 +3126,7 @@ document.addEventListener('click',ev=>{if(ev.target.closest('#compareAddSecond')
 
 
 <script id="app-page-navigation">
-(function(){const nav=document.getElementById("appPageNav");if(!nav)return;let saved="main";try{const v=localStorage.getItem("krr_alerts_last_page_v1");if(["main","schedule","settings"].includes(v))saved=v}catch(e){}function syncPageTheme(page){let chosen="kr-original";try{const v=localStorage.getItem("krr_alerts_theme_v1");if(["kr-original","kr-snow","kr-aurora"].includes(v))chosen=v}catch(e){}const scheduleLightBase=page==="schedule"&&(chosen==="kr-snow"||chosen==="kr-aurora");const active=scheduleLightBase?"kr-original":chosen;const root=document.documentElement;root.setAttribute("data-krr-theme",active);root.setAttribute("data-krr-selected-theme",chosen);if(scheduleLightBase)root.setAttribute("data-krr-daily-shell","snow");else root.removeAttribute("data-krr-daily-shell");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",chosen==="kr-aurora"?"#100d1b":scheduleLightBase?"#edf4fa":active==="kr-snow"?"#edf4fa":"#000000")}function setPage(page){const root=document.documentElement;const refreshId=(window.__krrThemeRefreshId||0)+1;window.__krrThemeRefreshId=refreshId;root.classList.add("krr-theme-refreshing");root.classList.add("krr-reload-ready");try{localStorage.setItem("krr_alerts_last_page_v1",page)}catch(e){}document.body.classList.remove("krr-daily-view","krr-info-view");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");syncPageTheme(page);document.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.requestAnimationFrame(function(){window.requestAnimationFrame(function(){if(window.__krrThemeRefreshId===refreshId)root.classList.remove("krr-theme-refreshing")})});window.scrollTo({top:0,behavior:"instant"});}document.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage(saved);})();
+(function(){const nav=document.getElementById("appPageNav");if(!nav)return;let saved="main";try{const v=localStorage.getItem("krr_alerts_last_page_v1");if(["main","schedule","settings"].includes(v))saved=v}catch(e){}function syncPageTheme(page){let chosen="kr-original";try{const v=localStorage.getItem("krr_alerts_theme_v1");if(["kr-original","kr-snow","kr-aurora","kr-forest"].includes(v))chosen=v}catch(e){}const scheduleLightBase=page==="schedule"&&(chosen==="kr-snow"||chosen==="kr-aurora");const active=scheduleLightBase?"kr-original":chosen;const root=document.documentElement;root.setAttribute("data-krr-theme",active);root.setAttribute("data-krr-selected-theme",chosen);if(scheduleLightBase&&(chosen==="kr-snow"||chosen==="kr-aurora"))root.setAttribute("data-krr-daily-shell","snow");else root.removeAttribute("data-krr-daily-shell");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",chosen==="kr-forest"?"#10271f":chosen==="kr-aurora"?"#100d1b":scheduleLightBase?"#edf4fa":active==="kr-snow"?"#edf4fa":"#000000")}function setPage(page){const root=document.documentElement;const refreshId=(window.__krrThemeRefreshId||0)+1;window.__krrThemeRefreshId=refreshId;root.classList.add("krr-theme-refreshing");root.classList.add("krr-reload-ready");try{localStorage.setItem("krr_alerts_last_page_v1",page)}catch(e){}document.body.classList.remove("krr-daily-view","krr-info-view");document.body.classList.toggle("krr-secondary-view",page==="settings");document.body.classList.toggle("krr-schedule-tab-view",page==="schedule");syncPageTheme(page);document.querySelectorAll("[data-app-page]").forEach(button=>{if(button.dataset.appPage===page)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current")});if(page==="schedule"&&typeof renderGroups==="function")renderGroups();window.requestAnimationFrame(function(){window.requestAnimationFrame(function(){if(window.__krrThemeRefreshId===refreshId)root.classList.remove("krr-theme-refreshing")})});window.scrollTo({top:0,behavior:"instant"});}document.addEventListener("click",event=>{const button=event.target.closest("[data-app-page]");if(button)setPage(button.dataset.appPage)});setPage(saved);})();
 </script>
 <script id="group-picker-controller">
 (function(){
@@ -3782,15 +3786,15 @@ body.krr-intro-finished .wrap{opacity:1!important;transform:none!important;trans
   document.body.classList.toggle('krr-daily-view',screen==='daily');
   document.body.classList.toggle('krr-info-view',screen==='info');
   let chosen='kr-original';
-  try{const savedTheme=localStorage.getItem('krr_alerts_theme_v1');if(['kr-original','kr-snow','kr-aurora'].includes(savedTheme))chosen=savedTheme}catch(e){}
+  try{const savedTheme=localStorage.getItem('krr_alerts_theme_v1');if(['kr-original','kr-snow','kr-aurora','kr-forest'].includes(savedTheme))chosen=savedTheme}catch(e){}
   const scheduleLightBase=screen==='schedule'&&(chosen==='kr-snow'||chosen==='kr-aurora');
   const effective=scheduleLightBase?'kr-original':chosen;
   root.setAttribute('data-krr-theme',effective);
   root.setAttribute('data-krr-selected-theme',chosen);
-  if(scheduleLightBase)root.setAttribute('data-krr-daily-shell','snow');
+  if(scheduleLightBase&&(chosen==='kr-snow'||chosen==='kr-aurora'))root.setAttribute('data-krr-daily-shell','snow');
   else root.removeAttribute('data-krr-daily-shell');
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',chosen==='kr-aurora'?'#100d1b':scheduleLightBase?'#edf4fa':effective==='kr-snow'?'#edf4fa':'#000000');
+  if(meta)meta.setAttribute('content',chosen==='kr-aurora'?'#100d1b':chosen==='kr-forest'?'#10271f':scheduleLightBase?'#edf4fa':effective==='kr-snow'?'#edf4fa':'#000000');
   if(nav)nav.querySelectorAll('[data-app-page]').forEach(b=>{
    const page=screen==='settings'?'settings':screen==='schedule'?'schedule':'main';
    if(b.dataset.appPage===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
@@ -5956,12 +5960,16 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
     '<span class="kr-theme-choice-copy">KR Snow</span></button>'+
     '<button class="kr-theme-choice" type="button" data-theme="kr-aurora">'+
     '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#3299a7"></i><i style="background:#796eaf"></i><i style="background:#B7C96A"></i><i style="background:#D98268"></i><i style="background:#A9A39A"></i><i style="background:#e4b5df"></i></span>'+
-    '<span class="kr-theme-choice-copy">KR Aurora</span></button>';
+    '<span class="kr-theme-choice-copy">KR Aurora</span></button>'+
+    '<button class="kr-theme-choice" type="button" data-theme="kr-forest">'+
+    '<span class="kr-theme-swatches" aria-hidden="true"><i style="background:#10271F"></i><i style="background:#1B3B2D"></i><i style="background:#B8CDA0"></i><i style="background:#30483A"></i><i style="background:#D7C45A"></i><i style="background:#E4EDDF"></i></span>'+
+    '<span class="kr-theme-choice-copy">KR Forest</span></button>';
   document.body.appendChild(menu);
   var palettes={
     "kr-original":{color:"#000000",intro:["#000000","#edf7ff","#78a9bb","#8be2ff","#43e49b"]},
     "kr-snow":{color:"#edf4fa",intro:["#eaf3fa","#19354b","#8bb4cf","#2b8db8","#159b70"]},
     "kr-aurora":{color:"#3299a7",intro:["#3299a7","#fffaff","#c6a5ef","#65e6d0","#baffdf"]},
+    "kr-forest":{color:"#10271f",intro:["#10271f","#e4eddf","#486b53","#dcc64d","#bfd69a"]},
   };
   function applyTheme(name,persist){
     var refreshId=(window.__krrThemeRefreshId||0)+1;window.__krrThemeRefreshId=refreshId;root.classList.add("krr-theme-refreshing");
@@ -5974,7 +5982,7 @@ body.krr-daily-heatmap-view #dailySchedulePage .daily-heat-cell.selected-col{
     if(schedulePage){if(name==="kr-snow"||name==="kr-aurora")root.setAttribute("data-krr-daily-shell","snow");else root.removeAttribute("data-krr-daily-shell");}
     if(persist!==false){try{localStorage.setItem("krr_alerts_theme_v1",name)}catch(e){}}
     var p=palettes[name],meta=document.querySelector('meta[name="theme-color"]');
-    if(meta)meta.setAttribute("content",schedulePage&&name==="kr-snow"?"#edf4fa":name==="kr-aurora"?"#100d1b":palettes[effective].color);
+    if(meta)meta.setAttribute("content",name==="kr-forest"?"#10271f":schedulePage&&name==="kr-snow"?"#edf4fa":name==="kr-aurora"?"#100d1b":palettes[effective].color);
     var intro=document.getElementById("krrIntro");
     if(intro){
       intro.style.setProperty("--kr-intro-bg",p.intro[0]);
@@ -6875,7 +6883,7 @@ html[data-krr-theme="kr-snow"] #animationToggle[aria-checked="true"] .animation-
   const effective=scheduleLightBase?'kr-original':chosen;
   root.setAttribute('data-krr-selected-theme',chosen);
   if(root.getAttribute('data-krr-theme')!==effective)root.setAttribute('data-krr-theme',effective);
-  if(scheduleLightBase)root.setAttribute('data-krr-daily-shell','snow');
+  if(scheduleLightBase&&(chosen==='kr-snow'||chosen==='kr-aurora'))root.setAttribute('data-krr-daily-shell','snow');
   else root.removeAttribute('data-krr-daily-shell');
  }
  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['class','data-krr-theme']});
@@ -16266,3 +16274,1202 @@ body.tomorrow-static #dashTwelveView .twelve-dial-wrap{
   color:#fffaff!important;-webkit-text-fill-color:#fffaff!important;
 }
 </style>
+
+
+<style id="kr-forest-theme-final">
+/* KR Forest — isolated palette layer. Presentation only: no layout, sizing, timing or behavior rules. */
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]){
+ color-scheme:dark;
+ --bg:#10271F;--panel:#1B3B2D;--line:#405F4C;--cyan:#C5D9A6;
+ --text:#E4EDDF;--muted:#AABDAD;--green:#B8CDA0;--red:#C58D86;--gold:#D7C45A;
+ --kr-bg:#10271F;--kr-panel:#1B3B2D;--kr-panel-deep:#142F24;--kr-line:#405F4C;
+ --kr-accent:#C5D9A6;--kr-text:#E4EDDF;--kr-muted:#AABDAD;
+ --kr-on:#B8CDA0;--kr-off:#30483A;--kr-warning:#D7C45A;--krr-highlight:#D7C45A;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body{
+ background:radial-gradient(ellipse at 48% -18%,rgba(71,119,83,.26) 0,transparent 47%),#10271F!important;
+ background-color:#10271F!important;color:#E4EDDF!important;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(h1,h2,h3,h4,.brand,.dash-state,.dash-caption,.daily-group-label,.dtek-grid-title){color:#E4EDDF}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(.sub,.hint,.muted,.foot,.dash-eyebrow,.dash-dial-center small,.daily-heat-intro span,.dayweather-note,.kr-theme-picker-note){color:#AABDAD!important}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(
+ .panel,.card,.settings-card,.schedule-card,.dash-section,.dash-timeline-card,.dash-events,
+ .dash-status-card,.dash-status-grid,.dash-event,.dash-compare-card,.dash-compare-grid,
+ .dash-view-tools,.dash-view-menu,.dash-agenda-view,.dash-agenda-row,.dash-agenda-countdown,
+ .dash-minimal-view,.dash-minimal-event,.dash-minimal-events,.dash-alt-view,.dash-alt-details,
+ .daily-heatmap,.daily-heatmap-grid,.daily-groups-list,.daily-group-row,.daily-group-periods,
+ .daily-intervals,.daily-interval-group,.daily-upcoming-groups,.daily-upcoming-group,
+ .daily-forecast18-list,.dayweather-layout,.dayweather-card,.dayweather-grid,
+ .dtek18-grid,.dtek18-rows,.dtek18-row,.dtek-grid-layout,.dtek-grid-card,.dtek-grid-hours,
+ .daily-current-count,.daily-count-card,.daily-section-card,.daily-summary-card,
+ .daily-group-card,.daily-group-item,.daily-groups-panel,.daily-groups-block,
+ .daily-heat-card,.daily-heat-head,.twelve-intervals,.twelve-info,.twelve-summary-totals,
+ .info-card,.push-settings-panel,.settings-community,.daily-card
+){
+ background-color:#1B3B2D!important;border-color:#405F4C!important;color:#E4EDDF!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.14)!important;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(.dash-hero,#dashHero){
+ background:linear-gradient(132deg,#1B3B2D 0%,#173427 58%,#214532 100%)!important;
+ border-color:#496B54!important;box-shadow:0 14px 36px rgba(0,0,0,.2)!important;color:#E4EDDF!important;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(.top,.wrap>.top){border-color:#405F4C!important}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(
+ .tab,.btn,.dash-view-button,.header-theme-button,.header-settings-button,.header-schedule-button,
+ .dash-group-tab,.dash-group-switch,.secondary-action-icon,.support-link,
+ .main-detail-schedule-button,.show-all-btn,.view-toggle,.daily-group-number,.daily-heat-group,
+ .kr-theme-choice,.kr-system-entry
+){
+ background:#214532!important;background-image:none!important;border-color:#55765E!important;
+ color:#DCE8D5!important;box-shadow:none!important;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(
+ .tab.active,.dash-view-button[aria-pressed="true"],.header-schedule-button[aria-current="page"],
+ button[aria-pressed="true"],.dash-group-tab.active,.kr-theme-choice[aria-pressed="true"],.daily-heat-group.selected
+){
+ background:#B8CDA0!important;background-image:none!important;border-color:#D0E2B4!important;
+ color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(input,select,textarea,.group-select){
+ background:#142F24!important;background-color:#142F24!important;border-color:#496B54!important;color:#E4EDDF!important;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(
+ .line.on,.daily-group-period.on,.daily-interval.on,.daily-upcoming-event.on,.daily-count-on,
+ .dtek-grid-hour.on,.dtek18-cell.on,.dash-segment.on,.dash-scale-segment.on,.daily-heat-cell.on,
+ .dayweather-hour.on,.dash-row-label.on
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#8DA77C!important;color:#1C3023!important;-webkit-text-fill-color:#1C3023!important;
+ text-shadow:none!important;box-shadow:none!important;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(
+ .line.off,.daily-group-period.off,.daily-interval.off,.daily-upcoming-event.off,.daily-count-off,
+ .dtek-grid-hour.off,.dtek18-cell.off,.dash-segment.off,.dash-scale-segment.off,.daily-heat-cell.off,
+ .dayweather-hour.off,.dash-row-label.off
+){
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border-color:#405F4C!important;color:#DCE8D9!important;-webkit-text-fill-color:#DCE8D9!important;
+ text-shadow:none!important;box-shadow:none!important;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(
+ .line.na,.daily-group-no-data,.daily-heat-cell.unknown,.dtek18-cell.unknown,
+ .dayweather-hour.unknown,.dtek-grid-hour.unknown,.daily-heat-cell.na
+){
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#829486!important;color:#F0F4EB!important;-webkit-text-fill-color:#F0F4EB!important;
+ text-shadow:none!important;box-shadow:none!important;
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(.led.on,.dot.on,.indicator-legend .green){
+ background:#B8CDA0!important;color:#B8CDA0!important;box-shadow:0 0 0 3px rgba(191,214,154,.16)!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(.led.off,.dot:not(.on),.indicator-legend .red){
+ background:#C58D86!important;color:#C58D86!important;box-shadow:0 0 0 3px rgba(197,141,134,.14)!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(.notice,.warning,.daily-schedule-pending,.info-warning,#dashNoOutagesNotice){
+ background:linear-gradient(135deg,#283E2B,#1B3428)!important;border-color:#D7C45A!important;color:#E8E7C9!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(.error,.alert-error){
+ background:#3A2925!important;border-color:#C58D86!important;color:#F0D8D1!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) #dashHero svg text,
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) #dailySchedulePage svg text{fill:#DCE8D9!important}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) #dashHero svg line:not(.dash-hand),
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) #dailySchedulePage svg line:not(#twelveHand){stroke:#78907D!important}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) #dashDial svg .dash-hand,
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) #twelveHand{stroke:#D7C45A!important}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) #dashDial svg>circle:first-child,
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) .twelve-dial svg>circle:first-child{stroke:#405F4C!important}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) #dashHero :is(.dash-center-countdown.on,#dashCenterCountdown.on,.dash-timer.on){
+ color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) #dashHero :is(.dash-center-countdown.off,#dashCenterCountdown.off,.dash-timer.off){
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(.dash-now span,.dash-scale-now,.dtek18-now,.dtek-grid-hour.current,.dayweather-hour.current){
+ border-color:#D7C45A!important;box-shadow:0 0 0 1px rgba(220,198,77,.28)!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :is(.dash-scale-hour.current,.daily-heat-cell.selected-col,.dtek18-cell.current){
+ outline:2px dashed #D7C45A!important;outline-offset:1px!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) .kr-theme-picker{
+ background:linear-gradient(145deg,#1F4030,#142E23)!important;border-color:#55765E!important;color:#E4EDDF!important;
+ box-shadow:0 16px 36px rgba(0,0,0,.38)!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) .kr-theme-picker .kr-theme-choice{
+ background:#1A382A!important;border-color:#4C6C55!important;color:#E4EDDF!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) .kr-theme-picker .kr-theme-choice[aria-pressed="true"]{
+ background:#274A34!important;border-color:#D7C45A!important;box-shadow:inset 0 0 0 1px rgba(220,198,77,.45)!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) .kr-theme-picker .kr-theme-swatches i{border-color:rgba(235,245,228,.48)!important}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) :is(#appPageNav,.app-page-nav,.app-bottom-nav,.bottom-nav,.bottom-navigation,.mobile-bottom-nav){
+ background:rgba(17,43,31,.96)!important;border-color:#405F4C!important;color:#DCE8D9!important
+}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) :is(
+ #appPageNav button,.app-page-nav button,.app-bottom-nav button,.bottom-nav button,.bottom-navigation button,.mobile-bottom-nav button
+){color:#AABDAD!important}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) :is(
+ #appPageNav button[aria-current="page"],.app-page-nav button[aria-current="page"],.app-bottom-nav button[aria-current="page"],
+ .bottom-nav button[aria-current="page"],.bottom-navigation button[aria-current="page"],.mobile-bottom-nav button[aria-current="page"]
+){background:#B8CDA0!important;color:#1B3023!important;-webkit-text-fill-color:#1B3023!important}
+:root:is([data-krr-theme="kr-forest"],[data-krr-selected-theme="kr-forest"]) body :focus-visible{outline-color:#D7C45A!important}
+</style>
+
+
+
+<style id="kr-forest-complete-surface-pass">
+/* KR Forest refinement: complete the same palette across every existing view.
+   Color-only overrides. No dimensions, positioning, graph calculations or interactions. */
+:root[data-krr-selected-theme="kr-forest"]{
+ color-scheme:dark;
+ --bg:#10271F;--panel:#1B3B2D;--line:#405F4C;--cyan:#C5D9A6;
+ --text:#E4EDDF;--muted:#AABDAD;--green:#B8CDA0;--red:#C58D86;--gold:#D7C45A;
+ --kr-bg:#10271F;--kr-panel:#1B3B2D;--kr-panel-deep:#142F24;--kr-line:#405F4C;
+ --kr-accent:#C5D9A6;--kr-text:#E4EDDF;--kr-muted:#AABDAD;
+ --kr-on:#B8CDA0;--kr-off:#30483A;--kr-warning:#D7C45A;
+ --dash-state:#B8CDA0;
+}
+:root[data-krr-selected-theme="kr-forest"] body{
+ background:radial-gradient(ellipse at 50% -16%,rgba(84,126,85,.22) 0,transparent 48%),#10271F!important;
+ background-color:#10271F!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body:before{display:none!important;opacity:0!important}
+:root[data-krr-selected-theme="kr-forest"] body:after{
+ background:linear-gradient(180deg,rgba(16,39,31,.10),rgba(11,31,23,.23) 50%,rgba(8,25,18,.34))!important;
+}
+:root[data-krr-selected-theme="kr-forest"] :is(h1,h2,h3,h4,h5,p,label,summary,strong,b,small,li,dt,dd){text-shadow:none}
+:root[data-krr-selected-theme="kr-forest"] body :is(.top,.utility-bar,.panel,.card,.settings-card,.schedule-card,
+ .dash-section,.dash-status-card,.dash-timeline-section,.dash-timeline-card,.dash-events,.dash-event,
+ .dash-status-grid,.dash-compare-card,.dash-compare-grid,.dash-view-tools,.dash-view-menu,
+ .dash-agenda-view,.dash-agenda-row,.dash-agenda-countdown,.dash-minimal-view,.dash-minimal-event,
+ .dash-alt-view,.dash-alt-details,.group-picker-section,.group-picker-summary,.group-mode-switch){
+ border-color:#405F4C!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.panel,.card,.settings-card,.schedule-card,.dash-section,
+ .dash-status-card,.dash-timeline-section,.dash-timeline-card,.dash-event,.dash-status-grid,
+ .dash-compare-card,.dash-compare-grid,.dash-view-tools,.dash-view-menu,.dash-agenda-view,
+ .dash-agenda-row,.dash-minimal-view,.dash-minimal-event,.dash-alt-view,.dash-alt-details,
+ .group-picker-section,.group-picker-summary,.group-mode-switch,.utility-bar){
+ background:#1B3B2D!important;background-image:none!important;
+ box-shadow:0 6px 18px rgba(0,0,0,.14)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.dash-hero,#dashHero){
+ background:linear-gradient(135deg,#1B3B2D 0%,#173729 58%,#214331 100%)!important;
+ border:1px solid #496B54!important;color:#E4EDDF!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.18)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.top,.wrap>.top){border-bottom-color:#405F4C!important}
+:root[data-krr-selected-theme="kr-forest"] body :is(.sub,.hint,.muted,.foot,.dash-eyebrow,
+ .dash-caption,.dash-center-label,.dash-dial-center small,.dash-agenda-row small,
+ .dash-alt-countdown span,.dash-alt-countdown small,.dash-minimal-label,.dash-minimal-next,
+ .daily-page-title p,.dash-section-head p,.daily-heat-intro span,.daily-groups-intro span,
+ .dayweather-note,.dayweather-legend span,.dtek-grid-title span){
+ color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important;
+}
+
+/* Header, tabs and actions. */
+:root[data-krr-selected-theme="kr-forest"] body :is(.tab,.btn,.dash-view-button,.header-theme-button,
+ .header-settings-button,.header-schedule-button,.dash-group-tab,.dash-group-switch,
+ .secondary-action-icon,.support-link,.main-detail-schedule-button,.show-all-btn,.view-toggle,
+ .daily-group-number,.daily-heat-group,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.app-page-nav button,.kr-theme-choice){
+ background:#214532!important;background-color:#214532!important;background-image:none!important;
+ border-color:#55765E!important;color:#DCE8D5!important;-webkit-text-fill-color:#DCE8D5!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.tab.active,.dash-view-button[aria-pressed="true"],
+ .header-schedule-button[aria-current="page"],button[aria-pressed="true"],
+ .dash-group-tab[aria-pressed="true"],.kr-theme-choice[aria-pressed="true"],
+ .daily-heat-group.selected,.app-page-nav button[aria-current="page"]){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#D1DEBC!important;color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(input,select,textarea,.group-select){
+ background:#142F24!important;background-color:#142F24!important;border-color:#496B54!important;
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :focus-visible{outline-color:#D7C45A!important}
+
+/* Main dashboard status: all views share the same understated powered / outage colors. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-on{--dash-state:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-off{--dash-state:#C58D86!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-unknown{--dash-state:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-state.state-on,.dash-center-countdown.on,
+ .dash-timer.on,.dash-alt-state.on,.dash-alt-countdown b.on,.dash-agenda-countdown b.on,
+ .dash-minimal-state.on){color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-state.state-off,.dash-center-countdown.off,
+ .dash-timer.off,.dash-alt-state.off,.dash-alt-countdown b.off,.dash-agenda-countdown b.off,
+ .dash-minimal-state.off){color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-state.state-off{
+ background:rgba(197,141,134,.10)!important;border-color:rgba(197,141,134,.68)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-state.state-on{
+ background:rgba(184,205,160,.11)!important;border-color:rgba(184,205,160,.62)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero[data-view-mode="timeline"] .dash-alt-state.off,
+:root[data-krr-selected-theme="kr-forest"] #dashHero[data-view-mode="agenda"] .dash-agenda-row.off.current{
+ background:rgba(197,141,134,.12)!important;border-color:rgba(197,141,134,.62)!important;
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero[data-view-mode="timeline"] .dash-alt-state.on{
+ background:rgba(184,205,160,.13)!important;border-color:#8DA77C!important;color:#DCE8D5!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-alt-countdown b,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-countdown b{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-progress,.dash-agenda-progress){
+ background:#30483A!important;border-color:#49634F!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-progress i,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-progress i{background:#B8CDA0!important}
+
+/* 12-hour dial: remove inherited navy/red/blue status cards, retain all geometry. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-countdown,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-totals>div{
+ background:#142F24!important;background-image:none!important;border-color:#405F4C!important;
+ color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current.off{
+ background:rgba(197,141,134,.10)!important;border-color:#8F7169!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current.off strong,
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-off .twelve-countdown b{color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current.on{
+ background:rgba(184,205,160,.10)!important;border-color:#8DA77C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current.on strong,
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-on .twelve-countdown b{color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current :is(span,strong),
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-countdown :is(small,em){color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-dial svg>circle:not(.twelve-arc){stroke:#405F4C!important}
+
+/* 24-hour dial and DTEK hourly grid. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero #dashDial svg>circle:not(.dash-arc):not(.dash-arc-current){stroke:#405F4C!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero #dashDial svg .dash-hand,
+:root[data-krr-selected-theme="kr-forest"] #dashHero #twelveHand{stroke:#D7C45A!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status{
+ background:#142F24!important;border-color:#405F4C!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.off{
+ background:rgba(197,141,134,.10)!important;border-color:#8F7169!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.on{
+ background:rgba(184,205,160,.10)!important;border-color:#8DA77C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.off .dtek-grid-timer b,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.off #dtekGridCountdown{
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.on .dtek-grid-timer b,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.on #dtekGridCountdown{
+ color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour{border-color:#49634F!important;box-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour span,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour b{color:#1D3024!important;text-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.off span,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.off b,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.unknown span,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.unknown b{color:#DCE8D5!important}
+
+/* Hourly weather view and totals. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-card{background:#142F24!important;border-color:#405F4C!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-total{background:#1A3B2B!important;border-color:#58705A!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-total.on{background:rgba(184,205,160,.10)!important;border-color:#8DA77C!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-total.off{background:rgba(197,141,134,.10)!important;border-color:#8F7169!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-total :is(small,strong){color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-total.off :is(small,strong){color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour{border-color:#49634F!important;text-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.on{color:#1D3024!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.off,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.unknown{color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.current{
+ outline-color:#D7C45A!important;box-shadow:0 0 0 1px rgba(215,196,90,.30)!important;
+}
+
+/* Detailed schedule and 18-group daily views: explicitly replace legacy navy / red / cyan. */
+:root[data-krr-selected-theme="kr-forest"] body:is(.krr-schedule-tab-view,.krr-daily-view) #dailySchedulePage{
+ background:linear-gradient(145deg,#173729,#122D22)!important;background-color:#173729!important;
+ border:1px solid #496B54!important;color:#E4EDDF!important;box-shadow:0 12px 30px rgba(0,0,0,.18)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body:is(.krr-schedule-tab-view,.krr-daily-view) #dailySchedulePage :is(
+ .dash-section-head,.daily-current-count,.dash-timeline-scroll,.dash-timeline,.daily-heatmap,
+ .daily-groups-list,.daily-intervals-list,.daily-upcoming-list,.dtek18-grid,.dtek18-rows,
+ .dtek-grid-layout,.dtek-grid-card,.dayweather-layout,.dayweather-card,.daily-summary-card,
+ .daily-section-card,.daily-count-card,.daily-group-card,.daily-groups-panel,.daily-groups-block
+){background-color:transparent!important;border-color:#405F4C!important;color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.daily-page-title h2,.dash-section-head h2,
+ .daily-heat-intro strong,.daily-groups-intro strong,.dtek-grid-title,.dtek18-group){
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.daily-page-title p,.dash-section-head p,
+ .dash-timeline-legend,.daily-heat-legend,.dtek-grid-legend,.daily-groups-intro span){
+ color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage .daily-current-count{
+ background:linear-gradient(110deg,#1B3B2D,#193628 55%,#213C2B)!important;
+ border:1px solid #496B54!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage .daily-count-on{color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage .daily-count-off{color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.dash-row-label,.daily-group-number,
+ .daily-heat-group,.daily-interval-group,.daily-upcoming-group,.dtek18-group){
+ background:#214532!important;border-color:#49634F!important;color:#DCE8D5!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.dash-row-label.selected,.daily-group-number.selected,
+ .daily-heat-group.selected,.daily-upcoming-group.selected){
+ background:#B8CDA0!important;border-color:#D1DEBC!important;color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage .dash-track{background:#142F24!important;border-color:#405F4C!important}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.dash-segment.on,.dash-scale-segment.on,
+ .dash-row-label.on,.daily-group-period.on,.daily-interval.on,.daily-upcoming-event.on,
+ .dtek18-cell.on,.daily-heat-cell.on,.dayweather-hour.on){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;
+ background-image:linear-gradient(180deg,#B8CDA0,#A8C092)!important;
+ border-color:#8DA77C!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.dash-segment.off,.dash-scale-segment.off,
+ .dash-row-label.off,.daily-group-period.off,.daily-interval.off,.daily-upcoming-event.off,
+ .dtek18-cell.off,.daily-heat-cell.off,.dayweather-hour.off){
+ background:#30483A!important;background-color:#30483A!important;
+ background-image:linear-gradient(180deg,#405747,#2A4034)!important;
+ border-color:#627768!important;color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.dash-segment.unknown,.dash-scale-segment.unknown,
+ .daily-heat-cell.unknown,.dtek18-cell.unknown,.daily-group-period.unknown,.daily-interval.unknown){
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#718779!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.daily-interval,.daily-upcoming-event,
+ .daily-group-row,.dtek18-row,.daily-group-period,.daily-interval-group,.daily-upcoming-group){
+ border-color:#405F4C!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.dash-now,.dtek18-now){
+ background:#D7C45A!important;box-shadow:0 0 6px rgba(215,196,90,.45)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage :is(.dash-now span,.dtek18-now-label){
+ background:#D7C45A!important;border-color:#E8D985!important;color:#263322!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dailySchedulePage .daily-interval.is-current{
+ border-color:#D7C45A!important;box-shadow:inset 0 0 0 1px rgba(215,196,90,.30)!important;
+}
+
+/* Settings: override the high-specificity original navy system surfaces and cyan controls. */
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage{color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(
+ .push-settings-panel,.animation-setting-panel,.snow-setting-panel,.settings-community,
+ .settings-community-links,.settings-community-link,.secondary-actions,.secondary-action-button,
+ .unique-visitor-counter,.dtek-address-panel,.info-card,.info-toolbar,.info-warning
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border:1px solid #405F4C!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(.push-settings-symbol,
+ .secondary-action-icon,.community-link-icon,.info-card-icon){
+ background:#214532!important;border:1px solid #55765E!important;color:#D7C45A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(.push-settings-copy h2,
+ .secondary-action-copy strong,.settings-community-link strong,.settings-community-heading,
+ .unique-visitor-counter strong){color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(.push-settings-copy p,
+ .animation-setting-note,.secondary-action-copy small,.settings-community-link small,
+ .push-settings-status,.unique-visitor-counter small){color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-heading{background:transparent!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-links{background:#142F24!important;border-color:#405F4C!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-link{background:#19392A!important;border-color:#405F4C!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle{
+ background:#30483A!important;border:1px solid #627768!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle[aria-checked="true"]{
+ background:#B8CDA0!important;border-color:#D1DEBC!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle .animation-toggle-knob{background:#DCE8D5!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle[aria-checked="true"] .animation-toggle-knob{background:#30483A!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .secondary-action-arrow,
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .community-link-arrow{color:#D7C45A!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .push-settings-status{border-color:#405F4C!important}
+
+/* Theme chooser card and Android bottom navigation surface. */
+:root[data-krr-selected-theme="kr-forest"] .kr-theme-picker{
+ background:linear-gradient(145deg,#1F4030,#142E23)!important;border-color:#55765E!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .kr-theme-picker .kr-theme-choice{
+ background:#1A382A!important;border-color:#4C6C55!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .kr-theme-picker .kr-theme-choice[aria-pressed="true"]{
+ background:#274A34!important;border-color:#D7C45A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] :is(#appPageNav,.app-page-nav,.app-bottom-nav,.bottom-nav,.bottom-navigation,.mobile-bottom-nav){
+ background:rgba(17,43,31,.97)!important;border-color:#405F4C!important;color:#DCE8D9!important;
+}
+</style>
+
+
+
+<style id="kr-forest-audit-pass-v3">
+/* KR Forest — full visual consistency audit.
+   Deliberately limited to colors, fills, borders, shadows and text contrast.
+   No layout, spacing, sizing, positioning, animation timing, data or interaction rules. */
+:root[data-krr-selected-theme="kr-forest"]{
+ color-scheme:dark;
+ --bg:#10271F;--panel:#1B3B2D;--line:#405F4C;--cyan:#C5D9A6;
+ --text:#E4EDDF;--muted:#AABDAD;--green:#B8CDA0;--red:#C58D86;--gold:#D7C45A;
+ --kr-bg:#10271F;--kr-panel:#1B3B2D;--kr-panel-deep:#142F24;--kr-line:#405F4C;
+ --kr-accent:#C5D9A6;--kr-text:#E4EDDF;--kr-muted:#AABDAD;
+ --kr-on:#B8CDA0;--kr-off:#30483A;--kr-warning:#D7C45A;
+ --glass:rgba(27,59,45,.72);--glass-strong:rgba(27,59,45,.92);
+ --glass-stroke:rgba(157,184,148,.22);--glass-highlight:rgba(228,237,223,.07);
+}
+:root[data-krr-selected-theme="kr-forest"] body{
+ background:#10271F!important;background-image:radial-gradient(ellipse at 48% -18%,rgba(74,116,79,.16),transparent 48%)!important;
+ background-color:#10271F!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body:before{display:none!important;background:none!important;opacity:0!important}
+:root[data-krr-selected-theme="kr-forest"] body:after{
+ background:linear-gradient(180deg,rgba(16,39,31,.04),rgba(12,32,24,.12) 55%,rgba(10,27,20,.20))!important;
+}
+:root[data-krr-selected-theme="kr-forest"] :is(h1,h2,h3,h4,h5,p,label,summary,strong,b,small,li,dt,dd){
+ text-shadow:none;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.sub,.hint,.muted,.foot,.dash-eyebrow,.dash-caption,
+ .dash-center-label,.dash-dial-center small,.dash-alt-countdown span,.dash-alt-countdown small,
+ .dash-agenda-row small,.dash-minimal-label,.dash-minimal-next,.daily-page-title p,.dash-section-head p,
+ .daily-heat-intro span,.daily-groups-intro span,.dayweather-note,.dayweather-legend span,
+ .dtek-grid-title span,.push-settings-copy p,.animation-setting-note,.secondary-action-copy small,
+ .settings-community-link small,.push-settings-status,.unique-visitor-counter small){
+ color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important;
+}
+
+/* All structural surfaces: matte forest/sage instead of inherited navy/black gradients. */
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ .top,.utility-bar,.panel,.card,.settings-card,.schedule-card,.dash-section,.dash-status-card,
+ .dash-timeline-section,.dash-timeline-card,.dash-events,.dash-event,.dash-status-grid,
+ .dash-compare-card,.dash-compare-grid,.dash-view-tools,.dash-view-menu,.dash-agenda-view,
+ .dash-agenda-row,.dash-minimal-view,.dash-minimal-event,.dash-alt-view,.dash-alt-details,
+ .group-picker-section,.group-picker-summary,.group-mode-switch
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.12)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.dash-hero,#dashHero){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;
+ background-image:linear-gradient(145deg,#1D402F 0%,#193829 55%,#1B3B2D 100%)!important;
+ border:1px solid #496B54!important;color:#E4EDDF!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.16)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.wrap,.main,.app-page-nav,.app-page-tabs){
+ color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.top,.utility-bar){background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] body #appInfo{color:#91A797!important}
+:root[data-krr-selected-theme="kr-forest"] body :is(.notice,.warning,#dashNoOutagesNotice,.dash-schedule-pending){
+ background:#263D2D!important;background-color:#263D2D!important;background-image:none!important;
+ border-color:#9A925B!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(.error,.alert-error){
+ background:#3B302B!important;background-color:#3B302B!important;background-image:none!important;
+ border-color:#9A766A!important;color:#E8D9D1!important;
+}
+
+/* Every button and selector control uses the same calm Forest surface. */
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ button,.btn,.tab,[role="button"],a[role="button"],input[type="button"],input[type="submit"],
+ input[type="reset"],.view-toggle,.dash-view-button,.header-settings-button,.header-theme-button,
+ .header-schedule-button,.dash-group-tab,.daily-back-button,.daily-share-button,
+ .daily-hide-groups-button,.daily-entry-button,.main-detail-schedule-button,.support-link,
+ .show-all-btn,.group-choice-actions>.btn,.group-remove-btn,.group-mode-switch button,
+ .app-page-nav button
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ border-color:#55765E!important;box-shadow:none!important;filter:none!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ button:hover,.btn:hover,.tab:hover,[role="button"]:hover,.dash-view-button:hover,
+ .daily-back-button:hover,.daily-share-button:hover,.daily-hide-groups-button:hover,
+ .app-page-nav button:hover,.secondary-action-button:hover
+){
+ background:#294D38!important;background-color:#294D38!important;background-image:none!important;
+ border-color:#78906B!important;color:#F0F4E9!important;-webkit-text-fill-color:#F0F4E9!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ button:active,.btn:active,.tab:active,[role="button"]:active,.dash-view-button:active,
+ .daily-back-button:active,.daily-share-button:active,.app-page-nav button:active
+){
+ background:#304F3A!important;background-color:#304F3A!important;background-image:none!important;
+ border-color:#8DA77C!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.16)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ .tab.active,.daytabs .tab.active,.dash-view-menu button[aria-checked="true"],
+ .daily-view-tools button[aria-pressed="true"],.dash-group-tab[aria-pressed="true"],
+ .group-mode-switch button[aria-pressed="true"],.app-page-nav button[aria-current="page"],
+ .kr-theme-choice[aria-pressed="true"]
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#D1DEBC!important;color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(input,select,textarea,.group-select){
+ background:#142F24!important;background-color:#142F24!important;background-image:none!important;
+ border-color:#496B54!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :focus-visible{outline-color:#D7C45A!important}
+
+/* Page 2: detailed schedule controls were inheriting fixed dark-theme and Snow/Aurora rules.
+   Give every control a deliberate Forest treatment, including opened menus. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage{
+ background:#173729!important;background-color:#173729!important;
+ background-image:linear-gradient(145deg,#193A2B,#142F24)!important;
+ border:1px solid #496B54!important;color:#E4EDDF!important;
+ box-shadow:0 10px 28px rgba(0,0,0,.17)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .timeline-toolbar,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dash-section-head,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border-color:#405F4C!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-view-tools>.dash-view-button,.daily-view-tools .daytabs>.tab,
+ .daily-view-tools>.daily-share-button,.daily-view-tools button,
+ .daily-back-button,.daily-share-button,.daily-hide-groups-button
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border:1px solid #55765E!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ box-shadow:none!important;filter:none!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-view-tools .daytabs>.tab.active,
+ .daily-view-tools .dash-view-button[aria-expanded="true"],
+ .daily-view-tools button[aria-checked="true"],
+ .daily-view-tools button[aria-pressed="true"]
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#D1DEBC!important;color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border:1px solid #55765E!important;box-shadow:0 12px 28px rgba(0,0,0,.28)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu>button{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;color:#DCE8D5!important;-webkit-text-fill-color:#DCE8D5!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-view-tools .dash-view-menu>button[aria-checked="true"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;
+ color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-page-title :is(h2,p){
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend{
+ color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important;
+}
+
+/* Main group picker: the old global dark-state green/red gradients must not leak into Forest. */
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border:1px solid #49634F!important;color:#E4EDDF!important;
+ box-shadow:inset 0 1px 0 rgba(228,237,223,.05),0 2px 6px rgba(0,0,0,.12)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="on"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#8DA77C!important;color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="off"]{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border-color:#627768!important;color:#E2D8D0!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="unknown"]{
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#718779!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice :is(strong,small,.choice-current){
+ color:inherit!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+ outline:2px solid #D7C45A!important;outline-offset:2px!important;
+ box-shadow:0 0 0 4px rgba(215,196,90,.14)!important;
+}
+
+/* Main dashboard states: keep status meanings but remove legacy black/red fills and neon glow. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-on{--dash-state:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-off{--dash-state:#C58D86!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero.clock-state-unknown{--dash-state:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-state.state-on,.dash-center-countdown.on,
+ .dash-timer.on,.dash-alt-state.on,.dash-alt-countdown b.on,.dash-agenda-countdown b.on,
+ .dash-minimal-state.on){color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-state.state-off,.dash-center-countdown.off,
+ .dash-timer.off,.dash-alt-state.off,.dash-alt-countdown b.off,.dash-agenda-countdown b.off,
+ .dash-minimal-state.off){color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-progress,.dash-agenda-progress){
+ background:#30483A!important;background-color:#30483A!important;border-color:#49634F!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dash-progress i,.dash-agenda-progress i){background:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-alt-state{
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border-color:#55765E!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-alt-state.off{
+ background:#30483A!important;border-color:#8F7169!important;color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-alt-state.on{
+ background:#B8CDA0!important;border-color:#8DA77C!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row.on{
+ background:#B8CDA0!important;border-color:#8DA77C!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row.off{
+ background:#30483A!important;border-color:#8F7169!important;color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row.current{
+ border-color:#D7C45A!important;box-shadow:inset 0 0 0 1px rgba(215,196,90,.22)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dash-agenda-row :is(time,span,small,em){color:inherit!important;-webkit-text-fill-color:currentColor!important}
+
+/* All clock variants and inline status panels. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.twelve-current,.twelve-countdown,.twelve-totals>div,
+ .dtek-grid-status,.dayweather-total,.dayweather-card){
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current.on,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-total.on,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.on{
+ background:#253F2F!important;border-color:#8DA77C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .twelve-current.off,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-total.off,
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-status.off{
+ background:#30483A!important;border-color:#8F7169!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.twelve-current.off strong,.dayweather-total.off strong,
+ .dtek-grid-status.off #dtekGridCountdown,.dtek-grid-status.off .dtek-grid-timer b){
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.twelve-current.on strong,.dayweather-total.on strong,
+ .dtek-grid-status.on #dtekGridCountdown,.dtek-grid-status.on .dtek-grid-timer b){
+ color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.twelve-current span,.twelve-countdown small,
+ .twelve-countdown em,.dayweather-total small){color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour{
+ border-color:#49634F!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.on{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.off{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour.unknown{
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour :is(span,b){color:#1D3024!important;-webkit-text-fill-color:#1D3024!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour:is(.off,.unknown) :is(span,b){
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dtek-grid-hour:before{background:none!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour{
+ border-color:#49634F!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.on{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.off{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour.unknown{
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero .dayweather-hour:after{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.04))!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(.dayweather-hour b,.dayweather-hour span,.dtek-grid-hour span,.dtek-grid-hour b){
+ text-shadow:none!important;
+}
+
+/* Detailed schedule: every mode, row, chip and state tile inherits Forest colors, not Original dark. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-timeline-scroll,.dash-timeline,.daily-heatmap,.daily-groups-list,.daily-intervals-list,
+ .daily-upcoming-list,.dtek18-grid,.dtek18-rows,.dtek-grid-layout,.dtek-grid-card,
+ .dayweather-layout,.dayweather-card,.daily-summary-card,.daily-section-card,.daily-count-card,
+ .daily-group-card,.daily-groups-panel,.daily-groups-block
+){
+ background-color:transparent!important;background-image:none!important;border-color:#405F4C!important;
+ color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-group-row,.daily-interval,.daily-upcoming-event,.daily-intervals-empty,.daily-upcoming-empty,
+ .dtek18-row,.daily-group-period,.daily-interval-group,.daily-upcoming-group
+){
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-section-head h2,.daily-page-title h2,.daily-heat-intro strong,.daily-groups-intro strong,
+ .dtek-grid-title,.dtek18-group,.daily-interval-top,.daily-upcoming-event-head strong
+){color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-page-title p,.dash-section-head p,.dash-timeline-legend,.daily-heat-legend,
+ .dtek-grid-legend,.daily-groups-intro span,.daily-intervals-intro span
+){color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border:1px solid #496B54!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-on{
+ color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-count-off{
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-row-label,.daily-group-number,.daily-heat-group,.daily-interval-group,.daily-upcoming-group,.dtek18-group
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border-color:#49634F!important;color:#DCE8D5!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-row-label.selected,.daily-group-number.selected,.daily-heat-group.selected,.daily-upcoming-group.selected
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#D1DEBC!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dash-track{
+ background:#142F24!important;background-color:#142F24!important;background-image:none!important;border-color:#405F4C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.on,.dash-scale-segment.on,.daily-group-period.on,.daily-interval.on,
+ .daily-upcoming-event.on,.dtek18-cell.on,.daily-heat-cell.on,.dayweather-hour.on
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#8DA77C!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+ filter:none!important;opacity:1!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.off,.dash-scale-segment.off,.daily-group-period.off,.daily-interval.off,
+ .daily-upcoming-event.off,.dtek18-cell.off,.daily-heat-cell.off,.dayweather-hour.off
+){
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border-color:#627768!important;color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+ filter:none!important;opacity:1!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.unknown,.dash-scale-segment.unknown,.daily-heat-cell.unknown,
+ .dtek18-cell.unknown,.daily-group-period.unknown,.daily-interval.unknown
+){
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#718779!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ filter:none!important;opacity:1!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.elapsed,.dash-scale-segment.elapsed
+){filter:none!important;opacity:.54!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(.dash-now,.dtek18-now){
+ background:#D7C45A!important;box-shadow:0 0 6px rgba(215,196,90,.42)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(.dash-now span,.dtek18-now-label,
+ .daily-heat-hour-label.current-time-hour,.dayweather-hour i,.dtek-grid-hour i){
+ background:#D7C45A!important;background-color:#D7C45A!important;background-image:none!important;
+ border-color:#E8D985!important;color:#263322!important;-webkit-text-fill-color:#263322!important;
+ text-shadow:none!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval.is-current{
+ border-color:#D7C45A!important;box-shadow:inset 0 0 0 1px rgba(215,196,90,.30)!important;
+}
+
+/* Settings page: remove the old navy cards, blue buttons and black section gradients. */
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage{
+ background:transparent!important;background-image:none!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(
+ .push-settings-panel,.animation-setting-panel,.snow-setting-panel,.settings-community,
+ .settings-community-links,.settings-community-link,.secondary-actions,.secondary-action-button,
+ .unique-visitor-counter,.dtek-address-panel,.info-card,.info-toolbar,.info-warning
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .push-settings-panel{
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-links{
+ background:#142F24!important;border-color:#405F4C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-link{
+ background:#19392A!important;border-color:#49634F!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-link:hover,
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-link:active{
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-heading{
+ background:transparent!important;color:#C5D9A6!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .settings-community-heading span{
+ background:#55765E!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(
+ .push-settings-copy h2,.secondary-action-copy strong,.settings-community-link strong,
+ .settings-community-heading,.unique-visitor-counter strong
+){color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(
+ .push-settings-copy p,.animation-setting-note,.secondary-action-copy small,
+ .settings-community-link small,.push-settings-status,.unique-visitor-counter small
+){color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(.push-settings-symbol,.secondary-action-icon,.community-link-icon:not(.telegram-brand-icon)){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border:1px solid #55765E!important;color:#D7C45A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border:1px solid #627768!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle[aria-checked="true"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;border-color:#D1DEBC!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle .animation-toggle-knob{
+ background:#DCE8D5!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .animation-toggle[aria-checked="true"] .animation-toggle-knob{
+ background:#30483A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(.secondary-action-arrow,.community-link-arrow){
+ color:#D7C45A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .push-settings-status{border-color:#405F4C!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .push-settings-audience{border-color:#49634F!important;color:#AABDAD!important}
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage .push-settings-audience strong{color:#B8CDA0!important}
+
+/* Information page and legal dialogs are full pages too; they must not fall back to navy. */
+:root[data-krr-selected-theme="kr-forest"] .info-page{
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:0 10px 26px rgba(0,0,0,.15)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page :is(h2,h3,p,.info-disclaimer){
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page :is(.info-card,.info-toolbar,.info-warning){
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#49634F!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page .info-card-icon{
+ background:#234532!important;border-color:#55765E!important;color:#D7C45A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page .info-warning{
+ background:#263D2D!important;border-color:#9A925B!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .info-page a,
+:root[data-krr-selected-theme="kr-forest"] .info-page .legal-links button{
+ color:#C5D9A6!important;-webkit-text-fill-color:#C5D9A6!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-dialog{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#55765E!important;color:#E4EDDF!important;box-shadow:0 20px 60px rgba(0,0,0,.42)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-dialog-head{
+ background:#1B3B2D!important;background-image:none!important;border-color:#405F4C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-dialog-head h2,
+:root[data-krr-selected-theme="kr-forest"] .legal-content,
+:root[data-krr-selected-theme="kr-forest"] .legal-content h3,
+:root[data-krr-selected-theme="kr-forest"] .legal-updated{
+ color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-close{
+ background:#234532!important;border-color:#55765E!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .legal-dialog::backdrop{background:rgba(4,15,10,.72)!important}
+
+/* Picker card and page navigation: same matte forest surfaces. */
+:root[data-krr-selected-theme="kr-forest"] .kr-theme-picker{
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#55765E!important;color:#E4EDDF!important;box-shadow:0 14px 32px rgba(0,0,0,.32)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .kr-theme-picker .kr-theme-choice{
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border-color:#49634F!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] .kr-theme-picker .kr-theme-choice[aria-pressed="true"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;border-color:#D1DEBC!important;
+ color:#1B3023!important;-webkit-text-fill-color:#1B3023!important;
+}
+:root[data-krr-selected-theme="kr-forest"] :is(.app-page-nav,.app-page-tabs,#appPageNav){
+ background:#142F24!important;background-color:#142F24!important;background-image:none!important;
+ border-color:#405F4C!important;color:#DCE8D5!important;box-shadow:none!important;
+}
+</style>
+
+
+
+<style id="kr-forest-fine-detail-pass-v4">
+/* KR Forest fine-detail pass — remove residual dark-theme underlays and harmonize state accents.
+   Colors only: no geometry, spacing, dimensions, layout, calculations, or interactions. */
+:root[data-krr-selected-theme="kr-forest"]{
+ --forest-surface:#1B3B2D;
+ --forest-surface-raised:#234532;
+ --forest-surface-deep:#142F24;
+ --forest-outline:#49634F;
+ --forest-on:#B8CDA0;
+ --forest-off:#30483A;
+ --forest-unknown:#586F60;
+ --forest-on-edge:#8DA77C;
+ --forest-off-edge:#627768;
+ --forest-unknown-edge:#718779;
+ --forest-current:#D7C45A;
+ --forest-text:#E4EDDF;
+ --forest-muted:#AABDAD;
+ --forest-off-text:#D8C1B7;
+}
+
+/* Back navigation and header action buttons — including the settings/info back buttons. */
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ #krSettingsBackButton,#krScheduleBackButton,.page-back-row .daily-back-button,
+ .info-toolbar .daily-back-button,.daily-back-button,.main-detail-schedule-button,
+ .support-link,.header-settings-button,.header-theme-button,.header-schedule-button
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border:1px solid #55765E!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ box-shadow:none!important;filter:none!important;text-shadow:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ #krSettingsBackButton:hover,#krScheduleBackButton:hover,.daily-back-button:hover,
+ .main-detail-schedule-button:hover,.support-link:hover
+){
+ background:#294D38!important;background-color:#294D38!important;background-image:none!important;
+ border-color:#78906B!important;color:#F0F4E9!important;-webkit-text-fill-color:#F0F4E9!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ #krSettingsBackButton:active,#krScheduleBackButton:active,.daily-back-button:active
+){background:#304F3A!important;background-image:none!important;box-shadow:none!important}
+
+/* Remove glass/drop shadows from Forest controls; keep the palette visible and matte. */
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ button,.btn,.tab,[role="button"],a[role="button"],.dash-view-button,.daily-back-button,
+ .daily-share-button,.daily-hide-groups-button,.daily-entry-button,.group-choice,
+ .daily-group-number,.daily-heat-group,.daily-interval-group,.daily-upcoming-group,
+ .app-page-nav button,.animation-toggle
+){
+ box-shadow:none!important;filter:none!important;text-shadow:none!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ background-image:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body :is(
+ .daily-view-tools .dash-view-menu,.dash-view-menu,.group-picker-summary,
+ .group-mode-switch,.schedule-details,.schedule-details>summary
+){
+ background:#183628!important;background-color:#183628!important;background-image:none!important;
+ border-color:#405F4C!important;box-shadow:none!important;color:#E4EDDF!important;
+}
+
+/* Inner countdowns and timer panels: same Forest surfaces, never black/navy plates. */
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .twelve-current,.twelve-countdown,.twelve-totals>div,.twelve-intervals,
+ .dash-alt-countdown,.dash-agenda-countdown,.dash-minimal-countdown,
+ .dash-alt-details,.dash-event,.dash-minimal-event,.dash-compare-card,
+ .dtek-grid-status,.dtek-grid-card,.dayweather-total,.dayweather-card
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;text-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .twelve-current,.twelve-countdown,.twelve-totals>div,.twelve-intervals,
+ .dash-alt-countdown,.dash-agenda-countdown,.dash-minimal-countdown,
+ .dash-alt-details,.dtek-grid-card,.dayweather-card
+){background:#183628!important;background-color:#183628!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .twelve-current.on,.dayweather-total.on,.dtek-grid-status.on,.dash-minimal-event.on,.dash-event.on
+){background:#263F30!important;border-color:#8DA77C!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .twelve-current.off,.dayweather-total.off,.dtek-grid-status.off,.dash-minimal-event.off,.dash-event.off
+){background:#30483A!important;border-color:#627768!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .dash-scale-track,.dash-track,.dash-hour-track,.dash-progress,.dash-agenda-progress
+){background:#142F24!important;background-image:none!important;border-color:#405F4C!important;box-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .dash-alt-countdown b,.dash-agenda-countdown b,.dash-minimal-countdown,
+ .twelve-countdown b
+){background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] #dashHero :is(
+ .dash-alt-countdown,.dash-agenda-countdown,.dash-minimal-countdown
+){border:0!important;}
+
+/* Detailed schedule: all graph backplates use the same green family or reveal the parent surface. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-timeline-scroll,.dash-timeline,.dash-timeline-section,.dash-track,.dash-hour-track,
+ .daily-heatmap,.daily-heat-grid-vertical,.daily-heat-head,.daily-heat-hour-row,
+ .daily-groups-list,.daily-group-periods,.daily-intervals-list,.daily-upcoming-list,
+ .dtek18-grid,.dtek18-rows,.dtek18-hours,.daily-forecast18-list,
+ .dayweather-layout,.dayweather-grid,.dash-timeline-card
+){
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border-color:#405F4C!important;box-shadow:none!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval,.daily-upcoming-event,.daily-intervals-empty,.daily-upcoming-empty,
+ .daily-group-row,.dtek18-row,.dtek-grid-card,.dayweather-card
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#49634F!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval,.daily-upcoming-event
+){border-left:1px solid #49634F!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval.is-current{
+ background:#213C2D!important;border-color:#D7C45A!important;
+ box-shadow:inset 0 0 0 1px rgba(215,196,90,.22)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on{
+ background:#1B3B2D!important;border-left:3px solid #8DA77C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off{
+ background:#1B3B2D!important;border-left:3px solid #9A766A!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval-groups,.daily-upcoming-groups,.daily-group-periods
+){background:transparent!important;background-image:none!important;box-shadow:none!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval-group,.daily-upcoming-group,.daily-group-number,.daily-heat-group
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border:1px solid #49634F!important;color:#DCE8D5!important;-webkit-text-fill-color:#DCE8D5!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval-group.selected-group,.daily-upcoming-group.selected-group,
+ .daily-group-row.selected .daily-group-number,.daily-heat-group.selected,
+ .dtek18-row.selected .dtek18-group
+){
+ background:#234532!important;background-color:#234532!important;background-image:none!important;
+ border-color:#D7C45A!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+ box-shadow:inset 0 0 0 1px rgba(215,196,90,.18)!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-interval-top strong,.daily-upcoming-event-head strong
+){color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-top small{
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-interval-top em{
+ background:#D7C45A!important;background-color:#D7C45A!important;background-image:none!important;
+ border:1px solid #E8D985!important;color:#263322!important;-webkit-text-fill-color:#263322!important;
+ box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event-head span{
+ color:#AABDAD!important;-webkit-text-fill-color:#AABDAD!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off .daily-upcoming-event-head span{
+ color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on .daily-upcoming-event-head span{
+ color:#B8CDA0!important;-webkit-text-fill-color:#B8CDA0!important;
+}
+
+/* State surfaces: precise, consistent Forest values in every graph family. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-cell.on,.daily-group-period.on,.dtek18-cell.on,.dayweather-hour.on,
+ .dash-segment.on,.dash-scale-segment.on,.daily-upcoming-event.on,.daily-interval.on
+){
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#8DA77C!important;color:#1D3024!important;-webkit-text-fill-color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-cell.off,.daily-group-period.off,.dtek18-cell.off,.dayweather-hour.off,
+ .dash-segment.off,.dash-scale-segment.off
+){
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border-color:#627768!important;color:#D8C1B7!important;-webkit-text-fill-color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .daily-heat-cell.unknown,.daily-group-period.unknown,.dtek18-cell.unknown,
+ .dayweather-hour.unknown,.dash-segment.unknown,.dash-scale-segment.unknown
+){
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#718779!important;color:#E4EDDF!important;-webkit-text-fill-color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-segment.elapsed,.dash-scale-segment.elapsed
+){opacity:.56!important;filter:none!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage :is(
+ .dash-now span,.dtek18-now-label,.daily-heat-hour-label.current-time-hour,
+ .dayweather-hour i,.dtek-grid-hour i
+){
+ background:#D7C45A!important;background-color:#D7C45A!important;background-image:none!important;
+ border-color:#E8D985!important;color:#263322!important;-webkit-text-fill-color:#263322!important;
+ box-shadow:none!important;text-shadow:none!important;
+}
+
+/* Page-wide totals/legend and any nested chart header must not retain navy/black backing. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-current-count{
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#49634F!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dash-timeline-legend,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-legend,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dtek-grid-legend{
+ background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;
+ color:#AABDAD!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-legend i.on,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dtek-grid-legend i.on{background:#B8CDA0!important}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-heat-legend i.off,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .dtek-grid-legend i.off{background:#9A766A!important}
+
+/* Page 1/other status tiles and group selection cards follow the same Forest scale. */
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="on"]{
+ background:#B8CDA0!important;background-color:#B8CDA0!important;background-image:none!important;
+ border-color:#8DA77C!important;color:#1D3024!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="off"]{
+ background:#30483A!important;background-color:#30483A!important;background-image:none!important;
+ border-color:#627768!important;color:#D8C1B7!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[data-state="unknown"]{
+ background:#586F60!important;background-color:#586F60!important;background-image:none!important;
+ border-color:#718779!important;color:#E4EDDF!important;
+}
+:root[data-krr-selected-theme="kr-forest"] #groupPickerGrid .group-choice[aria-pressed="true"]{
+ outline:2px solid #D7C45A!important;outline-offset:2px!important;
+ box-shadow:0 0 0 3px rgba(215,196,90,.12)!important;
+}
+
+/* Information and settings page backplates: flat Forest, no surviving black gradient. */
+:root[data-krr-selected-theme="kr-forest"] #secondaryInfoPage :is(
+ .push-settings-panel,.settings-community,.settings-community-links,.settings-community-link,
+ .secondary-actions,.secondary-action-button,.animation-setting-panel,.snow-setting-panel,
+ .info-card,.info-warning
+){
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ border-color:#405F4C!important;color:#E4EDDF!important;box-shadow:none!important;
+}
+</style>
+
+
+
+<style id="kr-forest-event-card-neutral-final">
+/* Event containers remain neutral Forest cards; status is carried by edge and text, not full-card fills. */
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on,
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off{
+ background:#1B3B2D!important;background-color:#1B3B2D!important;background-image:none!important;
+ color:#E4EDDF!important;border-top-color:#49634F!important;border-right-color:#49634F!important;
+ border-bottom-color:#49634F!important;box-shadow:none!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.on{
+ border-left:3px solid #8DA77C!important;
+}
+:root[data-krr-selected-theme="kr-forest"] body.krr-schedule-tab-view #dailySchedulePage .daily-upcoming-event.off{
+ border-left:3px solid #9A766A!important;
+}
+</style>
+

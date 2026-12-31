@@ -100,11 +100,10 @@ def current_source_time(group_data, entry):
 
 def source_poll_interval(source):
     """Return the effective polling interval for each configured Dnipro source."""
-    # YASNO is the primary public JSON API for all 18 Dnipro groups. Check it
-    # once per minute so new today/tomorrow publications are not held behind
-    # the upstream library's conservative three-minute default. Keep the DTEK
-    # page and GitHub mirror on their documented five-minute refresh/cache.
-    if getattr(source, "name", None) in {"YASNO 3/301", "DTEK DNEM AJAX"}:
+    # Poll YASNO and the independent Svitlo DTEK proxy once per minute.
+    # Keep the direct DTEK page and outage-data-ua mirror on their own
+    # five-minute refresh/cache cadence.
+    if getattr(source, "name", None) in {"YASNO 3/301", "Svitlo DTEK proxy"}:
         return 60
     return max(int(getattr(source, "min_interval", 0) or 0), 1)
 
@@ -221,98 +220,160 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
 SOURCE_TIE_PRIORITY = {
     # For an identical provider publication timestamp prefer DTEK's own sources.
     "DTEK DNEM": 40,
-    "DTEK DNEM AJAX": 35,
+    "Svitlo DTEK proxy": 35,
     "outage-data-ua dnipro": 20,
     "YASNO 3/301": 10,
 }
 
 
-def dtek_ajax_fact_payload(fact):
-    """Convert dtek-blackout-client's typed fact model to ua_outages' parser shape."""
-    if fact is None:
+SVITLO_DTEK_PROXY_URL = "https://dtek-api.svitlo-proxy.workers.dev/"
+SVITLO_DTEK_PROXY_MAX_AGE = timedelta(minutes=20)
+
+
+def svitlo_proxy_timestamp(payload):
+    """Read the external scraper's own generation timestamp; never substitute fetch time."""
+    if not isinstance(payload, dict):
         return None
-    raw_days = getattr(fact, "days", None)
-    if not isinstance(raw_days, dict) or not raw_days:
+    value = payload.get("timestamp")
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        try:
+            # The Svitlo worker publishes Date.now() in milliseconds.
+            seconds = value / 1000 if value > 100_000_000_000 else value
+            return datetime.fromtimestamp(seconds, TZ)
+        except (OverflowError, OSError, ValueError):
+            return None
+    return parse_source_time(value)
+
+
+def svitlo_proxy_group_slots(group_days, date_text):
+    """Return 48 confirmed half-hour cells, or reject an incomplete group/day."""
+    if not isinstance(group_days, dict):
+        return None
+    slots_map = group_days.get(date_text)
+    if not isinstance(slots_map, dict):
         return None
 
-    days = {}
-    for stamp, groups in raw_days.items():
-        if not isinstance(groups, dict):
+    slots = []
+    for index in range(48):
+        hour, half = divmod(index, 2)
+        key = f"{hour:02d}:{'30' if half else '00'}"
+        value = slots_map.get(key)
+        if isinstance(value, bool) or value not in (1, 2):
+            return None
+        slots.append(value)
+    return slots
+
+
+async def query_svitlo_dtek_proxy(session, now, wanted):
+    """Fetch Dnipro DTEK's schedule from the independent Svitlo Cloudflare proxy."""
+    import json
+
+    from ua_outages import EMERGENCY
+    from ua_outages.http import Fetcher
+    from ua_outages.models import DaySchedule, Slot, outages_from_slots
+
+    host = "dtek-api.svitlo-proxy.workers.dev"
+    http = Fetcher(session, {host}, timeout=25)
+    response = await http.get(SVITLO_DTEK_PROXY_URL, headers={"Accept": "application/json"})
+    outer = response.json()
+    if not isinstance(outer, dict):
+        raise RuntimeError("Svitlo DTEK proxy returned a non-object response.")
+
+    updated_at = svitlo_proxy_timestamp(outer)
+    if updated_at is None:
+        raise RuntimeError("Svitlo DTEK proxy has no trustworthy generation timestamp.")
+    age = now.astimezone(TZ) - updated_at.astimezone(TZ)
+    if age < timedelta(minutes=-2) or age > SVITLO_DTEK_PROXY_MAX_AGE:
+        raise RuntimeError(
+            f"Svitlo DTEK proxy snapshot is stale or future-dated "
+            f"({int(age.total_seconds())} seconds old)."
+        )
+
+    body = outer.get("body", outer)
+    if isinstance(body, str):
+        try:
+            data = json.loads(body)
+        except json.JSONDecodeError as exc:
+            raise RuntimeError("Svitlo DTEK proxy body is not valid JSON.") from exc
+    else:
+        data = body
+    if not isinstance(data, dict) or not isinstance(data.get("regions"), list):
+        raise RuntimeError("Svitlo DTEK proxy response has no regions list.")
+
+    region = next(
+        (
+            item for item in data["regions"]
+            if isinstance(item, dict) and item.get("cpu") == "dnipropetrovska-oblast"
+        ),
+        None,
+    )
+    if region is None:
+        raise RuntimeError("Svitlo DTEK proxy has no Dnipropetrovsk DTEK region.")
+
+    found = {}
+    if region.get("emergency") is True:
+        emergency_day = now.astimezone(TZ).date()
+        if emergency_day in wanted:
+            emergency_schedule = DaySchedule(
+                day=emergency_day,
+                updated_at=updated_at,
+                groups={},
+                unknown={group: EMERGENCY for group in GROUPS},
+            )
+            found[emergency_day] = (
+                emergency_schedule,
+                "Svitlo DTEK proxy",
+                True,
+            )
+            print(
+                f"Svitlo DTEK proxy: DTEK reports a network-wide emergency for "
+                f"{emergency_day}; planned schedule is not applicable."
+            )
+
+    raw_schedule = region.get("schedule")
+    if not isinstance(raw_schedule, dict):
+        raw_schedule = {}
+
+    for day in sorted(wanted):
+        date_text = day.isoformat()
+        parsed_groups = {}
+        missing_groups = []
+        for group in GROUPS:
+            cells = svitlo_proxy_group_slots(raw_schedule.get(group), date_text)
+            if cells is None:
+                missing_groups.append(group)
+                continue
+            states = [Slot.ON if value == 1 else Slot.OFF for value in cells]
+            parsed_groups[group] = outages_from_slots(day, states)
+
+        if missing_groups:
+            print(
+                f"Svitlo DTEK proxy: {day} rejected — incomplete groups "
+                f"{', '.join(missing_groups)}."
+            )
             continue
-        converted_groups = {}
-        for group, hours in groups.items():
-            if not isinstance(hours, dict):
-                continue
-            converted_hours = {}
-            for hour, status in hours.items():
-                value = getattr(status, "value", status)
-                if isinstance(value, str):
-                    converted_hours[str(hour)] = value
-            if converted_hours:
-                converted_groups[str(group)] = converted_hours
-        if converted_groups:
-            days[str(stamp)] = converted_groups
 
-    if not days:
-        return None
-    return {
-        "today": getattr(fact, "today_ts", None),
-        "update": getattr(fact, "update", None),
-        "data": days,
-    }
+        day_schedule = DaySchedule(
+            day=day,
+            updated_at=updated_at,
+            groups=parsed_groups,
+        )
+        complete, reason = day_is_complete(day_schedule)
+        if not complete:
+            print(f"Svitlo DTEK proxy: {day} rejected — {reason}")
+            continue
 
+        found[day] = (day_schedule, "Svitlo DTEK proxy", False)
+        print(
+            f"Svitlo DTEK proxy: complete 18-group candidate for {day}, "
+            f"proxy snapshot {updated_at.isoformat()}."
+        )
 
-async def query_dtek_ajax(now, wanted):
-    """Read DTEK's own Yii2 AJAX fact endpoint, independently of its blocked HTML page."""
-    from dtek_client import DtekClient
-    from ua_outages.providers.dtek import parse_fact
-
-    async with DtekClient("dnem", timeout=20, retry_attempts=1) as client:
-        streets_by_city = await client.get_all_streets()
-        choices = [
-            (city, streets)
-            for city, streets in streets_by_city.items()
-            if isinstance(city, str) and isinstance(streets, list) and streets
-        ]
-        if not choices:
-            raise RuntimeError("DTEK AJAX returned no public city/street directory.")
-
-        # The schedule fact is operator-wide. Any real DnEM street is sufficient
-        # to request the same global fact block; prefer Dnipro city when available.
-        choices.sort(key=lambda item: (
-            0 if item[0].strip().casefold() in {"м. дніпро", "дніпро"} else 1,
-            item[0].casefold(),
-        ))
-        city, streets = choices[0]
-        street = str(streets[0]).strip()
-        if not street:
-            raise RuntimeError("DTEK AJAX city directory contains no usable street.")
-
-        response = await client.get_home_num(city, street)
-        payload = dtek_ajax_fact_payload(response.fact)
-        if payload is None:
-            raise RuntimeError("DTEK AJAX getHomeNum response has no confirmed fact schedule.")
-
-        schedules = parse_fact(payload)
-        found = {}
-        for day, day_schedule in schedules.items():
-            if day not in wanted:
-                continue
-            complete, reason = day_is_complete(day_schedule)
-            if not complete:
-                print(f"DTEK DNEM AJAX: {day} rejected — {reason}")
-                continue
-            found[day] = (day_schedule, "DTEK DNEM AJAX", False)
-            print(
-                f"DTEK DNEM AJAX: complete candidate for {day}, "
-                f"updated {day_schedule.updated_at.isoformat()}."
-            )
-        if not found:
-            print(
-                "DTEK DNEM AJAX: fact was retrieved, but it contains no complete "
-                "confirmed schedule for today or tomorrow."
-            )
-        return found
+    if not found:
+        print("Svitlo DTEK proxy: no complete confirmed DTEK schedule for today/tomorrow.")
+    return found
 
 
 def select_latest_candidates(source_results):
@@ -546,7 +607,7 @@ async def fetch_fallback():
         return found
 
     async with new_session() as session:
-        ajax_source = SimpleNamespace(name="DTEK DNEM AJAX", min_interval=60)
+        proxy_source = SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60)
 
         async def collect_source(source):
             interval_seconds = source_poll_interval(source)
@@ -557,10 +618,10 @@ async def fetch_fallback():
                 )
                 return source, {}
             try:
-                # All four feeds are isolated: a blocked page cannot stall either
-                # DTEK's AJAX fact endpoint, the mirror, or YASNO.
-                if source.name == "DTEK DNEM AJAX":
-                    found = await query_dtek_ajax(now, wanted)
+                # Every channel is isolated: a blocked DTEK page cannot stall the
+                # independent proxy, mirror, or YASNO source.
+                if source.name == "Svitlo DTEK proxy":
+                    found = await query_svitlo_dtek_proxy(session, now, wanted)
                 else:
                     found = await query_provider(session, source)
                 if not found:
@@ -570,10 +631,10 @@ async def fetch_fallback():
                 print(f"{source.name}: unavailable — {type(exc).__name__}: {exc}")
                 return source, {}
 
-        # Query DTEK's official AJAX fact endpoint, its HTML page, the DTEK
-        # mirror, and YASNO concurrently. Compare timestamps per calendar day.
+        # Query the external DTEK proxy, the official DTEK page, the DTEK mirror,
+        # and YASNO concurrently. Compare timestamps per calendar day.
         source_results = await asyncio.gather(
-            *(collect_source(source) for source in (*op.sources, ajax_source))
+            *(collect_source(source) for source in (*op.sources, proxy_source))
         )
         selected = select_latest_candidates(source_results)
 

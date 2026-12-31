@@ -7,6 +7,8 @@ from zoneinfo import ZoneInfo
 
 from merge_dtek_fallback import (
     GROUPS,
+    KR_ALERTS_USER_AGENT,
+    configure_source_user_agent,
     day_is_complete,
     is_global_emergency,
     mirror_attention_text,
@@ -48,6 +50,39 @@ class FakeDay:
 
     def outages(self, group):
         return (SimpleNamespace(possible=True),) if group in self._possible_groups else ()
+
+
+class SourceUserAgentTests(unittest.TestCase):
+    def test_official_dtek_request_uses_kr_alerts_identity(self):
+        http = SimpleNamespace(user_agent=None)
+        http.set_user_agent = lambda value: setattr(http, "user_agent", value)
+        source = SimpleNamespace(name="DTEK DNEM")
+
+        configured = configure_source_user_agent(http, source)
+
+        self.assertTrue(configured)
+        self.assertEqual(http.user_agent, KR_ALERTS_USER_AGENT)
+        self.assertIn("korol5855/kryvyi-rig-alerts", http.user_agent)
+
+    def test_yasno_keeps_the_library_default_user_agent(self):
+        http = SimpleNamespace(user_agent=None)
+        http.set_user_agent = lambda value: setattr(http, "user_agent", value)
+        source = SimpleNamespace(name="YASNO")
+
+        configured = configure_source_user_agent(http, source)
+
+        self.assertFalse(configured)
+        self.assertIsNone(http.user_agent)
+
+    def test_mirror_keeps_the_library_default_user_agent(self):
+        http = SimpleNamespace(user_agent=None)
+        http.set_user_agent = lambda value: setattr(http, "user_agent", value)
+        source = SimpleNamespace(name="outage-data-ua dnipro")
+
+        configured = configure_source_user_agent(http, source)
+
+        self.assertFalse(configured)
+        self.assertIsNone(http.user_agent)
 
 
 class MultiSourceSelectionTests(unittest.TestCase):

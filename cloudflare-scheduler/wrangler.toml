@@ -4,3 +4,4 @@ compatibility_date = "2026-12-12"
 
 [triggers]
 crons = ["* * * * *"]
+preview_urls = true

@@ -2,8 +2,7 @@
  * Adaptive scheduler for Kryvyi Rih Alerts.
  *
  * Cloudflare wakes this Worker every minute so it can enforce the local
- * cadence: every 5 minutes from 01:00 to 19:00 and every 3 minutes from
- * 19:00 to 01:00, using Europe/Kyiv time (including DST changes).
+ * cadence: every minute, 24/7, using the Cloudflare one-minute cron trigger.
  *
  * Stores the GitHub fine-grained token as the Worker secret GITHUB_TOKEN.
  */
@@ -22,7 +21,7 @@ function getKyivSchedule(scheduledTime) {
 
   const hour = Number(parts.find((part) => part.type === "hour")?.value);
   const minute = Number(parts.find((part) => part.type === "minute")?.value);
-  const intervalMinutes = hour >= 19 || hour < 1 ? 3 : 5;
+  const intervalMinutes = 1;
 
   return { hour, minute, intervalMinutes };
 }
@@ -74,7 +73,7 @@ export default {
       service: "kryvyi-rig-alerts-scheduler",
       configured: Boolean(env.GITHUB_TOKEN),
       cron: "* * * * *",
-      dispatch_schedule_kyiv: "5 minutes from 01:00 to 19:00; 3 minutes from 19:00 to 01:00",
+      dispatch_schedule_kyiv: "every minute, 24/7",
     });
   },
 };

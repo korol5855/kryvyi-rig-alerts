@@ -1,3 +1,1 @@
 git+https://github.com/fastiuk/ukraine-energy-monitor.git@v0.7.18
-aiohttp-socks==0.12.0
-

@@ -1,9 +1,9 @@
 /**
  * Adaptive scheduler for Kryvyi Rih Alerts.
  *
- * Cloudflare wakes this Worker every minute. It dispatches a real GitHub
- * schedule check every 3 minutes, 24/7. Europe/Kyiv is retained for
- * accurate local-time logging across DST changes.
+ * Cloudflare wakes this Worker every minute so it can enforce the local
+ * cadence: every 5 minutes from 01:00 to 19:00 and every 3 minutes from
+ * 19:00 to 01:00, using Europe/Kyiv time (including DST changes).
  *
  * Stores the GitHub fine-grained token as the Worker secret GITHUB_TOKEN.
  */
@@ -22,7 +22,7 @@ function getKyivSchedule(scheduledTime) {
 
   const hour = Number(parts.find((part) => part.type === "hour")?.value);
   const minute = Number(parts.find((part) => part.type === "minute")?.value);
-  const intervalMinutes = 1;
+  const intervalMinutes = hour >= 19 || hour < 1 ? 3 : 5;
 
   return { hour, minute, intervalMinutes };
 }
@@ -62,7 +62,7 @@ export default {
     }
 
     await dispatchScheduleCheck(env.GITHUB_TOKEN, controller.scheduledTime);
-    console.log(`Dispatched ${EVENT_TYPE} at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv (every 3 minutes, 24/7).`);
+    console.log(`Dispatched ${EVENT_TYPE} at ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Kyiv (every ${intervalMinutes} minutes).`);
   },
 
   // Read-only health endpoint for a manual deployment check.
@@ -74,7 +74,7 @@ export default {
       service: "kryvyi-rig-alerts-scheduler",
       configured: Boolean(env.GITHUB_TOKEN),
       cron: "* * * * *",
-      dispatch_schedule_kyiv: "every 3 minutes, 24/7",
+      dispatch_schedule_kyiv: "5 minutes from 01:00 to 19:00; 3 minutes from 19:00 to 01:00",
     });
   },
 };

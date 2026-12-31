@@ -5,3 +5,6 @@ preview_urls = true
 
 [triggers]
 crons = ["* * * * *"]
+
+[placement]
+hostname = "www.dtek-dnem.com.ua"

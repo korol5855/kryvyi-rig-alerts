@@ -10,6 +10,7 @@ import tempfile
 from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 
@@ -70,6 +71,22 @@ def source_poll_due(event_name, scheduled_at, interval_seconds):
     if scheduled is None or interval_seconds <= 0:
         return False
     return int(scheduled.timestamp()) % interval_seconds == 0
+
+
+def is_global_emergency_notice(text):
+    """Classify an explicit operator-wide emergency banner without mistaking a city-only notice."""
+    normalized = " ".join(str(text or "").casefold().split())
+    emergency = bool(re.search(r"екстрен|аварійн|emergency", normalized))
+    suspended = bool(re.search(
+        r"(?:графік|графіки|плановий графік|планові графіки)\\s+"
+        r"(?:не діє|не діють|не застосовується|не застосовуються)",
+        normalized,
+    ))
+    local_scope = bool(re.search(
+        r"(?:у|в)\\s+(?:м\\.?|місті|районі|районах|громаді|громадах|частині|окремій)\\b",
+        normalized,
+    ))
+    return emergency and suspended and not local_scope
 
 
 def is_global_emergency(day_schedule):
@@ -206,7 +223,7 @@ def emergency_day_entry(day_schedule, source_name):
 
 async def fetch_fallback():
     """Try YASNO, the official DTEK page, then the DTEK mirror — once per source."""
-    from ua_outages import Fetcher, now_kyiv, operator
+    from ua_outages import EMERGENCY, Fetcher, now_kyiv, operator
     from ua_outages.http import new_session
     from ua_outages.providers.dtek import OutageDataUa, MIRROR_URL, parse_mirror
 
@@ -248,7 +265,34 @@ async def fetch_fallback():
             print(f"{source.name}: operator attention: {notice}")
         schedules = parse_mirror(payload, now, source.groups)
         found = {}
+        global_emergency = is_global_emergency_notice(notice)
+        if global_emergency:
+            # The mirror banner is the operator's raw warning. Its wording can be split
+            # across sentences before the upstream parser classifies it. Preserve that
+            # nationwide emergency even when the fact has no 18-group hour grid.
+            fact = payload.get("fact") if isinstance(payload, dict) else None
+            stamp = fact.get("today") if isinstance(fact, dict) else None
+            try:
+                banner_day = datetime.fromtimestamp(int(stamp), TZ).date()
+            except (TypeError, ValueError, OverflowError, OSError):
+                banner_day = now.date()
+            emergency_schedule = SimpleNamespace(
+                day=banner_day,
+                updated_at=mirror_timestamp,
+                groups={},
+                unknown={group: EMERGENCY for group in GROUPS},
+                notes=(notice,),
+                outages=lambda _group: (),
+            )
+            if banner_day in wanted:
+                found[banner_day] = (emergency_schedule, source.name, True)
+                print(
+                    f"{source.name}: network-wide emergency banner for {banner_day}; "
+                    f"schedule is not applicable (updated {mirror_timestamp.isoformat()})"
+                )
         for day, day_schedule in schedules.items():
+            if global_emergency and day in found:
+                continue
             if day not in wanted:
                 continue
             source_timestamp = (

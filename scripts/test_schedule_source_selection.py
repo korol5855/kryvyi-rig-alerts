@@ -14,6 +14,7 @@ from merge_dtek_fallback import (
     parse_source_time,
     should_replace_day,
     source_poll_due,
+    is_global_emergency_notice,
 )
 
 TZ = ZoneInfo("Europe/Kyiv")
@@ -192,6 +193,21 @@ class MultiSourceSelectionTests(unittest.TestCase):
             notes=("У м. Дніпро введені екстрені відключення.",)
         )
         self.assertFalse(is_global_emergency(candidate))
+
+    def test_raw_global_emergency_banner_with_split_sentences_is_detected(self):
+        self.assertTrue(is_global_emergency_notice(
+            "Екстрені відключення. Плановий графік не діє."
+        ))
+
+    def test_raw_city_specific_emergency_banner_is_not_global(self):
+        self.assertFalse(is_global_emergency_notice(
+            "У м. Дніпро введені екстрені відключення. Плановий графік не діє."
+        ))
+
+    def test_raw_regional_emergency_banner_is_not_global(self):
+        self.assertFalse(is_global_emergency_notice(
+            "У Дніпровському районі введені екстрені відключення. Плановий графік не діє."
+        ))
 
 
 if __name__ == "__main__":

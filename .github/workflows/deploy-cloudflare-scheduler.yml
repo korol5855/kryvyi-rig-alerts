@@ -41,8 +41,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          endpoint="https://kryvyi-rig-alerts-scheduler.korolvictor9.workers.dev/dtek-diagnostic"
-          if ! curl --silent --show-error --fail --max-time 30 "$endpoint" -o /tmp/dtek-edge-diagnostic.json; then
+          # Allow the newly uploaded Worker version to propagate before probing it.
+          sleep 8
+          endpoint="https://kryvyi-rig-alerts-scheduler.korolvictor9.workers.dev/?probe=dtek"
+          if ! curl --silent --show-error --fail --max-time 30 -D /tmp/dtek-edge-diagnostic-headers.txt "$endpoint" -o /tmp/dtek-edge-diagnostic.json; then
             echo "::warning::Cloudflare Worker diagnostic endpoint could not be reached."
             exit 0
           fi
@@ -51,8 +53,13 @@ jobs:
           from pathlib import Path
 
           result = json.loads(Path("/tmp/dtek-edge-diagnostic.json").read_text(encoding="utf-8"))
+          headers = Path("/tmp/dtek-edge-diagnostic-headers.txt").read_text(encoding="utf-8", errors="replace")
+          print("Cloudflare Worker build header: " + next((line.strip() for line in headers.splitlines() if line.lower().startswith("x-kr-worker-build:")), "missing"))
           print("Direct DTEK origin diagnostic through the Cloudflare Worker:")
           print(json.dumps(result, ensure_ascii=False, indent=2))
+          if result.get("probe") != "direct-dtek-origin":
+              print("::warning::The diagnostic route has not propagated; response was not the expected probe.")
+              raise SystemExit(0)
           page = result.get("page") or {}
           ajax = result.get("ajax") or {}
           if not page.get("accessible") and not ajax.get("accessible"):

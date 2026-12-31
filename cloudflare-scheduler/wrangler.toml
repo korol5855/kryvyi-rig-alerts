@@ -1,7 +1,7 @@
 name = "kryvyi-rig-alerts-scheduler"
 main = "src/index.js"
 compatibility_date = "2026-12-12"
+preview_urls = true
 
 [triggers]
 crons = ["* * * * *"]
-preview_urls = true

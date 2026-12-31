@@ -18,6 +18,7 @@ from merge_dtek_fallback import (
     should_replace_day,
     source_poll_due,
     source_poll_interval,
+    select_latest_candidates,
     is_global_emergency_notice,
 )
 
@@ -126,6 +127,72 @@ class SourceUserAgentTests(unittest.TestCase):
 
 
 class MultiSourceSelectionTests(unittest.TestCase):
+    def test_newest_provider_snapshot_wins_even_when_it_is_not_first_in_registry(self):
+        earlier_day = DATE
+        yasno = FakeDay(updated_at=parse_source_time("2026-12-07T10:00:00+02:00"))
+        dtek_page = FakeDay(updated_at=parse_source_time("2026-12-07T10:02:00+02:00"))
+        dtek_mirror = FakeDay(updated_at=parse_source_time("2026-12-07T10:04:00+02:00"))
+
+        selected = select_latest_candidates([
+            (SimpleNamespace(name="YASNO 3/301"), {
+                earlier_day: (yasno, "YASNO 3/301", False),
+            }),
+            (SimpleNamespace(name="DTEK DNEM"), {
+                earlier_day: (dtek_page, "DTEK DNEM", False),
+            }),
+            (SimpleNamespace(name="outage-data-ua dnipro"), {
+                earlier_day: (dtek_mirror, "outage-data-ua dnipro", False),
+            }),
+        ])
+
+        self.assertEqual(selected[earlier_day][1], "outage-data-ua dnipro")
+        self.assertIs(selected[earlier_day][0], dtek_mirror)
+
+    def test_dtek_official_wins_timestamp_tie_over_mirror_and_yasno(self):
+        stamp = "2026-12-07T10:04:00+02:00"
+        selected = select_latest_candidates([
+            (SimpleNamespace(name="outage-data-ua dnipro"), {
+                DATE: (FakeDay(updated_at=parse_source_time(stamp)), "outage-data-ua dnipro", False),
+            }),
+            (SimpleNamespace(name="YASNO 3/301"), {
+                DATE: (FakeDay(updated_at=parse_source_time(stamp)), "YASNO 3/301", False),
+            }),
+            (SimpleNamespace(name="DTEK DNEM"), {
+                DATE: (FakeDay(updated_at=parse_source_time(stamp)), "DTEK DNEM", False),
+            }),
+        ])
+
+        self.assertEqual(selected[DATE][1], "DTEK DNEM")
+
+    def test_today_and_tomorrow_choose_sources_independently(self):
+        today = "2026-12-07"
+        tomorrow = "2026-12-08"
+        selected = select_latest_candidates([
+            (SimpleNamespace(name="YASNO 3/301"), {
+                today: (
+                    FakeDay(updated_at=parse_source_time("2026-12-07T10:05:00+02:00")),
+                    "YASNO 3/301", False,
+                ),
+                tomorrow: (
+                    FakeDay(updated_at=parse_source_time("2026-12-07T10:01:00+02:00")),
+                    "YASNO 3/301", False,
+                ),
+            }),
+            (SimpleNamespace(name="DTEK DNEM"), {
+                today: (
+                    FakeDay(updated_at=parse_source_time("2026-12-07T10:02:00+02:00")),
+                    "DTEK DNEM", False,
+                ),
+                tomorrow: (
+                    FakeDay(updated_at=parse_source_time("2026-12-07T10:04:00+02:00")),
+                    "DTEK DNEM", False,
+                ),
+            }),
+        ])
+
+        self.assertEqual(selected[today][1], "YASNO 3/301")
+        self.assertEqual(selected[tomorrow][1], "DTEK DNEM")
+
     def test_newer_confirmed_source_replaces_current_snapshot(self):
         schedule = sample_schedule()
         replace, _ = should_replace_day(

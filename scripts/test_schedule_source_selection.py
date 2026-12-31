@@ -210,6 +210,20 @@ class MultiSourceSelectionTests(unittest.TestCase):
         self.assertEqual(selected[DATE][1], "multi-source")
         self.assertEqual(selected[DATE][0].updated_at, parse_source_time(stamp))
 
+    def test_identical_schedule_is_coalesced_even_when_transport_timestamps_differ(self):
+        earlier = FakeDay(updated_at=parse_source_time("2026-12-07T10:03:00+02:00"))
+        later = FakeDay(updated_at=parse_source_time("2026-12-07T10:04:00+02:00"))
+        selected = select_latest_candidates([
+            (SimpleNamespace(name="YASNO 3/301"), {
+                DATE: (earlier, "YASNO 3/301", False),
+            }),
+            (SimpleNamespace(name="Svitlo DTEK proxy"), {
+                DATE: (later, "Svitlo DTEK proxy", False),
+            }),
+        ])
+        self.assertEqual(selected[DATE][1], "multi-source")
+        self.assertIs(selected[DATE][0], later)
+
     def test_identical_schedule_from_three_sources_is_coalesced_once(self):
         stamp = "2026-12-07T10:04:00+02:00"
         sources = ("YASNO 3/301", "DTEK DNEM", "Svitlo DTEK proxy")

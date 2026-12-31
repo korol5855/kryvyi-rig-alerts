@@ -2,6 +2,8 @@ name: Deploy Cloudflare schedule trigger
 
 on:
   push:
+    branches:
+      - main
     paths:
       - "cloudflare-scheduler/**"
       - ".github/workflows/deploy-cloudflare-scheduler.yml"

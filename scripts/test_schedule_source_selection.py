@@ -17,6 +17,7 @@ from merge_dtek_fallback import (
     parse_source_time,
     should_replace_day,
     source_poll_due,
+    source_poll_interval,
     is_global_emergency_notice,
 )
 
@@ -188,11 +189,24 @@ class MultiSourceSelectionTests(unittest.TestCase):
         self.assertIsNone(parse_source_time("2026-12-07T10:00:00"))
         self.assertIsNotNone(parse_source_time("2026-12-07T10:00:00+02:00"))
 
-    def test_source_polling_respects_five_minute_operator_interval(self):
-        due = datetime(2026, 12, 31, 0, 20, tzinfo=timezone.utc)
-        not_due = datetime(2026, 12, 31, 0, 21, tzinfo=timezone.utc)
-        self.assertTrue(source_poll_due("repository_dispatch", due.isoformat(), 300))
-        self.assertFalse(source_poll_due("repository_dispatch", not_due.isoformat(), 300))
+    def test_each_provider_keeps_its_own_minimum_poll_interval(self):
+        yasno = SimpleNamespace(min_interval=180)
+        dtek = SimpleNamespace(min_interval=300)
+        mirror = SimpleNamespace(min_interval=300)
+
+        self.assertEqual(source_poll_interval(yasno), 180)
+        self.assertEqual(source_poll_interval(dtek), 300)
+        self.assertEqual(source_poll_interval(mirror), 300)
+
+    def test_yasno_can_be_polled_at_three_minutes_without_waiting_for_reserves(self):
+        three_minutes = "1970-01-01T00:03:00+00:00"
+        self.assertTrue(source_poll_due("repository_dispatch", three_minutes, 180))
+        self.assertFalse(source_poll_due("repository_dispatch", three_minutes, 300))
+
+    def test_dtek_and_mirror_keep_their_five_minute_cadence(self):
+        five_minutes = "1970-01-01T00:05:00+00:00"
+        self.assertFalse(source_poll_due("repository_dispatch", five_minutes, 180))
+        self.assertTrue(source_poll_due("repository_dispatch", five_minutes, 300))
 
     def test_manual_and_push_runs_can_poll_immediately(self):
         self.assertTrue(source_poll_due("push", "", 300))

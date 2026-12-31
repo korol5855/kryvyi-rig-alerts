@@ -190,7 +190,7 @@ export default {
       return new Response("Method not allowed", { status: 405 });
     }
 
-    const normalizedPath = url.pathname.replace(/\\/+$/, "") || "/";
+    const normalizedPath = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
     if (normalizedPath === "/dtek-diagnostic" || (normalizedPath === "/" && url.searchParams.get("probe") === "dtek")) {
       return dtekDiagnostic(request);
     }

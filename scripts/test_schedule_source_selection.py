@@ -195,6 +195,65 @@ class MultiSourceSelectionTests(unittest.TestCase):
         self.assertEqual(selected[today][1], "YASNO 3/301")
         self.assertEqual(selected[tomorrow][1], "DTEK DNEM")
 
+    def test_identical_schedule_from_two_sources_is_coalesced(self):
+        stamp = "2026-12-07T10:04:00+02:00"
+        a = FakeDay(updated_at=parse_source_time(stamp))
+        b = FakeDay(updated_at=parse_source_time(stamp))
+        selected = select_latest_candidates([
+            (SimpleNamespace(name="YASNO 3/301"), {
+                DATE: (a, "YASNO 3/301", False),
+            }),
+            (SimpleNamespace(name="DTEK DNEM"), {
+                DATE: (b, "DTEK DNEM", False),
+            }),
+        ])
+        self.assertEqual(selected[DATE][1], "multi-source")
+        self.assertEqual(selected[DATE][0].updated_at, parse_source_time(stamp))
+
+    def test_identical_schedule_from_three_sources_is_coalesced_once(self):
+        stamp = "2026-12-07T10:04:00+02:00"
+        sources = ("YASNO 3/301", "DTEK DNEM", "Svitlo DTEK proxy")
+        results = [
+            (SimpleNamespace(name=name), {
+                DATE: (FakeDay(updated_at=parse_source_time(stamp)), name, False),
+            })
+            for name in sources
+        ]
+        selected = select_latest_candidates(results)
+        self.assertEqual(selected[DATE][1], "multi-source")
+        self.assertEqual(len(selected), 1)
+
+    def test_newest_timestamp_wins_when_sources_have_different_publications(self):
+        older = FakeDay(updated_at=parse_source_time("2026-12-07T10:03:00+02:00"))
+        newer = FakeDay(updated_at=parse_source_time("2026-12-07T10:04:00+02:00"))
+        selected = select_latest_candidates([
+            (SimpleNamespace(name="YASNO 3/301"), {
+                DATE: (older, "YASNO 3/301", False),
+            }),
+            (SimpleNamespace(name="DTEK DNEM"), {
+                DATE: (newer, "DTEK DNEM", False),
+            }),
+        ])
+        self.assertEqual(selected[DATE][1], "DTEK DNEM")
+        self.assertIs(selected[DATE][0], newer)
+
+    def test_conflicting_newest_content_with_same_timestamp_is_rejected(self):
+        stamp = "2026-12-07T10:04:00+02:00"
+        a = FakeDay(updated_at=parse_source_time(stamp))
+        b = FakeDay(
+            updated_at=parse_source_time(stamp),
+            possible_groups={"8.1"},
+        )
+        selected = select_latest_candidates([
+            (SimpleNamespace(name="YASNO 3/301"), {
+                DATE: (a, "YASNO 3/301", False),
+            }),
+            (SimpleNamespace(name="DTEK DNEM"), {
+                DATE: (b, "DTEK DNEM", False),
+            }),
+        ])
+        self.assertNotIn(DATE, selected)
+
     def test_newer_confirmed_source_replaces_current_snapshot(self):
         schedule = sample_schedule()
         replace, _ = should_replace_day(
@@ -258,19 +317,26 @@ class MultiSourceSelectionTests(unittest.TestCase):
         self.assertIsNone(parse_source_time("2026-12-07T10:00:00"))
         self.assertIsNotNone(parse_source_time("2026-12-07T10:00:00+02:00"))
 
-    def test_each_provider_keeps_its_own_minimum_poll_interval(self):
-        yasno = SimpleNamespace(min_interval=180)
-        dtek = SimpleNamespace(min_interval=300)
-        mirror = SimpleNamespace(min_interval=300)
+    def test_all_providers_use_the_same_one_minute_poll_interval(self):
+        sources = [
+            SimpleNamespace(name="YASNO 3/301", min_interval=180),
+            SimpleNamespace(name="DTEK DNEM", min_interval=300),
+            SimpleNamespace(name="outage-data-ua dnipro", min_interval=300),
+            SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60),
+            SimpleNamespace(name="future fifth source", min_interval=900),
+        ]
+        self.assertEqual({source_poll_interval(source) for source in sources}, {60})
+        for source in sources:
+            self.assertTrue(source_poll_due(
+                "repository_dispatch",
+                "2026-12-31T01:41:38+00:00",
+                source_poll_interval(source),
+            ))
 
-        self.assertEqual(source_poll_interval(yasno), 180)
-        self.assertEqual(source_poll_interval(dtek), 300)
-        self.assertEqual(source_poll_interval(mirror), 300)
-
-    def test_yasno_can_be_polled_at_three_minutes_without_waiting_for_reserves(self):
-        three_minutes = "1970-01-01T00:03:00+00:00"
-        self.assertTrue(source_poll_due("repository_dispatch", three_minutes, 180))
-        self.assertFalse(source_poll_due("repository_dispatch", three_minutes, 300))
+    def test_provider_registry_intervals_do_not_delay_the_common_cycle(self):
+        one_minute = "1970-01-01T00:01:00+00:00"
+        self.assertTrue(source_poll_due("repository_dispatch", one_minute, 60))
+        self.assertTrue(source_poll_due("repository_dispatch", one_minute, 300))
 
     def test_svitlo_dtek_proxy_is_polled_every_minute(self):
         source = SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60)
@@ -319,24 +385,20 @@ class MultiSourceSelectionTests(unittest.TestCase):
         ])
         self.assertEqual(selected[DATE][1], "DTEK DNEM")
 
-    def test_dnipro_yasno_public_api_is_polled_every_minute(self):
-        yasno = SimpleNamespace(name="YASNO 3/301", min_interval=180)
-        dtek = SimpleNamespace(name="DTEK DNEM", min_interval=300)
-        mirror = SimpleNamespace(name="outage-data-ua dnipro", min_interval=300)
-
-        self.assertEqual(source_poll_interval(yasno), 60)
-        self.assertEqual(source_poll_interval(dtek), 300)
-        self.assertEqual(source_poll_interval(mirror), 300)
-        self.assertTrue(source_poll_due(
-            "repository_dispatch",
-            "2026-12-31T01:40:38+00:00",
-            source_poll_interval(yasno),
-        ))
-
-    def test_dtek_and_mirror_keep_their_five_minute_cadence(self):
-        five_minutes = "1970-01-01T00:05:00+00:00"
-        self.assertFalse(source_poll_due("repository_dispatch", five_minutes, 180))
-        self.assertTrue(source_poll_due("repository_dispatch", five_minutes, 300))
+    def test_yasno_dtek_mirror_and_proxy_all_poll_on_the_same_minute(self):
+        sources = [
+            SimpleNamespace(name="YASNO 3/301", min_interval=180),
+            SimpleNamespace(name="DTEK DNEM", min_interval=300),
+            SimpleNamespace(name="outage-data-ua dnipro", min_interval=300),
+            SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60),
+        ]
+        for source in sources:
+            self.assertEqual(source_poll_interval(source), 60)
+            self.assertTrue(source_poll_due(
+                "repository_dispatch",
+                "2026-12-31T01:40:38+00:00",
+                source_poll_interval(source),
+            ))
 
     def test_dispatch_seconds_do_not_prevent_minute_boundary_polling(self):
         three_minutes_plus_38s = "1970-01-01T00:03:38+00:00"

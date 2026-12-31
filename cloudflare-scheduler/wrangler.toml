@@ -7,5 +7,4 @@ preview_urls = true
 crons = ["* * * * *"]
 
 [placement]
-mode = "targeted"
-hostname = "www.dtek-dnem.com.ua"
+region = "aws:eu-central-1"

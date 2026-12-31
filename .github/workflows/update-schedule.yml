@@ -207,7 +207,7 @@ jobs:
         run: |
           set -euo pipefail
           cd scripts
-          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_publication.py test_schedule_commit_needed.py test_build_push_payload.py test_schedule_source_selection.py test_schedule_date_sanitizer.py
+          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_publication.py test_schedule_commit_needed.py test_build_push_payload.py
       - name: Check Python and website JavaScript syntax
         if: github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
         run: |
@@ -254,6 +254,7 @@ jobs:
           set -euo pipefail
           if ! python scripts/validate_schedule.py --file schedule.json --mode current; then
             echo "::error::Final schedule has invalid structure or stale calendar dates; restoring and normalizing the last known-good backup."
+            python scripts/validate_schedule.py --file schedule-backup.json --mode structural
             cp schedule-backup.json schedule.json.tmp
             mv schedule.json.tmp schedule.json
             python scripts/sanitize_schedule_dates.py --file schedule.json

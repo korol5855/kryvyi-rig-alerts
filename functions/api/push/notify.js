@@ -281,15 +281,17 @@ export async function onRequestPost({ request, env }) {
       let targets = globalBroadcast
         ? records
         : records.filter((record) => changedGroups.has(record.group));
-      // A browser endpoint can have more than one stored subscription row
-      // (for example after reinstalling or re-enabling push with stale local IDs).
-      // Deduplicate every notification kind, including group reminders, so one
-      // physical browser subscription receives at most one copy per event.
-      const seenEndpoints = new Set();
+      // A browser endpoint can have duplicate stored rows for the same group
+      // after reinstalling or re-enabling push with stale local IDs. Collapse
+      // those rows, but preserve separate reminders for each selected group.
+      const seenTargets = new Set();
       targets = targets.filter((record) => {
         const endpoint = record.subscription.endpoint;
-        if (seenEndpoints.has(endpoint)) return false;
-        seenEndpoints.add(endpoint);
+        const key = globalBroadcast || installCampaign
+          ? endpoint
+          : endpoint + "\\0" + record.group;
+        if (seenTargets.has(key)) return false;
+        seenTargets.add(key);
         return true;
       });
       for (let index = 0; index < targets.length; index += 20) {

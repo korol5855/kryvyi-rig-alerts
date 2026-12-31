@@ -57,7 +57,7 @@ function responseMarkers(body) {
   const normalized = String(body || "").toLowerCase();
   const checks = {
     imperva: ["incapsula", "_incapsula_resource", "visid_incap"],
-    cloudflare: ["cf-chl-", "challenge-platform", "cloudflare"],
+    cloudflare: ["cf-chl-", "challenge-platform", "attention required! | cloudflare"],
     captcha: ["captcha", "verify you are human", "robot check"],
     access_denied: ["access denied", "request rejected", "forbidden"],
   };

@@ -208,6 +208,18 @@ class MultiSourceSelectionTests(unittest.TestCase):
         self.assertFalse(source_poll_due("repository_dispatch", five_minutes, 180))
         self.assertTrue(source_poll_due("repository_dispatch", five_minutes, 300))
 
+    def test_dispatch_seconds_do_not_prevent_minute_boundary_polling(self):
+        three_minutes_plus_38s = "1970-01-01T00:03:38+00:00"
+        five_minutes_plus_38s = "1970-01-01T00:05:38+00:00"
+        four_minutes_plus_38s = "1970-01-01T00:04:38+00:00"
+
+        self.assertTrue(source_poll_due("repository_dispatch", three_minutes_plus_38s, 180))
+        self.assertFalse(source_poll_due("repository_dispatch", three_minutes_plus_38s, 300))
+        self.assertFalse(source_poll_due("repository_dispatch", five_minutes_plus_38s, 180))
+        self.assertTrue(source_poll_due("repository_dispatch", five_minutes_plus_38s, 300))
+        self.assertFalse(source_poll_due("repository_dispatch", four_minutes_plus_38s, 180))
+        self.assertFalse(source_poll_due("repository_dispatch", four_minutes_plus_38s, 300))
+
     def test_manual_and_push_runs_can_poll_immediately(self):
         self.assertTrue(source_poll_due("push", "", 300))
         self.assertTrue(source_poll_due("workflow_dispatch", "", 300))

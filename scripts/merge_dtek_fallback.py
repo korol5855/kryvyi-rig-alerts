@@ -99,13 +99,8 @@ def current_source_time(group_data, entry):
 
 
 def source_poll_interval(source):
-    """Return the effective polling interval for each configured Dnipro source."""
-    # Poll YASNO and the independent Svitlo DTEK proxy once per minute.
-    # Keep the direct DTEK page and outage-data-ua mirror on their own
-    # five-minute refresh/cache cadence.
-    if getattr(source, "name", None) in {"YASNO 3/301", "Svitlo DTEK proxy"}:
-        return 60
-    return max(int(getattr(source, "min_interval", 0) or 0), 1)
+    """All configured sources participate in the same one-minute polling cycle."""
+    return 60
 
 
 def source_poll_due(event_name, scheduled_at, interval_seconds):
@@ -376,45 +371,75 @@ async def query_svitlo_dtek_proxy(session, now, wanted):
     return found
 
 
-def select_latest_candidates(source_results):
-    """Select the newest confirmed candidate independently for each calendar day.
+def schedule_signature(day_schedule, emergency):
+    """Canonical content signature used to coalesce identical provider snapshots."""
+    if emergency:
+        return ("emergency",)
+    groups = []
+    for group in sorted(getattr(day_schedule, "groups", {})):
+        intervals = []
+        for outage in day_schedule.outages(group):
+            intervals.append((
+                getattr(outage, "start", None),
+                getattr(outage, "end", None),
+                bool(getattr(outage, "possible", False)),
+            ))
+        groups.append((group, tuple(sorted(intervals, key=lambda item: (
+            str(item[0]), str(item[1]), item[2]
+        )))))
+    return ("schedule", tuple(groups))
 
-    Every configured provider is queried in the same cycle. Provider tuple order
-    must not decide the winner: a source that publishes later must not be hidden
-    merely because an earlier source in the registry already has a schedule.
+
+def select_latest_candidates(source_results):
+    """Coalesce identical feeds and select the newest confirmed content per day.
+
+    A day is accepted from one source or from any number of sources. If several
+    sources publish identical content, their provenance is combined. If sources
+    publish different content with the same newest timestamp, the day is marked
+    ambiguous instead of arbitrarily choosing one provider.
     """
-    selected = {}
+    candidates_by_day = {}
     for _source, found in source_results:
         for day, candidate in found.items():
-            schedule, source_name, _emergency = candidate
+            schedule, source_name, emergency = candidate
             candidate_time = parse_source_time(getattr(schedule, "updated_at", None))
             if candidate_time is None:
                 continue
-
-            previous = selected.get(day)
-            if previous is None:
-                selected[day] = candidate
-                continue
-
-            previous_schedule, previous_name, _previous_emergency = previous
-            previous_time = parse_source_time(
-                getattr(previous_schedule, "updated_at", None)
+            candidates_by_day.setdefault(day, []).append(
+                (candidate_time, candidate, schedule_signature(schedule, emergency))
             )
-            if previous_time is None or (
-                candidate_time,
-                SOURCE_TIE_PRIORITY.get(source_name, 0),
-                source_name,
-            ) > (
-                previous_time,
-                SOURCE_TIE_PRIORITY.get(previous_name, 0),
-                previous_name,
-            ):
-                selected[day] = candidate
+
+    selected = {}
+    for day, candidates in candidates_by_day.items():
+        newest_time = max(item[0] for item in candidates)
+        newest = [item for item in candidates if item[0] == newest_time]
+        signatures = {item[2] for item in newest}
+        if len(signatures) != 1:
+            names = sorted({item[1][1] for item in newest})
+            print(
+                f"{day}: conflicting newest snapshots at {newest_time.isoformat()} "
+                f"from {', '.join(names)}; preserving the existing published schedule."
+            )
+            continue
+
+        schedule = newest[0][1][0]
+        emergency = newest[0][1][2]
+        source_names = sorted({item[1][1] for item in newest})
+        source_name = source_names[0] if len(source_names) == 1 else "multi-source"
+        if source_name == "multi-source":
+            print(
+                f"{day}: {len(source_names)} sources published identical confirmed "
+                f"content; coalesced into one schedule ({', '.join(source_names)})."
+            )
+        selected[day] = (schedule, source_name, emergency)
+
     return selected
 
 
 def source_label(source_name):
     name = str(source_name).strip().lower()
+    if name == "multi-source":
+        return "multi-source"
     if name.startswith("yasno"):
         return "yasno"
     if name.startswith("dtek"):

@@ -7,4 +7,4 @@ preview_urls = true
 crons = ["* * * * *"]
 
 [placement]
-region = "aws:eu-central-1"
+region = "azure:polandcentral"

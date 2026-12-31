@@ -27,7 +27,6 @@ jobs:
         run: node --check cloudflare-scheduler/src/index.js
 
       - name: Deploy Cloudflare Worker with adaptive schedule trigger
-        id: deploy_worker
         uses: cloudflare/wrangler-action@v3
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -39,78 +38,3 @@ jobs:
           workingDirectory: cloudflare-scheduler
           command: deploy
 
-      - name: Diagnose direct DTEK access from the exact deployed Worker version
-        shell: bash
-        env:
-          WRANGLER_OUTPUT: ${{ steps.deploy_worker.outputs.command-output }}
-        run: |
-          set -euo pipefail
-          python - <<'PY' > /tmp/dtek-diagnostic-endpoint.txt
-          import os
-          import re
-
-          output = os.environ.get("WRANGLER_OUTPUT", "")
-          version_url = re.search(r"Version Preview URL:\s*(https://[^\s]+)", output)
-          if version_url:
-              base = version_url.group(1).rstrip("/")
-          else:
-              version_id = re.search(r"Current Version ID:\s*([0-9a-f-]+)", output, re.IGNORECASE)
-              if version_id:
-                  prefix = version_id.group(1).split("-")[0]
-                  base = f"https://{prefix}-kryvyi-rig-alerts-scheduler.korolvictor9.workers.dev"
-              else:
-                  raise SystemExit("Wrangler output did not include a Version Preview URL or version ID.")
-          print(base + "/dtek-diagnostic")
-          PY
-
-          endpoint="$(cat /tmp/dtek-diagnostic-endpoint.txt)"
-          echo "Probing exact deployed Worker version: $endpoint"
-          if ! curl --silent --show-error --fail --max-time 30 -H "Cache-Control: no-cache" -D /tmp/dtek-edge-diagnostic-headers.txt "$endpoint" -o /tmp/dtek-edge-diagnostic.json; then
-            echo "::warning::The exact-version Cloudflare Worker diagnostic endpoint could not be reached."
-            exit 0
-          fi
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          result = json.loads(Path("/tmp/dtek-edge-diagnostic.json").read_text(encoding="utf-8"))
-          headers = Path("/tmp/dtek-edge-diagnostic-headers.txt").read_text(encoding="utf-8", errors="replace")
-          print("Cloudflare Worker build header: " + next((line.strip() for line in headers.splitlines() if line.lower().startswith("x-kr-worker-build:")), "missing"))
-          print("Cloudflare execution placement: " + next((line.strip() for line in headers.splitlines() if line.lower().startswith("cf-placement:")), "header missing"))
-          print("Direct DTEK origin diagnostic through the exact Cloudflare Worker version:")
-          print(json.dumps(result, ensure_ascii=False, indent=2))
-          if result.get("probe") != "direct-dtek-origin":
-              print("::warning::The exact-version URL did not return the expected DTEK diagnostic.")
-              raise SystemExit(0)
-          page = result.get("page") or {}
-          ajax = result.get("ajax") or {}
-          if not page.get("accessible") and not ajax.get("accessible"):
-              print("::warning::DTEK rejected requests from the Cloudflare Worker too; no anti-bot challenge was bypassed.")
-          else:
-              print("DTEK accepted at least one direct request from the Cloudflare Worker.")
-          PY
-
-      - name: Verify direct DTEK access through the production Worker route
-        shell: bash
-        run: |
-          set -euo pipefail
-          endpoint="https://kryvyi-rig-alerts-scheduler.korolvictor9.workers.dev/dtek-diagnostic"
-          if ! curl --silent --show-error --fail --max-time 30 -H "Cache-Control: no-cache" -D /tmp/dtek-production-headers.txt "$endpoint" -o /tmp/dtek-production-diagnostic.json; then
-            echo "::warning::Production Worker diagnostic endpoint could not be reached."
-            exit 0
-          fi
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          headers = Path("/tmp/dtek-production-headers.txt").read_text(encoding="utf-8", errors="replace")
-          result = json.loads(Path("/tmp/dtek-production-diagnostic.json").read_text(encoding="utf-8"))
-          print("Production Worker Cloudflare placement: " + next((line.strip() for line in headers.splitlines() if line.lower().startswith("cf-placement:")), "header missing"))
-          print("Production Worker build: " + str(result.get("build", "unknown")))
-          print("Production Worker ingress colo: " + str(result.get("cloudflare_edge", "unknown")))
-          print("Production DTEK status: " + json.dumps({
-              "page": (result.get("page") or {}).get("status"),
-              "ajax": (result.get("ajax") or {}).get("status"),
-              "direct_access_available": result.get("direct_access_available"),
-          }, ensure_ascii=False))
-          PY

@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""Fetch and select complete primary DTEK schedules for today and tomorrow."""
+"""Fetch complete Dnipro schedules in the upstream provider order and merge safely."""
+from __future__ import annotations
+
 import asyncio
 import json
+import os
+import re
+import tempfile
 from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
-import os
-import tempfile
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 
 TZ = ZoneInfo("Europe/Kyiv")
 PATH = Path("schedule.json")
 GROUPS = [f"{number}.1" for number in range(1, 19)]
-PUBLISHED_STATUSES = {"ScheduleApplies", "NoOutages"}
-PROTECTED_STATUSES = {"EmergencyShutdowns"}
+PUBLISHED_STATUSES = {"ScheduleApplies", "NoOutages", "EmergencyShutdowns"}
 
 
 def parse_source_time(value):
@@ -34,7 +37,7 @@ def parse_source_time(value):
 
 
 def mirror_source_timestamp(payload):
-    """Use a successful mirror snapshot timestamp; the file's age is not a freshness test."""
+    """Use a successful mirror snapshot timestamp when fact.update is absent."""
     if not isinstance(payload, dict):
         return None
     status = payload.get("lastUpdateStatus")
@@ -44,7 +47,7 @@ def mirror_source_timestamp(payload):
 
 
 def mirror_attention_text(payload):
-    """Return an operator attention banner even when upstream cannot classify its wording."""
+    """Return the operator attention banner for diagnostics and emergency classification."""
     if not isinstance(payload, dict):
         return ""
     attention = payload.get("attention")
@@ -60,8 +63,71 @@ def current_source_time(group_data, entry):
     return parse_source_time(entry.get("sourceUpdatedOn") or group_data.get("updatedOn"))
 
 
+def source_poll_due(event_name, scheduled_at, interval_seconds):
+    """Run provider polling on the configured operator cadence, not on every dispatch tick."""
+    if event_name != "repository_dispatch":
+        return True
+    scheduled = parse_source_time(scheduled_at)
+    if scheduled is None or interval_seconds <= 0:
+        return False
+    return int(scheduled.timestamp()) % interval_seconds == 0
+
+
+def is_global_emergency_notice(text):
+    """Classify an explicit operator-wide emergency banner without mistaking a city-only notice."""
+    normalized = " ".join(str(text or "").casefold().split())
+    emergency = bool(re.search(r"екстрен|аварійн|emergency", normalized))
+    suspended = bool(re.search(
+        r"(?:графік|графіки|плановий графік|планові графіки)\s+"
+        r"(?:не діє|не діють|не застосовується|не застосовуються)",
+        normalized,
+    ))
+    local_scope = bool(re.search(
+        r"(?:у|в|для)\s+(?:м\.|міст[оаі]|район[іа]|громад[аиі]|частин[аиі]|окремій)\s",
+        normalized,
+    )) or bool(re.search(r"(?:^|\s)м\.\s|район[іа]\b|громад[аиі]\b", normalized))
+    return emergency and suspended and not local_scope
+
+
+def is_global_emergency(day_schedule):
+    """Recognize an operator-wide emergency notice that explicitly suspends the schedule."""
+    unknown = getattr(day_schedule, "unknown", {}) or {}
+    emergency_groups = {
+        group for group, reason in unknown.items()
+        if re.search(r"екстрен|аварійн|emergency", str(reason), re.IGNORECASE)
+    }
+    if set(GROUPS).issubset(emergency_groups):
+        return True
+
+    notes = getattr(day_schedule, "notes", ()) or ()
+    text = " ".join(str(note) for note in notes)
+    return is_global_emergency_notice(text)
+
+
+def day_is_complete(day_schedule):
+    """Require all 18 parsed groups, no uncertain intervals and no operator warning."""
+    available = set(getattr(day_schedule, "groups", {}))
+    unknown = set(getattr(day_schedule, "unknown", {}))
+    if not set(GROUPS).issubset(available) or set(GROUPS) & unknown:
+        return False, "not all 18 groups have fully parsed data"
+
+    notes = getattr(day_schedule, "notes", ()) or ()
+    if notes:
+        return False, "operator attention notice: " + " | ".join(map(str, notes))
+
+    possible_groups = [
+        group for group in GROUPS
+        if any(getattr(outage, "possible", False) for outage in day_schedule.outages(group))
+    ]
+    if possible_groups:
+        return False, f"uncertain outages in {', '.join(possible_groups)}"
+    if parse_source_time(getattr(day_schedule, "updated_at", None)) is None:
+        return False, "source update timestamp is missing or invalid"
+    return True, "all 18 groups are complete and confirmed"
+
+
 def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
-    """Only replace the whole day when a complete DTEK snapshot is provably newer."""
+    """Replace a calendar day only with a strictly newer, timestamped whole-day snapshot."""
     candidate_time = parse_source_time(candidate_updated_at)
     if candidate_time is None:
         return False, "candidate has no trustworthy update timestamp"
@@ -75,57 +141,42 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
         if not isinstance(entry, dict) or str(entry.get("date", ""))[:10] != date_text:
             continue
         status = entry.get("status")
-        if status in PROTECTED_STATUSES:
-            return False, f"{group} reports emergency outages; keeping the emergency state"
-        if status in PUBLISHED_STATUSES:
-            published.append((group, group_data, entry))
-
-    if not published:
-        return True, "no complete published schedule exists"
-
-    # DTEK is authoritative. It replaces a published YASNO/legacy snapshot even
-    # when the providers' timestamps are not directly comparable. Once DTEK data
-    # is present, only a newer complete DTEK snapshot may replace it.
-    existing_dtek_times = []
-    for group, group_data, entry in published:
-        source = str(entry.get("source") or "").strip().lower()
-        if source.startswith("dtek"):
+        if status == "EmergencyShutdowns":
+            source_time = current_source_time(group_data, entry)
+            # Older emergency placeholders sometimes had no source timestamp. A fresh,
+            # fully confirmed provider snapshot is allowed to clear that legacy state.
+            if source_time is not None:
+                published.append((group, source_time))
+        elif status in {"ScheduleApplies", "NoOutages"}:
             source_time = current_source_time(group_data, entry)
             if source_time is None:
-                return False, f"{group} has DTEK data but no comparable source timestamp"
-            existing_dtek_times.append(source_time)
+                return False, f"{group} has published data but no comparable source timestamp"
+            published.append((group, source_time))
 
-    if existing_dtek_times:
-        newest_dtek = max(existing_dtek_times)
-        if candidate_time <= newest_dtek:
-            return False, (
-                f"DTEK candidate {candidate_time.isoformat()} is not newer than "
-                f"the current DTEK snapshot {newest_dtek.isoformat()}"
-            )
-        return True, (
-            f"new DTEK snapshot {candidate_time.isoformat()} supersedes "
-            f"the current DTEK snapshot {newest_dtek.isoformat()}"
+    if not published:
+        return True, "no current published snapshot exists for this calendar date"
+
+    newest_current = max(source_time for _, source_time in published)
+    if candidate_time <= newest_current:
+        return False, (
+            f"candidate {candidate_time.isoformat()} is not newer than the current "
+            f"snapshot {newest_current.isoformat()}"
         )
+    return True, (
+        f"new snapshot {candidate_time.isoformat()} supersedes "
+        f"the current snapshot {newest_current.isoformat()}"
+    )
 
-    return True, "DTEK primary snapshot replaces the existing fallback/legacy schedule"
 
-
-def day_is_complete(day_schedule):
-    """Require all 18 fully parsed groups and no uncertain outage intervals."""
-    available = set(getattr(day_schedule, "groups", {}))
-    unknown = set(getattr(day_schedule, "unknown", {}))
-    if not set(GROUPS).issubset(available) or set(GROUPS) & unknown:
-        return False, "not all 18 groups have fully parsed data"
-
-    possible_groups = [
-        group for group in GROUPS
-        if any(getattr(outage, "possible", False) for outage in day_schedule.outages(group))
-    ]
-    if possible_groups:
-        return False, f"uncertain outages in {', '.join(possible_groups)}"
-    if parse_source_time(getattr(day_schedule, "updated_at", None)) is None:
-        return False, "source update timestamp is missing or invalid"
-    return True, "all 18 groups are complete and confirmed"
+def source_label(source_name):
+    name = str(source_name).strip().lower()
+    if name.startswith("yasno"):
+        return "yasno"
+    if name.startswith("dtek"):
+        return "dtek-official"
+    if name.startswith("outage-data-ua"):
+        return "dtek-mirror"
+    return name.replace(" ", "-")[:40] or "unknown"
 
 
 def day_entry(day_schedule, group, source_name):
@@ -150,221 +201,223 @@ def day_entry(day_schedule, group, source_name):
         "slots": slots,
         "date": datetime.combine(day, time.min, TZ).isoformat(),
         "status": "ScheduleApplies",
-        "source": source_name,
+        "source": source_label(source_name),
         "sourceUpdatedOn": source_time,
     }
 
 
+def emergency_day_entry(day_schedule, source_name):
+    return {
+        "slots": [],
+        "date": datetime.combine(day_schedule.day, time.min, TZ).isoformat(),
+        "status": "EmergencyShutdowns",
+        "source": source_label(source_name),
+        "sourceUpdatedOn": day_schedule.updated_at.isoformat(),
+    }
+
+
 async def fetch_fallback():
-    """Fetch configured DTEK sources; select the newest complete snapshot per day."""
-    # The optional DTEK parser is isolated so its failure can trigger the YASNO fallback.
-    # Missing/broken parser dependencies must never block a valid primary schedule.
-    from ua_outages import Fetcher, now_kyiv, operator
+    """Try YASNO, the official DTEK page, then the DTEK mirror — once per source."""
+    from ua_outages import EMERGENCY, Fetcher, now_kyiv, operator
     from ua_outages.http import new_session
-    from ua_outages.providers.dtek import DtekPage, MIRROR_URL, OutageDataUa, parse_mirror
+    from ua_outages.providers.dtek import OutageDataUa, MIRROR_URL, parse_mirror
 
     op = operator("dtek-dnem")
     if not op:
-        print("No DTEK operator configuration is available.")
-        return {}
-    # Do not rely on a positional assumption that YASNO is always sources[0].
-    # This fallback intentionally runs only DTEK's official page and its DTEK mirror.
-    dtek_sources = [
-        source for source in op.sources
-        if isinstance(source, (DtekPage, OutageDataUa))
-    ]
-    if not dtek_sources:
-        print("No independent DTEK fallback sources are configured.")
+        raise RuntimeError("No DTEK Dnipro operator configuration is available.")
+    if not op.sources:
+        raise RuntimeError("DTEK Dnipro has no configured schedule sources.")
+
+    interval_seconds = max(int(getattr(op, "poll_interval", 0) or 0), 1)
+    event_name = os.getenv("GITHUB_EVENT_NAME", "")
+    scheduled_at = os.getenv("SCHEDULED_AT", "").strip()
+    if not source_poll_due(event_name, scheduled_at, interval_seconds):
+        print(
+            f"{op.name}: source polling skipped; the upstream provider cadence is "
+            f"every {interval_seconds // 60} minutes. The one-minute scheduler remains active."
+        )
         return {}
 
     now = now_kyiv()
     wanted = {now.date(), now.date() + timedelta(days=1)}
-    candidates = {day: [] for day in wanted}
-
-    async def query_anchor(session, source, anchor):
-        """Ask a provider explicitly for one calendar day; some parsers only return the anchor day."""
-        try:
-            http = Fetcher(session, source.hosts, timeout=25)
-            result = await source.fetch(http, anchor)
-            if not isinstance(result, dict):
-                print(f"{source.name} ({anchor.date()}): unexpected response type")
-                return []
-            found = []
-            for day, day_schedule in result.items():
-                if day not in wanted:
-                    continue
-                complete, reason = day_is_complete(day_schedule)
-                if not complete:
-                    print(f"{source.name}: {day} rejected — {reason}")
-                    continue
-                # Guard against providers returning a schedule under the wrong dictionary key.
-                if getattr(day_schedule, "day", day) != day:
-                    print(f"{source.name}: {day} rejected — payload date does not match its key")
-                    continue
-                found.append((day, day_schedule))
-                print(
-                    f"{source.name}: complete candidate for {day}, "
-                    f"updated {day_schedule.updated_at.isoformat()}"
-                )
-            return found
-        except Exception as exc:
-            print(f"{source.name} ({anchor.date()}): {type(exc).__name__}: {exc}")
-            return []
+    selected = {}
 
     async def query_mirror(session, source):
-        """Fetch the DTEK mirror once and retain its schedule-version timestamp."""
-        try:
-            http = Fetcher(session, source.hosts, timeout=25)
-            response = await http.get(MIRROR_URL.format(region=source.region))
-            payload = response.json()
-            mirror_timestamp = mirror_source_timestamp(payload)
-            if mirror_timestamp is None:
+        """Fetch the DTEK mirror once and preserve its successful fetch timestamp."""
+        http = Fetcher(session, source.hosts, timeout=25)
+        response = await http.get(MIRROR_URL.format(region=source.region))
+        payload = response.json()
+        mirror_timestamp = mirror_source_timestamp(payload)
+        if mirror_timestamp is None:
+            print(
+                f"{source.name}: rejected — mirror update status/timestamp "
+                "is missing or unsuccessful"
+            )
+            return {}
+
+        notice = mirror_attention_text(payload)
+        if notice:
+            print(f"{source.name}: operator attention: {notice}")
+        schedules = parse_mirror(payload, now, source.groups)
+        found = {}
+        global_emergency = is_global_emergency_notice(notice)
+        if global_emergency:
+            # The mirror banner is the operator's raw warning. Its wording can be split
+            # across sentences before the upstream parser classifies it. Preserve that
+            # nationwide emergency even when the fact has no 18-group hour grid.
+            fact = payload.get("fact") if isinstance(payload, dict) else None
+            stamp = fact.get("today") if isinstance(fact, dict) else None
+            try:
+                banner_day = datetime.fromtimestamp(int(stamp), TZ).date()
+            except (TypeError, ValueError, OverflowError, OSError):
+                banner_day = now.date()
+            emergency_schedule = SimpleNamespace(
+                day=banner_day,
+                updated_at=mirror_timestamp,
+                groups={},
+                unknown={group: EMERGENCY for group in GROUPS},
+                notes=(notice,),
+                outages=lambda _group: (),
+            )
+            if banner_day in wanted:
+                found[banner_day] = (emergency_schedule, source.name, True)
                 print(
-                    f"{source.name}: rejected — mirror update status/timestamp "
-                    "is missing or unsuccessful"
+                    f"{source.name}: network-wide emergency banner for {banner_day}; "
+                    f"schedule is not applicable (updated {mirror_timestamp.isoformat()})"
                 )
-                return []
+        for day, day_schedule in schedules.items():
+            if global_emergency and day in found:
+                continue
+            if day not in wanted:
+                continue
+            source_timestamp = (
+                parse_source_time(getattr(day_schedule, "updated_at", None))
+                or mirror_timestamp
+            )
+            day_schedule = replace(day_schedule, updated_at=source_timestamp)
+            if is_global_emergency(day_schedule):
+                if source_timestamp is not None:
+                    found[day] = (day_schedule, source.name, True)
+                    print(f"{source.name}: global emergency notice for {day}, updated {source_timestamp.isoformat()}")
+                continue
+            complete, reason = day_is_complete(day_schedule)
+            if not complete:
+                print(f"{source.name}: {day} rejected — {reason}")
+                continue
+            if day_schedule.day != day:
+                print(f"{source.name}: {day} rejected — payload date does not match its key")
+                continue
+            found[day] = (day_schedule, source.name, False)
+            print(f"{source.name}: complete candidate for {day}, updated {source_timestamp.isoformat()}")
+        return found
 
-            # v0.7.16 validates the mirror by fact.today rollover (not by file age)
-            # and classifies known DTEK banners. Also log the raw operator warning:
-            # some current wording ("аварію або масові відключення; графік може не діяти")
-            # is deliberately not promoted to a confirmed network-wide emergency.
-            notice = mirror_attention_text(payload)
-            if notice:
-                print(f"{source.name}: operator attention: {notice}")
-            schedules = parse_mirror(payload, now, source.groups)
-            found = []
-            for day, day_schedule in schedules.items():
-                if day not in wanted:
-                    continue
-                # fact.update is the schedule's own timestamp when present. The mirror's
-                # successful lastUpdateStatus/lastUpdated is the fallback for fact.update=null.
-                source_timestamp = (
-                    parse_source_time(getattr(day_schedule, "updated_at", None))
-                    or mirror_timestamp
-                )
-                day_schedule = replace(day_schedule, updated_at=source_timestamp)
-
-                if day_schedule.notes:
-                    print(
-                        f"{source.name}: notice for {day}: "
-                        + " | ".join(day_schedule.notes)
-                    )
-                complete, reason = day_is_complete(day_schedule)
-                if not complete:
-                    print(f"{source.name}: {day} rejected — {reason}")
-                    continue
-                if day_schedule.day != day:
-                    print(f"{source.name}: {day} rejected — payload date does not match its key")
-                    continue
-                found.append((day, day_schedule))
-                print(
-                    f"{source.name}: complete candidate for {day}, "
-                    f"updated {source_timestamp.isoformat()}"
-                )
-            return found
-        except Exception as exc:
-            print(f"{source.name}: {type(exc).__name__}: {exc}")
-            return []
-
-    async def query(session, priority, source):
-        """Fetch DTEK providers; the mirror returns its current day map in one response."""
+    async def query_provider(session, source):
+        http = Fetcher(session, source.hosts, timeout=25)
         if isinstance(source, OutageDataUa):
-            found = await query_mirror(session, source)
-            return [
-                (day, (day_schedule.updated_at, -priority, source.name, day_schedule))
-                for day, day_schedule in found
-            ]
+            return await query_mirror(session, source)
 
-        # The official page can expose today and tomorrow on separate request anchors.
-        anchors = [
-            datetime.combine(day, time.min, TZ) if day != now.date() else now
-            for day in sorted(wanted)
-        ]
-        results = await asyncio.gather(
-            *(query_anchor(session, source, anchor) for anchor in anchors)
-        )
-        # A source can return the same day from both requests; keep its newest snapshot.
-        newest = {}
-        for result in results:
-            for day, day_schedule in result:
-                previous = newest.get(day)
-                if previous is None or day_schedule.updated_at > previous.updated_at:
-                    newest[day] = day_schedule
-        return [
-            (day, (day_schedule.updated_at, -priority, source.name, day_schedule))
-            for day, day_schedule in newest.items()
-        ]
+        result = await source.fetch(http, now)
+        if not isinstance(result, dict):
+            print(f"{source.name}: unexpected response type")
+            return {}
+        found = {}
+        for day, day_schedule in result.items():
+            if day not in wanted:
+                continue
+            source_timestamp = parse_source_time(getattr(day_schedule, "updated_at", None))
+            if is_global_emergency(day_schedule):
+                if source_timestamp is not None:
+                    found[day] = (day_schedule, source.name, True)
+                    print(f"{source.name}: global emergency notice for {day}, updated {source_timestamp.isoformat()}")
+                else:
+                    print(f"{source.name}: {day} emergency notice has no trustworthy timestamp")
+                continue
+            complete, reason = day_is_complete(day_schedule)
+            if not complete:
+                print(f"{source.name}: {day} rejected — {reason}")
+                continue
+            if getattr(day_schedule, "day", day) != day:
+                print(f"{source.name}: {day} rejected — payload date does not match its key")
+                continue
+            found[day] = (day_schedule, source.name, False)
+            print(f"{source.name}: complete candidate for {day}, updated {source_timestamp.isoformat()}")
+        return found
 
     async with new_session() as session:
-        # The first provider is the DTEK official page. Query every DTEK alternative for both calendar
-        # days concurrently. Passing tomorrow's date explicitly is essential for parsers
-        # whose default fetch window contains only the current day.
-        results = await asyncio.gather(
-            *(query(session, priority, source) for priority, source in enumerate(dtek_sources))
-        )
-    for found in results:
-        for day, candidate in found:
-            candidates[day].append(candidate)
+        # The operator registry defines the maintained upstream order:
+        # YASNO public API -> official DTEK page -> outage-data-ua mirror.
+        for source in op.sources:
+            if wanted.issubset(selected):
+                break
+            try:
+                found = await query_provider(session, source)
+            except Exception as exc:
+                print(f"{source.name}: {type(exc).__name__}: {exc}")
+                continue
 
-    selected = {}
-    for day, values in candidates.items():
-        if not values:
-            continue
-        # Newest source timestamp wins; official DTEK page wins an exact timestamp tie
-        # because it appears before the independent mirror in the provider registry.
-        updated_at, _, source_name, day_schedule = max(values, key=lambda item: (item[0], item[1]))
-        selected[day.isoformat()] = (day_schedule, source_name)
-        print(f"Selected {source_name} for {day}: {updated_at.isoformat()}")
-    return selected
+            for day, candidate in found.items():
+                # Higher-priority sources win. A later source is only used to fill a
+                # day the earlier source did not provide as a complete confirmed result.
+                if day not in selected:
+                    selected[day] = candidate
+                    schedule, source_name, emergency = candidate
+                    kind = "emergency state" if emergency else "complete schedule"
+                    print(f"Selected {source_name} for {day}: {kind} ({schedule.updated_at.isoformat()})")
+
+    return {day.isoformat(): value for day, value in selected.items()}
 
 
 def main():
     try:
         schedule = json.loads(PATH.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise SystemExit(f"Cannot load current trusted schedule; refusing DTEK merge: {type(exc).__name__}: {exc}")
-    try:
-        fallback = asyncio.run(fetch_fallback())
-    except Exception as exc:
-        print(f"WARNING: optional DTEK fallback unavailable: {type(exc).__name__}: {exc}")
-        return
+        raise SystemExit(
+            f"Cannot load current trusted schedule; refusing source merge: "
+            f"{type(exc).__name__}: {exc}"
+        )
+    if not isinstance(schedule, dict):
+        raise SystemExit("Cannot load current trusted schedule: top-level JSON value is not an object.")
+
+    fallback = asyncio.run(fetch_fallback())
     if not fallback:
-        print("No complete, timestamped DTEK schedule; keeping trusted data unchanged.")
+        print("No new complete provider snapshot; keeping current date-matched schedule entries.")
         return
 
     changed = 0
-    available_days = []
-    for date_text, (day_schedule, source_name) in fallback.items():
-        day_key = "today" if date_text == datetime.now(TZ).date().isoformat() else "tomorrow"
-        # Availability is enough to reserve this day for DTEK. Even when the
-        # candidate is unchanged, YASNO must not replace a valid DTEK snapshot.
-        available_days.append(day_key)
-        replace, reason = should_replace_day(schedule, day_key, date_text, day_schedule.updated_at)
-        print(f"{date_text}: {reason}")
-        if not replace:
+    for date_text, (day_schedule, source_name, emergency) in fallback.items():
+        today = datetime.now(TZ).date()
+        if date_text == today.isoformat():
+            day_key = "today"
+        elif date_text == (today + timedelta(days=1)).isoformat():
+            day_key = "tomorrow"
+        else:
+            print(f"{date_text}: ignored — not today or tomorrow in Kyiv.")
             continue
 
-        source_label = "dtek-official" if source_name.lower().startswith("dtek ") else "dtek-mirror"
+        replace_day, reason = should_replace_day(
+            schedule, day_key, date_text, day_schedule.updated_at
+        )
+        print(f"{date_text}: {reason}")
+        if not replace_day:
+            continue
+
         for group in GROUPS:
             group_data = schedule.setdefault(group, {})
-            group_data[day_key] = day_entry(day_schedule, group, source_label)
+            group_data[day_key] = (
+                emergency_day_entry(day_schedule, source_name)
+                if emergency else day_entry(day_schedule, group, source_name)
+            )
             group_data["updatedOn"] = day_schedule.updated_at.isoformat()
             changed += 1
-    marker = Path("dtek-primary-days.txt")
-    if available_days:
-        marker.write_text("\n".join(available_days) + "\n", encoding="utf-8")
-    else:
-        marker.unlink(missing_ok=True)
 
     if changed:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
             tmp.write(json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n")
             temp_name = tmp.name
         os.replace(temp_name, PATH)
-        print(f"Applied the newest complete DTEK snapshot to {changed} group/day entries.")
+        print(f"Applied one complete provider snapshot to {changed} group/day entries.")
     else:
-        print("No DTEK candidate was newer than the current published schedule.")
+        print("No provider candidate was newer than the current published schedule.")
 
 
 if __name__ == "__main__":

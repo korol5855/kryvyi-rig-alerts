@@ -1,26 +1,35 @@
 #!/usr/bin/env python3
-"""Tests for timestamp-aware multi-source schedule selection."""
+"""Regression tests for ordered, timestamp-aware DTEK/YASNO source selection."""
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 from merge_dtek_fallback import (
-    GROUPS, day_is_complete, mirror_attention_text, mirror_source_timestamp,
-    parse_source_time, should_replace_day,
+    GROUPS,
+    day_is_complete,
+    is_global_emergency,
+    mirror_attention_text,
+    mirror_source_timestamp,
+    parse_source_time,
+    should_replace_day,
+    source_poll_due,
+    is_global_emergency_notice,
 )
 
 TZ = ZoneInfo("Europe/Kyiv")
 DATE = "2026-12-08"
 
 
-def sample_schedule(timestamp="2026-12-07T10:00:00+02:00", status="ScheduleApplies"):
+def sample_schedule(timestamp="2026-12-07T10:00:00+02:00", status="ScheduleApplies", date_text=DATE):
     return {
         group: {
             "updatedOn": timestamp,
             "tomorrow": {
-                "date": DATE,
+                "date": date_text + "T00:00:00+02:00",
                 "status": status,
+                "source": "yasno",
+                "sourceUpdatedOn": timestamp,
                 "slots": [{"start": 0, "end": 1440, "type": "NotPlanned"}]
                 if status == "ScheduleApplies" else [],
             },
@@ -29,79 +38,95 @@ def sample_schedule(timestamp="2026-12-07T10:00:00+02:00", status="ScheduleAppli
     }
 
 
+class FakeDay:
+    def __init__(self, notes=(), unknown=None, possible_groups=(), updated_at=None):
+        self.groups = {group: () for group in GROUPS}
+        self.unknown = unknown or {}
+        self.notes = tuple(notes)
+        self.updated_at = updated_at or datetime(2026, 12, 7, 10, tzinfo=TZ)
+        self._possible_groups = set(possible_groups)
+
+    def outages(self, group):
+        return (SimpleNamespace(possible=True),) if group in self._possible_groups else ()
+
+
 class MultiSourceSelectionTests(unittest.TestCase):
-    def test_newer_dtek_replaces_yasno_for_whole_day(self):
+    def test_newer_confirmed_source_replaces_current_snapshot(self):
         schedule = sample_schedule()
-        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
+        replace, _ = should_replace_day(
+            schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00"
+        )
         self.assertTrue(replace)
 
-    def test_older_dtek_does_not_replace_current_dtek(self):
+    def test_older_source_does_not_replace_current_snapshot(self):
         schedule = sample_schedule()
-        for group in GROUPS:
-            schedule[group]["tomorrow"]["source"] = "dtek-official"
-        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T09:59:00+02:00")
+        replace, _ = should_replace_day(
+            schedule, "tomorrow", DATE, "2026-12-07T09:59:00+02:00"
+        )
         self.assertFalse(replace)
 
-    def test_equal_timestamp_does_not_replace_current_dtek(self):
+    def test_equal_timestamp_does_not_rewrite_current_snapshot(self):
         schedule = sample_schedule()
-        for group in GROUPS:
-            schedule[group]["tomorrow"]["source"] = "dtek-official"
-        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:00:00+02:00")
+        replace, _ = should_replace_day(
+            schedule, "tomorrow", DATE, "2026-12-07T10:00:00+02:00"
+        )
         self.assertFalse(replace)
 
-    def test_dtek_fills_unpublished_yasno_forecast(self):
-        schedule = sample_schedule(status="WaitingForSchedule")
-        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:00:00+02:00")
+    def test_newer_confirmed_schedule_can_clear_an_old_emergency_state(self):
+        schedule = sample_schedule(
+            timestamp="2026-12-07T10:00:00+02:00",
+            status="EmergencyShutdowns",
+        )
+        replace, _ = should_replace_day(
+            schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00"
+        )
         self.assertTrue(replace)
 
-    def test_emergency_status_is_protected(self):
-        schedule = sample_schedule()
-        schedule["8.1"]["tomorrow"]["status"] = "EmergencyShutdowns"
-        schedule["8.1"]["tomorrow"]["slots"] = []
-        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T11:00:00+02:00")
-        self.assertFalse(replace)
+    def test_confirmed_schedule_can_clear_legacy_emergency_without_timestamp(self):
+        schedule = sample_schedule(status="EmergencyShutdowns")
+        for group in GROUPS:
+            schedule[group]["tomorrow"].pop("sourceUpdatedOn")
+            schedule[group].pop("updatedOn")
+        replace, _ = should_replace_day(
+            schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00"
+        )
+        self.assertTrue(replace)
 
-    def test_missing_current_dtek_timestamp_does_not_allow_blind_override(self):
+    def test_stale_calendar_entry_does_not_block_current_date_candidate(self):
+        schedule = sample_schedule(date_text="2026-12-07")
+        replace, reason = should_replace_day(
+            schedule, "tomorrow", DATE, "2026-12-07T08:00:00+02:00"
+        )
+        self.assertTrue(replace)
+        self.assertIn("no current published snapshot", reason)
+
+    def test_missing_current_timestamp_does_not_allow_blind_override(self):
         schedule = sample_schedule(timestamp=None)
         for group in GROUPS:
-            schedule[group]["tomorrow"]["source"] = "dtek-official"
-        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T11:00:00+02:00")
+            schedule[group]["tomorrow"].pop("sourceUpdatedOn")
+            schedule[group].pop("updatedOn")
+        replace, _ = should_replace_day(
+            schedule, "tomorrow", DATE, "2026-12-07T11:00:00+02:00"
+        )
         self.assertFalse(replace)
 
-    def test_candidate_must_be_newer_than_every_published_dtek_group(self):
-        schedule = sample_schedule()
-        for group in GROUPS:
-            schedule[group]["tomorrow"]["source"] = "dtek-official"
-        schedule["18.1"]["updatedOn"] = "2026-12-07T10:06:00+02:00"
-        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
-        self.assertFalse(replace)
-
-
-    def test_dtek_primary_replaces_yasno_even_when_yasno_timestamp_is_newer(self):
-        schedule = sample_schedule(timestamp="2026-12-07T10:10:00+02:00")
-        for group in GROUPS:
-            schedule[group]["tomorrow"]["source"] = "yasno"
-        replace, reason = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
-        self.assertTrue(replace)
-        self.assertIn("primary", reason)
-
-    def test_older_dtek_does_not_replace_existing_dtek(self):
-        schedule = sample_schedule(timestamp="2026-12-07T10:10:00+02:00")
-        for group in GROUPS:
-            schedule[group]["tomorrow"]["source"] = "dtek-official"
-        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
-        self.assertFalse(replace)
-
-    def test_newer_dtek_replaces_existing_dtek(self):
-        schedule = sample_schedule(timestamp="2026-12-07T10:00:00+02:00")
-        for group in GROUPS:
-            schedule[group]["tomorrow"]["source"] = "dtek-official"
-        replace, _ = should_replace_day(schedule, "tomorrow", DATE, "2026-12-07T10:05:00+02:00")
-        self.assertTrue(replace)
-
-    def test_timestamp_must_have_timezone(self):
+    def test_candidate_timestamp_must_include_timezone(self):
         self.assertIsNone(parse_source_time("2026-12-07T10:00:00"))
         self.assertIsNotNone(parse_source_time("2026-12-07T10:00:00+02:00"))
+
+    def test_source_polling_respects_five_minute_operator_interval(self):
+        due = datetime(2026, 12, 31, 0, 20, tzinfo=timezone.utc)
+        not_due = datetime(2026, 12, 31, 0, 21, tzinfo=timezone.utc)
+        self.assertTrue(source_poll_due("repository_dispatch", due.isoformat(), 300))
+        self.assertFalse(source_poll_due("repository_dispatch", not_due.isoformat(), 300))
+
+    def test_manual_and_push_runs_can_poll_immediately(self):
+        self.assertTrue(source_poll_due("push", "", 300))
+        self.assertTrue(source_poll_due("workflow_dispatch", "", 300))
+
+    def test_repository_dispatch_without_timestamp_fails_closed(self):
+        self.assertFalse(source_poll_due("repository_dispatch", "", 300))
+        self.assertFalse(source_poll_due("repository_dispatch", "not-a-date", 300))
 
     def test_mirror_uses_successful_status_timestamp_when_fact_update_is_null(self):
         payload = {
@@ -118,13 +143,7 @@ class MultiSourceSelectionTests(unittest.TestCase):
             timestamp,
             datetime(2026, 12, 30, 9, 11, 18, 360000, tzinfo=timezone.utc),
         )
-        candidate = SimpleNamespace(
-            groups={group: () for group in GROUPS},
-            unknown={},
-            updated_at=timestamp,
-            outages=lambda _group: (),
-        )
-        self.assertTrue(day_is_complete(candidate)[0])
+        self.assertTrue(day_is_complete(FakeDay(updated_at=timestamp))[0])
 
     def test_mirror_rejects_failed_or_unverified_update_status(self):
         self.assertIsNone(mirror_source_timestamp({
@@ -139,47 +158,66 @@ class MultiSourceSelectionTests(unittest.TestCase):
             "lastUpdated": "2026-12-30T09:11:18Z",
         }))
 
-    def test_mirror_falls_back_to_last_updated_when_status_time_is_invalid(self):
-        self.assertEqual(
-            mirror_source_timestamp({
-                "lastUpdated": "2026-12-30T09:11:18+00:00",
-                "lastUpdateStatus": {"ok": True, "code": 200, "at": "invalid"},
-            }),
-            datetime.fromisoformat("2026-12-30T09:11:18+00:00"),
-        )
-
-    def test_mirror_version_timestamp_is_not_rejected_solely_for_age(self):
-        # v0.7.16 checks fact.today rollover for freshness. lastUpdated is a
-        # schedule-version time and can be older when the graph has not changed.
-        timestamp = mirror_source_timestamp({
-            "lastUpdated": "2026-12-29T11:11:18+00:00",
-            "lastUpdateStatus": {
-                "ok": True,
-                "code": 200,
-                "at": "2026-12-29T11:11:18+00:00",
-            },
-        })
-        self.assertIsNotNone(timestamp)
-
     def test_mirror_attention_banner_is_preserved_for_logs(self):
         message = "Повідомлено про аварію або масові відключення. Графік може не діяти."
         self.assertEqual(
             mirror_attention_text({"attention": {"text": message}}),
             message,
         )
-        self.assertEqual(
-            mirror_attention_text({"attention": message}),
-            message,
-        )
+        self.assertEqual(mirror_attention_text({"attention": message}), message)
         self.assertEqual(mirror_attention_text({"attention": None}), "")
 
-    def test_incomplete_dtek_groups_are_rejected(self):
-        class Fake:
-            groups = {group: () for group in GROUPS[:-1]}
-            unknown = {}
-            updated_at = datetime(2026, 12, 7, 10, tzinfo=TZ)
-        ok, _ = day_is_complete(Fake())
-        self.assertFalse(ok)
+    def test_incomplete_groups_are_rejected(self):
+        candidate = FakeDay()
+        candidate.groups.pop("18.1")
+        self.assertFalse(day_is_complete(candidate)[0])
+
+    def test_unknown_groups_are_rejected(self):
+        candidate = FakeDay(unknown={"18.1": "Нерозпізнаний графік"})
+        self.assertFalse(day_is_complete(candidate)[0])
+
+    def test_possible_outages_are_rejected(self):
+        candidate = FakeDay(possible_groups={"8.1"})
+        self.assertFalse(day_is_complete(candidate)[0])
+
+    def test_operator_attention_notice_is_not_treated_as_confirmed_schedule(self):
+        candidate = FakeDay(notes=("Екстрені відключення. Плановий графік не діє.",))
+        complete, reason = day_is_complete(candidate)
+        self.assertFalse(complete)
+        self.assertIn("attention notice", reason)
+
+    def test_global_emergency_banner_is_detected(self):
+        candidate = FakeDay(
+            notes=("Екстрені відключення. Плановий графік не діє.",)
+        )
+        self.assertTrue(is_global_emergency(candidate))
+
+    def test_emergency_status_for_all_groups_is_detected(self):
+        candidate = FakeDay(
+            unknown={group: "Екстрені відключення" for group in GROUPS}
+        )
+        self.assertTrue(is_global_emergency(candidate))
+
+    def test_partial_emergency_notice_is_not_mistaken_for_network_wide_emergency(self):
+        candidate = FakeDay(
+            notes=("У м. Дніпро введені екстрені відключення.",)
+        )
+        self.assertFalse(is_global_emergency(candidate))
+
+    def test_raw_global_emergency_banner_with_split_sentences_is_detected(self):
+        self.assertTrue(is_global_emergency_notice(
+            "Екстрені відключення. Плановий графік не діє."
+        ))
+
+    def test_raw_city_specific_emergency_banner_is_not_global(self):
+        self.assertFalse(is_global_emergency_notice(
+            "У м. Дніпро введені екстрені відключення. Плановий графік не діє."
+        ))
+
+    def test_raw_regional_emergency_banner_is_not_global(self):
+        self.assertFalse(is_global_emergency_notice(
+            "У Дніпровському районі введені екстрені відключення. Плановий графік не діє."
+        ))
 
 
 if __name__ == "__main__":

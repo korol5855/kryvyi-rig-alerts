@@ -1,0 +1,46 @@
+name: Schedule source regression tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/merge_dtek_fallback.py"
+      - "scripts/sanitize_schedule_dates.py"
+      - "scripts/validate_schedule.py"
+      - "scripts/test_schedule_source_selection.py"
+      - "scripts/test_schedule_date_sanitizer.py"
+      - "scripts/test_schedule_validation.py"
+      - "requirements-dtek-parser.txt"
+      - ".github/workflows/update-schedule.yml"
+      - ".github/workflows/schedule-source-regression-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/merge_dtek_fallback.py"
+      - "scripts/sanitize_schedule_dates.py"
+      - "scripts/validate_schedule.py"
+      - "scripts/test_schedule_source_selection.py"
+      - "scripts/test_schedule_date_sanitizer.py"
+      - "scripts/test_schedule_validation.py"
+      - "requirements-dtek-parser.txt"
+      - ".github/workflows/update-schedule.yml"
+      - ".github/workflows/schedule-source-regression-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  schedule-source-regressions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile schedule scripts
+        run: python -m py_compile scripts/merge_dtek_fallback.py scripts/sanitize_schedule_dates.py scripts/validate_schedule.py
+      - name: Test schedule source selection, emergency handling, and calendar dates
+        working-directory: scripts
+        run: python -m unittest -v test_schedule_source_selection test_schedule_date_sanitizer test_schedule_validation

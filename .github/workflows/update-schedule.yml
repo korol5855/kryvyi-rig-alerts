@@ -2,6 +2,7 @@ name: Update DTEK outage schedule
 
 on:
   push:
+    branches: [main]
     paths:
       - ".github/workflows/update-schedule.yml"
       - "index.html"
@@ -13,6 +14,9 @@ on:
       - "scripts/merge_yasno_schedule.py"
       - "scripts/test_yasno_schedule_merge.py"
       - "scripts/test_schedule_source_selection.py"
+      - "scripts/sanitize_schedule_dates.py"
+      - "scripts/test_schedule_date_sanitizer.py"
+      - "requirements-dtek-parser.txt"
       - "scripts/validate_schedule.py"
       - "scripts/test_schedule_validation.py"
       - "scripts/detect_schedule_changes.py"
@@ -221,66 +225,43 @@ jobs:
           PY
           node --check /tmp/krr-inline.js
 
-      - name: Install DTEK primary parser
+      - name: Install schedule source parsers
         run: |
-          set -uo pipefail
-          if python -m pip install --disable-pip-version-check -r requirements-dtek-parser.txt; then
-            echo "DTEK primary parser installed."
-          else
-            echo "::warning::DTEK primary parser could not be installed; YASNO fallback will continue."
-          fi
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -r requirements-dtek-parser.txt
+          echo "YASNO, DTEK and mirror parsers installed."
 
       - name: Test multi-source schedule selection
         if: github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
         run: |
           set -euo pipefail
           cd scripts
-          python -m unittest -v test_schedule_source_selection.py test_yasno_schedule_merge.py
+          python -m unittest -v test_schedule_source_selection.py test_schedule_date_sanitizer.py
 
-      - name: Fetch primary DTEK schedule
-        id: dtek_primary
+      - name: Fetch and merge operator schedules
+        id: schedule_sources
+        env:
+          SCHEDULED_AT: ${{ github.event.client_payload.scheduled_at }}
         run: |
-          set -uo pipefail
-          rm -f dtek-primary-days.txt
-          if python scripts/merge_dtek_fallback.py; then
-            echo "Primary DTEK check completed."
-          else
-            echo "::warning::Primary DTEK source failed; YASNO fallback will be used where needed."
-          fi
+          set -euo pipefail
+          python scripts/merge_dtek_fallback.py
 
-      - name: Fetch YASNO schedule as fallback
+      - name: Normalize stale today/tomorrow dates
         run: |
-          set -uo pipefail
-          if curl --fail --silent --show-error --location --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 60 \
-            -H "Accept: application/json" \
-            -H "User-Agent: KryvyiRigAlerts-Schedule/1.0" \
-            "https://app.yasno.ua/api/blackout-service/public/shutdowns/regions/3/dsos/301/planned-outages" \
-            -o schedule-primary.json.tmp; then
-            if [ ! -s schedule-primary.json.tmp ]; then
-              echo "::warning::YASNO returned an empty response."
-            elif python scripts/validate_schedule.py --file schedule-primary.json.tmp --mode incoming; then
-              mv schedule-primary.json.tmp schedule-primary.json
-              python scripts/merge_yasno_schedule.py --incoming schedule-primary.json --target schedule.json
-              echo "YASNO fallback merged only where primary DTEK data is unavailable."
-            else
-              echo "::warning::YASNO fallback response failed schema validation; retaining the primary DTEK or last trusted schedule."
-            fi
-          else
-            status=$?
-            echo "::warning::YASNO fallback request failed (curl exit $status); retaining the last trusted schedule."
-          fi
-          rm -f schedule-primary.json.tmp
+          set -euo pipefail
+          python scripts/sanitize_schedule_dates.py --file schedule.json
 
 
       - name: Validate final schedule and refresh trusted backup
         run: |
           set -euo pipefail
-          if ! python scripts/validate_schedule.py --file schedule.json --mode structural; then
-            echo "::error::Final schedule failed validation; restoring last known-good backup."
+          if ! python scripts/validate_schedule.py --file schedule.json --mode current; then
+            echo "::error::Final schedule has invalid structure or stale calendar dates; restoring and normalizing the last known-good backup."
             python scripts/validate_schedule.py --file schedule-backup.json --mode structural
             cp schedule-backup.json schedule.json.tmp
             mv schedule.json.tmp schedule.json
-            python scripts/validate_schedule.py --file schedule.json --mode structural
+            python scripts/sanitize_schedule_dates.py --file schedule.json
+            python scripts/validate_schedule.py --file schedule.json --mode current
           fi
           python - <<'PY'
           import json

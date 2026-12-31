@@ -49,11 +49,11 @@ jobs:
           import re
 
           output = os.environ.get("WRANGLER_OUTPUT", "")
-          version_url = re.search(r"Version Preview URL:\\s*(https://[^\\s]+)", output)
+          version_url = re.search(r"Version Preview URL:\s*(https://[^\s]+)", output)
           if version_url:
               base = version_url.group(1).rstrip("/")
           else:
-              version_id = re.search(r"Current Version ID:\\s*([0-9a-f-]+)", output, re.IGNORECASE)
+              version_id = re.search(r"Current Version ID:\s*([0-9a-f-]+)", output, re.IGNORECASE)
               if version_id:
                   prefix = version_id.group(1).split("-")[0]
                   base = f"https://{prefix}-kryvyi-rig-alerts-scheduler.korolvictor9.workers.dev"

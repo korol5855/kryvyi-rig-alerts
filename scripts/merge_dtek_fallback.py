@@ -99,7 +99,13 @@ def current_source_time(group_data, entry):
 
 
 def source_poll_interval(source):
-    """Return this provider's own minimum polling interval, independent of its fallbacks."""
+    """Return the effective polling interval for each configured Dnipro source."""
+    # YASNO is the primary public JSON API for all 18 Dnipro groups. Check it
+    # once per minute so new today/tomorrow publications are not held behind
+    # the upstream library's conservative three-minute default. Keep the DTEK
+    # page and GitHub mirror on their documented five-minute refresh/cache.
+    if getattr(source, "name", None) == "YASNO 3/301":
+        return 60
     return max(int(getattr(source, "min_interval", 0) or 0), 1)
 
 

@@ -413,8 +413,8 @@ def select_latest_candidates(source_results):
     for day, candidates in candidates_by_day.items():
         newest_time = max(item[0] for item in candidates)
         newest = [item for item in candidates if item[0] == newest_time]
-        signatures = {item[2] for item in newest}
-        if len(signatures) != 1:
+        newest_signatures = {item[2] for item in newest}
+        if len(newest_signatures) != 1:
             names = sorted({item[1][1] for item in newest})
             print(
                 f"{day}: conflicting newest snapshots at {newest_time.isoformat()} "
@@ -422,11 +422,15 @@ def select_latest_candidates(source_results):
             )
             continue
 
-        schedule = newest[0][1][0]
+        winning_signature = newest[0][2]
+        # A matching schedule is one logical publication even if mirrors attach
+        # different transport timestamps. Keep all agreeing sources as provenance.
+        agreeing = [item for item in candidates if item[2] == winning_signature]
+        schedule = max(agreeing, key=lambda item: item[0])[1][0]
         emergency = newest[0][1][2]
-        source_names = sorted({item[1][1] for item in newest})
+        source_names = sorted({item[1][1] for item in agreeing})
         source_name = source_names[0] if len(source_names) == 1 else "multi-source"
-        if source_name == "multi-source":
+        if len(source_names) > 1:
             print(
                 f"{day}: {len(source_names)} sources published identical confirmed "
                 f"content; coalesced into one schedule ({', '.join(source_names)})."

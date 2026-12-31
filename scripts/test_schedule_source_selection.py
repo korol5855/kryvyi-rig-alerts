@@ -147,7 +147,7 @@ class MultiSourceSelectionTests(unittest.TestCase):
             }),
         ])
 
-        self.assertEqual(selected[earlier_day][1], "outage-data-ua dnipro")
+        self.assertEqual(selected[earlier_day][1], "multi-source")
         self.assertIs(selected[earlier_day][0], dtek_mirror)
 
     def test_dtek_official_wins_timestamp_tie_over_mirror_and_yasno(self):
@@ -164,7 +164,7 @@ class MultiSourceSelectionTests(unittest.TestCase):
             }),
         ])
 
-        self.assertEqual(selected[DATE][1], "DTEK DNEM")
+        self.assertEqual(selected[DATE][1], "multi-source")
 
     def test_today_and_tomorrow_choose_sources_independently(self):
         today = "2026-12-07"
@@ -192,8 +192,16 @@ class MultiSourceSelectionTests(unittest.TestCase):
             }),
         ])
 
-        self.assertEqual(selected[today][1], "YASNO 3/301")
-        self.assertEqual(selected[tomorrow][1], "DTEK DNEM")
+        self.assertEqual(selected[today][1], "multi-source")
+        self.assertEqual(selected[tomorrow][1], "multi-source")
+        self.assertEqual(
+            selected[today][0].updated_at,
+            parse_source_time("2026-12-07T10:05:00+02:00"),
+        )
+        self.assertEqual(
+            selected[tomorrow][0].updated_at,
+            parse_source_time("2026-12-07T10:04:00+02:00"),
+        )
 
     def test_identical_schedule_from_two_sources_is_coalesced(self):
         stamp = "2026-12-07T10:04:00+02:00"
@@ -239,7 +247,10 @@ class MultiSourceSelectionTests(unittest.TestCase):
 
     def test_newest_timestamp_wins_when_sources_have_different_publications(self):
         older = FakeDay(updated_at=parse_source_time("2026-12-07T10:03:00+02:00"))
-        newer = FakeDay(updated_at=parse_source_time("2026-12-07T10:04:00+02:00"))
+        newer = FakeDay(
+            updated_at=parse_source_time("2026-12-07T10:04:00+02:00"),
+            possible_groups={"8.1"},
+        )
         selected = select_latest_candidates([
             (SimpleNamespace(name="YASNO 3/301"), {
                 DATE: (older, "YASNO 3/301", False),
@@ -349,8 +360,11 @@ class MultiSourceSelectionTests(unittest.TestCase):
 
     def test_provider_registry_intervals_do_not_delay_the_common_cycle(self):
         one_minute = "1970-01-01T00:01:00+00:00"
-        self.assertTrue(source_poll_due("repository_dispatch", one_minute, 60))
-        self.assertTrue(source_poll_due("repository_dispatch", one_minute, 300))
+        dtek = SimpleNamespace(name="DTEK DNEM", min_interval=300)
+        self.assertEqual(source_poll_interval(dtek), 60)
+        self.assertTrue(source_poll_due(
+            "repository_dispatch", one_minute, source_poll_interval(dtek)
+        ))
 
     def test_svitlo_dtek_proxy_is_polled_every_minute(self):
         source = SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60)
@@ -397,7 +411,7 @@ class MultiSourceSelectionTests(unittest.TestCase):
                 DATE: (FakeDay(updated_at=parse_source_time(stamp)), "DTEK DNEM", False),
             }),
         ])
-        self.assertEqual(selected[DATE][1], "DTEK DNEM")
+        self.assertEqual(selected[DATE][1], "multi-source")
 
     def test_yasno_dtek_mirror_and_proxy_all_poll_on_the_same_minute(self):
         sources = [

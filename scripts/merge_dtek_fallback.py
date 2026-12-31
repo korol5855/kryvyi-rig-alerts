@@ -373,7 +373,7 @@ def main():
 
     if changed:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
-            tmp.write(json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\\n")
+            tmp.write(json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n")
             temp_name = tmp.name
         os.replace(temp_name, PATH)
         print(f"Applied one complete provider snapshot to {changed} group/day entries.")

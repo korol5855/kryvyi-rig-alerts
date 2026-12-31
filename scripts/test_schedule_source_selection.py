@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from merge_dtek_fallback import (
     GROUPS, day_is_complete, mirror_attention_text, mirror_source_timestamp,
+    preferred_curl_browser_target,
     parse_source_time, should_replace_day,
 )
 
@@ -27,6 +28,23 @@ def sample_schedule(timestamp="2026-12-07T10:00:00+02:00", status="ScheduleAppli
         }
         for group in GROUPS
     }
+
+
+class CurlBrowserSelectionTests(unittest.TestCase):
+    def test_prefers_newest_supported_chrome_profile(self):
+        class Browser:
+            def __init__(self, value):
+                self.value = value
+        self.assertEqual(
+            preferred_curl_browser_target([Browser("chrome120"), Browser("chrome136"), Browser("safari18")]),
+            "chrome136",
+        )
+
+    def test_uses_known_chrome_fallback_when_no_profile_is_reported(self):
+        class Browser:
+            def __init__(self, value):
+                self.value = value
+        self.assertEqual(preferred_curl_browser_target([Browser("safari18")]), "chrome120")
 
 
 class MultiSourceSelectionTests(unittest.TestCase):

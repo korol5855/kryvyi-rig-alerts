@@ -586,7 +586,7 @@ async def fetch_fallback():
             )
             return {}
 
-        proxies = []
+        candidates = {"http": [], "socks5": [], "socks4": []}
         for line in raw_list.splitlines():
             candidate = line.strip().strip('"')
             if not candidate:
@@ -595,10 +595,8 @@ async def fetch_fallback():
                 parsed = URL(candidate)
             except Exception:
                 continue
-            # aiohttp supports HTTP CONNECT proxies without adding another dependency.
-            # SOCKS entries are deliberately skipped rather than silently misused.
             if (
-                parsed.scheme != "http"
+                parsed.scheme not in candidates
                 or not parsed.host
                 or parsed.port is None
                 or parsed.user is not None
@@ -606,32 +604,54 @@ async def fetch_fallback():
             ):
                 continue
             proxy_url = str(parsed)
-            if proxy_url not in proxies:
-                proxies.append(proxy_url)
-            if len(proxies) >= 3:
-                break
+            if proxy_url not in candidates[parsed.scheme]:
+                candidates[parsed.scheme].append(proxy_url)
 
+        # Keep the probe bounded and sample each supported transport. The API has
+        # more SOCKS entries than HTTP entries, but every public endpoint is untrusted.
+        proxies = (
+            candidates["http"][:2]
+            + candidates["socks5"][:1]
+            + candidates["socks4"][:1]
+        )
         if not proxies:
-            print("DTEK DNEM: no Ukrainian HTTP proxies are currently listed.")
+            print("DTEK DNEM: no Ukrainian HTTP/SOCKS proxies are currently listed.")
             return {}
 
         print(
-            f"DTEK DNEM: testing {len(proxies)} Ukrainian HTTP proxy "
+            f"DTEK DNEM: testing {len(proxies)} Ukrainian HTTP/SOCKS proxy "
             "candidate(s) after the official page was blocked."
         )
         for proxy_url in proxies:
             parsed = URL(proxy_url)
-            label = f"{parsed.host}:{parsed.port}"
+            label = f"{parsed.scheme}://{parsed.host}:{parsed.port}"
             try:
-                http = UkraineDtekProxyFetcher(
-                    session,
-                    source.hosts,
-                    timeout=8,
-                    source_name=source.name,
-                    proxy_url=proxy_url,
-                )
-                configure_source_user_agent(http, source)
-                result = await asyncio.wait_for(source.fetch(http, now), timeout=10)
+                if parsed.scheme == "http":
+                    http = UkraineDtekProxyFetcher(
+                        session,
+                        source.hosts,
+                        timeout=8,
+                        source_name=source.name,
+                        proxy_url=proxy_url,
+                    )
+                    configure_source_user_agent(http, source)
+                    result = await asyncio.wait_for(source.fetch(http, now), timeout=10)
+                else:
+                    from aiohttp_socks import ProxyConnector
+
+                    connector = ProxyConnector.from_url(proxy_url)
+                    async with aiohttp.ClientSession(
+                        connector=connector,
+                        cookie_jar=aiohttp.DummyCookieJar(),
+                    ) as proxy_session:
+                        http = DtekDiagnosticFetcher(
+                            proxy_session,
+                            source.hosts,
+                            timeout=8,
+                            source_name=source.name,
+                        )
+                        configure_source_user_agent(http, source)
+                        result = await asyncio.wait_for(source.fetch(http, now), timeout=10)
             except Exception as exc:
                 print(
                     f"DTEK DNEM: Ukrainian proxy {label} failed — "
@@ -663,7 +683,7 @@ async def fetch_fallback():
                 "did not contain a complete confirmed schedule for today/tomorrow."
             )
 
-        print("DTEK DNEM: no tested Ukrainian HTTP proxy produced a complete schedule.")
+        print("DTEK DNEM: no tested Ukrainian HTTP/SOCKS proxy produced a complete schedule.")
         return {}
 
     async def query_mirror(session, source):

@@ -203,6 +203,20 @@ class MultiSourceSelectionTests(unittest.TestCase):
         self.assertTrue(source_poll_due("repository_dispatch", three_minutes, 180))
         self.assertFalse(source_poll_due("repository_dispatch", three_minutes, 300))
 
+    def test_dnipro_yasno_public_api_is_polled_every_minute(self):
+        yasno = SimpleNamespace(name="YASNO 3/301", min_interval=180)
+        dtek = SimpleNamespace(name="DTEK DNEM", min_interval=300)
+        mirror = SimpleNamespace(name="outage-data-ua dnipro", min_interval=300)
+
+        self.assertEqual(source_poll_interval(yasno), 60)
+        self.assertEqual(source_poll_interval(dtek), 300)
+        self.assertEqual(source_poll_interval(mirror), 300)
+        self.assertTrue(source_poll_due(
+            "repository_dispatch",
+            "2026-12-31T01:40:38+00:00",
+            source_poll_interval(yasno),
+        ))
+
     def test_dtek_and_mirror_keep_their_five_minute_cadence(self):
         five_minutes = "1970-01-01T00:05:00+00:00"
         self.assertFalse(source_poll_due("repository_dispatch", five_minutes, 180))

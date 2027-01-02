@@ -240,11 +240,50 @@ jobs:
           cd scripts
           python -m unittest -v test_schedule_source_selection.py test_schedule_date_sanitizer.py
 
-      - name: Apply manual emergency status command
-        if: github.event_name == 'repository_dispatch' && github.event.action == 'emergency-manual'
+      - name: Load pending admin emergency command
+        id: emergency_command
         env:
-          MANUAL_EMERGENCY_ACTION: ${{ github.event.client_payload.action }}
-          MANUAL_EMERGENCY_REQUESTED_AT: ${{ github.event.client_payload.requested_at }}
+          PUSH_NOTIFY_SECRET: ${{ secrets.PUSH_NOTIFY_SECRET }}
+        run: |
+          set -euo pipefail
+          echo "pending=false" >> "$GITHUB_OUTPUT"
+          if [ -z "${PUSH_NOTIFY_SECRET:-}" ]; then
+            echo "::warning::PUSH_NOTIFY_SECRET is unavailable; queued admin emergency commands cannot be read in this run."
+            exit 0
+          fi
+          if ! curl --fail --silent --show-error --max-time 12 \
+            "https://svitlo.krrigalerts.pp.ua/api/internal/emergency-command" \
+            -H "Authorization: Bearer $PUSH_NOTIFY_SECRET" \
+            -H "User-Agent: KR-Alerts-Emergency-Queue/1.0" \
+            -o /tmp/emergency-command.json; then
+            echo "::warning::Emergency command queue is temporarily unavailable; the command remains stored for a later run."
+            exit 0
+          fi
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/emergency-command.json").read_text(encoding="utf-8"))
+          command = data.get("command") if data.get("pending") is True else None
+          if not command:
+              print("pending=false")
+          else:
+              action = command.get("action")
+              requested_at = command.get("requested_at")
+              request_id = command.get("request_id")
+              if action not in {"activate", "deactivate"} or not all(isinstance(value, str) and value for value in (requested_at, request_id)):
+                  raise SystemExit("Queued admin emergency command has invalid fields.")
+              print("pending=true")
+              print("action=" + action)
+              print("requested_at=" + requested_at)
+              print("request_id=" + request_id)
+          PY
+
+      - name: Apply manual emergency status command
+        if: steps.emergency_command.outputs.pending == 'true'
+        env:
+          MANUAL_EMERGENCY_ACTION: ${{ steps.emergency_command.outputs.action }}
+          MANUAL_EMERGENCY_REQUESTED_AT: ${{ steps.emergency_command.outputs.requested_at }}
+          MANUAL_EMERGENCY_REQUEST_ID: ${{ steps.emergency_command.outputs.request_id }}
         run: |
           set -euo pipefail
           python scripts/apply_manual_emergency.py
@@ -536,6 +575,20 @@ jobs:
             -H "Content-Type: application/json" \
             -H "User-Agent: KR-Alerts-Push/1.0 (+https://svitlo.krrigalerts.pp.ua)" \
             --data-binary @push-payload.json
+
+      - name: Acknowledge processed admin emergency command
+        if: steps.emergency_command.outputs.pending == 'true' && success()
+        env:
+          PUSH_NOTIFY_SECRET: ${{ secrets.PUSH_NOTIFY_SECRET }}
+          MANUAL_EMERGENCY_REQUEST_ID: ${{ steps.emergency_command.outputs.request_id }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 12 \
+            -X POST "https://svitlo.krrigalerts.pp.ua/api/internal/emergency-command" \
+            -H "Authorization: Bearer $PUSH_NOTIFY_SECRET" \
+            -H "Content-Type: application/json" \
+            -H "User-Agent: KR-Alerts-Emergency-Queue/1.0" \
+            --data-binary "{\"request_id\":\"$MANUAL_EMERGENCY_REQUEST_ID\"}"
 
       - name: Mark Export Studio design as published
         if: always() && inputs.export_config == '' && steps.design_hash.outputs.changed == 'true' && (steps.change.outputs.today_changed == 'true' || steps.change.outputs.tomorrow_changed == 'true') && (steps.change.outputs.today_changed != 'true' || (steps.today_png.outcome == 'success' && steps.send_today.outcome == 'success')) && (steps.change.outputs.tomorrow_changed != 'true' || (steps.tomorrow_png.outcome == 'success' && steps.send_tomorrow.outcome == 'success'))

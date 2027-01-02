@@ -512,29 +512,33 @@ def dtek_railway_bridge_candidates(payload, now, wanted):
     return found
 
 
-async def query_svitlo_dtek_proxy(session, now, wanted):
-    """Prefer the Railway DTEK bridge; retain the independent direct mirror as a reserve."""
+async def query_svitlo_dtek_proxy(session, now, wanted, *, try_bridge=True, try_mirror=True):
+    """Fetch the Railway bridge or the independent Svitlo mirror as separate priority tiers."""
     import json
 
     from ua_outages import EMERGENCY
     from ua_outages.http import Fetcher
     from ua_outages.models import DaySchedule, Slot, outages_from_slots
 
-    bridge_http = Fetcher(session, {DTEK_RAILWAY_BRIDGE_HOST}, timeout=35)
-    try:
-        bridge_response = await bridge_http.get(
-            DTEK_RAILWAY_BRIDGE_URL,
-            headers={"Accept": "application/json"},
-        )
-        bridge_candidates = dtek_railway_bridge_candidates(bridge_response.json(), now, wanted)
-        if bridge_candidates:
-            return bridge_candidates
-        print("DTEK Railway bridge: no complete candidate; trying the independent direct mirror.")
-    except Exception as exc:
-        print(
-            "DTEK Railway bridge unavailable — trying the independent direct mirror: "
-            f"{type(exc).__name__}: {exc}"
-        )
+    if try_bridge:
+        bridge_http = Fetcher(session, {DTEK_RAILWAY_BRIDGE_HOST}, timeout=35)
+        try:
+            bridge_response = await bridge_http.get(
+                DTEK_RAILWAY_BRIDGE_URL,
+                headers={"Accept": "application/json"},
+            )
+            bridge_candidates = dtek_railway_bridge_candidates(bridge_response.json(), now, wanted)
+            if bridge_candidates:
+                return bridge_candidates
+            print("DTEK Railway bridge: no complete candidate.")
+        except Exception as exc:
+            print(
+                "DTEK Railway bridge unavailable: "
+                f"{type(exc).__name__}: {exc}"
+            )
+
+    if not try_mirror:
+        return {}
 
     host = "dtek-api.svitlo-proxy.workers.dev"
     http = Fetcher(session, {host}, timeout=25)
@@ -1010,7 +1014,7 @@ async def query_dtek_data_api(session, wanted):
 
 
 async def fetch_fallback():
-    """Try YASNO, central DTEK API, official page, then independent DTEK mirrors."""
+    """Try Railway first, YASNO second, and the official DTEK/reserve feeds only as fallback."""
     from ua_outages import EMERGENCY, Fetcher, now_kyiv, operator
     from ua_outages.http import new_session
     from ua_outages.providers.dtek import OutageDataUa
@@ -1157,7 +1161,8 @@ async def fetch_fallback():
     async with new_session() as session:
         # Provider proxies are created inside collect_source, so DTEK and YASNO
         # are isolated and the mirror/reserve sources cannot inherit their settings.
-        proxy_source = SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60)
+        railway_source = SimpleNamespace(name="DTEK Railway bridge", min_interval=60)
+        mirror_source = SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60)
 
         async def collect_source(source):
             interval_seconds = source_poll_interval(source)
@@ -1172,9 +1177,15 @@ async def fetch_fallback():
                 # independent proxy, mirror, or YASNO source.
                 if source.name == "DTEK Data API":
                     found = await query_dtek_data_api(session, wanted)
+                elif source.name == "DTEK Railway bridge":
+                    found = await query_svitlo_dtek_proxy(
+                        session, now, wanted, try_bridge=True, try_mirror=False
+                    )
                 elif source.name == "Svitlo DTEK proxy":
-                    # Independent mirror path: never pass through DTEK/YASNO provider proxies.
-                    found = await query_svitlo_dtek_proxy(session, now, wanted)
+                    # Independent mirror path runs only in the reserve tier.
+                    found = await query_svitlo_dtek_proxy(
+                        session, now, wanted, try_bridge=False, try_mirror=True
+                    )
                 elif source.name == "DTEK DNEM" or source.name.startswith("YASNO"):
                     provider_session = create_provider_proxy_session(session, source)
                     found = await query_provider(provider_session, source)
@@ -1188,13 +1199,68 @@ async def fetch_fallback():
                 print(f"{source.name}: unavailable — {type(exc).__name__}: {exc}")
                 return source, {}
 
-        # Query the central Data API, official DTEK page, independent mirrors and YASNO
-        # concurrently. Compare upstream publication timestamps per calendar day.
+        # Priority tiers are evaluated in order. A complete Railway snapshot wins first;
+        # YASNO is second; only dates still missing a complete candidate reach the reserve
+        # tier (official DTEK page, outage-data-ua, Svitlo mirror and configured API).
+        # This avoids sending the known-blocked official DTEK request on every normal run.
+        railway_result = await collect_source(railway_source)
+        yasno_sources = [
+            source for source in op.sources
+            if str(getattr(source, "name", "")).startswith("YASNO")
+        ]
+        reserve_sources = [
+            source for source in op.sources
+            if not str(getattr(source, "name", "")).startswith("YASNO")
+        ]
+
+        yasno_results = await asyncio.gather(
+            *(collect_source(source) for source in yasno_sources)
+        ) if yasno_sources else []
+
+        selected = {}
         data_api_source = SimpleNamespace(name=DTEK_DATA_API_SOURCE_NAME, min_interval=60)
-        source_results = await asyncio.gather(
-            *(collect_source(source) for source in (*op.sources, proxy_source, data_api_source))
-        )
-        selected = select_latest_candidates(source_results)
+        unresolved_days = set(wanted)
+
+        def select_tier(tier_name, tier_results):
+            nonlocal unresolved_days
+            for day in sorted(tuple(unresolved_days)):
+                day_results = [
+                    (source, {day: found[day]})
+                    for source, found in tier_results
+                    if day in found
+                ]
+                if not day_results:
+                    continue
+                chosen = select_latest_candidates(day_results)
+                if day in chosen:
+                    selected[day] = chosen[day]
+                    unresolved_days.remove(day)
+                    schedule, source_name, emergency = chosen[day]
+                    kind = "emergency state" if emergency else "complete schedule"
+                    print(
+                        f"Selected {tier_name} source for {day}: {source_name}; "
+                        f"{kind}; publication timestamp {schedule.updated_at.isoformat()}."
+                    )
+
+        select_tier("primary Railway", [railway_result])
+        select_tier("secondary YASNO", yasno_results)
+
+        if unresolved_days:
+            print(
+                "Reserve tier activated for unresolved dates only: "
+                + ", ".join(day.isoformat() for day in sorted(unresolved_days))
+            )
+            reserve_results = await asyncio.gather(
+                *(collect_source(source) for source in reserve_sources),
+                collect_source(mirror_source),
+                collect_source(data_api_source),
+            )
+            select_tier("reserve", reserve_results)
+        else:
+            print(
+                "Reserve tier skipped: Railway/YASNO supplied complete confirmed "
+                "snapshots for all requested dates."
+            )
 
         for day, candidate in sorted(selected.items(), key=lambda item: item[0]):
             schedule, source_name, emergency = candidate

@@ -246,8 +246,8 @@ jobs:
           PUSH_NOTIFY_SECRET: ${{ secrets.PUSH_NOTIFY_SECRET }}
         run: |
           set -euo pipefail
-          echo "pending=false" >> "$GITHUB_OUTPUT"
           if [ -z "${PUSH_NOTIFY_SECRET:-}" ]; then
+            echo "pending=false" >> "$GITHUB_OUTPUT"
             echo "::warning::PUSH_NOTIFY_SECRET is unavailable; queued admin emergency commands cannot be read in this run."
             exit 0
           fi
@@ -256,6 +256,7 @@ jobs:
             -H "Authorization: Bearer $PUSH_NOTIFY_SECRET" \
             -H "User-Agent: KR-Alerts-Emergency-Queue/1.0" \
             -o /tmp/emergency-command.json; then
+            echo "pending=false" >> "$GITHUB_OUTPUT"
             echo "::warning::Emergency command queue is temporarily unavailable; the command remains stored for a later run."
             exit 0
           fi

@@ -145,6 +145,12 @@ async function sendOne(record, change, env) {
   } else if (kind === "tomorrow_schedule") {
     title = "📅 Графік на завтра доступний";
     body = "Перегляньте актуальний розклад.";
+  } else if (kind === "emergency_started") {
+    title = "🚨 Введено екстрені відключення";
+    body = "Плановий графік тимчасово не діє. Стежте за оперативними оновленнями KR Alerts.";
+  } else if (kind === "emergency_cancelled") {
+    title = "✅ Екстрені відключення скасовано";
+    body = "Плановий графік знову діє. Перевірте актуальний розклад своєї групи.";
   } else if (kind === "reminder_outage") {
     title = "⚠️ За 30 хвилин вимкнуть світло";
     body = "Група " + record.group + ": відключення о " + change.time + ".";
@@ -265,9 +271,10 @@ export async function onRequestPost({ request, env }) {
       const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
       const installCampaign = kind === "install_campaign";
       const dailyGreeting = kind === "daily_greeting";
-      const globalBroadcast = scheduleChange || dailyGreeting;
+      const emergencyChange = ["emergency_started", "emergency_cancelled"].includes(kind);
+      const globalBroadcast = scheduleChange || dailyGreeting || emergencyChange;
       const reminder = ["reminder_outage", "reminder_power"].includes(kind);
-      if ((!scheduleChange && !reminder && !installCampaign && !dailyGreeting) ||
+      if ((!scheduleChange && !reminder && !installCampaign && !dailyGreeting && !emergencyChange) ||
           (scheduleChange && (!["today", "tomorrow"].includes(change.day) || typeof change.date !== "string")) ||
           (reminder && (typeof change.date !== "string" || typeof change.time !== "string" || !/^\d{2}:\d{2}$/.test(change.time))) ||
           (dailyGreeting && (typeof change.date !== "string" || typeof change.title !== "string" || typeof change.body !== "string")) ||
@@ -341,8 +348,9 @@ export async function onRequestPost({ request, env }) {
           const scheduleChange = ["schedule_changed", "tomorrow_schedule"].includes(kind);
           const reminder = ["reminder_outage", "reminder_power"].includes(kind);
           const dailyGreeting = kind === "daily_greeting";
-          const globalBroadcast = scheduleChange || dailyGreeting;
-          if ((!scheduleChange && !reminder && !dailyGreeting) || typeof change.hash !== "string" ||
+          const emergencyChange = ["emergency_started", "emergency_cancelled"].includes(kind);
+          const globalBroadcast = scheduleChange || dailyGreeting || emergencyChange;
+          if ((!scheduleChange && !reminder && !dailyGreeting && !emergencyChange) || typeof change.hash !== "string" ||
               !/^[a-f0-9]{64}$/i.test(change.hash) || !Array.isArray(change.groups)) continue;
           const affected = new Set(change.groups.filter((group) => GROUP_RE.test(group)));
           for (const row of androidRows.results || []) {
@@ -370,6 +378,12 @@ export async function onRequestPost({ request, env }) {
               if (dailyGreeting) {
                 title = change.title;
                 body = change.body;
+              } else if (kind === "emergency_started") {
+                title = "🚨 Введено екстрені відключення";
+                body = "Плановий графік тимчасово не діє. Стежте за оперативними оновленнями KR Alerts.";
+              } else if (kind === "emergency_cancelled") {
+                title = "✅ Екстрені відключення скасовано";
+                body = "Плановий графік знову діє. Перевірте актуальний розклад своєї групи.";
               } else if (kind === "reminder_outage") {
                 title = "⚠️ За 30 хвилин вимкнуть світло";
                 body = "Група " + delivery.group + ": відключення о " + change.time + ".";

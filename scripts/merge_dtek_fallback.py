@@ -604,6 +604,7 @@ async def query_svitlo_dtek_proxy(session, now, wanted, *, try_bridge=True, try_
                 groups={},
                 unknown={group: EMERGENCY for group in GROUPS},
             )
+            emergency_schedule.emergency_status = True
             found[emergency_day] = (
                 emergency_schedule,
                 "Svitlo DTEK proxy",
@@ -642,12 +643,17 @@ async def query_svitlo_dtek_proxy(session, now, wanted, *, try_bridge=True, try_
             updated_at=updated_at,
             groups=parsed_groups,
         )
+        day_schedule.emergency_status = region.get("emergency") if isinstance(region.get("emergency"), bool) else None
         complete, reason = day_is_complete(day_schedule)
         if not complete:
             print(f"Svitlo DTEK proxy: {day} rejected — {reason}")
             continue
 
-        found[day] = (day_schedule, "Svitlo DTEK proxy", False)
+        found[day] = (
+            day_schedule,
+            "Svitlo DTEK proxy",
+            region.get("emergency") is True and day == now.astimezone(TZ).date(),
+        )
         print(
             f"Svitlo DTEK proxy: complete 18-group candidate for {day}, "
             f"proxy snapshot {updated_at.isoformat()}."

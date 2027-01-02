@@ -392,11 +392,13 @@ def svitlo_proxy_group_slots(group_days, date_text):
 
 
 class EmergencyAwareSchedule:
-    """Expose an upstream emergency flag without mutating the provider's dataclass."""
+    """Expose emergency metadata without mutating the provider's dataclass."""
 
-    def __init__(self, schedule, emergency_status):
+    def __init__(self, schedule, emergency_status, emergency_updated_at=None, emergency_source=None):
         self._schedule = schedule
         self.emergency_status = emergency_status
+        self.emergency_updated_at = emergency_updated_at
+        self.emergency_source = emergency_source
 
     def __getattr__(self, name):
         return getattr(self._schedule, name)
@@ -439,7 +441,7 @@ def dtek_railway_bridge_candidates(payload, now, wanted):
             groups={},
             unknown={group: EMERGENCY for group in GROUPS},
         )
-        emergency_schedule = EmergencyAwareSchedule(emergency_schedule, True)
+        emergency_schedule = EmergencyAwareSchedule(emergency_schedule, True, updated_at, "DTEK Railway bridge")
         found[today] = (emergency_schedule, "DTEK Railway bridge", True)
 
     raw_days = payload.get("schedule")
@@ -524,7 +526,7 @@ def dtek_railway_bridge_candidates(payload, now, wanted):
             updated_at=updated_at,
             groups=parsed_groups,
         )
-        day_schedule = EmergencyAwareSchedule(day_schedule, emergency_active)
+        day_schedule = EmergencyAwareSchedule(day_schedule, emergency_active, updated_at if emergency_active else None, "DTEK Railway bridge" if emergency_active else None)
         complete, reason = day_is_complete(day_schedule)
         if not complete:
             print(f"DTEK Railway bridge: {day} rejected — {reason}")
@@ -615,7 +617,7 @@ async def query_svitlo_dtek_proxy(session, now, wanted, *, try_bridge=True, try_
                 groups={},
                 unknown={group: EMERGENCY for group in GROUPS},
             )
-            emergency_schedule = EmergencyAwareSchedule(emergency_schedule, True)
+            emergency_schedule = EmergencyAwareSchedule(emergency_schedule, True, updated_at, "Svitlo DTEK proxy")
             found[emergency_day] = (
                 emergency_schedule,
                 "Svitlo DTEK proxy",
@@ -654,7 +656,7 @@ async def query_svitlo_dtek_proxy(session, now, wanted, *, try_bridge=True, try_
             updated_at=updated_at,
             groups=parsed_groups,
         )
-        day_schedule = EmergencyAwareSchedule(day_schedule, region.get("emergency") if isinstance(region.get("emergency"), bool) else None)
+        day_schedule = EmergencyAwareSchedule(day_schedule, region.get("emergency") if isinstance(region.get("emergency"), bool) else None, updated_at if region.get("emergency") is True else None, "Svitlo DTEK proxy" if region.get("emergency") is True else None)
         complete, reason = day_is_complete(day_schedule)
         if not complete:
             print(f"Svitlo DTEK proxy: {day} rejected — {reason}")
@@ -1284,7 +1286,7 @@ async def fetch_fallback():
                             selected[day] = candidate
                         else:
                             selected[day] = (
-                                EmergencyAwareSchedule(candidate[0], True),
+                                EmergencyAwareSchedule(candidate[0], True, getattr(previous[0], "emergency_updated_at", None) or previous[0].updated_at, getattr(previous[0], "emergency_source", None) or previous[1]),
                                 candidate[1],
                                 True,
                             )
@@ -1329,7 +1331,7 @@ async def fetch_fallback():
                 if emergency_time is None or current_time is None or emergency_time >= current_time:
                     if has_complete_groups(current):
                         selected[day] = (
-                            EmergencyAwareSchedule(current[0], True),
+                            EmergencyAwareSchedule(current[0], True, emergency_choice[0].updated_at, emergency_choice[1]),
                             current[1],
                             True,
                         )
@@ -1364,7 +1366,7 @@ async def fetch_fallback():
                     print(f"{tier_name} explicitly cleared the emergency flag for {day}.")
                 else:
                     selected[day] = (
-                        EmergencyAwareSchedule(schedule_choice[0], True),
+                        EmergencyAwareSchedule(schedule_choice[0], True, getattr(current[0], "emergency_updated_at", None) or current[0].updated_at, getattr(current[0], "emergency_source", None) or current[1]),
                         schedule_choice[1],
                         True,
                     )
@@ -1476,7 +1478,8 @@ def main():
                 else parse_source_time(current.get("cancelledOn") or current.get("updatedOn"))
                 if isinstance(current, dict) else None
             )
-            candidate_time = parse_source_time(day_schedule.updated_at)
+            emergency_timestamp = getattr(day_schedule, "emergency_updated_at", None) or day_schedule.updated_at
+            candidate_time = parse_source_time(emergency_timestamp)
             if (
                 not isinstance(current, dict)
                 or current_time is None
@@ -1485,8 +1488,8 @@ def main():
                 schedule["emergencyStatus"] = {
                     "active": True,
                     "date": date_text,
-                    "updatedOn": day_schedule.updated_at.isoformat(),
-                    "source": source_label(source_name),
+                    "updatedOn": emergency_timestamp.isoformat(),
+                    "source": source_label(getattr(day_schedule, "emergency_source", None) or source_name),
                 }
                 emergency_changed = True
 

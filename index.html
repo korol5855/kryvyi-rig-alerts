@@ -1849,6 +1849,14 @@ html[data-krr-theme="kr-snow"] .snow-setting-panel .animation-toggle[aria-checke
 <circle cx="15" cy="7" r="2" fill="var(--kr-panel, #101a29)" />
 <circle cx="9" cy="17" r="2" fill="var(--kr-panel, #101a29)"/>
 </svg></button></div><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
+<div class="emergency-global-notice" id="emergencyGlobalNotice" role="alert" aria-live="assertive" hidden><strong>🚨 Введено екстрені відключення — плановий графік не діє</strong><span>Розклад залишається доступним для перегляду та продовжує оновлюватися. Фактичні відключення можуть відрізнятися.</span></div>
+<style id="emergency-global-notice-style">
+.emergency-global-notice{margin:0 0 12px;padding:14px 16px;border:1px solid #d85b55;border-radius:13px;background:linear-gradient(135deg,rgba(112,32,35,.96),rgba(72,27,42,.96));color:#fff;box-shadow:0 7px 22px rgba(0,0,0,.16)}
+.emergency-global-notice[hidden]{display:none!important}
+.emergency-global-notice strong{display:block;font-size:15px;font-weight:850;line-height:1.35}
+.emergency-global-notice span{display:block;margin-top:5px;color:rgba(255,255,255,.88);font-size:12px;line-height:1.45}
+</style>
+
 <style id="page-back-under-logo">
 .page-back-row{display:none;align-items:center;justify-content:flex-start;min-height:40px;margin:8px 0 16px}
 .page-back-row .daily-back-button{margin:0!important}
@@ -1874,14 +1882,7 @@ body.krr-daily-view #krSettingsBackButton{display:none!important}
 <div class="main-heading-row"><div class="main-heading-copy"><h1>Графіки відключень</h1><p class="sub">ДТЕК Дніпровські електромережі · усі 18 груп</p></div><button type="button" class="main-detail-schedule-button" data-app-page="schedule" aria-label="Відкрити детальний розклад">Детальний розклад</button></div>
 <style id="main-heading-detail-button">.wrap>.top{margin-bottom:8px}.main-heading-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 8px}.main-heading-copy{min-width:0}.main-heading-copy h1{margin:0 0 8px}.main-heading-copy .sub{margin:0 0 20px}.main-detail-schedule-button{flex:0 0 auto;align-self:flex-start;transform:translateY(4px);min-height:38px;padding:0 15px;border:1px solid rgba(145,180,210,.25);border-radius:10px;background:rgba(25,43,62,.9);color:#c9d8e8;font:750 13px/1 Manrope,system-ui,sans-serif;cursor:pointer}.main-detail-schedule-button:hover,.main-detail-schedule-button[aria-current="page"]{border-color:rgba(83,211,255,.55);background:rgba(24,91,121,.30);color:#9bcbdc}@media(max-width:600px){.main-heading-row{gap:8px}.main-detail-schedule-button{min-height:36px;padding:0 10px;font-size:11px;white-space:nowrap}.main-heading-copy h1{font-size:clamp(21px,6vw,30px)}}</style>
 
-<div class="daytabs main-daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><div class="emergency-global-notice" id="emergencyGlobalNotice" role="alert" aria-live="assertive" hidden><strong>🚨 Введено екстрені відключення — плановий графік не діє</strong><span>Розклад залишається доступним для перегляду та продовжує оновлюватися. Фактичні відключення можуть відрізнятися.</span></div>
-<style id="emergency-global-notice-style">
-.emergency-global-notice{margin:0 0 12px;padding:14px 16px;border:1px solid #d85b55;border-radius:13px;background:linear-gradient(135deg,rgba(112,32,35,.96),rgba(72,27,42,.96));color:#fff;box-shadow:0 7px 22px rgba(0,0,0,.16)}
-.emergency-global-notice[hidden]{display:none!important}
-.emergency-global-notice strong{display:block;font-size:15px;font-weight:850;line-height:1.35}
-.emergency-global-notice span{display:block;margin-top:5px;color:rgba(255,255,255,.88);font-size:12px;line-height:1.45}
-</style>
-<div class="dash-schedule-pending tomorrow-pending-notice" id="mainTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
+<div class="daytabs main-daytabs" role="group" aria-label="Оберіть день"><button class="tab active" data-day="today" type="button">Сьогодні</button><button class="tab" data-day="tomorrow" type="button">Завтра</button></div><div class="dash-schedule-pending tomorrow-pending-notice" id="mainTomorrowPending" hidden><strong>Графік на цю добу ще не опубліковано</strong><span>Інформація з’явиться після оновлення даних.</span></div>
 <style id="dash-no-outages-notice-style">
 #dashNoOutagesNotice{margin:0 0 12px;padding:13px 16px;border:1px solid var(--kr-line);border-radius:13px;background:var(--kr-panel);color:var(--kr-text);box-shadow:0 6px 20px rgba(0,0,0,.08)}
 :root[data-krr-theme="kr-snow"] #dashNoOutagesNotice{background:linear-gradient(135deg,#f5f0fb,#eee7f7)!important;border-color:#7650a8!important;}

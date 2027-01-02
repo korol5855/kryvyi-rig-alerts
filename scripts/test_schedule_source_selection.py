@@ -18,6 +18,7 @@ from merge_dtek_fallback import (
     should_replace_day,
     source_poll_due,
     source_poll_interval,
+    validate_dtek_local_proxy_url,
     svitlo_proxy_group_slots,
     svitlo_proxy_timestamp,
     select_latest_candidates,
@@ -575,3 +576,55 @@ class MultiSourceSelectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class DtekLocalProxyTests(unittest.TestCase):
+    def test_accepts_loopback_proxy_from_power_outage_bot_pattern(self):
+        self.assertEqual(
+            validate_dtek_local_proxy_url("http://127.0.0.1:18890"),
+            "http://127.0.0.1:18890",
+        )
+        self.assertEqual(
+            validate_dtek_local_proxy_url("http://127.0.0.1:18890/"),
+            "http://127.0.0.1:18890",
+        )
+
+    def test_empty_proxy_configuration_keeps_existing_direct_path(self):
+        self.assertIsNone(validate_dtek_local_proxy_url(""))
+        self.assertIsNone(validate_dtek_local_proxy_url(None))
+
+    def test_rejects_non_loopback_or_credentialed_proxy_urls(self):
+        for value in (
+            "http://proxy.example.com:18890",
+            "https://127.0.0.1:18890",
+            "http://192.168.1.10:18890",
+            "http://user:pass@127.0.0.1:18890",
+            "http://127.0.0.1:0",
+            "http://127.0.0.1:18890/path",
+        ):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    validate_dtek_local_proxy_url(value)
+
+    def test_proxy_session_routes_only_official_dtek_host(self):
+        import asyncio
+        from merge_dtek_fallback import DtekLocalProxySession
+
+        class FakeSession:
+            def __init__(self):
+                self.calls = []
+
+            async def request(self, method, url, **kwargs):
+                self.calls.append((method, url, kwargs))
+                return "ok"
+
+        async def run():
+            base = FakeSession()
+            wrapped = DtekLocalProxySession(base, "http://127.0.0.1:18890")
+            await wrapped.request("GET", "https://www.dtek-dnem.com.ua/ua/shutdowns")
+            await wrapped.request("GET", "https://dtek-api.svitlo-proxy.workers.dev/")
+            self.assertEqual(base.calls[0][2]["proxy"], "http://127.0.0.1:18890")
+            self.assertNotIn("proxy", base.calls[1][2])
+
+        asyncio.run(run())

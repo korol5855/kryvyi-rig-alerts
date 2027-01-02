@@ -1569,7 +1569,7 @@ def main():
                 # so the next source snapshot is handled normally.
                 automatic_status = {
                     key: value for key, value in current_emergency.items()
-                    if key not in {"manual", "manualAction", "manualRequestedAt"}
+                    if key not in {"manual", "manualAction", "manualRequestedAt", "manualRequestId"}
                 }
                 automatic_status.update({
                     "active": False,

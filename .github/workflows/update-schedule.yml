@@ -294,6 +294,8 @@ jobs:
         env:
           DTEK_PROXY_PRIMARY_HEALTH_URL: https://dtek-egress-primary-production.up.railway.app/healthz
           DTEK_PROXY_BACKUP_HEALTH_URL: https://dtek-egress-backup-production.up.railway.app/healthz
+          DTEK_PROXY_PRIMARY_TCP_ENDPOINT: acela.proxy.rlwy.net:27176
+          DTEK_PROXY_BACKUP_TCP_ENDPOINT: thomas.proxy.rlwy.net:46068
         run: |
           set -euo pipefail
           for node in primary backup; do
@@ -314,6 +316,21 @@ jobs:
             done
             if [ "$healthy" != true ]; then
               echo "::warning::DTEK $node egress node did not answer its warm-up health check; the collector will still try both proxy routes."
+            fi
+
+            if [ "$node" = "primary" ]; then
+              tcp_endpoint="$DTEK_PROXY_PRIMARY_TCP_ENDPOINT"
+            else
+              tcp_endpoint="$DTEK_PROXY_BACKUP_TCP_ENDPOINT"
+            fi
+            tcp_health="$(curl --silent --show-error --max-time 8 "http://${tcp_endpoint}/healthz" 2>&1)" || {
+              echo "::warning::DTEK $node public TCP proxy did not return its /healthz response: ${tcp_health}"
+              continue
+            }
+            if [ "$tcp_health" != "ok" ]; then
+              echo "::warning::DTEK $node public TCP proxy returned an unexpected health body: ${tcp_health}"
+            else
+              echo "DTEK $node public TCP proxy handshake is healthy."
             fi
           done
 

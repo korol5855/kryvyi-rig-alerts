@@ -30,6 +30,51 @@ def configure_source_user_agent(http, source):
     return False
 
 
+def validate_dtek_local_proxy_url(value):
+    """Accept only a credentialless loopback HTTP proxy, as in power-outage-bot."""
+    from urllib.parse import urlsplit
+
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    try:
+        parsed = urlsplit(raw)
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("DTEK_PROVIDER_PROXY_URL is invalid.") from exc
+    if (
+        parsed.scheme != "http"
+        or parsed.hostname != "127.0.0.1"
+        or port is None
+        or not 1 <= port <= 65535
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in ("", "/")
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError(
+            "DTEK_PROVIDER_PROXY_URL must be a credentialless loopback URL "
+            "such as http://127.0.0.1:18890."
+        )
+    return f"http://127.0.0.1:{port}"
+
+
+class DtekLocalProxySession:
+    """Route only official DTEK requests through an explicitly configured local proxy."""
+
+    def __init__(self, session, proxy_url):
+        self._session = session
+        self._proxy_url = proxy_url
+
+    async def request(self, method, url, **kwargs):
+        from yarl import URL
+
+        if URL(url).host == "www.dtek-dnem.com.ua":
+            kwargs["proxy"] = self._proxy_url
+        return await self._session.request(method, url, **kwargs)
+
+
 
 def dtek_response_diagnostics(response):
     """Summarize a blocked response without logging cookies or its full body."""
@@ -640,6 +685,17 @@ async def fetch_fallback():
         return found
 
     async with new_session() as session:
+        local_proxy_url = validate_dtek_local_proxy_url(
+            os.getenv("DTEK_PROVIDER_PROXY_URL", "")
+        )
+        dtek_session = DtekLocalProxySession(session, local_proxy_url) if local_proxy_url else session
+        if local_proxy_url:
+            print("DTEK DNEM: using the explicitly configured local provider proxy.")
+        else:
+            print(
+                "DTEK DNEM: no local provider proxy configured; using the standard "
+                "GitHub runner network path."
+            )
         proxy_source = SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60)
 
         async def collect_source(source):
@@ -655,6 +711,8 @@ async def fetch_fallback():
                 # independent proxy, mirror, or YASNO source.
                 if source.name == "Svitlo DTEK proxy":
                     found = await query_svitlo_dtek_proxy(session, now, wanted)
+                elif source.name == "DTEK DNEM":
+                    found = await query_provider(dtek_session, source)
                 else:
                     found = await query_provider(session, source)
                 if not found:

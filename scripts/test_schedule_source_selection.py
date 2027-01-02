@@ -20,6 +20,7 @@ from merge_dtek_fallback import (
     source_poll_interval,
     validate_dtek_local_proxy_url,
     validate_local_provider_proxy_url,
+    validate_remote_provider_proxy_url,
     validate_provider_proxy_required,
     create_provider_proxy_session,
     ProviderProxySession,
@@ -801,6 +802,105 @@ class ProviderProxyTests(unittest.TestCase):
         self.assertIsInstance(yasno_session, ProviderProxySession)
         self.assertEqual(dtek_session._proxy_url, "http://127.0.0.1:18890")
         self.assertEqual(yasno_session._proxy_url, "http://127.0.0.1:18891")
+
+    def test_remote_dtek_proxy_endpoints_are_validated(self):
+        self.assertEqual(
+            validate_remote_provider_proxy_url(
+                "http://proxy-primary.example.net:3128",
+                "DTEK_PROVIDER_PROXY_URL",
+            ),
+            "http://proxy-primary.example.net:3128",
+        )
+        self.assertEqual(
+            validate_remote_provider_proxy_url(
+                "http://127.0.0.1:18890",
+                "DTEK_PROVIDER_PROXY_BACKUP_URL",
+            ),
+            "http://127.0.0.1:18890",
+        )
+        for value in (
+            "https://proxy.example.net:3128",
+            "http://user:pass@proxy.example.net:3128",
+            "http://proxy.example.net/path",
+            "http://proxy.example.net:3128/?token=x",
+            "http://proxy.example.net:0",
+        ):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    validate_remote_provider_proxy_url(value, "DTEK_PROVIDER_PROXY_URL")
+
+    def test_dtek_primary_and_backup_are_registered_in_order(self):
+        base = object()
+        dtek = SimpleNamespace(name="DTEK DNEM", hosts={"www.dtek-dnem.com.ua"})
+        wrapped = create_provider_proxy_session(
+            base,
+            dtek,
+            {
+                "DTEK_PROVIDER_PROXY_URL": "http://primary.example.net:3128",
+                "DTEK_PROVIDER_PROXY_BACKUP_URL": "http://backup.example.net:3128",
+                "DTEK_PROVIDER_PROXY_REQUIRED": "true",
+            },
+        )
+        self.assertIsInstance(wrapped, ProviderProxySession)
+        self.assertEqual(
+            wrapped._proxy_urls,
+            ("http://primary.example.net:3128", "http://backup.example.net:3128"),
+        )
+
+    def test_dtek_proxy_automatically_fails_over_after_block_or_outage(self):
+        import asyncio
+
+        class FakeResponse:
+            def __init__(self, status):
+                self.status = status
+                self.released = False
+
+            def release(self):
+                self.released = True
+
+        class FakeSession:
+            def __init__(self, responses):
+                self.responses = list(responses)
+                self.calls = []
+
+            async def request(self, method, url, **kwargs):
+                self.calls.append((method, url, kwargs))
+                value = self.responses.pop(0)
+                if isinstance(value, Exception):
+                    raise value
+                return value
+
+        async def run():
+            denied = FakeResponse(403)
+            accepted = FakeResponse(200)
+            base = FakeSession([denied, accepted])
+            wrapped = ProviderProxySession(
+                base,
+                ("http://primary.example.net:3128", "http://backup.example.net:3128"),
+                {"www.dtek-dnem.com.ua"},
+                "DTEK DNEM",
+            )
+            result = await wrapped.request("GET", "https://www.dtek-dnem.com.ua/ua/shutdowns")
+            self.assertIs(result, accepted)
+            self.assertTrue(denied.released)
+            self.assertEqual(base.calls[0][2]["proxy"], "http://primary.example.net:3128")
+            self.assertEqual(base.calls[1][2]["proxy"], "http://backup.example.net:3128")
+
+            backup = FakeResponse(200)
+            base2 = FakeSession([RuntimeError("primary unreachable"), backup])
+            wrapped2 = ProviderProxySession(
+                base2,
+                ("http://primary.example.net:3128", "http://backup.example.net:3128"),
+                {"www.dtek-dnem.com.ua"},
+                "DTEK DNEM",
+            )
+            self.assertIs(
+                await wrapped2.request("GET", "https://www.dtek-dnem.com.ua/ua/shutdowns"),
+                backup,
+            )
+            self.assertEqual(len(base2.calls), 2)
+
+        asyncio.run(run())
 
     def test_proxy_session_routes_only_hosts_declared_for_that_provider(self):
         import asyncio

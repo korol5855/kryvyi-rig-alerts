@@ -1,0 +1,13 @@
+[
+  {
+    "id": "dtek-dnipro",
+    "name": "Дніпро та Дніпропетровська область",
+    "provider": "ДТЕК",
+    "region": "dnipropetrovsk",
+    "url": "https://www.dtek-dnem.com.ua/ua/shutdowns",
+    "adapter": "dtek",
+    "enabled": true,
+    "poll_interval": 60,
+    "fetcher": "auto"
+  }
+]

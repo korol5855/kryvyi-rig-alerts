@@ -81,12 +81,51 @@ def validate_dtek_local_proxy_url(value):
     return validate_local_provider_proxy_url(value, "DTEK_PROVIDER_PROXY_URL")
 
 
+def validate_remote_provider_proxy_url(value, env_name):
+    """Validate an external HTTP CONNECT proxy without embedding credentials."""
+    from urllib.parse import urlsplit
+
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    try:
+        parsed = urlsplit(raw)
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError(f"{env_name} is invalid.") from exc
+    if (
+        any(character.isspace() for character in raw)
+        or "\\" in raw
+        or "?" in raw
+        or "#" in raw
+        or parsed.scheme != "http"
+        or not parsed.hostname
+        or port is None
+        or not 1 <= port <= 65535
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in ("", "/")
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError(
+            f"{env_name} must be an unauthenticated HTTP proxy endpoint "
+            "such as http://proxy.example.net:3128."
+        )
+    return f"http://{parsed.netloc}"
+
+
 class ProviderProxySession:
-    """Route only one provider's declared hosts through its configured local proxy."""
+    """Route only one provider's declared hosts through a primary/backup proxy pair."""
 
     def __init__(self, session, proxy_url, allowed_hosts, source_name):
         self._session = session
-        self._proxy_url = proxy_url
+        if isinstance(proxy_url, str):
+            proxy_urls = (proxy_url,)
+        else:
+            proxy_urls = tuple(proxy_url or ())
+        self._proxy_urls = tuple(url for url in proxy_urls if url)
+        self._proxy_url = self._proxy_urls[0] if self._proxy_urls else None
         self._allowed_hosts = frozenset(
             str(host).strip().casefold().rstrip(".")
             for host in (allowed_hosts or ())
@@ -95,14 +134,55 @@ class ProviderProxySession:
         self._source_name = source_name
         if not self._allowed_hosts:
             raise ValueError(f"{source_name}: proxy configured but source hosts are empty.")
+        if not self._proxy_urls:
+            raise ValueError(f"{source_name}: no proxy endpoints were configured.")
 
     async def request(self, method, url, **kwargs):
         from urllib.parse import urlsplit
 
         host = (urlsplit(str(url)).hostname or "").casefold().rstrip(".")
-        if host in self._allowed_hosts:
-            kwargs["proxy"] = self._proxy_url
-        return await self._session.request(method, url, **kwargs)
+        if host not in self._allowed_hosts:
+            return await self._session.request(method, url, **kwargs)
+
+        last_response = None
+        last_error = None
+        for index, proxy_url in enumerate(self._proxy_urls):
+            attempt_label = "primary" if index == 0 else f"backup {index}"
+            try:
+                response = await self._session.request(
+                    method, url, **{**kwargs, "proxy": proxy_url}
+                )
+                status = getattr(response, "status", 200)
+                if isinstance(status, int) and status >= 400:
+                    last_response = response
+                    if index < len(self._proxy_urls) - 1:
+                        print(
+                            f"{self._source_name}: {attempt_label} proxy returned HTTP "
+                            f"{status}; testing the next DTEK route."
+                        )
+                        release = getattr(response, "release", None)
+                        if callable(release):
+                            release()
+                        continue
+                print(
+                    f"{self._source_name}: {attempt_label} proxy "
+                    f"{'passed' if not isinstance(status, int) or status < 400 else 'returned HTTP ' + str(status)} "
+                    "for the live DTEK endpoint check."
+                )
+                return response
+            except Exception as exc:
+                last_error = exc
+                if index < len(self._proxy_urls) - 1:
+                    print(
+                        f"{self._source_name}: {attempt_label} proxy unavailable "
+                        f"({type(exc).__name__}); testing the next DTEK route."
+                    )
+
+        if last_response is not None:
+            return last_response
+        if last_error is not None:
+            raise last_error
+        raise RuntimeError(f"{self._source_name}: no working provider proxy was available.")
 
 
 class DtekLocalProxySession(ProviderProxySession):
@@ -128,11 +208,41 @@ def create_provider_proxy_session(session, source, environ=None):
     else:
         return session
 
-    url_name = f"{prefix}_PROVIDER_PROXY_URL"
     required_name = f"{prefix}_PROVIDER_PROXY_REQUIRED"
-    proxy_url = validate_local_provider_proxy_url(env.get(url_name, ""), url_name)
     required = validate_provider_proxy_required(env.get(required_name, ""), required_name)
 
+    if prefix == "DTEK":
+        primary_name = "DTEK_PROVIDER_PROXY_URL"
+        backup_name = "DTEK_PROVIDER_PROXY_BACKUP_URL"
+        proxy_urls = tuple(
+            url for url in (
+                validate_remote_provider_proxy_url(env.get(primary_name, ""), primary_name),
+                validate_remote_provider_proxy_url(env.get(backup_name, ""), backup_name),
+            ) if url
+        )
+        if required and not proxy_urls:
+            raise ValueError(
+                "DTEK_PROVIDER_PROXY_URL and DTEK_PROVIDER_PROXY_BACKUP_URL are required "
+                "but neither is configured; refusing a direct provider request."
+            )
+        if not proxy_urls:
+            print(
+                f"{source_name}: no DTEK egress proxy configured; "
+                "using the standard network path."
+            )
+            return session
+        hosts = getattr(source, "hosts", ()) or ()
+        if isinstance(hosts, str):
+            hosts = (hosts,)
+        print(
+            f"{source_name}: isolated DTEK egress enabled "
+            f"(primary + {len(proxy_urls) - 1} backup route(s)); live endpoint checks "
+            "will trigger automatic failover."
+        )
+        return ProviderProxySession(session, proxy_urls, hosts, source_name)
+
+    url_name = f"{prefix}_PROVIDER_PROXY_URL"
+    proxy_url = validate_local_provider_proxy_url(env.get(url_name, ""), url_name)
     if required and not proxy_url:
         raise ValueError(
             f"{url_name} is required but not configured; refusing a direct provider request."

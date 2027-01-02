@@ -73,7 +73,10 @@ def main() -> None:
     requested_raw = os.environ.get("MANUAL_EMERGENCY_REQUESTED_AT", "").strip()
     requested_at = parse_requested_at(requested_raw)
     schedule = json.loads(PATH.read_text(encoding="utf-8"))
-    request_id = os.environ.get("MANUAL_EMERGENCY_REQUEST_ID", "").strip()\n    if not request_id:\n        raise ValueError("request_id is required")\n    updated = apply_manual_emergency(schedule, action, requested_at, request_id)
+    request_id = os.environ.get("MANUAL_EMERGENCY_REQUEST_ID", "").strip()
+    if not request_id:
+        raise ValueError("request_id is required")
+    updated = apply_manual_emergency(schedule, action, requested_at, request_id)
 
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
         tmp.write(json.dumps(updated, ensure_ascii=False, separators=(",", ":")) + "\n")

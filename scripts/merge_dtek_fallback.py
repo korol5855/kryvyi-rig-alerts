@@ -1541,23 +1541,44 @@ def main():
                 changed += 1
 
         current_emergency = schedule.get("emergencyStatus")
+        manual_control = (
+            isinstance(current_emergency, dict)
+            and current_emergency.get("manual") is True
+        )
+        same_emergency_date = (
+            isinstance(current_emergency, dict)
+            and str(current_emergency.get("date", ""))[:10] == date_text
+        )
         if (
             getattr(day_schedule, "emergency_status", None) is False
             and isinstance(current_emergency, dict)
-            and current_emergency.get("active") is True
-            and str(current_emergency.get("date", ""))[:10] == date_text
+            and (
+                (current_emergency.get("active") is True and same_emergency_date)
+                or manual_control
+            )
         ):
-            emergency_time = parse_source_time(current_emergency.get("updatedOn"))
+            emergency_time = parse_source_time(
+                current_emergency.get("updatedOn")
+                if current_emergency.get("active") is True
+                else current_emergency.get("cancelledOn") or current_emergency.get("updatedOn")
+            )
             candidate_time = parse_source_time(day_schedule.updated_at)
             if emergency_time is None or (candidate_time is not None and candidate_time > emergency_time):
-                schedule["emergencyStatus"] = {
-                    **current_emergency,
+                # A newer explicit provider signal releases any manual control.
+                # Keep the current event metadata, but remove the manual marker
+                # so the next source snapshot is handled normally.
+                automatic_status = {
+                    key: value for key, value in current_emergency.items()
+                    if key not in {"manual", "manualAction", "manualRequestedAt"}
+                }
+                automatic_status.update({
                     "active": False,
                     "cancelledOn": day_schedule.updated_at.isoformat(),
                     "cancelledBy": source_label(source_name),
-                }
+                })
+                schedule["emergencyStatus"] = automatic_status
                 emergency_changed = True
-                print(f"{date_text}: upstream explicitly cleared the emergency flag; planned schedule is active again.")
+                print(f"{date_text}: newer explicit provider cancellation cleared emergency/manual control.")
 
     if changed or emergency_changed:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:

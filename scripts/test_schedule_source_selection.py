@@ -26,6 +26,7 @@ from merge_dtek_fallback import (
     svitlo_proxy_group_slots,
     svitlo_proxy_timestamp,
     select_latest_candidates,
+    select_schedule_and_emergency_candidates,
     source_emergency_is_newer_than_manual,
     is_global_emergency_notice,
 )
@@ -78,6 +79,77 @@ class SourcePollingIntervalTests(unittest.TestCase):
             with self.subTest(name=name):
                 source = SimpleNamespace(name=name, min_interval=minimum)
                 self.assertEqual(source_poll_interval(source), expected)
+
+
+class EmergencyAndScheduleSelectionTests(unittest.TestCase):
+    def _emergency_signal(self, stamp, source_name="YASNO 3/301"):
+        signal = FakeDay(updated_at=parse_source_time(stamp))
+        signal.groups = {}
+        return signal, source_name, True
+
+    def test_newer_emergency_signal_overlays_but_keeps_complete_schedule(self):
+        schedule = FakeDay(updated_at=parse_source_time("2026-12-07T10:00:00+02:00"))
+        emergency = self._emergency_signal("2026-12-07T10:05:00+02:00")
+        selected = select_schedule_and_emergency_candidates([
+            (SimpleNamespace(name="Svitlo DTEK proxy"), {
+                DATE: (schedule, "Svitlo DTEK proxy", False),
+            }),
+            (SimpleNamespace(name="YASNO 3/301"), {DATE: emergency}),
+        ])
+
+        self.assertIn(DATE, selected)
+        result, source_name, is_emergency = selected[DATE]
+        self.assertTrue(is_emergency)
+        self.assertEqual(source_name, "Svitlo DTEK proxy")
+        self.assertEqual(set(result.groups), set(GROUPS))
+        self.assertTrue(result.emergency_status)
+        self.assertEqual(result.emergency_source, "YASNO 3/301")
+        self.assertEqual(
+            result.emergency_updated_at,
+            parse_source_time("2026-12-07T10:05:00+02:00"),
+        )
+        self.assertEqual(result.updated_at, parse_source_time("2026-12-07T10:00:00+02:00"))
+
+    def test_older_emergency_signal_does_not_replace_newer_schedule(self):
+        schedule = FakeDay(updated_at=parse_source_time("2026-12-07T10:05:00+02:00"))
+        emergency = self._emergency_signal("2026-12-07T10:00:00+02:00")
+        selected = select_schedule_and_emergency_candidates([
+            (SimpleNamespace(name="Svitlo DTEK proxy"), {
+                DATE: (schedule, "Svitlo DTEK proxy", False),
+            }),
+            (SimpleNamespace(name="YASNO 3/301"), {DATE: emergency}),
+        ])
+
+        result, source_name, is_emergency = selected[DATE]
+        self.assertFalse(is_emergency)
+        self.assertEqual(source_name, "Svitlo DTEK proxy")
+        self.assertEqual(set(result.groups), set(GROUPS))
+
+    def test_emergency_only_result_is_kept_when_no_full_schedule_exists(self):
+        emergency = self._emergency_signal("2026-12-07T10:05:00+02:00")
+        selected = select_schedule_and_emergency_candidates([
+            (SimpleNamespace(name="YASNO 3/301"), {DATE: emergency}),
+        ])
+
+        result, source_name, is_emergency = selected[DATE]
+        self.assertTrue(is_emergency)
+        self.assertEqual(source_name, "YASNO 3/301")
+        self.assertEqual(result.groups, {})
+
+    def test_newer_explicit_emergency_clear_is_preserved(self):
+        schedule = FakeDay(updated_at=parse_source_time("2026-12-07T10:05:00+02:00"))
+        schedule.emergency_status = False
+        emergency = self._emergency_signal("2026-12-07T10:00:00+02:00")
+        selected = select_schedule_and_emergency_candidates([
+            (SimpleNamespace(name="Svitlo DTEK proxy"), {
+                DATE: (schedule, "Svitlo DTEK proxy", False),
+            }),
+            (SimpleNamespace(name="YASNO 3/301"), {DATE: emergency}),
+        ])
+
+        result, _, is_emergency = selected[DATE]
+        self.assertFalse(is_emergency)
+        self.assertIs(result.emergency_status, False)
 
 
 class SourceUserAgentTests(unittest.TestCase):
@@ -606,11 +678,18 @@ class MultiSourceSelectionTests(unittest.TestCase):
         candidate = FakeDay(possible_groups={"8.1"})
         self.assertFalse(day_is_complete(candidate)[0])
 
-    def test_operator_attention_notice_is_not_treated_as_confirmed_schedule(self):
-        candidate = FakeDay(notes=("Екстрені відключення. Плановий графік не діє.",))
+    def test_ambiguous_emergency_warning_does_not_discard_complete_schedule(self):
+        candidate = FakeDay(
+            notes=("Статус екстрених відключень суперечливий. Графік може не діяти.",)
+        )
         complete, reason = day_is_complete(candidate)
-        self.assertFalse(complete)
-        self.assertIn("attention notice", reason)
+        self.assertTrue(complete)
+        self.assertIn("advisory notice retained", reason)
+
+    def test_global_emergency_notice_is_classified_separately_from_schedule_completeness(self):
+        candidate = FakeDay(notes=("Екстрені відключення. Плановий графік не діє.",))
+        self.assertTrue(is_global_emergency(candidate))
+        self.assertTrue(day_is_complete(candidate)[0])
 
     def test_global_emergency_banner_is_detected(self):
         candidate = FakeDay(

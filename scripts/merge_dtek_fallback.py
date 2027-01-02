@@ -391,6 +391,17 @@ def svitlo_proxy_group_slots(group_days, date_text):
     return slots
 
 
+class EmergencyAwareSchedule:
+    """Expose an upstream emergency flag without mutating the provider's dataclass."""
+
+    def __init__(self, schedule, emergency_status):
+        self._schedule = schedule
+        self.emergency_status = emergency_status
+
+    def __getattr__(self, name):
+        return getattr(self._schedule, name)
+
+
 def dtek_railway_bridge_candidates(payload, now, wanted):
     """Parse Railway's validated 30-minute DTEK bridge without flattening half-hour changes."""
     from ua_outages.models import DaySchedule, Slot, outages_from_slots
@@ -428,7 +439,7 @@ def dtek_railway_bridge_candidates(payload, now, wanted):
             groups={},
             unknown={group: EMERGENCY for group in GROUPS},
         )
-        emergency_schedule.emergency_status = True
+        emergency_schedule = EmergencyAwareSchedule(emergency_schedule, True)
         found[today] = (emergency_schedule, "DTEK Railway bridge", True)
 
     raw_days = payload.get("schedule")
@@ -513,7 +524,7 @@ def dtek_railway_bridge_candidates(payload, now, wanted):
             updated_at=updated_at,
             groups=parsed_groups,
         )
-        day_schedule.emergency_status = emergency_active
+        day_schedule = EmergencyAwareSchedule(day_schedule, emergency_active)
         complete, reason = day_is_complete(day_schedule)
         if not complete:
             print(f"DTEK Railway bridge: {day} rejected — {reason}")
@@ -604,7 +615,7 @@ async def query_svitlo_dtek_proxy(session, now, wanted, *, try_bridge=True, try_
                 groups={},
                 unknown={group: EMERGENCY for group in GROUPS},
             )
-            emergency_schedule.emergency_status = True
+            emergency_schedule = EmergencyAwareSchedule(emergency_schedule, True)
             found[emergency_day] = (
                 emergency_schedule,
                 "Svitlo DTEK proxy",
@@ -643,7 +654,7 @@ async def query_svitlo_dtek_proxy(session, now, wanted, *, try_bridge=True, try_
             updated_at=updated_at,
             groups=parsed_groups,
         )
-        day_schedule.emergency_status = region.get("emergency") if isinstance(region.get("emergency"), bool) else None
+        day_schedule = EmergencyAwareSchedule(day_schedule, region.get("emergency") if isinstance(region.get("emergency"), bool) else None)
         complete, reason = day_is_complete(day_schedule)
         if not complete:
             print(f"Svitlo DTEK proxy: {day} rejected — {reason}")

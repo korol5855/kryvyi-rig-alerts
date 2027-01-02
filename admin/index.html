@@ -171,7 +171,10 @@ async function sendEmergencyCommand(action){
    };
    throw new Error(messages[result.error]||result.message||"Не вдалося передати команду.");
   }
-  emergencyActionStatusEl.textContent=(action==="activate"?"Команду ввімкнення":"Команду вимкнення")+" передано автоматизації. Статус зміниться після обробки та публікації schedule.json.";
+  const deliveryNote=result.dispatched
+   ?"Швидку обробку запущено."
+   :(result.message||"Команда збережена в черзі й буде підхоплена автоматичною перевіркою.");
+  emergencyActionStatusEl.textContent=(action==="activate"?"Команду ввімкнення":"Команду вимкнення")+" прийнято. "+deliveryNote+" Статус зміниться після обробки та публікації schedule.json.";
  }catch(error){
   emergencyActionStatusEl.textContent="Помилка: "+String(error.message||error);
  }finally{

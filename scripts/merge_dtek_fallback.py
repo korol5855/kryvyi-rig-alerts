@@ -1344,6 +1344,25 @@ def main():
             current_time = parse_source_time(current.get("updatedOn")) if isinstance(current, dict) else None
             candidate_time = parse_source_time(day_schedule.updated_at)
             if current_time is not None and candidate_time is not None and candidate_time <= current_time:
+                if (
+                    isinstance(current, dict)
+                    and current.get("active") is True
+                    and str(current.get("date", ""))[:10] == date_text
+                ):
+                    for group in GROUPS:
+                        group_data = schedule.setdefault(group, {})
+                        entry = group_data.get(day_key)
+                        if (
+                            isinstance(entry, dict)
+                            and entry.get("status") == "EmergencyShutdowns"
+                            and str(entry.get("date", ""))[:10] == date_text
+                        ):
+                            group_data[day_key] = {
+                                "slots": [],
+                                "date": entry.get("date"),
+                                "status": "WaitingForSchedule",
+                            }
+                            changed += 1
                 print(f"{date_text}: emergency state is not newer than the active notice; keeping current state.")
                 continue
             schedule["emergencyStatus"] = {

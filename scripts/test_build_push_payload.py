@@ -73,6 +73,30 @@ class BuildPushPayloadTests(unittest.TestCase):
         self.assertEqual(tomorrow_changes[0]["kind"], "tomorrow_schedule")
         self.assertEqual(tomorrow_changes[0]["groups"], list(GROUPS))
 
+    def test_emergency_start_creates_global_notification_without_changing_schedule(self):
+        today = datetime.now(TZ).date()
+        tomorrow = today + timedelta(days=1)
+        old = complete_schedule(today, tomorrow)
+        new = complete_schedule(today, tomorrow)
+        new["emergencyStatus"] = {"active": True, "date": today.isoformat(), "updatedOn": datetime.combine(today, datetime.min.time(), TZ).isoformat()}
+        payload = build_payload(old, new)
+        emergency = [item for item in payload["changes"] if item["kind"] == "emergency_started"]
+        self.assertEqual(len(emergency), 1)
+        self.assertEqual(emergency[0]["groups"], list(GROUPS))
+        self.assertEqual(new["1.1"]["today"]["status"], "ScheduleApplies")
+
+    def test_emergency_cancellation_creates_global_notification(self):
+        today = datetime.now(TZ).date()
+        tomorrow = today + timedelta(days=1)
+        old = complete_schedule(today, tomorrow)
+        old["emergencyStatus"] = {"active": True, "date": today.isoformat(), "updatedOn": datetime.combine(today, datetime.min.time(), TZ).isoformat()}
+        new = complete_schedule(today, tomorrow)
+        new["emergencyStatus"] = {**old["emergencyStatus"], "active": False, "cancelledOn": (datetime.combine(today, datetime.min.time(), TZ) + timedelta(minutes=10)).isoformat()}
+        payload = build_payload(old, new)
+        emergency = [item for item in payload["changes"] if item["kind"] == "emergency_cancelled"]
+        self.assertEqual(len(emergency), 1)
+        self.assertEqual(emergency[0]["groups"], list(GROUPS))
+
     def test_unchanged_schedule_does_not_create_change_notifications(self):
         today = datetime.now(TZ).date()
         tomorrow = today + timedelta(days=1)

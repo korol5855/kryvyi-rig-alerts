@@ -1408,11 +1408,9 @@ def main():
             )
             candidate_time = parse_source_time(day_schedule.updated_at)
             if (
-                current_time is None
-                or candidate_time is None
-                or candidate_time > current_time
-                or not isinstance(current, dict)
-                or current.get("active") is not True
+                not isinstance(current, dict)
+                or current_time is None
+                or (candidate_time is not None and candidate_time > current_time)
             ):
                 schedule["emergencyStatus"] = {
                     "active": True,
@@ -1462,14 +1460,12 @@ def main():
             schedule, day_key, date_text, day_schedule.updated_at
         )
         print(f"{date_text}: {reason}")
-        if not replace_day:
-            continue
-
-        for group in GROUPS:
-            group_data = schedule.setdefault(group, {})
-            group_data[day_key] = day_entry(day_schedule, group, source_name)
-            group_data["updatedOn"] = day_schedule.updated_at.isoformat()
-            changed += 1
+        if replace_day:
+            for group in GROUPS:
+                group_data = schedule.setdefault(group, {})
+                group_data[day_key] = day_entry(day_schedule, group, source_name)
+                group_data["updatedOn"] = day_schedule.updated_at.isoformat()
+                changed += 1
 
         current_emergency = schedule.get("emergencyStatus")
         if (

@@ -417,12 +417,27 @@ def dtek_railway_bridge_candidates(payload, now, wanted):
         )
         return {}
 
+    emergency_active = payload.get("emergency") is True
+    today = now.astimezone(TZ).date()
+    found = {}
+    if emergency_active and today in wanted:
+        from ua_outages import EMERGENCY
+        emergency_schedule = DaySchedule(
+            day=today,
+            updated_at=updated_at,
+            groups={},
+            unknown={group: EMERGENCY for group in GROUPS},
+        )
+        emergency_schedule.emergency_status = True
+        found[today] = (emergency_schedule, "DTEK Railway bridge", True)
+
     raw_days = payload.get("schedule")
     if not isinstance(raw_days, dict):
+        if found:
+            return found
         print("DTEK Railway bridge: rejected — dated schedule is missing.")
         return {}
 
-    found = {}
     for day in sorted(wanted):
         date_text = day.isoformat()
         raw_groups = raw_days.get(date_text)
@@ -498,12 +513,13 @@ def dtek_railway_bridge_candidates(payload, now, wanted):
             updated_at=updated_at,
             groups=parsed_groups,
         )
+        day_schedule.emergency_status = emergency_active
         complete, reason = day_is_complete(day_schedule)
         if not complete:
             print(f"DTEK Railway bridge: {day} rejected — {reason}")
             continue
 
-        found[day] = (day_schedule, "DTEK Railway bridge", False)
+        found[day] = (day_schedule, "DTEK Railway bridge", emergency_active and day == today)
         print(
             f"DTEK Railway bridge: complete 18-group, 30-minute candidate for {day}; "
             f"upstream publication {updated_at.isoformat()}."

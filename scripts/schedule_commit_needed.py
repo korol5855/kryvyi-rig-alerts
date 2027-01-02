@@ -59,6 +59,11 @@ def schedule_signature(data):
             day: entry_signature(group_data.get(day))
             for day in DAYS
         }
+    emergency = data.get("emergencyStatus") if isinstance(data, dict) else None
+    result["__emergency__"] = (
+        bool(emergency.get("active")),
+        str(emergency.get("date", ""))[:10],
+    ) if isinstance(emergency, dict) else (False, "")
     return result
 
 

@@ -85,6 +85,22 @@ class BuildPushPayloadTests(unittest.TestCase):
         self.assertEqual(emergency[0]["groups"], list(GROUPS))
         self.assertEqual(new["1.1"]["today"]["status"], "ScheduleApplies")
 
+    def test_manual_metadata_change_does_not_repeat_active_emergency_push(self):
+        today = datetime.now(TZ).date()
+        tomorrow = today + timedelta(days=1)
+        old = complete_schedule(today, tomorrow)
+        stamp = datetime.combine(today, datetime.min.time(), TZ).isoformat()
+        old["emergencyStatus"] = {"active": True, "date": today.isoformat(), "updatedOn": stamp}
+        new = complete_schedule(today, tomorrow)
+        new["emergencyStatus"] = {
+            **old["emergencyStatus"],
+            "manual": True,
+            "manualAction": "activate",
+            "manualRequestedAt": stamp,
+        }
+        payload = build_payload(old, new)
+        self.assertFalse(any(item["kind"].startswith("emergency_") for item in payload["changes"]))
+
     def test_emergency_cancellation_creates_global_notification(self):
         today = datetime.now(TZ).date()
         tomorrow = today + timedelta(days=1)

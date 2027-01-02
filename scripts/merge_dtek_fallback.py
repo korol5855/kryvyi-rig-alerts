@@ -230,7 +230,9 @@ def current_source_time(group_data, entry):
 
 
 def source_poll_interval(source):
-    """Respect each provider's declared minimum interval, with a one-minute floor."""
+    """Poll YASNO every minute; retain each other provider's declared cadence."""
+    if str(getattr(source, "name", "")).startswith("YASNO"):
+        return 60
     try:
         minimum = int(getattr(source, "min_interval", 60))
     except (TypeError, ValueError, OverflowError):
@@ -348,9 +350,6 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
 
 
 SOURCE_TIE_PRIORITY = {
-    # Prefer the central DTEK Data API when it confirms the same publication.
-    "DTEK Data API": 45,
-    "DTEK Railway bridge": 38,
     # For an identical provider publication timestamp prefer DTEK's own sources.
     "DTEK DNEM": 40,
     "Svitlo DTEK proxy": 35,
@@ -360,8 +359,6 @@ SOURCE_TIE_PRIORITY = {
 
 
 SVITLO_DTEK_PROXY_URL = "https://dtek-api.svitlo-proxy.workers.dev/"
-DTEK_RAILWAY_BRIDGE_URL = "https://dtek-svitlo-bridge-production.up.railway.app/schedule30"
-DTEK_RAILWAY_BRIDGE_HOST = "dtek-svitlo-bridge-production.up.railway.app"
 SVITLO_DTEK_PROXY_MAX_AGE = timedelta(minutes=20)
 
 
@@ -414,170 +411,13 @@ class EmergencyAwareSchedule:
         return getattr(self._schedule, name)
 
 
-def dtek_railway_bridge_candidates(payload, now, wanted):
-    """Parse Railway's validated 30-minute DTEK bridge without flattening half-hour changes."""
-    from ua_outages.models import DaySchedule, Slot, outages_from_slots
-
-    if not isinstance(payload, dict):
-        print("DTEK Railway bridge: rejected — response is not a JSON object.")
-        return {}
-    if payload.get("regionId") != "dnipropetrovsk":
-        print("DTEK Railway bridge: rejected — unexpected region.")
-        return {}
-    if payload.get("source") != "svitlo-dtek-proxy" or payload.get("slotMinutes") != 30:
-        print("DTEK Railway bridge: rejected — unexpected source or slot size.")
-        return {}
-
-    updated_at = parse_source_time(payload.get("lastUpdated"))
-    if updated_at is None:
-        print("DTEK Railway bridge: rejected — no trustworthy upstream timestamp.")
-        return {}
-    age = now.astimezone(TZ) - updated_at.astimezone(TZ)
-    if age < timedelta(minutes=-2) or age > SVITLO_DTEK_PROXY_MAX_AGE:
-        print(
-            "DTEK Railway bridge: rejected — snapshot is stale or future-dated "
-            f"({int(age.total_seconds())} seconds old)."
-        )
-        return {}
-
-    emergency_active = payload.get("emergency") is True
-    today = now.astimezone(TZ).date()
-    found = {}
-    if emergency_active and today in wanted:
-        from ua_outages import EMERGENCY
-        emergency_schedule = DaySchedule(
-            day=today,
-            updated_at=updated_at,
-            groups={},
-            unknown={group: EMERGENCY for group in GROUPS},
-        )
-        emergency_schedule = EmergencyAwareSchedule(emergency_schedule, True, updated_at, "DTEK Railway bridge")
-        found[today] = (emergency_schedule, "DTEK Railway bridge", True)
-
-    raw_days = payload.get("schedule")
-    if not isinstance(raw_days, dict):
-        if found:
-            return found
-        print("DTEK Railway bridge: rejected — dated schedule is missing.")
-        return {}
-
-    for day in sorted(wanted):
-        date_text = day.isoformat()
-        raw_groups = raw_days.get(date_text)
-        if not isinstance(raw_groups, dict) or set(raw_groups) != set(GROUPS):
-            print(f"DTEK Railway bridge: {day} rejected — not all 18 groups are present.")
-            continue
-
-        parsed_groups = {}
-        invalid_groups = []
-        for group in GROUPS:
-            entry = raw_groups.get(group)
-            if not isinstance(entry, dict):
-                invalid_groups.append(group)
-                continue
-            if (
-                entry.get("status") != "ScheduleApplies"
-                or str(entry.get("date", ""))[:10] != date_text
-                or entry.get("source") != "svitlo-dtek-proxy"
-                or parse_source_time(entry.get("sourceUpdatedOn")) != updated_at
-            ):
-                invalid_groups.append(group)
-                continue
-
-            intervals = entry.get("slots")
-            if not isinstance(intervals, list) or not intervals:
-                invalid_groups.append(group)
-                continue
-
-            cells = [None] * 48
-            cursor = 0
-            valid = True
-            for interval in intervals:
-                if not isinstance(interval, dict):
-                    valid = False
-                    break
-                start = interval.get("start")
-                end = interval.get("end")
-                kind = interval.get("type")
-                if (
-                    isinstance(start, bool) or not isinstance(start, int)
-                    or isinstance(end, bool) or not isinstance(end, int)
-                    or start != cursor
-                    or end <= start or end > 1440
-                    or start % 30 or end % 30
-                    or kind not in {"Definite", "NotPlanned"}
-                ):
-                    valid = False
-                    break
-                value = Slot.OFF if kind == "Definite" else Slot.ON
-                for index in range(start // 30, end // 30):
-                    if cells[index] is not None:
-                        valid = False
-                        break
-                    cells[index] = value
-                if not valid:
-                    break
-                cursor = end
-
-            if not valid or cursor != 1440 or any(value is None for value in cells):
-                invalid_groups.append(group)
-                continue
-            parsed_groups[group] = outages_from_slots(day, cells)
-
-        if invalid_groups:
-            print(
-                f"DTEK Railway bridge: {day} rejected — incomplete or invalid groups "
-                f"{', '.join(invalid_groups)}."
-            )
-            continue
-
-        day_schedule = DaySchedule(
-            day=day,
-            updated_at=updated_at,
-            groups=parsed_groups,
-        )
-        day_schedule = EmergencyAwareSchedule(day_schedule, emergency_active, updated_at if emergency_active else None, "DTEK Railway bridge" if emergency_active else None)
-        complete, reason = day_is_complete(day_schedule)
-        if not complete:
-            print(f"DTEK Railway bridge: {day} rejected — {reason}")
-            continue
-
-        found[day] = (day_schedule, "DTEK Railway bridge", emergency_active and day == today)
-        print(
-            f"DTEK Railway bridge: complete 18-group, 30-minute candidate for {day}; "
-            f"upstream publication {updated_at.isoformat()}."
-        )
-
-    return found
-
-
-async def query_svitlo_dtek_proxy(session, now, wanted, *, try_bridge=True, try_mirror=True):
-    """Fetch the Railway bridge or the independent Svitlo mirror as separate priority tiers."""
+async def query_svitlo_dtek_proxy(session, now, wanted):
+    """Fetch Dnipro DTEK's schedule from the independent Svitlo Cloudflare proxy."""
     import json
 
     from ua_outages import EMERGENCY
     from ua_outages.http import Fetcher
     from ua_outages.models import DaySchedule, Slot, outages_from_slots
-
-    if try_bridge:
-        bridge_http = Fetcher(session, {DTEK_RAILWAY_BRIDGE_HOST}, timeout=35)
-        try:
-            bridge_response = await bridge_http.get(
-                DTEK_RAILWAY_BRIDGE_URL,
-                headers={"Accept": "application/json"},
-            )
-            bridge_candidates = dtek_railway_bridge_candidates(bridge_response.json(), now, wanted)
-            if bridge_candidates:
-                return bridge_candidates
-            print("DTEK Railway bridge: no complete candidate.")
-        except Exception as exc:
-            print(
-                "DTEK Railway bridge unavailable: "
-                f"{type(exc).__name__}: {exc}"
-            )
-
-    if not try_mirror:
-        return {}
 
     host = "dtek-api.svitlo-proxy.workers.dev"
     http = Fetcher(session, {host}, timeout=25)
@@ -807,257 +647,8 @@ def emergency_day_entry(day_schedule, source_name):
 
 
 
-DTEK_DATA_API_SOURCE_NAME = "DTEK Data API"
-DTEK_DATA_API_SOURCE_ID = "dtek-dnipro"
-DTEK_DATA_API_MAX_RESPONSE_BYTES = 8 * 1024 * 1024
-
-
-def validate_dtek_data_api_base_url(value):
-    """Validate the operator's deployed Power Outage API origin/base path."""
-    from urllib.parse import urlsplit
-
-    raw = str(value or "").strip()
-    if not raw:
-        return None
-    try:
-        parsed = urlsplit(raw)
-        port = parsed.port
-    except ValueError as exc:
-        raise ValueError("DTEK_DATA_API_BASE_URL is invalid.") from exc
-    local_http = parsed.scheme == "http" and parsed.hostname in {"127.0.0.1", "localhost"}
-    if (
-        any(character.isspace() for character in raw)
-        or "\\" in raw
-        or (parsed.scheme != "https" and not local_http)
-        or not parsed.hostname
-        or parsed.username is not None
-        or parsed.password is not None
-        or parsed.query
-        or parsed.fragment
-        or parsed.path.startswith("//")
-        or any(part in {".", ".."} for part in parsed.path.split("/"))
-        or (port is not None and not 1 <= port <= 65535)
-    ):
-        raise ValueError(
-            "DTEK_DATA_API_BASE_URL must be an HTTPS URL without credentials, "
-            "query or fragment (HTTP is allowed only for localhost tests)."
-        )
-    return raw.rstrip("/") + "/"
-
-
-def validate_dtek_data_api_service_token(value):
-    """Validate the same service-token shape used by power-outage-bot."""
-    raw = str(value or "").strip()
-    if not raw:
-        return None
-    if not re.fullmatch(r"dtek_service_[A-Za-z0-9_-]{43}", raw):
-        raise ValueError("DTEK_DATA_API_SERVICE_TOKEN has an invalid format.")
-    return raw
-
-
-def _dtek_data_api_groups_to_day(raw_groups, day, updated_at):
-    """Convert a central API hour map to our confirmed 18-group half-hour model."""
-    from ua_outages.models import DaySchedule, Slot, outages_from_slots
-
-    if not isinstance(raw_groups, dict):
-        return None, "groups payload is not an object"
-
-    mapped = {}
-    for raw_group, value in raw_groups.items():
-        match = re.fullmatch(r"(?:GPV)?(\d{1,2})\.(\d{1,2})", str(raw_group), re.IGNORECASE)
-        if not match:
-            continue
-        group = f"{int(match.group(1))}.{int(match.group(2))}"
-        if group not in GROUPS:
-            continue
-        if group in mapped:
-            return None, f"duplicate queue {group}"
-        nested_hours = value.get("hours") if isinstance(value, dict) else None
-        hours = nested_hours if isinstance(nested_hours, dict) else value
-        if not isinstance(hours, dict) or len(hours) != 24:
-            return None, f"{group} does not contain exactly 24 hourly values"
-        slots = []
-        for hour in range(1, 25):
-            status = hours.get(str(hour))
-            if status == "yes":
-                slot = Slot.ON
-            elif status == "no":
-                slot = Slot.OFF
-            else:
-                return None, f"{group} hour {hour} is uncertain or unrecognized"
-            slots.extend((slot, slot))
-        mapped[group] = outages_from_slots(day, slots)
-
-    missing = sorted(set(GROUPS) - set(mapped))
-    if missing:
-        return None, "missing queues " + ", ".join(missing)
-    return DaySchedule(day=day, updated_at=updated_at, groups=mapped), "complete"
-
-
-def dtek_data_api_candidates(payload, wanted):
-    """Parse either the bot's regional Data API contract or its public /today view."""
-    if not isinstance(payload, dict):
-        print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — response is not a JSON object")
-        return {}
-
-    source_id = payload.get("source_id")
-    is_private = source_id is not None
-    if is_private:
-        if source_id != DTEK_DATA_API_SOURCE_ID:
-            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — unexpected source_id")
-            return {}
-        if payload.get("is_stale") is not False:
-            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — API snapshot is stale or has no stale status")
-            return {}
-        try:
-            if int(payload.get("snapshot_id", 0)) <= 0:
-                raise ValueError
-        except (TypeError, ValueError, OverflowError):
-            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — snapshot_id is missing")
-            return {}
-        fact = payload.get("fact")
-        preset = payload.get("preset")
-        if not isinstance(fact, dict) or not isinstance(preset, dict):
-            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — fact/preset is missing")
-            return {}
-        raw_days = fact.get("data")
-        source_meta = payload.get("schedule_source")
-        if not isinstance(source_meta, dict):
-            source_meta = preset.get("schedule_source")
-        if isinstance(source_meta, dict) and source_meta.get("confirmed") is False:
-            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — schedule source is not confirmed")
-            return {}
-        updated_at = (
-            parse_source_time(source_meta.get("updated_at"))
-            if isinstance(source_meta, dict) else None
-        )
-        if updated_at is None:
-            updated_at = parse_source_time(preset.get("updateFact")) or parse_source_time(preset.get("update"))
-    else:
-        raw_days = payload.get("days")
-        source_meta = payload.get("schedule_source")
-        if isinstance(source_meta, dict) and source_meta.get("confirmed") is False:
-            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — schedule source is not confirmed")
-            return {}
-        updated_at = (
-            parse_source_time(source_meta.get("updated_at"))
-            if isinstance(source_meta, dict) else None
-        )
-        updated_at = updated_at or parse_source_time(payload.get("source_update"))
-
-    if updated_at is None:
-        print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — no trustworthy source publication timestamp")
-        return {}
-    if not isinstance(raw_days, dict):
-        print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — dated schedule data is missing")
-        return {}
-
-    slot_minutes = (
-        payload.get("preset", {}).get("slot_minutes", 60)
-        if is_private else payload.get("slot_minutes", 60)
-    )
-    if slot_minutes != 60:
-        print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — unsupported slot_minutes={slot_minutes!r}")
-        return {}
-
-    found = {}
-    for day_key, day_payload in raw_days.items():
-        if is_private:
-            try:
-                day = datetime.fromtimestamp(int(day_key), TZ).date()
-            except (TypeError, ValueError, OverflowError, OSError):
-                continue
-            raw_groups = day_payload
-        else:
-            if not isinstance(day_payload, dict):
-                continue
-            try:
-                day = date.fromisoformat(str(day_payload.get("date", ""))[:10])
-            except ValueError:
-                try:
-                    day = datetime.fromtimestamp(int(day_key), TZ).date()
-                except (TypeError, ValueError, OverflowError, OSError):
-                    continue
-            raw_groups = day_payload.get("groups")
-
-        if day not in wanted:
-            continue
-        schedule, reason = _dtek_data_api_groups_to_day(raw_groups, day, updated_at)
-        if schedule is None:
-            print(f"{DTEK_DATA_API_SOURCE_NAME}: {day} rejected — {reason}")
-            continue
-        complete, completeness_reason = day_is_complete(schedule)
-        if not complete:
-            print(f"{DTEK_DATA_API_SOURCE_NAME}: {day} rejected — {completeness_reason}")
-            continue
-        found[day] = (schedule, DTEK_DATA_API_SOURCE_NAME, False)
-        print(
-            f"{DTEK_DATA_API_SOURCE_NAME}: complete 18-group candidate for {day}, "
-            f"published {updated_at.isoformat()}."
-        )
-    if not found:
-        print(f"{DTEK_DATA_API_SOURCE_NAME}: no complete confirmed candidate for today/tomorrow.")
-    return found
-
-
-async def query_dtek_data_api(session, wanted):
-    """Fetch through the same regional Data API contract used by power-outage-bot."""
-    from urllib.parse import urljoin
-
-    base_url = validate_dtek_data_api_base_url(os.getenv("DTEK_DATA_API_BASE_URL", ""))
-    if not base_url:
-        print(f"{DTEK_DATA_API_SOURCE_NAME}: endpoint not configured; source is idle.")
-        return {}
-    token = validate_dtek_data_api_service_token(os.getenv("DTEK_DATA_API_SERVICE_TOKEN", ""))
-    headers = {"Accept": "application/json", "User-Agent": KR_ALERTS_USER_AGENT}
-
-    async def get_json(path, bearer=None):
-        url = urljoin(base_url, path)
-        request_headers = dict(headers)
-        if bearer:
-            request_headers["Authorization"] = f"Bearer {bearer}"
-        response = await session.get(url, headers=request_headers, timeout=25)
-        try:
-            body = await response.read()
-            status = response.status
-        finally:
-            response.release()
-        if len(body) > DTEK_DATA_API_MAX_RESPONSE_BYTES:
-            raise RuntimeError("Data API response exceeds the 8 MiB safety limit.")
-        if status == 404:
-            return 404, None
-        if status != 200:
-            raise RuntimeError(f"Data API returned HTTP {status}.")
-        try:
-            data = json.loads(body)
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise RuntimeError("Data API returned invalid JSON.") from exc
-        if not isinstance(data, dict):
-            raise RuntimeError("Data API returned a non-object JSON document.")
-        return status, data
-
-    if token:
-        status, payload = await get_json(
-            f"api/integrations/v1/sources/{DTEK_DATA_API_SOURCE_ID}/schedule",
-            token,
-        )
-        if status == 200:
-            return dtek_data_api_candidates(payload, wanted)
-        print(
-            f"{DTEK_DATA_API_SOURCE_NAME}: integration schedule route is not present; "
-            "trying the public /api/v1/today contract."
-        )
-
-    status, payload = await get_json(
-        f"api/v1/today?source={DTEK_DATA_API_SOURCE_ID}"
-    )
-    if status != 200:
-        raise RuntimeError("Data API public /api/v1/today route is not available (HTTP 404).")
-    return dtek_data_api_candidates(payload, wanted)
-
-
 async def fetch_fallback():
-    """Try Railway first, YASNO second, and the official DTEK/reserve feeds only as fallback."""
+    """Try YASNO, the official DTEK page, then the DTEK mirror — once per source."""
     from ua_outages import EMERGENCY, Fetcher, now_kyiv, operator
     from ua_outages.http import new_session
     from ua_outages.providers.dtek import OutageDataUa
@@ -1204,8 +795,7 @@ async def fetch_fallback():
     async with new_session() as session:
         # Provider proxies are created inside collect_source, so DTEK and YASNO
         # are isolated and the mirror/reserve sources cannot inherit their settings.
-        railway_source = SimpleNamespace(name="DTEK Railway bridge", min_interval=60)
-        mirror_source = SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60)
+        proxy_source = SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60)
 
         async def collect_source(source):
             interval_seconds = source_poll_interval(source)
@@ -1218,17 +808,9 @@ async def fetch_fallback():
             try:
                 # Every channel is isolated: a blocked DTEK page cannot stall the
                 # independent proxy, mirror, or YASNO source.
-                if source.name == "DTEK Data API":
-                    found = await query_dtek_data_api(session, wanted)
-                elif source.name == "DTEK Railway bridge":
-                    found = await query_svitlo_dtek_proxy(
-                        session, now, wanted, try_bridge=True, try_mirror=False
-                    )
-                elif source.name == "Svitlo DTEK proxy":
-                    # Independent mirror path runs only in the reserve tier.
-                    found = await query_svitlo_dtek_proxy(
-                        session, now, wanted, try_bridge=False, try_mirror=True
-                    )
+                if source.name == "Svitlo DTEK proxy":
+                    # Independent mirror path: never pass through DTEK/YASNO provider proxies.
+                    found = await query_svitlo_dtek_proxy(session, now, wanted)
                 elif source.name == "DTEK DNEM" or source.name.startswith("YASNO"):
                     provider_session = create_provider_proxy_session(session, source)
                     found = await query_provider(provider_session, source)
@@ -1242,166 +824,12 @@ async def fetch_fallback():
                 print(f"{source.name}: unavailable — {type(exc).__name__}: {exc}")
                 return source, {}
 
-        # Priority tiers are evaluated in order. A complete Railway snapshot wins first;
-        # YASNO is second; only dates still missing a complete candidate reach the reserve
-        # tier (official DTEK page, outage-data-ua, Svitlo mirror and configured API).
-        # This avoids sending the known-blocked official DTEK request on every normal run.
-        railway_result = await collect_source(railway_source)
-        yasno_sources = [
-            source for source in op.sources
-            if str(getattr(source, "name", "")).startswith("YASNO")
-        ]
-        reserve_sources = [
-            source for source in op.sources
-            if not str(getattr(source, "name", "")).startswith("YASNO")
-        ]
-
-        yasno_results = await asyncio.gather(
-            *(collect_source(source) for source in yasno_sources)
-        ) if yasno_sources else []
-
-        selected = {}
-        data_api_source = SimpleNamespace(name=DTEK_DATA_API_SOURCE_NAME, min_interval=60)
-        unresolved_days = set(wanted)
-
-        def select_tier(tier_name, tier_results):
-            nonlocal unresolved_days
-
-            def candidates_for(day, emergency_flag):
-                return [
-                    (source, {day: found[day]})
-                    for source, found in tier_results
-                    if day in found and found[day][2] is emergency_flag
-                ]
-
-            def has_complete_groups(candidate):
-                return set(getattr(candidate[0], "groups", {})).issuperset(GROUPS)
-
-            # Fill missing dates with the highest-priority complete planned schedule.
-            # Emergency-only candidates are retained as status signals but do not
-            # block a later tier from supplying the actual timetable.
-            for day in sorted(tuple(unresolved_days)):
-                normal_results = candidates_for(day, False)
-                chosen = select_latest_candidates(normal_results) if normal_results else {}
-                if day in chosen:
-                    previous = selected.get(day)
-                    candidate = chosen[day]
-                    if previous and previous[2] is True:
-                        previous_time = parse_source_time(previous[0].updated_at)
-                        candidate_time = parse_source_time(candidate[0].updated_at)
-                        explicit_clear = getattr(candidate[0], "emergency_status", None) is False
-                        if explicit_clear and (
-                            previous_time is None or candidate_time is not None and candidate_time > previous_time
-                        ):
-                            selected[day] = candidate
-                        else:
-                            selected[day] = (
-                                EmergencyAwareSchedule(candidate[0], True, getattr(previous[0], "emergency_updated_at", None) or previous[0].updated_at, getattr(previous[0], "emergency_source", None) or previous[1]),
-                                candidate[1],
-                                True,
-                            )
-                    else:
-                        selected[day] = candidate
-                    unresolved_days.discard(day)
-                    schedule, source_name, emergency = selected[day]
-                    kind = "schedule with emergency active" if emergency else "complete schedule"
-                    print(
-                        f"Selected {tier_name} source for {day}: {source_name}; "
-                        f"{kind}; publication timestamp {schedule.updated_at.isoformat()}."
-                    )
-                elif day not in selected:
-                    emergency_results = candidates_for(day, True)
-                    emergency_choice = select_latest_candidates(emergency_results).get(day) if emergency_results else None
-                    if emergency_choice is not None:
-                        selected[day] = emergency_choice
-                        if has_complete_groups(emergency_choice):
-                            unresolved_days.discard(day)
-                        print(
-                            f"Selected {tier_name} emergency signal for {day}: "
-                            f"{emergency_choice[1]}; publication timestamp {emergency_choice[0].updated_at.isoformat()}."
-                        )
-
-            # An explicit emergency signal overlays, rather than replaces, a
-            # timetable already selected from a higher-priority source.
-            for day in sorted(wanted):
-                emergency_results = candidates_for(day, True)
-                if not emergency_results:
-                    continue
-                emergency_choice = select_latest_candidates(emergency_results).get(day)
-                if emergency_choice is None:
-                    continue
-                current = selected.get(day)
-                emergency_time = parse_source_time(emergency_choice[0].updated_at)
-                current_time = parse_source_time(current[0].updated_at) if current else None
-                if current is None:
-                    selected[day] = emergency_choice
-                    if has_complete_groups(emergency_choice):
-                        unresolved_days.discard(day)
-                    continue
-                if emergency_time is None or current_time is None or emergency_time >= current_time:
-                    if has_complete_groups(current):
-                        selected[day] = (
-                            EmergencyAwareSchedule(current[0], True, emergency_choice[0].updated_at, emergency_choice[1]),
-                            current[1],
-                            True,
-                        )
-                    else:
-                        selected[day] = emergency_choice
-                    if has_complete_groups(selected[day]):
-                        unresolved_days.discard(day)
-
-            # While emergency remains active, accept newer complete schedules from
-            # later tiers too. An explicit false emergency flag is the only signal
-            # that clears the warning; an ordinary timetable refresh does not.
-            for day in sorted(wanted):
-                current = selected.get(day)
-                if current is None or current[2] is not True:
-                    continue
-                normal_results = candidates_for(day, False)
-                if not normal_results:
-                    continue
-                schedule_choice = select_latest_candidates(normal_results).get(day)
-                if schedule_choice is None:
-                    continue
-                current_time = parse_source_time(current[0].updated_at)
-                schedule_time = parse_source_time(schedule_choice[0].updated_at)
-                current_complete = has_complete_groups(current)
-                if schedule_time is None or current_time is not None and (
-                    schedule_time < current_time or schedule_time == current_time and current_complete
-                ):
-                    continue
-                explicit_clear = getattr(schedule_choice[0], "emergency_status", None) is False
-                if explicit_clear:
-                    selected[day] = schedule_choice
-                    print(f"{tier_name} explicitly cleared the emergency flag for {day}.")
-                else:
-                    selected[day] = (
-                        EmergencyAwareSchedule(schedule_choice[0], True, getattr(current[0], "emergency_updated_at", None) or current[0].updated_at, getattr(current[0], "emergency_source", None) or current[1]),
-                        schedule_choice[1],
-                        True,
-                    )
-                    print(f"{tier_name} refreshed the planned schedule for {day} while emergency remains active.")
-                unresolved_days.discard(day)
-
-        select_tier("primary Railway", [railway_result])
-        select_tier("secondary YASNO", yasno_results)
-
-        if unresolved_days:
-            print(
-                "Reserve tier activated for unresolved dates only: "
-                + ", ".join(day.isoformat() for day in sorted(unresolved_days))
-            )
-            reserve_results = await asyncio.gather(
-                *(collect_source(source) for source in reserve_sources),
-                collect_source(mirror_source),
-                collect_source(data_api_source),
-            )
-            select_tier("reserve", reserve_results)
-        else:
-            print(
-                "Reserve tier skipped: Railway/YASNO supplied complete confirmed "
-                "snapshots for all requested dates."
-            )
+        # Query the external DTEK proxy, the official DTEK page, the DTEK mirror,
+        # and YASNO concurrently. Compare timestamps per calendar day.
+        source_results = await asyncio.gather(
+            *(collect_source(source) for source in (*op.sources, proxy_source))
+        )
+        selected = select_latest_candidates(source_results)
 
         for day, candidate in sorted(selected.items(), key=lambda item: item[0]):
             schedule, source_name, emergency = candidate

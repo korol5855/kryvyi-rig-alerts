@@ -416,7 +416,7 @@ class MultiSourceSelectionTests(unittest.TestCase):
         ]
         self.assertEqual(
             [source_poll_interval(source) for source in sources],
-            [180, 300, 300, 60, 900],
+            [60, 300, 300, 60, 900],
         )
 
     def test_dtek_and_mirror_are_polled_on_their_five_minute_boundary(self):
@@ -429,15 +429,15 @@ class MultiSourceSelectionTests(unittest.TestCase):
             self.assertFalse(source_poll_due("repository_dispatch", one_minute, interval))
             self.assertTrue(source_poll_due("repository_dispatch", five_minutes, interval))
 
-    def test_yasno_is_polled_on_its_three_minute_boundary(self):
+    def test_yasno_is_polled_every_minute(self):
         source = SimpleNamespace(name="YASNO 3/301", min_interval=180)
         interval = source_poll_interval(source)
-        self.assertEqual(interval, 180)
+        self.assertEqual(interval, 60)
         self.assertTrue(source_poll_due(
-            "repository_dispatch", "1970-01-01T00:03:00+00:00", interval
+            "repository_dispatch", "1970-01-01T00:01:00+00:00", interval
         ))
         self.assertFalse(source_poll_due(
-            "repository_dispatch", "1970-01-01T00:04:00+00:00", interval
+            "repository_dispatch", "1970-01-01T00:02:00+00:00", interval
         ))
 
     def test_svitlo_dtek_proxy_is_polled_every_minute(self):

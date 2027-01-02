@@ -77,6 +77,22 @@ def main() -> None:
         tmp.write(json.dumps(updated, ensure_ascii=False, separators=(",", ":")) + "\n")
         temp_name = tmp.name
     os.replace(temp_name, PATH)
+
+    # Keep the emergency control in the trusted backup as well, so it survives
+    # a later structural recovery of schedule.json.
+    backup_path = Path("schedule-backup.json")
+    if backup_path.is_file():
+        try:
+            backup = json.loads(backup_path.read_text(encoding="utf-8"))
+            if isinstance(backup, dict):
+                backup["emergencyStatus"] = updated["emergencyStatus"]
+                with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
+                    tmp.write(json.dumps(backup, ensure_ascii=False, separators=(",", ":")) + "\\n")
+                    backup_temp = tmp.name
+                os.replace(backup_temp, backup_path)
+        except (OSError, json.JSONDecodeError):
+            print("Warning: trusted backup emergency metadata could not be updated.")
+
     print(
         "Applied manual emergency command: "
         + ("active" if action == "activate" else "inactive")

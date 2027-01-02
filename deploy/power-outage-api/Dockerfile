@@ -9,8 +9,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
+COPY deploy/power-outage-api/patches/dtek-stub-proxy-fallback.patch /tmp/dtek-stub-proxy-fallback.patch
 RUN git clone https://github.com/antondziuin/power-outage-api.git /build/power-outage-api \
-    && git -C /build/power-outage-api checkout --detach "${POWER_OUTAGE_API_REF}"
+    && git -C /build/power-outage-api checkout --detach "${POWER_OUTAGE_API_REF}" \
+    && git -C /build/power-outage-api apply /tmp/dtek-stub-proxy-fallback.patch
 
 WORKDIR /build/power-outage-api
 RUN cargo build --locked --release --package dtek-data-api

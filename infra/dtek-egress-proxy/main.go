@@ -56,13 +56,16 @@ func main() {
 }
 
 func handleProxy(w http.ResponseWriter, r *http.Request) {
+	log.Printf("proxy request method=%s host=%q remote=%s", r.Method, r.Host, r.RemoteAddr)
 	if r.Method != http.MethodConnect {
+		log.Printf("rejecting non-CONNECT request method=%s path=%q", r.Method, r.URL.Path)
 		http.Error(w, "only CONNECT to the DTEK DNEM HTTPS origin is permitted", http.StatusMethodNotAllowed)
 		return
 	}
 
 	host, port, err := net.SplitHostPort(strings.TrimSpace(r.Host))
 	if err != nil || !strings.EqualFold(strings.TrimSuffix(host, "."), allowedHost) || port != allowedPort {
+		log.Printf("rejecting CONNECT destination host=%q port=%q", host, port)
 		http.Error(w, "destination is not allowed", http.StatusForbidden)
 		return
 	}
@@ -81,6 +84,7 @@ func handleProxy(w http.ResponseWriter, r *http.Request) {
 		log.Printf("DTEK upstream connect failed: %v", err)
 		return
 	}
+	log.Printf("DTEK CONNECT tunnel established to %s", net.JoinHostPort(allowedHost, allowedPort))
 	defer upstream.Close()
 
 	hijacker, ok := w.(http.Hijacker)

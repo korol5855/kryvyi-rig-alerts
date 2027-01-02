@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Apply an authenticated administrator emergency-status command to schedule.json."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo("Europe/Kyiv")
+PATH = Path("schedule.json")
+
+
+def parse_requested_at(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("requested_at must include a timezone")
+    return parsed.astimezone(TZ)
+
+
+def apply_manual_emergency(schedule: dict, action: str, requested_at: datetime) -> dict:
+    if action not in {"activate", "deactivate"}:
+        raise ValueError("action must be activate or deactivate")
+    if not isinstance(schedule, dict):
+        raise ValueError("schedule must be a JSON object")
+
+    current = schedule.get("emergencyStatus")
+    current = current if isinstance(current, dict) else {}
+    date_text = str(current.get("date") or requested_at.date().isoformat())[:10]
+
+    # Retain the active event's date on manual cancellation so the resulting
+    # global push is tied to the same emergency episode.
+    if action == "activate":
+        updated = {
+            "active": True,
+            "date": date_text,
+            "updatedOn": requested_at.isoformat(),
+            "source": "Ручне керування адміном",
+            "manual": True,
+            "manualAction": "activate",
+            "manualRequestedAt": requested_at.isoformat(),
+        }
+    else:
+        updated = {
+            **current,
+            "active": False,
+            "date": date_text,
+            "cancelledOn": requested_at.isoformat(),
+            "cancelledBy": "Ручне керування адміном",
+            "source": "Ручне керування адміном",
+            "manual": True,
+            "manualAction": "deactivate",
+            "manualRequestedAt": requested_at.isoformat(),
+        }
+
+    schedule["emergencyStatus"] = updated
+    return schedule
+
+
+def main() -> None:
+    action = os.environ.get("MANUAL_EMERGENCY_ACTION", "").strip().lower()
+    requested_raw = os.environ.get("MANUAL_EMERGENCY_REQUESTED_AT", "").strip()
+    requested_at = parse_requested_at(requested_raw)
+    schedule = json.loads(PATH.read_text(encoding="utf-8"))
+    updated = apply_manual_emergency(schedule, action, requested_at)
+
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
+        tmp.write(json.dumps(updated, ensure_ascii=False, separators=(",", ":")) + "\n")
+        temp_name = tmp.name
+    os.replace(temp_name, PATH)
+    print(
+        "Applied manual emergency command: "
+        + ("active" if action == "activate" else "inactive")
+        + " at "
+        + requested_at.isoformat()
+    )
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        print(f"Cannot apply manual emergency command: {error}", file=sys.stderr)
+        raise SystemExit(1)

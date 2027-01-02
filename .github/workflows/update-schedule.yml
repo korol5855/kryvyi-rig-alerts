@@ -474,10 +474,8 @@ jobs:
           expected = json.loads(Path("schedule.json").read_text(encoding="utf-8"))
           public = json.loads(Path("/tmp/public-schedule.json").read_text(encoding="utf-8"))
           payload = json.loads(Path("push-payload.json").read_text(encoding="utf-8"))
-          days = {item.get("day") for item in payload.get("changes", [])}
+          days = {item.get("day") for item in payload.get("changes", []) if item.get("day") in {"today", "tomorrow"}}
           for day in days:
-              if day not in {"today", "tomorrow"}:
-                  raise SystemExit(1)
               for group in GROUPS:
                   wanted = (expected.get(group) or {}).get(day)
                   actual = (public.get(group) or {}).get(day)
@@ -487,6 +485,14 @@ jobs:
                   actual_state = (str(actual.get("date", ""))[:10], actual.get("status"), actual.get("slots"))
                   if wanted_state != actual_state:
                       raise SystemExit(1)
+          emergency_kinds = {"emergency_started", "emergency_cancelled"}
+          if any(item.get("kind") in emergency_kinds for item in payload.get("changes", [])):
+              wanted = expected.get("emergencyStatus") or {}
+              actual = public.get("emergencyStatus") or {}
+              if (wanted.get("active") is True) != (actual.get("active") is True):
+                  raise SystemExit(1)
+              if str(wanted.get("date", ""))[:10] != str(actual.get("date", ""))[:10]:
+                  raise SystemExit(1)
           PY
               then
                 ready=true

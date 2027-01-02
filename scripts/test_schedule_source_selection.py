@@ -68,11 +68,16 @@ class SourcePollingIntervalTests(unittest.TestCase):
         source = SimpleNamespace(name="YASNO 3/301", min_interval=300)
         self.assertEqual(source_poll_interval(source), 60)
 
-    def test_other_provider_intervals_are_unchanged(self):
-        for name in ("DTEK DNEM", "outage-data-ua dnipro", "Svitlo DTEK proxy"):
+    def test_other_provider_intervals_are_capped_at_two_minutes(self):
+        cases = (
+            ("DTEK DNEM", 300, 120),
+            ("outage-data-ua dnipro", 300, 120),
+            ("Svitlo DTEK proxy", 60, 60),
+        )
+        for name, minimum, expected in cases:
             with self.subTest(name=name):
-                source = SimpleNamespace(name=name, min_interval=300)
-                self.assertEqual(source_poll_interval(source), 300)
+                source = SimpleNamespace(name=name, min_interval=minimum)
+                self.assertEqual(source_poll_interval(source), expected)
 
 
 class SourceUserAgentTests(unittest.TestCase):

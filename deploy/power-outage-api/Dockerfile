@@ -29,6 +29,7 @@ RUN chmod 0755 /opt/power-outage-api/start.sh /opt/power-outage-api/bin/dtek-dat
 
 ENV POWER_API_HOST=0.0.0.0 \
     POWER_WEB_ROOT=/opt/power-outage-api \
+    POWER_DEFAULT_SOURCE=dtek-dnipro \
     POWER_OUTBOUND=any \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     DTEK_SOURCE_URL=https://www.dtek-dnem.com.ua/ua/shutdowns \

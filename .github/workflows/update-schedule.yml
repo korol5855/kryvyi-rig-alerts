@@ -243,6 +243,9 @@ jobs:
         env:
           SCHEDULED_AT: ${{ github.event.client_payload.scheduled_at }}
           DTEK_PROVIDER_PROXY_URL: ${{ secrets.DTEK_PROVIDER_PROXY_URL }}
+          DTEK_PROVIDER_PROXY_REQUIRED: ${{ secrets.DTEK_PROVIDER_PROXY_REQUIRED }}
+          YASNO_PROVIDER_PROXY_URL: ${{ secrets.YASNO_PROVIDER_PROXY_URL }}
+          YASNO_PROVIDER_PROXY_REQUIRED: ${{ secrets.YASNO_PROVIDER_PROXY_REQUIRED }}
         run: |
           set -euo pipefail
           python scripts/merge_dtek_fallback.py

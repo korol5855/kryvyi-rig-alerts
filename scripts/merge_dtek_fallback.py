@@ -1233,6 +1233,7 @@ async def fetch_fallback():
 
         def select_tier(tier_name, tier_results):
             nonlocal unresolved_days
+            # First fill missing dates using this tier's normal priority.
             for day in sorted(tuple(unresolved_days)):
                 day_results = [
                     (source, {day: found[day]})
@@ -1244,12 +1245,39 @@ async def fetch_fallback():
                 chosen = select_latest_candidates(day_results)
                 if day in chosen:
                     selected[day] = chosen[day]
-                    unresolved_days.remove(day)
+                    unresolved_days.discard(day)
                     schedule, source_name, emergency = chosen[day]
                     kind = "emergency state" if emergency else "complete schedule"
                     print(
                         f"Selected {tier_name} source for {day}: {source_name}; "
                         f"{kind}; publication timestamp {schedule.updated_at.isoformat()}."
+                    )
+
+            # An explicit, newer operator emergency is a global override, not a
+            # competing schedule candidate. It must still be observed when a
+            # higher-priority source already supplied planned hours.
+            for day in sorted(wanted):
+                emergency_results = [
+                    (source, {day: found[day]})
+                    for source, found in tier_results
+                    if day in found and found[day][2] is True
+                ]
+                if not emergency_results:
+                    continue
+                emergency_choice = select_latest_candidates(emergency_results).get(day)
+                if emergency_choice is None:
+                    continue
+                current = selected.get(day)
+                emergency_time = parse_source_time(emergency_choice[0].updated_at)
+                current_time = parse_source_time(current[0].updated_at) if current else None
+                if current is None or current[2] is True or (
+                    emergency_time is not None and current_time is not None and emergency_time >= current_time
+                ):
+                    selected[day] = emergency_choice
+                    unresolved_days.discard(day)
+                    print(
+                        f"Emergency override selected from {tier_name} for {day}: "
+                        f"{emergency_choice[1]}; publication timestamp {emergency_choice[0].updated_at.isoformat()}."
                     )
 
         select_tier("primary Railway", [railway_result])
@@ -1324,8 +1352,25 @@ def main():
                 "updatedOn": day_schedule.updated_at.isoformat(),
                 "source": source_label(source_name),
             }
+            # Migrate legacy emergency placeholders to an honest waiting state.
+            # If a schedule existed before the old implementation replaced it,
+            # only a fresh complete provider snapshot can restore those hours.
+            for group in GROUPS:
+                group_data = schedule.setdefault(group, {})
+                entry = group_data.get(day_key)
+                if (
+                    isinstance(entry, dict)
+                    and entry.get("status") == "EmergencyShutdowns"
+                    and str(entry.get("date", ""))[:10] == date_text
+                ):
+                    group_data[day_key] = {
+                        "slots": [],
+                        "date": entry.get("date"),
+                        "status": "WaitingForSchedule",
+                    }
+                    changed += 1
             emergency_changed = True
-            print(f"{date_text}: emergency state saved separately. Existing planned schedules for all 18 groups are preserved and remain visible.")
+            print(f"{date_text}: emergency state saved separately. Existing planned schedules are preserved; legacy emergency placeholders are shown as waiting until a complete schedule is republished.")
             continue
 
         replace_day, reason = should_replace_day(

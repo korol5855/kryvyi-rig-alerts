@@ -1849,12 +1849,22 @@ html[data-krr-theme="kr-snow"] .snow-setting-panel .animation-toggle[aria-checke
 <circle cx="15" cy="7" r="2" fill="var(--kr-panel, #101a29)" />
 <circle cx="9" cy="17" r="2" fill="var(--kr-panel, #101a29)"/>
 </svg></button></div><div class="header-weather" id="headerWeather" aria-live="off"><span class="header-weather-icon" id="headerWeatherIcon">☁</span><span class="header-weather-temp" id="headerWeatherTemp">—°</span><span class="header-weather-desc" id="headerWeatherDesc">Погода · Кривий Ріг</span><span class="header-weather-updated" id="headerWeatherUpdated"></span></div></div></header>
-<div class="emergency-global-notice" id="emergencyGlobalNotice" role="alert" aria-live="assertive" hidden><strong>🚨 Введено екстрені відключення — плановий графік не діє</strong><span>Розклад залишається доступним для перегляду та продовжує оновлюватися. Фактичні відключення можуть відрізнятися.</span></div>
+<div class="emergency-global-notice" id="emergencyGlobalNotice" role="alert" aria-live="assertive" hidden><strong>🚨 Введено екстрені відключення. Повний графік не діє.</strong></div>
 <style id="emergency-global-notice-style">
-.emergency-global-notice{margin:0 0 12px;padding:14px 16px;border:1px solid #d85b55;border-radius:13px;background:linear-gradient(135deg,rgba(112,32,35,.96),rgba(72,27,42,.96));color:#fff;box-shadow:0 7px 22px rgba(0,0,0,.16)}
+.emergency-global-notice{margin:0 0 12px;padding:11px 14px;border:1px solid #d85b55;border-radius:13px;background:linear-gradient(135deg,rgba(112,32,35,.96),rgba(72,27,42,.96));color:#fff;box-shadow:0 7px 22px rgba(0,0,0,.16)}
 .emergency-global-notice[hidden]{display:none!important}
-.emergency-global-notice strong{display:block;font-size:15px;font-weight:850;line-height:1.35}
-.emergency-global-notice span{display:block;margin-top:5px;color:rgba(255,255,255,.88);font-size:12px;line-height:1.45}
+.emergency-global-notice strong{display:block;font-size:14px;font-weight:850;line-height:1.35}
+:root[data-krr-selected-theme="kr-snow"] .emergency-global-notice{
+ border-color:#d94e60;background:linear-gradient(135deg,rgba(217,78,96,.14),rgba(217,78,96,.07));
+ color:#922f43;box-shadow:0 4px 14px rgba(151,45,64,.09)
+}
+:root[data-krr-selected-theme="kr-snow"] .emergency-global-notice strong{color:#922f43}
+:root[data-krr-selected-theme="kr-aurora"] .emergency-global-notice{
+ border-color:rgba(213,142,174,.82);
+ background:linear-gradient(118deg,rgba(215,124,167,.25) 0%,rgba(217,141,180,.2) 48%,rgba(182,139,197,.23) 100%);
+ color:#fff2f7;box-shadow:0 4px 18px rgba(76,38,82,.1)
+}
+:root[data-krr-selected-theme="kr-aurora"] .emergency-global-notice strong{color:#fff2f7}
 </style>
 
 <style id="page-back-under-logo">

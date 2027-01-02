@@ -430,19 +430,33 @@ class MultiSourceSelectionTests(unittest.TestCase):
 
     def test_yasno_dtek_mirror_and_proxy_poll_on_declared_intervals(self):
         sources = [
-            (SimpleNamespace(name="YASNO 3/301", min_interval=180), "1970-01-01T00:03:38+00:00"),
-            (SimpleNamespace(name="DTEK DNEM", min_interval=300), "1970-01-01T00:05:38+00:00"),
-            (SimpleNamespace(name="outage-data-ua dnipro", min_interval=300), "1970-01-01T00:05:38+00:00"),
-            (SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60), "1970-01-01T00:01:38+00:00"),
+            (
+                SimpleNamespace(name="YASNO 3/301", min_interval=180),
+                "1970-01-01T00:03:38+00:00",
+                "1970-01-01T00:02:38+00:00",
+            ),
+            (
+                SimpleNamespace(name="DTEK DNEM", min_interval=300),
+                "1970-01-01T00:05:38+00:00",
+                "1970-01-01T00:04:38+00:00",
+            ),
+            (
+                SimpleNamespace(name="outage-data-ua dnipro", min_interval=300),
+                "1970-01-01T00:05:38+00:00",
+                "1970-01-01T00:04:38+00:00",
+            ),
+            (
+                SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60),
+                "1970-01-01T00:01:38+00:00",
+                "1970-01-01T00:00:38+00:00",
+            ),
         ]
-        for source, scheduled_at in sources:
+        for source, scheduled_at, before_boundary in sources:
             interval = source_poll_interval(source)
             self.assertEqual(interval, source.min_interval)
             self.assertTrue(source_poll_due("repository_dispatch", scheduled_at, interval))
             self.assertFalse(source_poll_due(
-                "repository_dispatch",
-                "1970-01-01T00:01:38+00:00",
-                interval,
+                "repository_dispatch", before_boundary, interval
             ))
 
     def test_dispatch_seconds_do_not_prevent_minute_boundary_polling(self):

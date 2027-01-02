@@ -1,0 +1,37 @@
+name: DTEK Data API deployment image
+
+on:
+  push:
+    branches:
+      - deploy/dtek-data-api-railway
+    paths:
+      - "deploy/power-outage-api/**"
+      - "railway.toml"
+      - ".github/workflows/dtek-api-image-check.yml"
+  pull_request:
+    paths:
+      - "deploy/power-outage-api/**"
+      - "railway.toml"
+      - ".github/workflows/dtek-api-image-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build:
+    name: Build DTEK API runtime image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image without publishing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/power-outage-api/Dockerfile
+          push: false
+          tags: kryvyi-rig-alerts/dtek-data-api:ci

@@ -7,6 +7,8 @@ on:
       - ".github/workflows/update-schedule.yml"
       - "index.html"
       - "scripts/schedule_to_png.py"
+      - "scripts/apply_manual_emergency.py"
+      - "scripts/test_apply_manual_emergency.py"
       - "scripts/test_schedule_png_renderer.py"
       - "scripts/telegram_caption.py"
       - "scripts/telegram_publish.py"
@@ -35,7 +37,7 @@ on:
       - "assets/schedule-template.png"
       - "export-settings.json"
   repository_dispatch:
-    types: [schedule-check]
+    types: [schedule-check, emergency-manual]
   workflow_dispatch:
     inputs:
       send_day:
@@ -210,7 +212,7 @@ jobs:
         run: |
           set -euo pipefail
           cd scripts
-          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_publication.py test_schedule_commit_needed.py test_build_push_payload.py
+          python -m unittest -v test_schedule_validation.py test_schedule_diff.py test_schedule_diff_render.py test_schedule_png_renderer.py test_persist_schedule_diff.py test_schedule_publication.py test_schedule_commit_needed.py test_build_push_payload.py test_apply_manual_emergency.py
       - name: Check Python and website JavaScript syntax
         if: github.event_name != 'schedule' && github.event_name != 'repository_dispatch'
         run: |
@@ -237,6 +239,15 @@ jobs:
           set -euo pipefail
           cd scripts
           python -m unittest -v test_schedule_source_selection.py test_schedule_date_sanitizer.py
+
+      - name: Apply manual emergency status command
+        if: github.event_name == 'repository_dispatch' && github.event.action == 'emergency-manual'
+        env:
+          MANUAL_EMERGENCY_ACTION: ${{ github.event.client_payload.action }}
+          MANUAL_EMERGENCY_REQUESTED_AT: ${{ github.event.client_payload.requested_at }}
+        run: |
+          set -euo pipefail
+          python scripts/apply_manual_emergency.py
 
       - name: Fetch and merge operator schedules
         id: schedule_sources

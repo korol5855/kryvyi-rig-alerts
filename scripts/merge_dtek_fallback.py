@@ -30,8 +30,8 @@ def configure_source_user_agent(http, source):
     return False
 
 
-def validate_dtek_local_proxy_url(value):
-    """Accept only a credentialless loopback HTTP proxy, as in power-outage-bot."""
+def validate_local_provider_proxy_url(value, env_name):
+    """Validate a provider proxy like power-outage-bot's ProviderProxy endpoint."""
     from urllib.parse import urlsplit
 
     raw = str(value or "").strip()
@@ -41,9 +41,13 @@ def validate_dtek_local_proxy_url(value):
         parsed = urlsplit(raw)
         port = parsed.port
     except ValueError as exc:
-        raise ValueError("DTEK_PROVIDER_PROXY_URL is invalid.") from exc
+        raise ValueError(f"{env_name} is invalid.") from exc
     if (
-        parsed.scheme != "http"
+        any(character.isspace() for character in raw)
+        or "\\" in raw
+        or "?" in raw
+        or "#" in raw
+        or parsed.scheme != "http"
         or parsed.hostname != "127.0.0.1"
         or port is None
         or not 1 <= port <= 65535
@@ -54,25 +58,97 @@ def validate_dtek_local_proxy_url(value):
         or parsed.fragment
     ):
         raise ValueError(
-            "DTEK_PROVIDER_PROXY_URL must be a credentialless loopback URL "
+            f"{env_name} must be a credentialless HTTP IPv4 loopback endpoint "
             "such as http://127.0.0.1:18890."
         )
     return f"http://127.0.0.1:{port}"
 
 
-class DtekLocalProxySession:
-    """Route only official DTEK requests through an explicitly configured local proxy."""
+def validate_provider_proxy_required(value, env_name):
+    """Parse the fail-closed provider-proxy switch used by power-outage-bot."""
+    raw = str(value or "").strip().casefold()
+    if not raw:
+        return False
+    if raw == "true":
+        return True
+    if raw == "false":
+        return False
+    raise ValueError(f"{env_name} must be either true or false.")
 
-    def __init__(self, session, proxy_url):
+
+def validate_dtek_local_proxy_url(value):
+    """Backward-compatible DTEK URL validator."""
+    return validate_local_provider_proxy_url(value, "DTEK_PROVIDER_PROXY_URL")
+
+
+class ProviderProxySession:
+    """Route only one provider's declared hosts through its configured local proxy."""
+
+    def __init__(self, session, proxy_url, allowed_hosts, source_name):
         self._session = session
         self._proxy_url = proxy_url
+        self._allowed_hosts = frozenset(
+            str(host).strip().casefold().rstrip(".")
+            for host in (allowed_hosts or ())
+            if str(host).strip()
+        )
+        self._source_name = source_name
+        if not self._allowed_hosts:
+            raise ValueError(f"{source_name}: proxy configured but source hosts are empty.")
 
     async def request(self, method, url, **kwargs):
         from urllib.parse import urlsplit
 
-        if urlsplit(str(url)).hostname == "www.dtek-dnem.com.ua":
+        host = (urlsplit(str(url)).hostname or "").casefold().rstrip(".")
+        if host in self._allowed_hosts:
             kwargs["proxy"] = self._proxy_url
         return await self._session.request(method, url, **kwargs)
+
+
+class DtekLocalProxySession(ProviderProxySession):
+    """Backward-compatible DTEK-only wrapper retained for regression coverage."""
+
+    def __init__(self, session, proxy_url):
+        super().__init__(
+            session,
+            proxy_url,
+            {"www.dtek-dnem.com.ua"},
+            "DTEK DNEM",
+        )
+
+
+def create_provider_proxy_session(session, source, environ=None):
+    """Create an isolated DTEK or YASNO proxy session; leave all other feeds untouched."""
+    env = os.environ if environ is None else environ
+    source_name = str(getattr(source, "name", ""))
+    if source_name == "DTEK DNEM":
+        prefix = "DTEK"
+    elif source_name.startswith("YASNO"):
+        prefix = "YASNO"
+    else:
+        return session
+
+    url_name = f"{prefix}_PROVIDER_PROXY_URL"
+    required_name = f"{prefix}_PROVIDER_PROXY_REQUIRED"
+    proxy_url = validate_local_provider_proxy_url(env.get(url_name, ""), url_name)
+    required = validate_provider_proxy_required(env.get(required_name, ""), required_name)
+
+    if required and not proxy_url:
+        raise ValueError(
+            f"{url_name} is required but not configured; refusing a direct provider request."
+        )
+    if not proxy_url:
+        print(
+            f"{source_name}: no local provider proxy configured; "
+            "using the standard network path."
+        )
+        return session
+
+    hosts = getattr(source, "hosts", ()) or ()
+    if isinstance(hosts, str):
+        hosts = (hosts,)
+    print(f"{source_name}: using its explicitly configured local provider proxy.")
+    return ProviderProxySession(session, proxy_url, hosts, source_name)
 
 
 
@@ -685,17 +761,8 @@ async def fetch_fallback():
         return found
 
     async with new_session() as session:
-        local_proxy_url = validate_dtek_local_proxy_url(
-            os.getenv("DTEK_PROVIDER_PROXY_URL", "")
-        )
-        dtek_session = DtekLocalProxySession(session, local_proxy_url) if local_proxy_url else session
-        if local_proxy_url:
-            print("DTEK DNEM: using the explicitly configured local provider proxy.")
-        else:
-            print(
-                "DTEK DNEM: no local provider proxy configured; using the standard "
-                "GitHub runner network path."
-            )
+        # Provider proxies are created inside collect_source, so DTEK and YASNO
+        # are isolated and the mirror/reserve sources cannot inherit their settings.
         proxy_source = SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60)
 
         async def collect_source(source):
@@ -710,10 +777,13 @@ async def fetch_fallback():
                 # Every channel is isolated: a blocked DTEK page cannot stall the
                 # independent proxy, mirror, or YASNO source.
                 if source.name == "Svitlo DTEK proxy":
+                    # Independent mirror path: never pass through DTEK/YASNO provider proxies.
                     found = await query_svitlo_dtek_proxy(session, now, wanted)
-                elif source.name == "DTEK DNEM":
-                    found = await query_provider(dtek_session, source)
+                elif source.name == "DTEK DNEM" or source.name.startswith("YASNO"):
+                    provider_session = create_provider_proxy_session(session, source)
+                    found = await query_provider(provider_session, source)
                 else:
+                    # outage-data-ua and any other reserve feeds keep their own direct path.
                     found = await query_provider(session, source)
                 if not found:
                     print(f"{source.name}: no complete confirmed candidate for today/tomorrow.")

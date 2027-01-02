@@ -120,7 +120,10 @@ class RailwayDtekBridgeTests(unittest.TestCase):
     def test_bridge_parser_keeps_schedule_and_emergency_flag_together(self):
         payload = self._payload()
         payload["emergency"] = True
-        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
+        payload["lastUpdated"] = "2026-12-08T10:00:00+02:00"
+        for group in GROUPS:
+            payload["schedule"][DATE][group]["sourceUpdatedOn"] = payload["lastUpdated"]
+        now = datetime(2026, 12, 8, 10, 1, tzinfo=TZ)
         day = datetime.strptime(DATE, "%Y-%m-%d").date()
         candidates = dtek_railway_bridge_candidates(payload, now, {day})
         self.assertIn(day, candidates)
@@ -133,8 +136,9 @@ class RailwayDtekBridgeTests(unittest.TestCase):
     def test_bridge_parser_keeps_emergency_notice_when_no_schedule_is_published(self):
         payload = self._payload()
         payload["emergency"] = True
+        payload["lastUpdated"] = "2026-12-08T10:00:00+02:00"
         payload["schedule"] = {}
-        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
+        now = datetime(2026, 12, 8, 10, 1, tzinfo=TZ)
         day = datetime.strptime(DATE, "%Y-%m-%d").date()
         candidates = dtek_railway_bridge_candidates(payload, now, {day})
         self.assertIn(day, candidates)

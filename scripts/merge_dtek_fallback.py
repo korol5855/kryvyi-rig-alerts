@@ -325,6 +325,16 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
     if not published:
         return True, "no current published snapshot exists for this calendar date"
 
+    emergency = schedule.get("emergencyStatus") if isinstance(schedule, dict) else None
+    if (
+        isinstance(emergency, dict)
+        and emergency.get("active") is True
+        and str(emergency.get("date", ""))[:10] == date_text
+    ):
+        emergency_time = parse_source_time(emergency.get("updatedOn"))
+        if emergency_time is not None:
+            published.append(("__emergency__", emergency_time))
+
     newest_current = max(source_time for _, source_time in published)
     if candidate_time <= newest_current:
         return False, (

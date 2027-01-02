@@ -3,6 +3,7 @@ import { isAdminRequest } from "../../_auth.js";
 const OWNER = "korol5855";
 const REPOSITORY = "kryvyi-rig-alerts";
 const EVENT_TYPE = "emergency-manual";
+const COMMAND_KEY = "emergency_manual_command_v1";
 
 function json(body, status = 200) {
   return Response.json(body, {
@@ -27,11 +28,10 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  const token = typeof env.GITHUB_API_TOKEN === "string" ? env.GITHUB_API_TOKEN.trim() : "";
-  if (!token || token.length > 500 || /[\r\n]/.test(token)) {
+  if (!env.PUSH_DB || !env.PUSH_NOTIFY_SECRET) {
     return json({
-      error: "github_server_token_not_configured",
-      message: "Серверний GitHub token не налаштований для ручного керування."
+      error: "emergency_queue_not_configured",
+      message: "Сховище ручних команд екстреного статусу не налаштоване."
     }, 503);
   }
 
@@ -51,55 +51,66 @@ export async function onRequestPost({ request, env }) {
 
   const requestedAt = new Date().toISOString();
   const requestId = crypto.randomUUID();
+  const command = JSON.stringify({
+    action,
+    requested_at: requestedAt,
+    request_id: requestId
+  });
+
   try {
-    const upstream = await fetch(
-      `https://api.github.com/repos/${OWNER}/${REPOSITORY}/dispatches`,
-      {
-        method: "POST",
-        headers: {
-          Accept: "application/vnd.github+json",
-          Authorization: "Bearer " + token,
-          "Content-Type": "application/json",
-          "User-Agent": "Kryvyi-Rih-Alerts-Admin",
-          "X-GitHub-Api-Version": "2022-11-28"
-        },
-        body: JSON.stringify({
-          event_type: EVENT_TYPE,
-          client_payload: {
-            action,
-            requested_at: requestedAt,
-            request_id: requestId
-          }
-        })
-      }
-    );
-
-    if (upstream.status !== 204) {
-      const detail = await upstream.text();
-      let message = detail.slice(0, 500);
-      try {
-        const parsed = JSON.parse(detail);
-        if (typeof parsed.message === "string") message = parsed.message;
-      } catch {}
-      return json({
-        error: "github_dispatch_failed",
-        message: "GitHub не прийняв команду.",
-        githubStatus: upstream.status,
-        detail: message
-      }, 502);
-    }
-
-    return json({
-      ok: true,
-      queued: true,
-      action,
-      requestedAt,
-      requestId
-    }, 202);
+    await env.PUSH_DB.prepare(
+      "INSERT INTO push_meta (key, value) VALUES (?1, ?2) " +
+      "ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+    ).bind(COMMAND_KEY, command).run();
   } catch (error) {
-    return json({
-      error: "github_dispatch_unavailable",
-      message: error instanceof Error ? error.message : "Не вдалося передати команду."
-    }, 502);
+    console.error("Failed to queue manual emergency command:", String(error));
+    return json({ error: "emergency_queue_write_failed" }, 500);
   }
+
+  // Try to wake the schedule workflow immediately. The durable D1 command
+  // remains queued if this fast-path dispatch is unavailable or superseded.
+  let dispatched = false;
+  let dispatchWarning = "";
+  const token = typeof env.GITHUB_API_TOKEN === "string" ? env.GITHUB_API_TOKEN.trim() : "";
+  if (token && token.length <= 500 && !/[\r\n]/.test(token)) {
+    try {
+      const upstream = await fetch(
+        `https://api.github.com/repos/${OWNER}/${REPOSITORY}/dispatches`,
+        {
+          method: "POST",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+            "User-Agent": "Kryvyi-Rih-Alerts-Admin",
+            "X-GitHub-Api-Version": "2022-11-28"
+          },
+          body: JSON.stringify({
+            event_type: EVENT_TYPE,
+            client_payload: { request_id: requestId }
+          })
+        }
+      );
+      dispatched = upstream.status === 204;
+      if (!dispatched) {
+        dispatchWarning = "Швидкий запуск недоступний; команда залишилася в черзі.";
+        console.warn("Manual emergency fast-path dispatch failed:", upstream.status, (await upstream.text()).slice(0, 300));
+      }
+    } catch (error) {
+      dispatchWarning = "Команда збережена й буде підхоплена автоматичною перевіркою.";
+      console.warn("Manual emergency fast-path dispatch unavailable:", String(error));
+    }
+  } else {
+    dispatchWarning = "Команда збережена й буде підхоплена автоматичною перевіркою.";
+  }
+
+  return json({
+    ok: true,
+    queued: true,
+    dispatched,
+    action,
+    requestedAt,
+    requestId,
+    message: dispatchWarning
+  }, 202);
 }

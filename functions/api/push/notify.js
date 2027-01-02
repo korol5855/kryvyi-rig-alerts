@@ -150,7 +150,7 @@ async function sendOne(record, change, env) {
     body = "Погодинний графік не діє. Стежте за оперативними оновленнями KR Alerts.";
   } else if (kind === "emergency_cancelled") {
     title = "✅ Екстрені відключення скасовано";
-    body = "Плановий графік знову діє. Перевірте актуальний розклад своєї групи.";
+    body = "Погодинний графік знову діє. Перевірте актуальний розклад своєї групи.";
   } else if (kind === "reminder_outage") {
     title = "⚠️ За 30 хвилин вимкнуть світло";
     body = "Група " + record.group + ": відключення о " + change.time + ".";
@@ -383,7 +383,7 @@ export async function onRequestPost({ request, env }) {
                 body = "Погодинний графік не діє. Стежте за оперативними оновленнями KR Alerts.";
               } else if (kind === "emergency_cancelled") {
                 title = "✅ Екстрені відключення скасовано";
-                body = "Плановий графік знову діє. Перевірте актуальний розклад своєї групи.";
+                body = "Погодинний графік знову діє. Перевірте актуальний розклад своєї групи.";
               } else if (kind === "reminder_outage") {
                 title = "⚠️ За 30 хвилин вимкнуть світло";
                 body = "Група " + delivery.group + ": відключення о " + change.time + ".";

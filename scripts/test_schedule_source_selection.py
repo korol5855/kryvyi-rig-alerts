@@ -117,6 +117,31 @@ class RailwayDtekBridgeTests(unittest.TestCase):
         )
         self.assertEqual(schedule.outages("2.1"), ())
 
+    def test_bridge_parser_keeps_schedule_and_emergency_flag_together(self):
+        payload = self._payload()
+        payload["emergency"] = True
+        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
+        day = datetime.strptime(DATE, "%Y-%m-%d").date()
+        candidates = dtek_railway_bridge_candidates(payload, now, {day})
+        self.assertIn(day, candidates)
+        schedule, _, emergency = candidates[day]
+        self.assertTrue(emergency)
+        self.assertTrue(schedule.emergency_status)
+        self.assertEqual(set(schedule.groups), set(GROUPS))
+        self.assertEqual(schedule.outages("1.1")[0].start.hour * 60 + schedule.outages("1.1")[0].start.minute, 570)
+
+    def test_bridge_parser_keeps_emergency_notice_when_no_schedule_is_published(self):
+        payload = self._payload()
+        payload["emergency"] = True
+        payload["schedule"] = {}
+        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
+        day = datetime.strptime(DATE, "%Y-%m-%d").date()
+        candidates = dtek_railway_bridge_candidates(payload, now, {day})
+        self.assertIn(day, candidates)
+        schedule, _, emergency = candidates[day]
+        self.assertTrue(emergency)
+        self.assertEqual(schedule.groups, {})
+
     def test_bridge_parser_rejects_incomplete_interval_coverage(self):
         payload = self._payload()
         payload["schedule"][DATE]["18.1"]["slots"] = [
@@ -378,6 +403,17 @@ class MultiSourceSelectionTests(unittest.TestCase):
             schedule, "tomorrow", DATE, "2026-12-07T10:00:00+02:00"
         )
         self.assertFalse(replace)
+
+    def test_newer_schedule_can_refresh_while_global_emergency_is_active(self):
+        schedule = sample_schedule(timestamp="2026-12-07T10:00:00+02:00")
+        schedule["emergencyStatus"] = {
+            "active": True, "date": DATE,
+            "updatedOn": "2026-12-07T10:05:00+02:00",
+        }
+        replace, _ = should_replace_day(
+            schedule, "tomorrow", DATE, "2026-12-07T10:03:00+02:00"
+        )
+        self.assertTrue(replace)
 
     def test_newer_confirmed_schedule_can_clear_an_old_emergency_state(self):
         schedule = sample_schedule(

@@ -1575,6 +1575,7 @@ def main():
                     "active": False,
                     "cancelledOn": day_schedule.updated_at.isoformat(),
                     "cancelledBy": source_label(source_name),
+                    "source": source_label(source_name),
                 })
                 schedule["emergencyStatus"] = automatic_status
                 emergency_changed = True

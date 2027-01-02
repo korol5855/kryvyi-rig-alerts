@@ -99,7 +99,7 @@ def build_payload(old_schedule: dict, new_schedule: dict, now: datetime | None =
     new_emergency = new_schedule.get("emergencyStatus") if isinstance(new_schedule, dict) else None
     old_active = isinstance(old_emergency, dict) and old_emergency.get("active") is True
     new_active = isinstance(new_emergency, dict) and new_emergency.get("active") is True
-    if new_active or old_active != new_active:
+    if old_active != new_active:
         emergency_date = (
             str(new_emergency.get("date", ""))[:10] if new_active
             else str(old_emergency.get("date", ""))[:10]

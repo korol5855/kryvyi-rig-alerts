@@ -1594,7 +1594,7 @@ def main():
                     if isinstance(backup, dict):
                         backup["emergencyStatus"] = schedule.get("emergencyStatus")
                         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
-                            tmp.write(json.dumps(backup, ensure_ascii=False, separators=(",", ":")) + "\\n")
+                            tmp.write(json.dumps(backup, ensure_ascii=False, separators=(",", ":")) + "\n")
                             backup_temp_name = tmp.name
                         os.replace(backup_temp_name, backup_path)
                 except (OSError, json.JSONDecodeError):

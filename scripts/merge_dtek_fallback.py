@@ -99,8 +99,12 @@ def current_source_time(group_data, entry):
 
 
 def source_poll_interval(source):
-    """All configured sources participate in the same one-minute polling cycle."""
-    return 60
+    """Respect each provider's declared minimum interval, with a one-minute floor."""
+    try:
+        minimum = int(getattr(source, "min_interval", 60))
+    except (TypeError, ValueError, OverflowError):
+        minimum = 60
+    return max(60, minimum)
 
 
 def source_poll_due(event_name, scheduled_at, interval_seconds):

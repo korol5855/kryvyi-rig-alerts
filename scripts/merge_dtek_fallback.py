@@ -176,6 +176,16 @@ def dtek_response_diagnostics(response):
     return "; ".join(parts)
 
 
+def source_emergency_is_newer_than_manual(current_emergency, candidate_time):
+    """Only a genuinely newer provider publication may supersede a manual decision."""
+    if not isinstance(current_emergency, dict) or current_emergency.get("manual") is not True:
+        return True
+    manual_time = parse_source_time(current_emergency.get("manualRequestedAt"))
+    if manual_time is None or candidate_time is None:
+        return False
+    return candidate_time > manual_time
+
+
 def parse_source_time(value):
     """Return an aware timestamp, or None when the source did not provide one."""
     if isinstance(value, datetime):
@@ -1480,10 +1490,16 @@ def main():
             )
             emergency_timestamp = getattr(day_schedule, "emergency_updated_at", None) or day_schedule.updated_at
             candidate_time = parse_source_time(emergency_timestamp)
+            manual_override_allows_source = source_emergency_is_newer_than_manual(
+                current, candidate_time
+            )
             if (
-                not isinstance(current, dict)
-                or current_time is None
-                or (candidate_time is not None and candidate_time > current_time)
+                manual_override_allows_source
+                and (
+                    not isinstance(current, dict)
+                    or current_time is None
+                    or (candidate_time is not None and candidate_time > current_time)
+                )
             ):
                 schedule["emergencyStatus"] = {
                     "active": True,
@@ -1492,6 +1508,12 @@ def main():
                     "source": source_label(getattr(day_schedule, "emergency_source", None) or source_name),
                 }
                 emergency_changed = True
+            elif isinstance(current, dict) and current.get("manual") is True:
+                print(
+                    f"{date_text}: ignored provider emergency signal at "
+                    f"{candidate_time.isoformat() if candidate_time else 'unknown time'}; "
+                    "a newer manual decision is in force."
+                )
 
             # Repair legacy placeholders, but never erase a real planned schedule.
             for group in GROUPS:

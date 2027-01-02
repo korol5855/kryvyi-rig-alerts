@@ -1322,12 +1322,50 @@ def main():
     if not isinstance(schedule, dict):
         raise SystemExit("Cannot load current trusted schedule: top-level JSON value is not an object.")
 
+    # Repair legacy files written by the old implementation, which replaced
+    # each group's schedule with an EmergencyShutdowns placeholder.
+    migration_changed = 0
+    active_emergency = schedule.get("emergencyStatus")
+    if isinstance(active_emergency, dict) and active_emergency.get("active") is True:
+        emergency_date = str(active_emergency.get("date", ""))[:10]
+        today = datetime.now(TZ).date()
+        day_key = "today" if emergency_date == today.isoformat() else (
+            "tomorrow" if emergency_date == (today + timedelta(days=1)).isoformat() else None
+        )
+        if day_key:
+            for group in GROUPS:
+                group_data = schedule.setdefault(group, {})
+                entry = group_data.get(day_key)
+                if (
+                    isinstance(entry, dict)
+                    and entry.get("status") == "EmergencyShutdowns"
+                    and str(entry.get("date", ""))[:10] == emergency_date
+                ):
+                    group_data[day_key] = {
+                        "slots": [],
+                        "date": entry.get("date"),
+                        "status": "WaitingForSchedule",
+                    }
+                    migration_changed += 1
+            if migration_changed:
+                print(
+                    f"Migrated {migration_changed} legacy emergency placeholders to "
+                    "WaitingForSchedule; the global emergency notice remains active."
+                )
+
     fallback = asyncio.run(fetch_fallback())
     if not fallback:
-        print("No new complete provider snapshot; keeping current date-matched schedule entries.")
+        if migration_changed:
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
+                tmp.write(json.dumps(schedule, ensure_ascii=False, separators=(",", ":")) + "\n")
+                temp_name = tmp.name
+            os.replace(temp_name, PATH)
+            print("Saved emergency placeholder migration; no new provider snapshot was available.")
+        else:
+            print("No new complete provider snapshot; keeping current date-matched schedule entries.")
         return
 
-    changed = 0
+    changed = migration_changed
     emergency_changed = False
     for date_text, (day_schedule, source_name, emergency) in fallback.items():
         today = datetime.now(TZ).date()

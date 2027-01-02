@@ -36,6 +36,7 @@ on:
       - "scripts/test_build_push_payload.py"
       - "assets/schedule-template.png"
       - "export-settings.json"
+      - "infra/dtek-egress-proxy/**"
   repository_dispatch:
     types: [schedule-check, emergency-manual]
   workflow_dispatch:
@@ -289,12 +290,40 @@ jobs:
           set -euo pipefail
           python scripts/apply_manual_emergency.py
 
+      - name: Wake DTEK egress nodes and check health endpoints
+        env:
+          DTEK_PROXY_PRIMARY_HEALTH_URL: https://dtek-egress-primary-production.up.railway.app/healthz
+          DTEK_PROXY_BACKUP_HEALTH_URL: https://dtek-egress-backup-production.up.railway.app/healthz
+        run: |
+          set -euo pipefail
+          for node in primary backup; do
+            if [ "$node" = "primary" ]; then
+              health_url="$DTEK_PROXY_PRIMARY_HEALTH_URL"
+            else
+              health_url="$DTEK_PROXY_BACKUP_HEALTH_URL"
+            fi
+            healthy=false
+            for attempt in $(seq 1 10); do
+              if curl --fail --silent --show-error --connect-timeout 5 --max-time 10 "$health_url" >/dev/null; then
+                healthy=true
+                echo "DTEK $node egress node is awake and its health endpoint responds."
+                break
+              fi
+              echo "DTEK $node egress node is starting (attempt ${attempt}/10)."
+              sleep 2
+            done
+            if [ "$healthy" != true ]; then
+              echo "::warning::DTEK $node egress node did not answer its warm-up health check; the collector will still try both proxy routes."
+            fi
+          done
+
       - name: Fetch and merge operator schedules
         id: schedule_sources
         env:
           SCHEDULED_AT: ${{ github.event.client_payload.scheduled_at }}
-          DTEK_PROVIDER_PROXY_URL: ${{ secrets.DTEK_PROVIDER_PROXY_URL }}
-          DTEK_PROVIDER_PROXY_REQUIRED: ${{ secrets.DTEK_PROVIDER_PROXY_REQUIRED }}
+          DTEK_PROVIDER_PROXY_URL: http://acela.proxy.rlwy.net:27176
+          DTEK_PROVIDER_PROXY_BACKUP_URL: http://thomas.proxy.rlwy.net:46068
+          DTEK_PROVIDER_PROXY_REQUIRED: "true"
           YASNO_PROVIDER_PROXY_URL: ${{ secrets.YASNO_PROVIDER_PROXY_URL }}
           YASNO_PROVIDER_PROXY_REQUIRED: ${{ secrets.YASNO_PROVIDER_PROXY_REQUIRED }}
         run: |

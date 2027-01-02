@@ -68,9 +68,9 @@ class DtekLocalProxySession:
         self._proxy_url = proxy_url
 
     async def request(self, method, url, **kwargs):
-        from yarl import URL
+        from urllib.parse import urlsplit
 
-        if URL(url).host == "www.dtek-dnem.com.ua":
+        if urlsplit(str(url)).hostname == "www.dtek-dnem.com.ua":
             kwargs["proxy"] = self._proxy_url
         return await self._session.request(method, url, **kwargs)
 

@@ -63,7 +63,10 @@ def schedule_signature(data):
     result["__emergency__"] = (
         bool(emergency.get("active")),
         str(emergency.get("date", ""))[:10],
-    ) if isinstance(emergency, dict) else (False, "")
+        emergency.get("manual") is True,
+        str(emergency.get("manualAction", "")),
+        str(emergency.get("manualRequestedAt", "")),
+    ) if isinstance(emergency, dict) else (False, "", False, "", "")
     return result
 
 

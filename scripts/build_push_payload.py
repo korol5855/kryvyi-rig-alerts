@@ -95,6 +95,26 @@ def _reminders_for_schedule(schedule: dict, now: datetime) -> list[dict]:
 def build_payload(old_schedule: dict, new_schedule: dict, now: datetime | None = None) -> dict:
     now = (now or datetime.now(TZ)).astimezone(TZ)
     changes = []
+    old_emergency = old_schedule.get("emergencyStatus") if isinstance(old_schedule, dict) else None
+    new_emergency = new_schedule.get("emergencyStatus") if isinstance(new_schedule, dict) else None
+    old_active = isinstance(old_emergency, dict) and old_emergency.get("active") is True
+    new_active = isinstance(new_emergency, dict) and new_emergency.get("active") is True
+    if old_active != new_active:
+        emergency_date = (
+            str(new_emergency.get("date", ""))[:10] if new_active
+            else str(old_emergency.get("date", ""))[:10]
+        )
+        emergency_stamp = (
+            new_emergency.get("updatedOn") if new_active
+            else (new_emergency.get("cancelledOn") if isinstance(new_emergency, dict) else None)
+        )
+        identity = f"emergency|{'started' if new_active else 'cancelled'}|{emergency_date}|{emergency_stamp or ''}"
+        changes.append({
+            "kind": "emergency_started" if new_active else "emergency_cancelled",
+            "date": emergency_date,
+            "groups": list(GROUPS),
+            "hash": hashlib.sha256(identity.encode("utf-8")).hexdigest(),
+        })
     for day_key in ("today", "tomorrow"):
         if not day_is_fully_published(new_schedule, day_key):
             continue

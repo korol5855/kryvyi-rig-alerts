@@ -9,6 +9,7 @@ KR Alerts site, Telegram publisher and existing schedule-merging logic.
 - The upstream source is pinned to commit `87e66214393c4ff17734d9eab0decbae94d620a5`.
 - `DTEK_FETCHER=auto` tries the Chromium browser collector first and HTTP second.
 - The upstream Ukrainian proxy-pool scanner and browser proxy fallback are enabled. The loopback proxy target is an intentional fast-fail placeholder so the collector proceeds to validated pool candidates instead of waiting on an unreachable private-network address.
+- A narrowly scoped patch makes the Chromium collector switch to the Ukrainian proxy pool when DTEK returns the known Incapsula/Imperva stub page (`ParseError`), not only when the TCP connection itself fails.
 - DTEK polling starts immediately and repeats every 60 seconds.
 - Only source `dtek-dnipro` is enabled in the API catalogue.
 - `/health` is the service health endpoint.

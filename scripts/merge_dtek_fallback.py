@@ -338,6 +338,8 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
 
 
 SOURCE_TIE_PRIORITY = {
+    # Prefer the central DTEK Data API when it confirms the same publication.
+    "DTEK Data API": 45,
     # For an identical provider publication timestamp prefer DTEK's own sources.
     "DTEK DNEM": 40,
     "Svitlo DTEK proxy": 35,
@@ -615,8 +617,257 @@ def emergency_day_entry(day_schedule, source_name):
     }
 
 
+
+DTEK_DATA_API_SOURCE_NAME = "DTEK Data API"
+DTEK_DATA_API_SOURCE_ID = "dtek-dnipro"
+DTEK_DATA_API_MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+
+
+def validate_dtek_data_api_base_url(value):
+    """Validate the operator's deployed Power Outage API origin/base path."""
+    from urllib.parse import urlsplit
+
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    try:
+        parsed = urlsplit(raw)
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("DTEK_DATA_API_BASE_URL is invalid.") from exc
+    local_http = parsed.scheme == "http" and parsed.hostname in {"127.0.0.1", "localhost"}
+    if (
+        any(character.isspace() for character in raw)
+        or "\\" in raw
+        or (parsed.scheme != "https" and not local_http)
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.query
+        or parsed.fragment
+        or parsed.path.startswith("//")
+        or any(part in {".", ".."} for part in parsed.path.split("/"))
+        or (port is not None and not 1 <= port <= 65535)
+    ):
+        raise ValueError(
+            "DTEK_DATA_API_BASE_URL must be an HTTPS URL without credentials, "
+            "query or fragment (HTTP is allowed only for localhost tests)."
+        )
+    return raw.rstrip("/") + "/"
+
+
+def validate_dtek_data_api_service_token(value):
+    """Validate the same service-token shape used by power-outage-bot."""
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    if not re.fullmatch(r"dtek_service_[A-Za-z0-9_-]{43}", raw):
+        raise ValueError("DTEK_DATA_API_SERVICE_TOKEN has an invalid format.")
+    return raw
+
+
+def _dtek_data_api_groups_to_day(raw_groups, day, updated_at):
+    """Convert a central API hour map to our confirmed 18-group half-hour model."""
+    from ua_outages.models import DaySchedule, Slot, outages_from_slots
+
+    if not isinstance(raw_groups, dict):
+        return None, "groups payload is not an object"
+
+    mapped = {}
+    for raw_group, value in raw_groups.items():
+        match = re.fullmatch(r"(?:GPV)?(\d{1,2})\.(\d{1,2})", str(raw_group), re.IGNORECASE)
+        if not match:
+            continue
+        group = f"{int(match.group(1))}.{int(match.group(2))}"
+        if group not in GROUPS:
+            continue
+        if group in mapped:
+            return None, f"duplicate queue {group}"
+        hours = value.get("hours") if isinstance(value, dict) else value
+        if not isinstance(hours, dict) or len(hours) != 24:
+            return None, f"{group} does not contain exactly 24 hourly values"
+        slots = []
+        for hour in range(1, 25):
+            status = hours.get(str(hour))
+            if status == "yes":
+                slot = Slot.ON
+            elif status == "no":
+                slot = Slot.OFF
+            else:
+                return None, f"{group} hour {hour} is uncertain or unrecognized"
+            slots.extend((slot, slot))
+        mapped[group] = outages_from_slots(day, slots)
+
+    missing = sorted(set(GROUPS) - set(mapped))
+    if missing:
+        return None, "missing queues " + ", ".join(missing)
+    return DaySchedule(day=day, updated_at=updated_at, groups=mapped), "complete"
+
+
+def dtek_data_api_candidates(payload, wanted):
+    """Parse either the bot's regional Data API contract or its public /today view."""
+    if not isinstance(payload, dict):
+        print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — response is not a JSON object")
+        return {}
+
+    source_id = payload.get("source_id")
+    is_private = source_id is not None
+    if is_private:
+        if source_id != DTEK_DATA_API_SOURCE_ID:
+            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — unexpected source_id")
+            return {}
+        if payload.get("is_stale") is not False:
+            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — API snapshot is stale or has no stale status")
+            return {}
+        try:
+            if int(payload.get("snapshot_id", 0)) <= 0:
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — snapshot_id is missing")
+            return {}
+        fact = payload.get("fact")
+        preset = payload.get("preset")
+        if not isinstance(fact, dict) or not isinstance(preset, dict):
+            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — fact/preset is missing")
+            return {}
+        raw_days = fact.get("data")
+        source_meta = payload.get("schedule_source")
+        if not isinstance(source_meta, dict):
+            source_meta = preset.get("schedule_source")
+        if isinstance(source_meta, dict) and source_meta.get("confirmed") is False:
+            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — schedule source is not confirmed")
+            return {}
+        updated_at = (
+            parse_source_time(source_meta.get("updated_at"))
+            if isinstance(source_meta, dict) else None
+        )
+        if updated_at is None:
+            updated_at = parse_source_time(preset.get("updateFact")) or parse_source_time(preset.get("update"))
+    else:
+        raw_days = payload.get("days")
+        source_meta = payload.get("schedule_source")
+        if isinstance(source_meta, dict) and source_meta.get("confirmed") is False:
+            print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — schedule source is not confirmed")
+            return {}
+        updated_at = (
+            parse_source_time(source_meta.get("updated_at"))
+            if isinstance(source_meta, dict) else None
+        )
+        updated_at = updated_at or parse_source_time(payload.get("source_update"))
+
+    if updated_at is None:
+        print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — no trustworthy source publication timestamp")
+        return {}
+    if not isinstance(raw_days, dict):
+        print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — dated schedule data is missing")
+        return {}
+
+    slot_minutes = (
+        payload.get("preset", {}).get("slot_minutes", 60)
+        if is_private else payload.get("slot_minutes", 60)
+    )
+    if slot_minutes != 60:
+        print(f"{DTEK_DATA_API_SOURCE_NAME}: rejected — unsupported slot_minutes={slot_minutes!r}")
+        return {}
+
+    found = {}
+    for day_key, day_payload in raw_days.items():
+        if is_private:
+            try:
+                day = datetime.fromtimestamp(int(day_key), TZ).date()
+            except (TypeError, ValueError, OverflowError, OSError):
+                continue
+            raw_groups = day_payload
+        else:
+            if not isinstance(day_payload, dict):
+                continue
+            try:
+                day = date.fromisoformat(str(day_payload.get("date", ""))[:10])
+            except ValueError:
+                try:
+                    day = datetime.fromtimestamp(int(day_key), TZ).date()
+                except (TypeError, ValueError, OverflowError, OSError):
+                    continue
+            raw_groups = day_payload.get("groups")
+
+        if day not in wanted:
+            continue
+        schedule, reason = _dtek_data_api_groups_to_day(raw_groups, day, updated_at)
+        if schedule is None:
+            print(f"{DTEK_DATA_API_SOURCE_NAME}: {day} rejected — {reason}")
+            continue
+        complete, completeness_reason = day_is_complete(schedule)
+        if not complete:
+            print(f"{DTEK_DATA_API_SOURCE_NAME}: {day} rejected — {completeness_reason}")
+            continue
+        found[day] = (schedule, DTEK_DATA_API_SOURCE_NAME, False)
+        print(
+            f"{DTEK_DATA_API_SOURCE_NAME}: complete 18-group candidate for {day}, "
+            f"published {updated_at.isoformat()}."
+        )
+    if not found:
+        print(f"{DTEK_DATA_API_SOURCE_NAME}: no complete confirmed candidate for today/tomorrow.")
+    return found
+
+
+async def query_dtek_data_api(session, wanted):
+    """Fetch through the same regional Data API contract used by power-outage-bot."""
+    from urllib.parse import urljoin
+
+    base_url = validate_dtek_data_api_base_url(os.getenv("DTEK_DATA_API_BASE_URL", ""))
+    if not base_url:
+        print(f"{DTEK_DATA_API_SOURCE_NAME}: endpoint not configured; source is idle.")
+        return {}
+    token = validate_dtek_data_api_service_token(os.getenv("DTEK_DATA_API_SERVICE_TOKEN", ""))
+    headers = {"Accept": "application/json", "User-Agent": KR_ALERTS_USER_AGENT}
+
+    async def get_json(path, bearer=None):
+        url = urljoin(base_url, path)
+        request_headers = dict(headers)
+        if bearer:
+            request_headers["Authorization"] = f"Bearer {bearer}"
+        response = await session.get(url, headers=request_headers, timeout=25)
+        try:
+            body = await response.read()
+            status = response.status
+        finally:
+            response.release()
+        if len(body) > DTEK_DATA_API_MAX_RESPONSE_BYTES:
+            raise RuntimeError("Data API response exceeds the 8 MiB safety limit.")
+        if status == 404:
+            return 404, None
+        if status != 200:
+            raise RuntimeError(f"Data API returned HTTP {status}.")
+        try:
+            data = json.loads(body)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise RuntimeError("Data API returned invalid JSON.") from exc
+        if not isinstance(data, dict):
+            raise RuntimeError("Data API returned a non-object JSON document.")
+        return status, data
+
+    if token:
+        status, payload = await get_json(
+            f"api/integrations/v1/sources/{DTEK_DATA_API_SOURCE_ID}/schedule",
+            token,
+        )
+        if status == 200:
+            return dtek_data_api_candidates(payload, wanted)
+        print(
+            f"{DTEK_DATA_API_SOURCE_NAME}: integration schedule route is not present; "
+            "trying the public /api/v1/today contract."
+        )
+
+    status, payload = await get_json(
+        f"api/v1/today?source={DTEK_DATA_API_SOURCE_ID}"
+    )
+    if status != 200:
+        raise RuntimeError("Data API public /api/v1/today route is not available (HTTP 404).")
+    return dtek_data_api_candidates(payload, wanted)
+
+
 async def fetch_fallback():
-    """Try YASNO, the official DTEK page, then the DTEK mirror — once per source."""
+    """Try YASNO, central DTEK API, official page, then independent DTEK mirrors."""
     from ua_outages import EMERGENCY, Fetcher, now_kyiv, operator
     from ua_outages.http import new_session
     from ua_outages.providers.dtek import OutageDataUa
@@ -776,7 +1027,9 @@ async def fetch_fallback():
             try:
                 # Every channel is isolated: a blocked DTEK page cannot stall the
                 # independent proxy, mirror, or YASNO source.
-                if source.name == "Svitlo DTEK proxy":
+                if source.name == "DTEK Data API":
+                    found = await query_dtek_data_api(session, wanted)
+                elif source.name == "Svitlo DTEK proxy":
                     # Independent mirror path: never pass through DTEK/YASNO provider proxies.
                     found = await query_svitlo_dtek_proxy(session, now, wanted)
                 elif source.name == "DTEK DNEM" or source.name.startswith("YASNO"):
@@ -792,10 +1045,11 @@ async def fetch_fallback():
                 print(f"{source.name}: unavailable — {type(exc).__name__}: {exc}")
                 return source, {}
 
-        # Query the external DTEK proxy, the official DTEK page, the DTEK mirror,
-        # and YASNO concurrently. Compare timestamps per calendar day.
+        # Query the central Data API, official DTEK page, independent mirrors and YASNO
+        # concurrently. Compare upstream publication timestamps per calendar day.
+        data_api_source = SimpleNamespace(name=DTEK_DATA_API_SOURCE_NAME, min_interval=60)
         source_results = await asyncio.gather(
-            *(collect_source(source) for source in (*op.sources, proxy_source))
+            *(collect_source(source) for source in (*op.sources, proxy_source, data_api_source))
         )
         selected = select_latest_candidates(source_results)
 

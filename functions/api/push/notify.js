@@ -232,7 +232,7 @@ export async function onRequestPost({ request, env }) {
     ))];
     let records = [];
     const hasGlobalBroadcast = notifications.some((item) =>
-      ["schedule_changed", "tomorrow_schedule", "daily_greeting"].includes(item.kind || "schedule_changed")
+      ["schedule_changed", "tomorrow_schedule", "daily_greeting", "emergency_started", "emergency_cancelled"].includes(item.kind || "schedule_changed")
     );
     if (hasGlobalBroadcast) {
       const stored = await env.PUSH_DB.prepare(

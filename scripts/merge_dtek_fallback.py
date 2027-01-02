@@ -1254,35 +1254,65 @@ async def fetch_fallback():
 
         def select_tier(tier_name, tier_results):
             nonlocal unresolved_days
-            # First fill missing dates using this tier's normal priority.
-            for day in sorted(tuple(unresolved_days)):
-                day_results = [
+
+            def candidates_for(day, emergency_flag):
+                return [
                     (source, {day: found[day]})
                     for source, found in tier_results
-                    if day in found
+                    if day in found and found[day][2] is emergency_flag
                 ]
-                if not day_results:
-                    continue
-                chosen = select_latest_candidates(day_results)
+
+            def has_complete_groups(candidate):
+                return set(getattr(candidate[0], "groups", {})).issuperset(GROUPS)
+
+            # Fill missing dates with the highest-priority complete planned schedule.
+            # Emergency-only candidates are retained as status signals but do not
+            # block a later tier from supplying the actual timetable.
+            for day in sorted(tuple(unresolved_days)):
+                normal_results = candidates_for(day, False)
+                chosen = select_latest_candidates(normal_results) if normal_results else {}
                 if day in chosen:
-                    selected[day] = chosen[day]
+                    previous = selected.get(day)
+                    candidate = chosen[day]
+                    if previous and previous[2] is True:
+                        previous_time = parse_source_time(previous[0].updated_at)
+                        candidate_time = parse_source_time(candidate[0].updated_at)
+                        explicit_clear = getattr(candidate[0], "emergency_status", None) is False
+                        if explicit_clear and (
+                            previous_time is None or candidate_time is not None and candidate_time > previous_time
+                        ):
+                            selected[day] = candidate
+                        else:
+                            selected[day] = (
+                                EmergencyAwareSchedule(candidate[0], True),
+                                candidate[1],
+                                True,
+                            )
+                    else:
+                        selected[day] = candidate
                     unresolved_days.discard(day)
-                    schedule, source_name, emergency = chosen[day]
-                    kind = "emergency state" if emergency else "complete schedule"
+                    schedule, source_name, emergency = selected[day]
+                    kind = "schedule with emergency active" if emergency else "complete schedule"
                     print(
                         f"Selected {tier_name} source for {day}: {source_name}; "
                         f"{kind}; publication timestamp {schedule.updated_at.isoformat()}."
                     )
+                elif day not in selected:
+                    emergency_results = candidates_for(day, True)
+                    emergency_choice = select_latest_candidates(emergency_results).get(day) if emergency_results else None
+                    if emergency_choice is not None:
+                        selected[day] = emergency_choice
+                        if has_complete_groups(emergency_choice):
+                            unresolved_days.discard(day)
+                        print(
+                            f"Selected {tier_name} emergency signal for {day}: "
+                            f"{emergency_choice[1]}; publication timestamp {emergency_choice[0].updated_at.isoformat()}."
+                        )
 
-            # An explicit, newer operator emergency is a global override, not a
-            # competing schedule candidate. It must still be observed when a
-            # higher-priority source already supplied planned hours.
+            # An explicit emergency signal overlays, rather than replaces, a
+            # timetable already selected from a higher-priority source.
             for day in sorted(wanted):
-                emergency_results = [
-                    (source, {day: found[day]})
-                    for source, found in tier_results
-                    if day in found and found[day][2] is True
-                ]
+                emergency_results = candidates_for(day, True)
                 if not emergency_results:
                     continue
                 emergency_choice = select_latest_candidates(emergency_results).get(day)
@@ -1291,15 +1321,55 @@ async def fetch_fallback():
                 current = selected.get(day)
                 emergency_time = parse_source_time(emergency_choice[0].updated_at)
                 current_time = parse_source_time(current[0].updated_at) if current else None
-                if current is None or current[2] is True or (
-                    emergency_time is not None and current_time is not None and emergency_time >= current_time
-                ):
+                if current is None:
                     selected[day] = emergency_choice
-                    unresolved_days.discard(day)
-                    print(
-                        f"Emergency override selected from {tier_name} for {day}: "
-                        f"{emergency_choice[1]}; publication timestamp {emergency_choice[0].updated_at.isoformat()}."
+                    if has_complete_groups(emergency_choice):
+                        unresolved_days.discard(day)
+                    continue
+                if emergency_time is None or current_time is None or emergency_time >= current_time:
+                    if has_complete_groups(current):
+                        selected[day] = (
+                            EmergencyAwareSchedule(current[0], True),
+                            current[1],
+                            True,
+                        )
+                    else:
+                        selected[day] = emergency_choice
+                    if has_complete_groups(selected[day]):
+                        unresolved_days.discard(day)
+
+            # While emergency remains active, accept newer complete schedules from
+            # later tiers too. An explicit false emergency flag is the only signal
+            # that clears the warning; an ordinary timetable refresh does not.
+            for day in sorted(wanted):
+                current = selected.get(day)
+                if current is None or current[2] is not True:
+                    continue
+                normal_results = candidates_for(day, False)
+                if not normal_results:
+                    continue
+                schedule_choice = select_latest_candidates(normal_results).get(day)
+                if schedule_choice is None:
+                    continue
+                current_time = parse_source_time(current[0].updated_at)
+                schedule_time = parse_source_time(schedule_choice[0].updated_at)
+                current_complete = has_complete_groups(current)
+                if schedule_time is None or current_time is not None and (
+                    schedule_time < current_time or schedule_time == current_time and current_complete
+                ):
+                    continue
+                explicit_clear = getattr(schedule_choice[0], "emergency_status", None) is False
+                if explicit_clear:
+                    selected[day] = schedule_choice
+                    print(f"{tier_name} explicitly cleared the emergency flag for {day}.")
+                else:
+                    selected[day] = (
+                        EmergencyAwareSchedule(schedule_choice[0], True),
+                        schedule_choice[1],
+                        True,
                     )
+                    print(f"{tier_name} refreshed the planned schedule for {day} while emergency remains active.")
+                unresolved_days.discard(day)
 
         select_tier("primary Railway", [railway_result])
         select_tier("secondary YASNO", yasno_results)

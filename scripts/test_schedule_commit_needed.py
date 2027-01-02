@@ -43,6 +43,19 @@ class ScheduleCommitNeededTests(unittest.TestCase):
         new["emergencyStatus"] = {"active": False, "date": "2026-12-08"}
         self.assertTrue(has_meaningful_change(old, new))
 
+    def test_manual_emergency_control_metadata_requires_commit(self):
+        old = make_schedule()
+        new = make_schedule()
+        old["emergencyStatus"] = {"active": True, "date": "2026-12-08"}
+        new["emergencyStatus"] = {
+            "active": True,
+            "date": "2026-12-08",
+            "manual": True,
+            "manualAction": "activate",
+            "manualRequestedAt": "2026-12-08T10:05:00+02:00",
+        }
+        self.assertTrue(has_meaningful_change(old, new))
+
     def test_changed_outage_interval_requires_commit(self):
         old = make_schedule()
         new = make_schedule()

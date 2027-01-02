@@ -230,14 +230,14 @@ def current_source_time(group_data, entry):
 
 
 def source_poll_interval(source):
-    """Poll YASNO every minute; retain each other provider's declared cadence."""
+    """Poll YASNO every minute and cap all other provider intervals at two minutes."""
     if str(getattr(source, "name", "")).startswith("YASNO"):
         return 60
     try:
         minimum = int(getattr(source, "min_interval", 60))
     except (TypeError, ValueError, OverflowError):
         minimum = 60
-    return max(60, minimum)
+    return min(120, max(60, minimum))
 
 
 def source_poll_due(event_name, scheduled_at, interval_seconds):

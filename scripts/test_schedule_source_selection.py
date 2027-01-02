@@ -26,6 +26,7 @@ from merge_dtek_fallback import (
     svitlo_proxy_group_slots,
     svitlo_proxy_timestamp,
     select_latest_candidates,
+    source_emergency_is_newer_than_manual,
     is_global_emergency_notice,
     dtek_data_api_candidates,
     dtek_railway_bridge_candidates,
@@ -418,6 +419,41 @@ class MultiSourceSelectionTests(unittest.TestCase):
             schedule, "tomorrow", DATE, "2026-12-07T10:03:00+02:00"
         )
         self.assertTrue(replace)
+
+    def test_manual_emergency_decision_ignores_older_provider_signal(self):
+        manual = {
+            "active": False,
+            "manual": True,
+            "manualRequestedAt": "2026-12-08T10:05:00+02:00",
+        }
+        candidate = parse_source_time("2026-12-08T10:04:00+02:00")
+        self.assertFalse(source_emergency_is_newer_than_manual(manual, candidate))
+
+    def test_manual_emergency_decision_ignores_equal_timestamp_provider_signal(self):
+        manual = {
+            "active": True,
+            "manual": True,
+            "manualRequestedAt": "2026-12-08T10:05:00+02:00",
+        }
+        candidate = parse_source_time("2026-12-08T10:05:00+02:00")
+        self.assertFalse(source_emergency_is_newer_than_manual(manual, candidate))
+
+    def test_newer_provider_signal_releases_manual_emergency_decision(self):
+        manual = {
+            "active": False,
+            "manual": True,
+            "manualRequestedAt": "2026-12-08T10:05:00+02:00",
+        }
+        candidate = parse_source_time("2026-12-08T10:06:00+02:00")
+        self.assertTrue(source_emergency_is_newer_than_manual(manual, candidate))
+
+    def test_unknown_provider_timestamp_cannot_override_manual_emergency_decision(self):
+        manual = {
+            "active": True,
+            "manual": True,
+            "manualRequestedAt": "2026-12-08T10:05:00+02:00",
+        }
+        self.assertFalse(source_emergency_is_newer_than_manual(manual, None))
 
     def test_newer_confirmed_schedule_can_clear_an_old_emergency_state(self):
         schedule = sample_schedule(

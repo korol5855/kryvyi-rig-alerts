@@ -683,7 +683,8 @@ def _dtek_data_api_groups_to_day(raw_groups, day, updated_at):
             continue
         if group in mapped:
             return None, f"duplicate queue {group}"
-        hours = value.get("hours") if isinstance(value, dict) else value
+        nested_hours = value.get("hours") if isinstance(value, dict) else None
+        hours = nested_hours if isinstance(nested_hours, dict) else value
         if not isinstance(hours, dict) or len(hours) != 24:
             return None, f"{group} does not contain exactly 24 hourly values"
         slots = []

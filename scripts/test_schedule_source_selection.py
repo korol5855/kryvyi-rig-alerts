@@ -19,6 +19,10 @@ from merge_dtek_fallback import (
     source_poll_due,
     source_poll_interval,
     validate_dtek_local_proxy_url,
+    validate_local_provider_proxy_url,
+    validate_provider_proxy_required,
+    create_provider_proxy_session,
+    ProviderProxySession,
     svitlo_proxy_group_slots,
     svitlo_proxy_timestamp,
     select_latest_candidates,
@@ -579,37 +583,79 @@ if __name__ == "__main__":
 
 
 
-class DtekLocalProxyTests(unittest.TestCase):
-    def test_accepts_loopback_proxy_from_power_outage_bot_pattern(self):
-        self.assertEqual(
-            validate_dtek_local_proxy_url("http://127.0.0.1:18890"),
-            "http://127.0.0.1:18890",
-        )
-        self.assertEqual(
-            validate_dtek_local_proxy_url("http://127.0.0.1:18890/"),
-            "http://127.0.0.1:18890",
-        )
+class ProviderProxyTests(unittest.TestCase):
+    def test_accepts_loopback_proxy_like_upstream_provider_proxy(self):
+        for env_name in ("DTEK_PROVIDER_PROXY_URL", "YASNO_PROVIDER_PROXY_URL"):
+            self.assertEqual(
+                validate_local_provider_proxy_url("http://127.0.0.1:18890", env_name),
+                "http://127.0.0.1:18890",
+            )
+            self.assertEqual(
+                validate_local_provider_proxy_url("http://127.0.0.1:18890/", env_name),
+                "http://127.0.0.1:18890",
+            )
 
     def test_empty_proxy_configuration_keeps_existing_direct_path(self):
         self.assertIsNone(validate_dtek_local_proxy_url(""))
-        self.assertIsNone(validate_dtek_local_proxy_url(None))
+        self.assertIsNone(validate_local_provider_proxy_url(None, "YASNO_PROVIDER_PROXY_URL"))
 
     def test_rejects_non_loopback_or_credentialed_proxy_urls(self):
-        for value in (
-            "http://proxy.example.com:18890",
-            "https://127.0.0.1:18890",
-            "http://192.168.1.10:18890",
-            "http://user:pass@127.0.0.1:18890",
-            "http://127.0.0.1:0",
-            "http://127.0.0.1:18890/path",
-        ):
-            with self.subTest(value=value):
-                with self.assertRaises(ValueError):
-                    validate_dtek_local_proxy_url(value)
+        for env_name in ("DTEK_PROVIDER_PROXY_URL", "YASNO_PROVIDER_PROXY_URL"):
+            for value in (
+                "http://proxy.example.com:18890",
+                "https://127.0.0.1:18890",
+                "http://192.168.1.10:18890",
+                "http://user:pass@127.0.0.1:18890",
+                "http://127.0.0.1:0",
+                "http://127.0.0.1:18890/path",
+                "http://127.0.0.1:18890/?x=1",
+                "http://127.0.0.1:18890/#fragment",
+            ):
+                with self.subTest(value=value, env_name=env_name):
+                    with self.assertRaises(ValueError):
+                        validate_local_provider_proxy_url(value, env_name)
 
-    def test_proxy_session_routes_only_official_dtek_host(self):
+    def test_required_proxy_flag_matches_upstream_fail_closed_behavior(self):
+        self.assertTrue(validate_provider_proxy_required("true", "DTEK_PROVIDER_PROXY_REQUIRED"))
+        self.assertTrue(validate_provider_proxy_required(" TRUE ", "YASNO_PROVIDER_PROXY_REQUIRED"))
+        self.assertFalse(validate_provider_proxy_required("false", "DTEK_PROVIDER_PROXY_REQUIRED"))
+        self.assertFalse(validate_provider_proxy_required("", "YASNO_PROVIDER_PROXY_REQUIRED"))
+        with self.assertRaises(ValueError):
+            validate_provider_proxy_required("sometimes", "DTEK_PROVIDER_PROXY_REQUIRED")
+
+    def test_required_proxy_without_endpoint_refuses_direct_request(self):
+        source = SimpleNamespace(name="DTEK DNEM", hosts={"www.dtek-dnem.com.ua"})
+        with self.assertRaisesRegex(ValueError, "refusing a direct provider request"):
+            create_provider_proxy_session(
+                object(),
+                source,
+                {"DTEK_PROVIDER_PROXY_REQUIRED": "true"},
+            )
+
+    def test_unconfigured_provider_keeps_the_original_session(self):
+        base = object()
+        dtek = SimpleNamespace(name="DTEK DNEM", hosts={"www.dtek-dnem.com.ua"})
+        yasno = SimpleNamespace(name="YASNO 3/301", hosts={"api.yasno.ua"})
+        self.assertIs(create_provider_proxy_session(base, dtek, {}), base)
+        self.assertIs(create_provider_proxy_session(base, yasno, {}), base)
+
+    def test_dtek_and_yasno_proxy_configuration_is_independent(self):
+        base = object()
+        dtek = SimpleNamespace(name="DTEK DNEM", hosts={"www.dtek-dnem.com.ua"})
+        yasno = SimpleNamespace(name="YASNO 3/301", hosts={"api.yasno.ua"})
+        dtek_session = create_provider_proxy_session(
+            base, dtek, {"DTEK_PROVIDER_PROXY_URL": "http://127.0.0.1:18890"}
+        )
+        yasno_session = create_provider_proxy_session(
+            base, yasno, {"YASNO_PROVIDER_PROXY_URL": "http://127.0.0.1:18891"}
+        )
+        self.assertIsInstance(dtek_session, ProviderProxySession)
+        self.assertIsInstance(yasno_session, ProviderProxySession)
+        self.assertEqual(dtek_session._proxy_url, "http://127.0.0.1:18890")
+        self.assertEqual(yasno_session._proxy_url, "http://127.0.0.1:18891")
+
+    def test_proxy_session_routes_only_hosts_declared_for_that_provider(self):
         import asyncio
-        from merge_dtek_fallback import DtekLocalProxySession
 
         class FakeSession:
             def __init__(self):
@@ -621,10 +667,28 @@ class DtekLocalProxyTests(unittest.TestCase):
 
         async def run():
             base = FakeSession()
-            wrapped = DtekLocalProxySession(base, "http://127.0.0.1:18890")
+            wrapped = ProviderProxySession(
+                base,
+                "http://127.0.0.1:18890",
+                {"www.dtek-dnem.com.ua"},
+                "DTEK DNEM",
+            )
             await wrapped.request("GET", "https://www.dtek-dnem.com.ua/ua/shutdowns")
+            await wrapped.request("GET", "https://api.yasno.ua/")
             await wrapped.request("GET", "https://dtek-api.svitlo-proxy.workers.dev/")
             self.assertEqual(base.calls[0][2]["proxy"], "http://127.0.0.1:18890")
             self.assertNotIn("proxy", base.calls[1][2])
+            self.assertNotIn("proxy", base.calls[2][2])
 
         asyncio.run(run())
+
+    def test_non_provider_sources_are_never_wrapped(self):
+        base = object()
+        mirror = SimpleNamespace(name="Svitlo DTEK proxy", hosts={"dtek-api.svitlo-proxy.workers.dev"})
+        reserve = SimpleNamespace(name="outage-data-ua dnipro", hosts={"outage-data-ua.example"})
+        env = {
+            "DTEK_PROVIDER_PROXY_URL": "http://127.0.0.1:18890",
+            "YASNO_PROVIDER_PROXY_URL": "http://127.0.0.1:18891",
+        }
+        self.assertIs(create_provider_proxy_session(base, mirror, env), base)
+        self.assertIs(create_provider_proxy_session(base, reserve, env), base)

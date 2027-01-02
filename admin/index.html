@@ -172,7 +172,7 @@ async function sendEmergencyCommand(action){
    throw new Error(messages[result.error]||result.message||"Не вдалося передати команду.");
   }
   const deliveryNote=result.dispatched
-   ?"Швидку обробку запущено."
+   ?"Запит передано до GitHub Actions для швидкої обробки."
    :(result.message||"Команда збережена в черзі й буде підхоплена автоматичною перевіркою.");
   emergencyActionStatusEl.textContent=(action==="activate"?"Команду ввімкнення":"Команду вимкнення")+" прийнято. "+deliveryNote+" Статус зміниться після обробки та публікації schedule.json.";
  }catch(error){

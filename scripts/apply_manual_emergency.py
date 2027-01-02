@@ -21,7 +21,7 @@ def parse_requested_at(value: str) -> datetime:
     return parsed.astimezone(TZ)
 
 
-def apply_manual_emergency(schedule: dict, action: str, requested_at: datetime) -> dict:
+def apply_manual_emergency(schedule: dict, action: str, requested_at: datetime, request_id: str = "") -> dict:
     if action not in {"activate", "deactivate"}:
         raise ValueError("action must be activate or deactivate")
     if not isinstance(schedule, dict):
@@ -48,6 +48,7 @@ def apply_manual_emergency(schedule: dict, action: str, requested_at: datetime) 
             "manual": True,
             "manualAction": "activate",
             "manualRequestedAt": requested_at.isoformat(),
+            "manualRequestId": request_id,
         }
     else:
         updated = {
@@ -60,6 +61,7 @@ def apply_manual_emergency(schedule: dict, action: str, requested_at: datetime) 
             "manual": True,
             "manualAction": "deactivate",
             "manualRequestedAt": requested_at.isoformat(),
+            "manualRequestId": request_id,
         }
 
     schedule["emergencyStatus"] = updated
@@ -71,7 +73,7 @@ def main() -> None:
     requested_raw = os.environ.get("MANUAL_EMERGENCY_REQUESTED_AT", "").strip()
     requested_at = parse_requested_at(requested_raw)
     schedule = json.loads(PATH.read_text(encoding="utf-8"))
-    updated = apply_manual_emergency(schedule, action, requested_at)
+    request_id = os.environ.get("MANUAL_EMERGENCY_REQUEST_ID", "").strip()\n    if not request_id:\n        raise ValueError("request_id is required")\n    updated = apply_manual_emergency(schedule, action, requested_at, request_id)
 
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:
         tmp.write(json.dumps(updated, ensure_ascii=False, separators=(",", ":")) + "\n")

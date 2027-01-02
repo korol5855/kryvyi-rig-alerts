@@ -147,7 +147,7 @@ async function sendOne(record, change, env) {
     body = "Перегляньте актуальний розклад.";
   } else if (kind === "emergency_started") {
     title = "🚨 Введено екстрені відключення";
-    body = "Плановий графік тимчасово не діє. Стежте за оперативними оновленнями KR Alerts.";
+    body = "Погодинний графік не діє. Стежте за оперативними оновленнями KR Alerts.";
   } else if (kind === "emergency_cancelled") {
     title = "✅ Екстрені відключення скасовано";
     body = "Плановий графік знову діє. Перевірте актуальний розклад своєї групи.";
@@ -380,7 +380,7 @@ export async function onRequestPost({ request, env }) {
                 body = change.body;
               } else if (kind === "emergency_started") {
                 title = "🚨 Введено екстрені відключення";
-                body = "Плановий графік тимчасово не діє. Стежте за оперативними оновленнями KR Alerts.";
+                body = "Погодинний графік не діє. Стежте за оперативними оновленнями KR Alerts.";
               } else if (kind === "emergency_cancelled") {
                 title = "✅ Екстрені відключення скасовано";
                 body = "Плановий графік знову діє. Перевірте актуальний розклад своєї групи.";

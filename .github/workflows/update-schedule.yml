@@ -246,7 +246,7 @@ jobs:
           DTEK_PROVIDER_PROXY_REQUIRED: ${{ secrets.DTEK_PROVIDER_PROXY_REQUIRED }}
           YASNO_PROVIDER_PROXY_URL: ${{ secrets.YASNO_PROVIDER_PROXY_URL }}
           YASNO_PROVIDER_PROXY_REQUIRED: ${{ secrets.YASNO_PROVIDER_PROXY_REQUIRED }}
-          DTEK_DATA_API_BASE_URL: ${{ secrets.DTEK_DATA_API_BASE_URL }}
+          DTEK_DATA_API_BASE_URL: ${{ vars.DTEK_DATA_API_BASE_URL || secrets.DTEK_DATA_API_BASE_URL }}
           DTEK_DATA_API_SERVICE_TOKEN: ${{ secrets.DTEK_DATA_API_SERVICE_TOKEN }}
         run: |
           set -euo pipefail

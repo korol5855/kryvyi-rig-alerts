@@ -242,6 +242,7 @@ jobs:
         id: schedule_sources
         env:
           SCHEDULED_AT: ${{ github.event.client_payload.scheduled_at }}
+          DTEK_PROVIDER_PROXY_URL: ${{ secrets.DTEK_PROVIDER_PROXY_URL }}
         run: |
           set -euo pipefail
           python scripts/merge_dtek_fallback.py

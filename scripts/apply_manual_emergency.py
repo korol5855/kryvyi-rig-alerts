@@ -29,10 +29,16 @@ def apply_manual_emergency(schedule: dict, action: str, requested_at: datetime) 
 
     current = schedule.get("emergencyStatus")
     current = current if isinstance(current, dict) else {}
-    date_text = str(current.get("date") or requested_at.date().isoformat())[:10]
+    current_active = current.get("active") is True
+    existing_date = str(current.get("date") or "")[:10]
+    date_text = (
+        existing_date if current_active and existing_date
+        else requested_at.date().isoformat()
+    )
 
     # Retain the active event's date on manual cancellation so the resulting
-    # global push is tied to the same emergency episode.
+    # global push is tied to the same emergency episode. A fresh activation
+    # after a previous cancellation starts a new event dated today.
     if action == "activate":
         updated = {
             "active": True,

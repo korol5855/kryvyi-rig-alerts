@@ -17,8 +17,17 @@ KR Alerts site, Telegram publisher and existing schedule-merging logic.
 
 ## Railway service settings
 
-Deploy this repository from branch `deploy/dtek-data-api-railway`; Railway reads
-`railway.toml` and builds the Dockerfile above.
+The service and volume are declared in the current Railway IaC file at
+`.railway/railway.ts` (the old `railway.toml` format stopped being accepted
+for new services on 2027-01-01). Install the pinned authoring dependencies with
+`npm install`, then use Railway CLI `railway config plan` to preview the
+service and persistent-volume changes before applying them. The IaC places the
+service and its 1 GiB volume in `europe-west4`, mounts the volume at `/data`,
+and schedules daily volume backups.
+
+The GitHub source is the `main` branch so the deployed service builds the
+merged deployment code. The Dockerfile path is
+`deploy/power-outage-api/Dockerfile`.
 
 Create a **persistent volume mounted at `/data`** before treating the service as
 production-ready. SQLite databases, browser state, admin password and backups are

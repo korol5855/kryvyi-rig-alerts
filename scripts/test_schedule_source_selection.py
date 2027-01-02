@@ -421,18 +421,18 @@ class MultiSourceSelectionTests(unittest.TestCase):
         ]
         self.assertEqual(
             [source_poll_interval(source) for source in sources],
-            [60, 300, 300, 60, 900],
+            [60, 120, 120, 60, 120],
         )
 
-    def test_dtek_and_mirror_are_polled_on_their_five_minute_boundary(self):
+    def test_dtek_and_mirror_are_polled_on_their_two_minute_boundary(self):
         dtek = SimpleNamespace(name="DTEK DNEM", min_interval=300)
         mirror = SimpleNamespace(name="outage-data-ua dnipro", min_interval=300)
         one_minute = "1970-01-01T00:01:00+00:00"
-        five_minutes = "1970-01-01T00:05:00+00:00"
+        two_minutes = "1970-01-01T00:02:00+00:00"
         for source in (dtek, mirror):
             interval = source_poll_interval(source)
             self.assertFalse(source_poll_due("repository_dispatch", one_minute, interval))
-            self.assertTrue(source_poll_due("repository_dispatch", five_minutes, interval))
+            self.assertTrue(source_poll_due("repository_dispatch", two_minutes, interval))
 
     def test_yasno_is_polled_every_minute(self):
         source = SimpleNamespace(name="YASNO 3/301", min_interval=180)
@@ -507,15 +507,15 @@ class MultiSourceSelectionTests(unittest.TestCase):
             ),
             (
                 SimpleNamespace(name="DTEK DNEM", min_interval=300),
-                "1970-01-01T00:05:38+00:00",
-                "1970-01-01T00:04:38+00:00",
-                300,
+                "1970-01-01T00:02:38+00:00",
+                "1970-01-01T00:01:38+00:00",
+                120,
             ),
             (
                 SimpleNamespace(name="outage-data-ua dnipro", min_interval=300),
-                "1970-01-01T00:05:38+00:00",
-                "1970-01-01T00:04:38+00:00",
-                300,
+                "1970-01-01T00:02:38+00:00",
+                "1970-01-01T00:01:38+00:00",
+                120,
             ),
             (
                 SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60),

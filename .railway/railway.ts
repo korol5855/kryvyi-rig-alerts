@@ -1,5 +1,9 @@
 import { defineRailway, github, project, service, volume } from "railway/iac";
 
+// This partial owns only the DTEK API and its data volume; it cannot remove
+// unrelated resources from an existing Railway environment.
+export const partial = "kr-alerts-dtek-api";
+
 export default defineRailway(() => {
   // Keep the API and its persistent volume in the same European region.
   const data = volume("dtek-data", {

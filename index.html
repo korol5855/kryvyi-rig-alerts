@@ -2130,7 +2130,7 @@ async function fetchJson(url,fallbackUrl){
 }
 const EXPECTED_SCHEDULE_GROUPS=Array.from({length:18},(_,i)=>(i+1)+'.1');
 function scheduleRevision(value){
- const stamps=[value?.updatedOn];
+ const stamps=[value?.updatedOn,value?.emergencyStatus?.updatedOn,value?.emergencyStatus?.cancelledOn];
  for(const key of EXPECTED_SCHEDULE_GROUPS){
   const group=value?.[key];
   stamps.push(group?.updatedOn,group?.today?.updatedOn,group?.today?.sourceUpdatedOn,

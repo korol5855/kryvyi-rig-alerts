@@ -340,6 +340,7 @@ def should_replace_day(schedule, day_key, date_text, candidate_updated_at):
 SOURCE_TIE_PRIORITY = {
     # Prefer the central DTEK Data API when it confirms the same publication.
     "DTEK Data API": 45,
+    "DTEK Railway bridge": 38,
     # For an identical provider publication timestamp prefer DTEK's own sources.
     "DTEK DNEM": 40,
     "Svitlo DTEK proxy": 35,
@@ -349,6 +350,8 @@ SOURCE_TIE_PRIORITY = {
 
 
 SVITLO_DTEK_PROXY_URL = "https://dtek-api.svitlo-proxy.workers.dev/"
+DTEK_RAILWAY_BRIDGE_URL = "https://dtek-svitlo-bridge-production.up.railway.app/schedule30"
+DTEK_RAILWAY_BRIDGE_HOST = "dtek-svitlo-bridge-production.up.railway.app"
 SVITLO_DTEK_PROXY_MAX_AGE = timedelta(minutes=20)
 
 
@@ -388,13 +391,150 @@ def svitlo_proxy_group_slots(group_days, date_text):
     return slots
 
 
+def dtek_railway_bridge_candidates(payload, now, wanted):
+    """Parse Railway's validated 30-minute DTEK bridge without flattening half-hour changes."""
+    from ua_outages.models import DaySchedule, Slot, outages_from_slots
+
+    if not isinstance(payload, dict):
+        print("DTEK Railway bridge: rejected — response is not a JSON object.")
+        return {}
+    if payload.get("regionId") != "dnipropetrovsk":
+        print("DTEK Railway bridge: rejected — unexpected region.")
+        return {}
+    if payload.get("source") != "svitlo-dtek-proxy" or payload.get("slotMinutes") != 30:
+        print("DTEK Railway bridge: rejected — unexpected source or slot size.")
+        return {}
+
+    updated_at = parse_source_time(payload.get("lastUpdated"))
+    if updated_at is None:
+        print("DTEK Railway bridge: rejected — no trustworthy upstream timestamp.")
+        return {}
+    age = now.astimezone(TZ) - updated_at.astimezone(TZ)
+    if age < timedelta(minutes=-2) or age > SVITLO_DTEK_PROXY_MAX_AGE:
+        print(
+            "DTEK Railway bridge: rejected — snapshot is stale or future-dated "
+            f"({int(age.total_seconds())} seconds old)."
+        )
+        return {}
+
+    raw_days = payload.get("schedule")
+    if not isinstance(raw_days, dict):
+        print("DTEK Railway bridge: rejected — dated schedule is missing.")
+        return {}
+
+    found = {}
+    for day in sorted(wanted):
+        date_text = day.isoformat()
+        raw_groups = raw_days.get(date_text)
+        if not isinstance(raw_groups, dict) or set(raw_groups) != set(GROUPS):
+            print(f"DTEK Railway bridge: {day} rejected — not all 18 groups are present.")
+            continue
+
+        parsed_groups = {}
+        invalid_groups = []
+        for group in GROUPS:
+            entry = raw_groups.get(group)
+            if not isinstance(entry, dict):
+                invalid_groups.append(group)
+                continue
+            if (
+                entry.get("status") != "ScheduleApplies"
+                or str(entry.get("date", ""))[:10] != date_text
+                or entry.get("source") != "svitlo-dtek-proxy"
+                or parse_source_time(entry.get("sourceUpdatedOn")) != updated_at
+            ):
+                invalid_groups.append(group)
+                continue
+
+            intervals = entry.get("slots")
+            if not isinstance(intervals, list) or not intervals:
+                invalid_groups.append(group)
+                continue
+
+            cells = [None] * 48
+            cursor = 0
+            valid = True
+            for interval in intervals:
+                if not isinstance(interval, dict):
+                    valid = False
+                    break
+                start = interval.get("start")
+                end = interval.get("end")
+                kind = interval.get("type")
+                if (
+                    isinstance(start, bool) or not isinstance(start, int)
+                    or isinstance(end, bool) or not isinstance(end, int)
+                    or start != cursor
+                    or end <= start or end > 1440
+                    or start % 30 or end % 30
+                    or kind not in {"Definite", "NotPlanned"}
+                ):
+                    valid = False
+                    break
+                value = Slot.OFF if kind == "Definite" else Slot.ON
+                for index in range(start // 30, end // 30):
+                    if cells[index] is not None:
+                        valid = False
+                        break
+                    cells[index] = value
+                if not valid:
+                    break
+                cursor = end
+
+            if not valid or cursor != 1440 or any(value is None for value in cells):
+                invalid_groups.append(group)
+                continue
+            parsed_groups[group] = outages_from_slots(day, cells)
+
+        if invalid_groups:
+            print(
+                f"DTEK Railway bridge: {day} rejected — incomplete or invalid groups "
+                f"{', '.join(invalid_groups)}."
+            )
+            continue
+
+        day_schedule = DaySchedule(
+            day=day,
+            updated_at=updated_at,
+            groups=parsed_groups,
+        )
+        complete, reason = day_is_complete(day_schedule)
+        if not complete:
+            print(f"DTEK Railway bridge: {day} rejected — {reason}")
+            continue
+
+        found[day] = (day_schedule, "DTEK Railway bridge", False)
+        print(
+            f"DTEK Railway bridge: complete 18-group, 30-minute candidate for {day}; "
+            f"upstream publication {updated_at.isoformat()}."
+        )
+
+    return found
+
+
 async def query_svitlo_dtek_proxy(session, now, wanted):
-    """Fetch Dnipro DTEK's schedule from the independent Svitlo Cloudflare proxy."""
+    """Prefer the Railway DTEK bridge; retain the independent direct mirror as a reserve."""
     import json
 
     from ua_outages import EMERGENCY
     from ua_outages.http import Fetcher
     from ua_outages.models import DaySchedule, Slot, outages_from_slots
+
+    bridge_http = Fetcher(session, {DTEK_RAILWAY_BRIDGE_HOST}, timeout=35)
+    try:
+        bridge_response = await bridge_http.get(
+            DTEK_RAILWAY_BRIDGE_URL,
+            headers={"Accept": "application/json"},
+        )
+        bridge_candidates = dtek_railway_bridge_candidates(bridge_response.json(), now, wanted)
+        if bridge_candidates:
+            return bridge_candidates
+        print("DTEK Railway bridge: no complete candidate; trying the independent direct mirror.")
+    except Exception as exc:
+        print(
+            "DTEK Railway bridge unavailable — trying the independent direct mirror: "
+            f"{type(exc).__name__}: {exc}"
+        )
 
     host = "dtek-api.svitlo-proxy.workers.dev"
     http = Fetcher(session, {host}, timeout=25)
@@ -571,6 +711,8 @@ def source_label(source_name):
     name = str(source_name).strip().lower()
     if name == "multi-source":
         return "multi-source"
+    if name == "dtek railway bridge":
+        return "dtek-railway"
     if name.startswith("yasno"):
         return "yasno"
     if name.startswith("dtek"):

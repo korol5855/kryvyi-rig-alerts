@@ -455,9 +455,11 @@ class MultiSourceSelectionTests(unittest.TestCase):
             interval = source_poll_interval(source)
             self.assertEqual(interval, source.min_interval)
             self.assertTrue(source_poll_due("repository_dispatch", scheduled_at, interval))
-            self.assertFalse(source_poll_due(
-                "repository_dispatch", before_boundary, interval
-            ))
+            # A one-minute source is due on every minute boundary by definition.
+            if interval > 60:
+                self.assertFalse(source_poll_due(
+                    "repository_dispatch", before_boundary, interval
+                ))
 
     def test_dispatch_seconds_do_not_prevent_minute_boundary_polling(self):
         three_minutes_plus_38s = "1970-01-01T00:03:38+00:00"

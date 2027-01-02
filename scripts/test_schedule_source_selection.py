@@ -137,10 +137,8 @@ class EmergencyAndScheduleSelectionTests(unittest.TestCase):
         self.assertEqual(result.groups, {})
 
     def test_newer_explicit_emergency_clear_is_preserved(self):
-        schedule = EmergencyAwareSchedule(
-            FakeDay(updated_at=parse_source_time("2026-12-07T10:05:00+02:00")),
-            False,
-        )
+        schedule = FakeDay(updated_at=parse_source_time("2026-12-07T10:05:00+02:00"))
+        schedule.emergency_status = False
         emergency = self._emergency_signal("2026-12-07T10:00:00+02:00")
         selected = select_schedule_and_emergency_candidates([
             (SimpleNamespace(name="Svitlo DTEK proxy"), {

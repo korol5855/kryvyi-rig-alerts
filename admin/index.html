@@ -17,6 +17,22 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 
 .status-panel{display:block;margin-top:20px;padding:15px;border:1px solid var(--line);border-radius:14px;background:#0b1724}
 .status-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.status-head h2{font-size:17px;margin:0}.status-head button{width:auto;margin:0;padding:8px 11px;font-size:12px}
+.emergency-panel{display:block;margin:18px 0 16px;padding:15px;border:1px solid #57323d;border-radius:14px;background:linear-gradient(145deg,#1a1722,#111925)}
+.emergency-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.emergency-panel-head h2{font-size:16px;margin:0}
+.emergency-panel-head button{width:auto;margin:0;padding:7px 10px;font-size:12px}
+.emergency-state{padding:11px 12px;border:1px solid #344257;border-radius:10px;background:#091321}
+.emergency-state span,.emergency-state small{display:block;color:var(--muted);font-size:11px}
+.emergency-state strong{display:block;margin:4px 0;font-size:14px;line-height:1.35}
+.emergency-state strong.active{color:#ff929b}
+.emergency-state strong.inactive{color:#64ddb0}
+.emergency-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.emergency-actions button{min-width:0;margin:0;padding:10px 7px;line-height:1.25;font-size:12px}
+#emergencyActivate{border-color:#9b4655;background:#49242e;color:#ffdce1}
+#emergencyDeactivate{border-color:#277c66;background:#12372f;color:#b8f5dd}
+.emergency-note{margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.45}
+.emergency-action-status{min-height:18px;margin:8px 0 0;color:#9be8ff;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:350px){.emergency-actions{grid-template-columns:1fr}}
 .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.status-item{min-width:0;padding:10px;border:1px solid #263d52;border-radius:10px;background:#091321}.status-item span,.status-item small{display:block;color:var(--muted);font-size:11px}.status-item strong{display:block;margin:5px 0;font-size:13px;overflow-wrap:anywhere}.ok{color:#49e0a7}.warn{color:#ffc36b}.bad{color:#ff8995}
 @media(max-width:360px){.status-grid{grid-template-columns:1fr}}
 
@@ -56,6 +72,23 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
  <section class="tools" id="tools">
   <h1>Доступ підтверджено</h1>
   <p class="muted">Адміністративна сесія активна.</p>
+  <section class="emergency-panel" aria-labelledby="emergencyPanelTitle">
+   <div class="emergency-panel-head">
+    <h2 id="emergencyPanelTitle">🚨 Екстрені відключення</h2>
+    <button id="refreshEmergency" type="button">Оновити</button>
+   </div>
+   <div class="emergency-state">
+    <span>Поточний статус</span>
+    <strong id="emergencyCurrentStatus">Перевіряємо…</strong>
+    <small id="emergencyCurrentInfo">Завантажуємо emergencyStatus із schedule.json</small>
+   </div>
+   <div class="emergency-actions">
+    <button id="emergencyActivate" type="button">🚨 Увімкнути вручну</button>
+    <button id="emergencyDeactivate" type="button">✅ Вимкнути вручну</button>
+   </div>
+   <p class="emergency-note">Ручний статус зберігається до наступного нового підтвердження від джерела. Після такого підтвердження керування автоматично повертається системі.</p>
+   <p class="emergency-action-status" id="emergencyActionStatus" role="status" aria-live="polite"></p>
+  </section>
   <a class="link" href="./diagnostics.html">Відкрити центр діагностики</a>
   <a class="link" href="./appearance.html">Редактор оформлення сайту</a>
   <a class="link" href="../export-studio.html">Відкрити Export Studio</a>
@@ -68,7 +101,7 @@ button:disabled{opacity:.55;cursor:wait}.status{min-height:22px;margin:12px 0 0;
 const login=document.getElementById("login"),tools=document.getElementById("tools"),statusEl=document.getElementById("status"),submit=document.getElementById("submit");
 
 async function checkSession(){
- try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block"}}
+ try{const r=await fetch("../api/admin/session",{cache:"no-store",credentials:"include"});const d=await r.json();if(d.authenticated){login.style.display="none";tools.style.display="block";refreshEmergencyStatus()}}
  catch{}
 }
 document.getElementById("loginForm").addEventListener("submit",async event=>{
@@ -77,13 +110,78 @@ document.getElementById("loginForm").addEventListener("submit",async event=>{
   const r=await fetch("../api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({password:document.getElementById("password").value,remember:document.getElementById("remember").checked})});
   const d=await r.json();
   if(!r.ok||!d.ok){throw new Error(r.status===503?"Адміністративний доступ ще не налаштовано на сервері.":r.status===401?"Неправильний пароль.":"Не вдалося виконати вхід.");}
-  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";
+  document.getElementById("password").value="";login.style.display="none";tools.style.display="block";refreshEmergencyStatus();
  }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
  finally{submit.disabled=false}
 });
 document.getElementById("logout").addEventListener("click",async()=>{
  await fetch("../api/admin/logout",{method:"POST",credentials:"include"});tools.style.display="none";login.style.display="block";document.getElementById("toolStatus").textContent="Сесію завершено.";
 });
+const emergencyStatusEl=document.getElementById("emergencyCurrentStatus");
+const emergencyInfoEl=document.getElementById("emergencyCurrentInfo");
+const emergencyActionStatusEl=document.getElementById("emergencyActionStatus");
+const emergencyActivateBtn=document.getElementById("emergencyActivate");
+const emergencyDeactivateBtn=document.getElementById("emergencyDeactivate");
+const emergencyRefreshBtn=document.getElementById("refreshEmergency");
+
+async function refreshEmergencyStatus(){
+ if(!emergencyStatusEl)return;
+ emergencyStatusEl.textContent="Перевіряємо…";
+ emergencyStatusEl.className="";
+ try{
+  const response=await fetch("../schedule.json?emergency_status="+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const data=await response.json();
+  const state=data&&data.emergencyStatus&&typeof data.emergencyStatus==="object"?data.emergencyStatus:null;
+  const active=state?.active===true;
+  const manual=state?.manual===true;
+  emergencyStatusEl.textContent=active
+   ?(manual?"АКТИВНІ · УВІМКНЕНО ВРУЧНУ":"АКТИВНІ · АВТОМАТИЧНО")
+   :(manual?"НЕАКТИВНІ · ВИМКНЕНО ВРУЧНУ":(state?"НЕАКТИВНІ · АВТОМАТИЧНО":"НЕАКТИВНІ · НЕМАЄ СИГНАЛУ"));
+  emergencyStatusEl.className=active?"active":"inactive";
+  const details=[];
+  if(state?.date)details.push("Дата події: "+state.date);
+  if(state?.source)details.push("Джерело: "+state.source);
+  if(state?.cancelledBy&&!active)details.push("Скасування: "+state.cancelledBy);
+  emergencyInfoEl.textContent=details.join(" · ")||"У schedule.json немає активного сигналу.";
+ }catch(error){
+  emergencyStatusEl.textContent="Не вдалося отримати статус";
+  emergencyStatusEl.className="";
+  emergencyInfoEl.textContent=String(error.message||error);
+ }
+}
+
+async function sendEmergencyCommand(action){
+ const buttons=[emergencyActivateBtn,emergencyDeactivateBtn,emergencyRefreshBtn].filter(Boolean);
+ buttons.forEach(button=>button.disabled=true);
+ emergencyActionStatusEl.textContent="Передаємо команду автоматизації…";
+ try{
+  const response=await fetch("../api/admin/emergency",{
+   method:"POST",credentials:"include",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({action})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.queued){
+   const messages={
+    github_server_token_not_configured:"На сервері не налаштований GitHub token.",
+    unauthorized:"Адміністративна сесія завершилась. Увійдіть знову.",
+    invalid_action:"Невідома команда.",
+    github_dispatch_failed:"GitHub не прийняв команду."
+   };
+   throw new Error(messages[result.error]||result.message||"Не вдалося передати команду.");
+  }
+  emergencyActionStatusEl.textContent=(action==="activate"?"Команду ввімкнення":"Команду вимкнення")+" передано автоматизації. Статус зміниться після обробки та публікації schedule.json.";
+ }catch(error){
+  emergencyActionStatusEl.textContent="Помилка: "+String(error.message||error);
+ }finally{
+  buttons.forEach(button=>button.disabled=false);
+  await refreshEmergencyStatus();
+ }
+}
+emergencyActivateBtn?.addEventListener("click",()=>sendEmergencyCommand("activate"));
+emergencyDeactivateBtn?.addEventListener("click",()=>sendEmergencyCommand("deactivate"));
+emergencyRefreshBtn?.addEventListener("click",refreshEmergencyStatus);
 document.getElementById("checkSystem")?.addEventListener("click",runSystemCheck);
 document.getElementById("checkWorkflows")?.addEventListener("click",runWorkflowCheck);
 async function runWorkflowCheck(){

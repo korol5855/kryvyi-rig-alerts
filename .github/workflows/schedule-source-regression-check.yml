@@ -39,6 +39,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Install schedule source parsers
+        run: python -m pip install --disable-pip-version-check -r requirements-dtek-parser.txt
       - name: Compile schedule scripts
         run: python -m py_compile scripts/merge_dtek_fallback.py scripts/sanitize_schedule_dates.py scripts/validate_schedule.py
       - name: Test schedule source selection, emergency handling, and calendar dates

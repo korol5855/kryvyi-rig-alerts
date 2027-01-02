@@ -1,0 +1,9 @@
+{
+  "name": "kr-alerts-dtek-deployment",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "railway": "3.26.0",
+    "typescript": "5.9.3"
+  }
+}

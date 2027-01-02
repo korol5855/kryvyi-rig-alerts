@@ -1,0 +1,16 @@
+diff --git a/crates/fetchers-rs/src/port/api/browser.rs b/crates/fetchers-rs/src/port/api/browser.rs
+--- a/crates/fetchers-rs/src/port/api/browser.rs
++++ b/crates/fetchers-rs/src/port/api/browser.rs
+@@ -2087,4 +2087,11 @@
+                 }
+             }
+-            let switch = proxy_enabled && super::browser_connection_failed(last_error.as_ref());
++            // DTEK's Imperva/Incapsula challenge can return a page without
++            // DisconSchedule rather than a transport error. Retry that explicit
++            // stub-page ParseError through the Ukrainian proxy pool as well.
++            let switch = proxy_enabled
++                && (super::browser_connection_failed(last_error.as_ref())
++                    || last_error
++                        .as_ref()
++                        .is_some_and(|error| error.class == "ParseError"));
+             let will_retry = attempt + 1 < total || proxy_enabled;

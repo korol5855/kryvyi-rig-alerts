@@ -1389,39 +1389,29 @@ def main():
 
         if emergency:
             current = schedule.get("emergencyStatus")
-            current_time = parse_source_time(current.get("updatedOn")) if isinstance(current, dict) else None
+            current_time = (
+                parse_source_time(current.get("updatedOn"))
+                if isinstance(current, dict) and current.get("active") is True
+                else parse_source_time(current.get("cancelledOn") or current.get("updatedOn"))
+                if isinstance(current, dict) else None
+            )
             candidate_time = parse_source_time(day_schedule.updated_at)
-            if current_time is not None and candidate_time is not None and candidate_time <= current_time:
-                if (
-                    isinstance(current, dict)
-                    and current.get("active") is True
-                    and str(current.get("date", ""))[:10] == date_text
-                ):
-                    for group in GROUPS:
-                        group_data = schedule.setdefault(group, {})
-                        entry = group_data.get(day_key)
-                        if (
-                            isinstance(entry, dict)
-                            and entry.get("status") == "EmergencyShutdowns"
-                            and str(entry.get("date", ""))[:10] == date_text
-                        ):
-                            group_data[day_key] = {
-                                "slots": [],
-                                "date": entry.get("date"),
-                                "status": "WaitingForSchedule",
-                            }
-                            changed += 1
-                print(f"{date_text}: emergency state is not newer than the active notice; keeping current state.")
-                continue
-            schedule["emergencyStatus"] = {
-                "active": True,
-                "date": date_text,
-                "updatedOn": day_schedule.updated_at.isoformat(),
-                "source": source_label(source_name),
-            }
-            # Migrate legacy emergency placeholders to an honest waiting state.
-            # If a schedule existed before the old implementation replaced it,
-            # only a fresh complete provider snapshot can restore those hours.
+            if (
+                current_time is None
+                or candidate_time is None
+                or candidate_time > current_time
+                or not isinstance(current, dict)
+                or current.get("active") is not True
+            ):
+                schedule["emergencyStatus"] = {
+                    "active": True,
+                    "date": date_text,
+                    "updatedOn": day_schedule.updated_at.isoformat(),
+                    "source": source_label(source_name),
+                }
+                emergency_changed = True
+
+            # Repair legacy placeholders, but never erase a real planned schedule.
             for group in GROUPS:
                 group_data = schedule.setdefault(group, {})
                 entry = group_data.get(day_key)
@@ -1436,8 +1426,25 @@ def main():
                         "status": "WaitingForSchedule",
                     }
                     changed += 1
-            emergency_changed = True
-            print(f"{date_text}: emergency state saved separately. Existing planned schedules are preserved; legacy emergency placeholders are shown as waiting until a complete schedule is republished.")
+
+            # Some upstreams publish a usable plan while the emergency flag is
+            # still active. Store those hours too; the separate emergency banner
+            # remains active and does not suppress future schedule refreshes.
+            if set(getattr(day_schedule, "groups", {})).issuperset(GROUPS):
+                replace_day, reason = should_replace_day(
+                    schedule, day_key, date_text, day_schedule.updated_at
+                )
+                print(f"{date_text}: emergency is active; schedule refresh check: {reason}")
+                if replace_day:
+                    for group in GROUPS:
+                        group_data = schedule.setdefault(group, {})
+                        group_data[day_key] = day_entry(day_schedule, group, source_name)
+                        group_data["updatedOn"] = day_schedule.updated_at.isoformat()
+                        changed += 1
+            print(
+                f"{date_text}: emergency status stored separately; planned schedule "
+                "collection and publication remain enabled."
+            )
             continue
 
         replace_day, reason = should_replace_day(
@@ -1455,7 +1462,8 @@ def main():
 
         current_emergency = schedule.get("emergencyStatus")
         if (
-            isinstance(current_emergency, dict)
+            getattr(day_schedule, "emergency_status", None) is False
+            and isinstance(current_emergency, dict)
             and current_emergency.get("active") is True
             and str(current_emergency.get("date", ""))[:10] == date_text
         ):
@@ -1469,7 +1477,7 @@ def main():
                     "cancelledBy": source_label(source_name),
                 }
                 emergency_changed = True
-                print(f"{date_text}: emergency notice cancelled by a newer complete schedule; planned schedules are active again.")
+                print(f"{date_text}: upstream explicitly cleared the emergency flag; planned schedule is active again.")
 
     if changed or emergency_changed:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".", delete=False) as tmp:

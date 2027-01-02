@@ -342,7 +342,7 @@ class MultiSourceSelectionTests(unittest.TestCase):
         self.assertIsNone(parse_source_time("2026-12-07T10:00:00"))
         self.assertIsNotNone(parse_source_time("2026-12-07T10:00:00+02:00"))
 
-    def test_all_providers_use_the_same_one_minute_poll_interval(self):
+    def test_provider_poll_intervals_respect_the_source_registry(self):
         sources = [
             SimpleNamespace(name="YASNO 3/301", min_interval=180),
             SimpleNamespace(name="DTEK DNEM", min_interval=300),
@@ -350,20 +350,30 @@ class MultiSourceSelectionTests(unittest.TestCase):
             SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60),
             SimpleNamespace(name="future fifth source", min_interval=900),
         ]
-        self.assertEqual({source_poll_interval(source) for source in sources}, {60})
-        for source in sources:
-            self.assertTrue(source_poll_due(
-                "repository_dispatch",
-                "2026-12-31T01:41:38+00:00",
-                source_poll_interval(source),
-            ))
+        self.assertEqual(
+            [source_poll_interval(source) for source in sources],
+            [180, 300, 300, 60, 900],
+        )
 
-    def test_provider_registry_intervals_do_not_delay_the_common_cycle(self):
-        one_minute = "1970-01-01T00:01:00+00:00"
+    def test_dtek_and_mirror_are_polled_on_their_five_minute_boundary(self):
         dtek = SimpleNamespace(name="DTEK DNEM", min_interval=300)
-        self.assertEqual(source_poll_interval(dtek), 60)
+        mirror = SimpleNamespace(name="outage-data-ua dnipro", min_interval=300)
+        one_minute = "1970-01-01T00:01:00+00:00"
+        five_minutes = "1970-01-01T00:05:00+00:00"
+        for source in (dtek, mirror):
+            interval = source_poll_interval(source)
+            self.assertFalse(source_poll_due("repository_dispatch", one_minute, interval))
+            self.assertTrue(source_poll_due("repository_dispatch", five_minutes, interval))
+
+    def test_yasno_is_polled_on_its_three_minute_boundary(self):
+        source = SimpleNamespace(name="YASNO 3/301", min_interval=180)
+        interval = source_poll_interval(source)
+        self.assertEqual(interval, 180)
         self.assertTrue(source_poll_due(
-            "repository_dispatch", one_minute, source_poll_interval(dtek)
+            "repository_dispatch", "1970-01-01T00:03:00+00:00", interval
+        ))
+        self.assertFalse(source_poll_due(
+            "repository_dispatch", "1970-01-01T00:04:00+00:00", interval
         ))
 
     def test_svitlo_dtek_proxy_is_polled_every_minute(self):
@@ -374,6 +384,11 @@ class MultiSourceSelectionTests(unittest.TestCase):
             "2026-12-31T01:41:38+00:00",
             source_poll_interval(source),
         ))
+
+    def test_sources_without_a_valid_interval_keep_the_one_minute_floor(self):
+        self.assertEqual(source_poll_interval(SimpleNamespace(name="unknown")), 60)
+        self.assertEqual(source_poll_interval(SimpleNamespace(min_interval="invalid")), 60)
+        self.assertEqual(source_poll_interval(SimpleNamespace(min_interval=0)), 60)
 
     def test_svitlo_proxy_timestamp_uses_worker_generation_time(self):
         timestamp = svitlo_proxy_timestamp({"timestamp": 1798677600000})

@@ -28,6 +28,7 @@ from merge_dtek_fallback import (
     select_latest_candidates,
     is_global_emergency_notice,
     dtek_data_api_candidates,
+    dtek_railway_bridge_candidates,
     validate_dtek_data_api_base_url,
     validate_dtek_data_api_service_token,
 )
@@ -63,6 +64,76 @@ class FakeDay:
 
     def outages(self, group):
         return (SimpleNamespace(possible=True),) if group in self._possible_groups else ()
+
+
+class RailwayDtekBridgeTests(unittest.TestCase):
+    def _payload(self):
+        timestamp = "2026-12-07T10:00:00+02:00"
+        groups = {}
+        for group in GROUPS:
+            if group == "1.1":
+                intervals = [
+                    {"start": 0, "end": 570, "type": "NotPlanned"},
+                    {"start": 570, "end": 600, "type": "Definite"},
+                    {"start": 600, "end": 1440, "type": "NotPlanned"},
+                ]
+            else:
+                intervals = [{"start": 0, "end": 1440, "type": "NotPlanned"}]
+            groups[group] = {
+                "slots": intervals,
+                "date": DATE + "T00:00:00+02:00",
+                "status": "ScheduleApplies",
+                "source": "svitlo-dtek-proxy",
+                "sourceUpdatedOn": timestamp,
+            }
+        return {
+            "regionId": "dnipropetrovsk",
+            "source": "svitlo-dtek-proxy",
+            "slotMinutes": 30,
+            "lastUpdated": timestamp,
+            "today": "2026-12-07",
+            "schedule": {DATE: groups},
+        }
+
+    def test_bridge_parser_preserves_a_half_hour_boundary(self):
+        payload = self._payload()
+        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
+        day = datetime.strptime(DATE, "%Y-%m-%d").date()
+
+        candidates = dtek_railway_bridge_candidates(payload, now, {day})
+
+        self.assertIn(day, candidates)
+        schedule, source_name, emergency = candidates[day]
+        self.assertEqual(source_name, "DTEK Railway bridge")
+        self.assertFalse(emergency)
+        outages = schedule.outages("1.1")
+        self.assertEqual(
+            [
+                (outage.start.hour * 60 + outage.start.minute,
+                 outage.end.hour * 60 + outage.end.minute)
+                for outage in outages
+            ],
+            [(570, 600)],
+        )
+        self.assertEqual(schedule.outages("2.1"), ())
+
+    def test_bridge_parser_rejects_incomplete_interval_coverage(self):
+        payload = self._payload()
+        payload["schedule"][DATE]["18.1"]["slots"] = [
+            {"start": 30, "end": 1440, "type": "NotPlanned"}
+        ]
+        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
+        day = datetime.strptime(DATE, "%Y-%m-%d").date()
+
+        self.assertEqual(dtek_railway_bridge_candidates(payload, now, {day}), {})
+
+    def test_bridge_parser_rejects_stale_snapshots(self):
+        payload = self._payload()
+        payload["lastUpdated"] = "2026-12-07T09:00:00+02:00"
+        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
+        day = datetime.strptime(DATE, "%Y-%m-%d").date()
+
+        self.assertEqual(dtek_railway_bridge_candidates(payload, now, {day}), {})
 
 
 class SourceUserAgentTests(unittest.TestCase):

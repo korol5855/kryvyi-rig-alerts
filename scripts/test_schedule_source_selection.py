@@ -28,10 +28,6 @@ from merge_dtek_fallback import (
     select_latest_candidates,
     source_emergency_is_newer_than_manual,
     is_global_emergency_notice,
-    dtek_data_api_candidates,
-    dtek_railway_bridge_candidates,
-    validate_dtek_data_api_base_url,
-    validate_dtek_data_api_service_token,
 )
 
 TZ = ZoneInfo("Europe/Kyiv")
@@ -67,103 +63,16 @@ class FakeDay:
         return (SimpleNamespace(possible=True),) if group in self._possible_groups else ()
 
 
-class RailwayDtekBridgeTests(unittest.TestCase):
-    def _payload(self):
-        timestamp = "2026-12-07T10:00:00+02:00"
-        groups = {}
-        for group in GROUPS:
-            if group == "1.1":
-                intervals = [
-                    {"start": 0, "end": 570, "type": "NotPlanned"},
-                    {"start": 570, "end": 600, "type": "Definite"},
-                    {"start": 600, "end": 1440, "type": "NotPlanned"},
-                ]
-            else:
-                intervals = [{"start": 0, "end": 1440, "type": "NotPlanned"}]
-            groups[group] = {
-                "slots": intervals,
-                "date": DATE + "T00:00:00+02:00",
-                "status": "ScheduleApplies",
-                "source": "svitlo-dtek-proxy",
-                "sourceUpdatedOn": timestamp,
-            }
-        return {
-            "regionId": "dnipropetrovsk",
-            "source": "svitlo-dtek-proxy",
-            "slotMinutes": 30,
-            "lastUpdated": timestamp,
-            "today": "2026-12-07",
-            "schedule": {DATE: groups},
-        }
+class SourcePollingIntervalTests(unittest.TestCase):
+    def test_yasno_interval_is_reduced_to_one_minute(self):
+        source = SimpleNamespace(name="YASNO 3/301", min_interval=300)
+        self.assertEqual(source_poll_interval(source), 60)
 
-    def test_bridge_parser_preserves_a_half_hour_boundary(self):
-        payload = self._payload()
-        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
-        day = datetime.strptime(DATE, "%Y-%m-%d").date()
-
-        candidates = dtek_railway_bridge_candidates(payload, now, {day})
-
-        self.assertIn(day, candidates)
-        schedule, source_name, emergency = candidates[day]
-        self.assertEqual(source_name, "DTEK Railway bridge")
-        self.assertFalse(emergency)
-        outages = schedule.outages("1.1")
-        self.assertEqual(
-            [
-                (outage.start.hour * 60 + outage.start.minute,
-                 outage.end.hour * 60 + outage.end.minute)
-                for outage in outages
-            ],
-            [(570, 600)],
-        )
-        self.assertEqual(schedule.outages("2.1"), ())
-
-    def test_bridge_parser_keeps_schedule_and_emergency_flag_together(self):
-        payload = self._payload()
-        payload["emergency"] = True
-        payload["lastUpdated"] = "2026-12-08T10:00:00+02:00"
-        for group in GROUPS:
-            payload["schedule"][DATE][group]["sourceUpdatedOn"] = payload["lastUpdated"]
-        now = datetime(2026, 12, 8, 10, 1, tzinfo=TZ)
-        day = datetime.strptime(DATE, "%Y-%m-%d").date()
-        candidates = dtek_railway_bridge_candidates(payload, now, {day})
-        self.assertIn(day, candidates)
-        schedule, _, emergency = candidates[day]
-        self.assertTrue(emergency)
-        self.assertTrue(schedule.emergency_status)
-        self.assertEqual(set(schedule.groups), set(GROUPS))
-        self.assertEqual(schedule.outages("1.1")[0].start.hour * 60 + schedule.outages("1.1")[0].start.minute, 570)
-
-    def test_bridge_parser_keeps_emergency_notice_when_no_schedule_is_published(self):
-        payload = self._payload()
-        payload["emergency"] = True
-        payload["lastUpdated"] = "2026-12-08T10:00:00+02:00"
-        payload["schedule"] = {}
-        now = datetime(2026, 12, 8, 10, 1, tzinfo=TZ)
-        day = datetime.strptime(DATE, "%Y-%m-%d").date()
-        candidates = dtek_railway_bridge_candidates(payload, now, {day})
-        self.assertIn(day, candidates)
-        schedule, _, emergency = candidates[day]
-        self.assertTrue(emergency)
-        self.assertEqual(schedule.groups, {})
-
-    def test_bridge_parser_rejects_incomplete_interval_coverage(self):
-        payload = self._payload()
-        payload["schedule"][DATE]["18.1"]["slots"] = [
-            {"start": 30, "end": 1440, "type": "NotPlanned"}
-        ]
-        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
-        day = datetime.strptime(DATE, "%Y-%m-%d").date()
-
-        self.assertEqual(dtek_railway_bridge_candidates(payload, now, {day}), {})
-
-    def test_bridge_parser_rejects_stale_snapshots(self):
-        payload = self._payload()
-        payload["lastUpdated"] = "2026-12-07T09:00:00+02:00"
-        now = datetime(2026, 12, 7, 10, 1, tzinfo=TZ)
-        day = datetime.strptime(DATE, "%Y-%m-%d").date()
-
-        self.assertEqual(dtek_railway_bridge_candidates(payload, now, {day}), {})
+    def test_other_provider_intervals_are_unchanged(self):
+        for name in ("DTEK DNEM", "outage-data-ua dnipro", "Svitlo DTEK proxy"):
+            with self.subTest(name=name):
+                source = SimpleNamespace(name=name, min_interval=300)
+                self.assertEqual(source_poll_interval(source), 300)
 
 
 class SourceUserAgentTests(unittest.TestCase):
@@ -727,126 +636,6 @@ class MultiSourceSelectionTests(unittest.TestCase):
             "У Дніпровському районі введені екстрені відключення. Плановий графік не діє."
         ))
 
-
-
-class DtekDataApiTests(unittest.TestCase):
-    def setUp(self):
-        self.day = datetime(2026, 12, 8, tzinfo=TZ).date()
-        self.updated = "2026-12-08T08:15:00+02:00"
-
-    def public_payload(self):
-        groups = {
-            f"GPV{number}.1": {
-                "hours": {
-                    str(hour): ("no" if hour in (7, 8, 19, 20) else "yes")
-                    for hour in range(1, 25)
-                }
-            }
-            for number in range(1, 19)
-        }
-        timestamp = int(datetime(2026, 12, 8, tzinfo=TZ).timestamp())
-        return {
-            "source_update": self.updated,
-            "slot_minutes": 60,
-            "schedule_source": {
-                "kind": "primary",
-                "name": "ДТЕК",
-                "updated_at": self.updated,
-                "confirmed": True,
-            },
-            "days": {
-                str(timestamp): {
-                    "date": "2026-12-08",
-                    "groups": groups,
-                }
-            },
-        }
-
-    def test_public_today_payload_becomes_complete_18_group_candidate(self):
-        candidates = dtek_data_api_candidates(self.public_payload(), {self.day})
-        self.assertIn(self.day, candidates)
-        schedule, source, emergency = candidates[self.day]
-        self.assertEqual(source, "DTEK Data API")
-        self.assertFalse(emergency)
-        self.assertEqual(set(schedule.groups), set(GROUPS))
-        self.assertEqual(schedule.updated_at, parse_source_time(self.updated))
-
-    def test_public_payload_rejects_missing_group(self):
-        payload = self.public_payload()
-        day = next(iter(payload["days"].values()))
-        day["groups"].pop("GPV18.1")
-        self.assertEqual(dtek_data_api_candidates(payload, {self.day}), {})
-
-    def test_public_payload_rejects_uncertain_hour(self):
-        payload = self.public_payload()
-        day = next(iter(payload["days"].values()))
-        day["groups"]["GPV8.1"]["hours"]["7"] = "maybe"
-        self.assertEqual(dtek_data_api_candidates(payload, {self.day}), {})
-
-    def test_public_payload_rejects_unconfirmed_source(self):
-        payload = self.public_payload()
-        payload["schedule_source"]["confirmed"] = False
-        self.assertEqual(dtek_data_api_candidates(payload, {self.day}), {})
-
-    def test_public_payload_requires_publication_timestamp(self):
-        payload = self.public_payload()
-        payload.pop("source_update")
-        payload["schedule_source"].pop("updated_at")
-        self.assertEqual(dtek_data_api_candidates(payload, {self.day}), {})
-
-    def test_private_bot_contract_is_supported(self):
-        public = self.public_payload()
-        public_day = next(iter(public["days"].values()))
-        timestamp = next(iter(public["days"]))
-        payload = {
-            "source_id": "dtek-dnipro",
-            "snapshot_id": 42,
-            "observed_at": "2026-12-08T08:16:00+02:00",
-            "is_stale": False,
-            "schedule_source": public["schedule_source"],
-            "fact": {"data": {timestamp: {
-                group: record["hours"] for group, record in public_day["groups"].items()
-            }}},
-            "preset": {"slot_minutes": 60},
-        }
-        candidates = dtek_data_api_candidates(payload, {self.day})
-        self.assertIn(self.day, candidates)
-        self.assertEqual(candidates[self.day][1], "DTEK Data API")
-
-    def test_private_bot_contract_rejects_stale_snapshot(self):
-        public = self.public_payload()
-        public_day = next(iter(public["days"].values()))
-        timestamp = next(iter(public["days"]))
-        payload = {
-            "source_id": "dtek-dnipro",
-            "snapshot_id": 42,
-            "is_stale": True,
-            "schedule_source": public["schedule_source"],
-            "fact": {"data": {timestamp: {
-                group: record["hours"] for group, record in public_day["groups"].items()
-            }}},
-            "preset": {"slot_minutes": 60},
-        }
-        self.assertEqual(dtek_data_api_candidates(payload, {self.day}), {})
-
-    def test_base_url_must_be_https_or_local_test_endpoint(self):
-        self.assertEqual(
-            validate_dtek_data_api_base_url("https://api.example.com/power"),
-            "https://api.example.com/power/",
-        )
-        self.assertEqual(
-            validate_dtek_data_api_base_url("http://127.0.0.1:8080"),
-            "http://127.0.0.1:8080/",
-        )
-        for value in ("http://api.example.com", "https://user:pass@example.com", "https://example.com?q=1"):
-            with self.subTest(value=value), self.assertRaises(ValueError):
-                validate_dtek_data_api_base_url(value)
-
-    def test_service_token_uses_power_outage_bot_format(self):
-        token = "dtek_service_" + ("a" * 43)
-        self.assertEqual(validate_dtek_data_api_service_token(token), token)
-        with self.assertRaises(ValueError):
-            validate_dtek_data_api_service_token("wrong-token")
 
 
 if __name__ == "__main__":

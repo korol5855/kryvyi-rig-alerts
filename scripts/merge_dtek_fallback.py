@@ -286,15 +286,16 @@ def is_global_emergency(day_schedule):
 
 
 def day_is_complete(day_schedule):
-    """Require all 18 parsed groups, no uncertain intervals and no operator warning."""
+    """Validate the timetable independently of advisory notes about emergency status.
+
+    Callers classify a confirmed network-wide emergency with is_global_emergency()
+    before using this structural check. Partial or ambiguous operator notices are
+    warnings, not a reason to throw away 18 otherwise complete hourly schedules.
+    """
     available = set(getattr(day_schedule, "groups", {}))
     unknown = set(getattr(day_schedule, "unknown", {}))
     if not set(GROUPS).issubset(available) or set(GROUPS) & unknown:
         return False, "not all 18 groups have fully parsed data"
-
-    notes = getattr(day_schedule, "notes", ()) or ()
-    if notes:
-        return False, "operator attention notice: " + " | ".join(map(str, notes))
 
     possible_groups = [
         group for group in GROUPS
@@ -304,6 +305,10 @@ def day_is_complete(day_schedule):
         return False, f"uncertain outages in {', '.join(possible_groups)}"
     if parse_source_time(getattr(day_schedule, "updated_at", None)) is None:
         return False, "source update timestamp is missing or invalid"
+
+    notes = getattr(day_schedule, "notes", ()) or ()
+    if notes:
+        return True, "all 18 groups are complete and confirmed; advisory notice retained: " + " | ".join(map(str, notes))
     return True, "all 18 groups are complete and confirmed"
 
 
@@ -594,6 +599,93 @@ def select_latest_candidates(source_results):
     return selected
 
 
+def select_schedule_and_emergency_candidates(source_results):
+    """Select timetable hours and emergency status independently for each date.
+
+    An emergency-only notice must never win over a complete timetable as if the
+    two results were interchangeable. A newer emergency notice overlays the
+    timetable; it does not erase its 18 groups or half-hour intervals.
+    """
+    schedule_results = []
+    emergency_results = []
+
+    for source, found in source_results:
+        for day, candidate in found.items():
+            day_schedule, source_name, emergency = candidate
+            candidate_time = parse_source_time(getattr(day_schedule, "updated_at", None))
+            if candidate_time is None:
+                continue
+
+            if set(getattr(day_schedule, "groups", {})).issuperset(GROUPS):
+                # Normalize the flag only for timetable comparison. The schedule
+                # content and timestamp remain unchanged; emergency is evaluated below.
+                schedule_results.append((source, {day: (day_schedule, source_name, False)}))
+
+            if emergency:
+                # Compare the status signal without letting its empty group map
+                # conflict with a full timetable published at the same timestamp.
+                signal = SimpleNamespace(
+                    day=day,
+                    updated_at=candidate_time,
+                    groups={},
+                    unknown={},
+                    notes=(),
+                    outages=lambda _group: (),
+                )
+                emergency_results.append((source, {day: (signal, source_name, True)}))
+
+    schedules = select_latest_candidates(schedule_results)
+    emergencies = select_latest_candidates(emergency_results)
+    selected = {}
+
+    for day in sorted(set(schedules) | set(emergencies)):
+        schedule_candidate = schedules.get(day)
+        emergency_candidate = emergencies.get(day)
+
+        if schedule_candidate is None:
+            # Keep a genuine emergency status even when no timetable has been
+            # published. Existing schedule entries are not overwritten here.
+            if emergency_candidate is not None:
+                selected[day] = emergency_candidate
+            continue
+
+        day_schedule, source_name, _ = schedule_candidate
+        own_emergency = getattr(day_schedule, "emergency_status", None) is True
+        emergency_time = (
+            getattr(day_schedule, "emergency_updated_at", None)
+            if own_emergency else None
+        )
+        emergency_source = (
+            getattr(day_schedule, "emergency_source", None)
+            if own_emergency else None
+        )
+
+        if emergency_candidate is not None:
+            signal_time = parse_source_time(emergency_candidate[0].updated_at)
+            schedule_time = parse_source_time(day_schedule.updated_at)
+            # Only a signal at least as new as the selected timetable may overlay
+            # it. An older emergency notice must not suppress a newer schedule.
+            if signal_time is not None and schedule_time is not None and signal_time >= schedule_time:
+                own_emergency = True
+                emergency_time = signal_time
+                emergency_source = emergency_candidate[1]
+
+        if own_emergency:
+            day_schedule = EmergencyAwareSchedule(
+                day_schedule,
+                True,
+                emergency_time or day_schedule.updated_at,
+                emergency_source or source_name,
+            )
+            selected[day] = (day_schedule, source_name, True)
+        else:
+            # Preserve an explicit emergency_status=False carried by a newer
+            # provider snapshot so main() can clear an older active emergency.
+            selected[day] = (day_schedule, source_name, False)
+
+    return selected
+
+
 def source_label(source_name):
     name = str(source_name).strip().lower()
     if name == "multi-source":
@@ -829,7 +921,7 @@ async def fetch_fallback():
         source_results = await asyncio.gather(
             *(collect_source(source) for source in (*op.sources, proxy_source))
         )
-        selected = select_latest_candidates(source_results)
+        selected = select_schedule_and_emergency_candidates(source_results)
 
         for day, candidate in sorted(selected.items(), key=lambda item: item[0]):
             schedule, source_name, emergency = candidate

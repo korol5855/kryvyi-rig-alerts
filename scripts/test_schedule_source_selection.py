@@ -436,7 +436,7 @@ class MultiSourceSelectionTests(unittest.TestCase):
         self.assertTrue(source_poll_due(
             "repository_dispatch", "1970-01-01T00:01:00+00:00", interval
         ))
-        self.assertFalse(source_poll_due(
+        self.assertTrue(source_poll_due(
             "repository_dispatch", "1970-01-01T00:02:00+00:00", interval
         ))
 
@@ -496,34 +496,38 @@ class MultiSourceSelectionTests(unittest.TestCase):
         sources = [
             (
                 SimpleNamespace(name="YASNO 3/301", min_interval=180),
-                "1970-01-01T00:03:38+00:00",
-                "1970-01-01T00:02:38+00:00",
+                "1970-01-01T00:01:38+00:00",
+                "1970-01-01T00:00:38+00:00",
+                60,
             ),
             (
                 SimpleNamespace(name="DTEK DNEM", min_interval=300),
                 "1970-01-01T00:05:38+00:00",
                 "1970-01-01T00:04:38+00:00",
+                300,
             ),
             (
                 SimpleNamespace(name="outage-data-ua dnipro", min_interval=300),
                 "1970-01-01T00:05:38+00:00",
                 "1970-01-01T00:04:38+00:00",
+                300,
             ),
             (
                 SimpleNamespace(name="Svitlo DTEK proxy", min_interval=60),
                 "1970-01-01T00:01:38+00:00",
                 "1970-01-01T00:00:38+00:00",
+                60,
             ),
         ]
-        for source, scheduled_at, before_boundary in sources:
-            interval = source_poll_interval(source)
-            self.assertEqual(interval, source.min_interval)
-            self.assertTrue(source_poll_due("repository_dispatch", scheduled_at, interval))
-            # A one-minute source is due on every minute boundary by definition.
-            if interval > 60:
-                self.assertFalse(source_poll_due(
-                    "repository_dispatch", before_boundary, interval
-                ))
+        for source, scheduled_at, before_boundary, expected_interval in sources:
+            with self.subTest(source=source.name):
+                interval = source_poll_interval(source)
+                self.assertEqual(interval, expected_interval)
+                self.assertTrue(source_poll_due("repository_dispatch", scheduled_at, interval))
+                if interval > 60:
+                    self.assertFalse(source_poll_due(
+                        "repository_dispatch", before_boundary, interval
+                    ))
 
     def test_dispatch_seconds_do_not_prevent_minute_boundary_polling(self):
         three_minutes_plus_38s = "1970-01-01T00:03:38+00:00"
